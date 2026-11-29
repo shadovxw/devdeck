@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { advance, AT, introAt, introMode, outBack, skipTo, WORD } from "./timeline";
+import { menuGroups } from "../../pages/home/launch";
+import { advance, AT, HOME, introAt, introMode, orbAlong, outBack, skipTo, timesFor, WORD } from "./timeline";
 
 describe("introAt", () => {
   it("starts empty: nothing built, the backdrop up", () => {
@@ -60,7 +61,7 @@ describe("advance and skip", () => {
   });
 
   it("skips to the end when ready, to the lockup when not, and never back", () => {
-    expect(skipTo(0.5, true)).toBe(AT.end - 0.3);
+    expect(skipTo(0.5, true)).toBe(AT.land);
     expect(skipTo(0.5, false)).toBe(AT.hold);
     expect(skipTo(4.1, true)).toBe(4.1);
   });
@@ -77,5 +78,62 @@ describe("introMode", () => {
     ["no WebGL: the SVG lockup", { ...base, webgl: false }, "svg"],
   ])("%s", (_, o, want) => {
     expect(introMode(o)).toBe(want);
+  });
+});
+
+describe("starting on Home", () => {
+  it("does not touch the film before the hand-off", () => {
+    for (const t of [0, 1.1, 2.0, 2.95]) {
+      expect(introAt(t, true)).toEqual(introAt(t));
+    }
+  });
+
+  it.each([
+    ["the orb waits in the centre while it forms", HOME.travel, "travel", 0],
+    ["half way there", (HOME.travel + HOME.land) / 2, "travel", 0.5],
+    ["in its place", HOME.land, "travel", 1],
+    ["the backdrop stays up until the orb sets off", HOME.travel, "backdrop", 1],
+    ["and is gone before the page fades in", HOME.reveal, "backdrop", 0],
+    ["the mark waits in the corner for the page's own", HOME.reveal, "mark", 1],
+    ["then gives way to it", HOME.reveal + 0.25, "mark", 0],
+    ["the particles stay until the orb has arrived", HOME.land, "canvas", 1],
+    ["then Home's orb takes over", HOME.land + 0.3, "canvas", 0],
+  ] as const)("%s", (_, t, key, want) => {
+    expect(introAt(t, true)[key]).toBeCloseTo(want, 5);
+  });
+
+  it("never moves the orb when the app starts elsewhere", () => {
+    for (const t of [3, 4, 4.6, AT.end]) expect(introAt(t).travel).toBe(0);
+  });
+
+  it("ends later than elsewhere, with its moments in order", () => {
+    expect(timesFor(true)).toBe(HOME);
+    expect(timesFor(false)).toBe(AT);
+    expect([HOME.travel, HOME.reveal, HOME.land, HOME.end]).toEqual([HOME.travel, HOME.reveal, HOME.land, HOME.end].toSorted((a, b) => a - b));
+    expect(skipTo(0.5, true, HOME.land)).toBe(HOME.land);
+  });
+
+  it("leaves time for the last part to fade in (pieces.css: 90ms apart, 500ms each)", () => {
+    const lastPart = 2 + menuGroups().length;
+    expect(HOME.reveal + lastPart * 0.09 + 0.5).toBeLessThanOrEqual(HOME.end);
+  });
+});
+
+describe("orbAlong", () => {
+  const view = { width: 1440, height: 900 };
+  const slot = { x: 209, y: 450, r: 264 };
+
+  it("starts in the centre of the window, smaller, and ends as the slot", () => {
+    expect(orbAlong(0, slot, view)).toEqual({ x: 720, y: 450, r: 264 * 0.62 });
+    expect(orbAlong(1, slot, view)).toEqual(slot);
+    expect(orbAlong(0.5, slot, view).x).toBeCloseTo((720 + 209) / 2, 5);
+  });
+
+  it.each([
+    ["a big orb in a low window is limited by its height", 400, { width: 1600, height: 600 }, 132],
+    ["a small one is not shrunk below the least size", 130, view, 100],
+    ["one smaller than the least size keeps its own", 80, view, 80],
+  ])("%s", (_, r, v, want) => {
+    expect(orbAlong(0, { x: 0, y: 0, r }, v).r).toBeCloseTo(want, 5);
   });
 });

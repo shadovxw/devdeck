@@ -622,6 +622,38 @@
   opacity: 0;
 }
 
+/* Home waits for the intro too: while the orb is on its way nothing of the page shows or takes a
+   click, and as it arrives on the left (data-arrive) the parts fade in one after another. The last
+   one is done before the intro ends (design/intro/timeline.ts, HOME). */
+:root[data-intro]:not([data-arrive]) [data-intro-part],
+:root[data-intro]:not([data-arrive]) [data-intro-part] * {
+  opacity: 0;
+  pointer-events: none;
+}
+
+:root[data-arrive] [data-intro-part] {
+  animation: intro-arrive 500ms var(--ease-out) both;
+  animation-delay: calc(var(--part, 0) * 90ms);
+}
+
+:root[data-arrive] [data-intro-part="fade"] {
+  animation-name: intro-fade;
+}
+
+/* `translate`, not `transform`, which some of these parts are placed with. */
+@keyframes intro-arrive {
+  from {
+    opacity: 0;
+    translate: 28px 0;
+  }
+}
+
+@keyframes intro-fade {
+  from {
+    opacity: 0;
+  }
+}
+
 /* --- The orb carried across (P9c) -------------------------------------------------------
    Home's orb and Workspaces' mini orb (three orbs, one lit) share one view-transition name, so
    going from one to the other shrinks the big orb into the mini one while the pages cross-fade.
@@ -685,11 +717,16 @@
   background: transparent;
 }
 
-/* Home is the page's own dot grid, with the orb large and partly off the left edge and the pages
-   as a numbered list beside it (dev-plans/2026-11-28-home-split-index). The orb's size follows the
-   smaller of the window's height and width. */
+/* Home is the page's own dot grid, with the orb large on the left and the pages as a numbered list
+   beside it (dev-plans/2026-11-28-home-split-index).
+
+   --orb is the side of the orb's square canvas. The ball in it, with its breathing, is 0.694 of
+   that across and starts 0.153 in from the canvas's left edge. The canvas is placed so the whole
+   ball stands 24px in from the window's edge, and is small enough to end 32px before the list,
+   which starts at --list. In a low window it also leaves room under the header. */
 [data-ui="launcher"] {
-  --orb: min(104svh, 56vw);
+  --list: 46vw;
+  --orb: min(104svh, 56vw, calc((var(--list) - 56px) / 0.694), calc((100svh - 224px) / 0.694));
   position: relative;
   min-height: max(560px, 100svh);
   overflow: hidden;
@@ -769,7 +806,7 @@
 [data-ui="launcher-orb"] {
   position: absolute;
   top: calc(50% - var(--orb) / 2);
-  left: calc(var(--orb) * -0.24);
+  left: calc(24px - var(--orb) * 0.153);
   width: var(--orb);
   height: var(--orb);
 }
@@ -779,7 +816,7 @@
   display: flex;
   align-items: center;
   left: 24px;
-  width: calc(46vw - 48px);
+  width: calc(var(--list) - 48px);
 }
 
 [data-ui="launcher"] > [data-ui="orb-state"] {
@@ -795,7 +832,7 @@
   justify-content: center;
   min-height: max(560px, 100svh);
   max-width: 700px;
-  margin-left: 46vw;
+  margin-left: var(--list);
   padding: 88px 40px 56px 0;
 }
 
@@ -1133,8 +1170,8 @@
 
 /* Narrower windows: more room for the menu, so a page's sub-pages never cover its name. */
 @media (min-width: 900px) and (max-width: 1280px) {
-  [data-ui="launcher-column"] { margin-left: 40vw; padding-right: 24px; }
-  [data-ui="launcher-orb"]:not(:has([data-ui="orb"])) { width: calc(40vw - 48px); }
+  [data-ui="launcher"] { --list: 40vw; }
+  [data-ui="launcher-column"] { padding-right: 24px; }
   [data-ui="menu-group"] { grid-template-columns: 88px 1fr; }
   :root main [data-ui="menu-label"] { padding-left: 2px; }
   [data-ui="menu-label"] small { font-size: 9.5px; letter-spacing: 0; white-space: nowrap; }

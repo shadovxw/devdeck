@@ -112,6 +112,8 @@ The hero empty state of P4 ("Your workspace is ready to connect") moves to the *
 
 ## 8b. Launch intro, loading states, orb carried across (designed 2026-11-22)
 
+**Changed 2026-11-29:** starting on Home, the intro's orb forms in the centre and then moves left into its place while the page fades in ([the split-index plan](../2026-11-28-home-split-index/plan.md), H2). The times below are for starting anywhere else.
+
 The owner's design canvas has three more screens: the **launch intro** that ends in the launcher Home with the **one orb** (`Intro`, `IntroToHome`, `IntroStoryboard`), the **loading states** (`LoadingStates`), and **Home → Workspaces with the orb carried across** (`OrbTransition`). They build on P3d, so they come after it. The design's hex colours (brand teal, theme purple) map to theme tokens (`accent`, `accent-2`, `warn`, `critical`), read at run time as `orb/model.ts` already does, so every theme reaches them.
 
 **Launch intro (P9b).** About 4.2s, then the app (the storyboard's 3.4s plus the particles streaming into the orb, as in the IntroToHome design):

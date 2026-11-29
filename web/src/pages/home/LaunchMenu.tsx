@@ -3,6 +3,7 @@ import { Link } from "react-router";
 
 import { isTyping, shortcutKeys } from "../../app/shortcuts";
 import { orbRadiusPx } from "../../design/orb/model";
+import { introPart } from "./intro-part";
 import { menuGroups, type MenuEntry } from "./launch";
 import { threadPath } from "./thread";
 
@@ -65,6 +66,8 @@ function Row({ entry, active, onSelect, onPick }: Readonly<{ entry: MenuEntry; a
  */
 export function LaunchMenu({ onPick }: Readonly<{ onPick: Pick }>) {
   const groups = menuGroups();
+  // The greeting is part 1; each group follows it, and what hangs off the list comes last.
+  const last = 2 + groups.length;
   const count = groups.reduce((n, g) => n + g.entries.length, 0);
   const [active, setActive] = useState(0);
   const [engaged, setEngaged] = useState(false);
@@ -150,9 +153,9 @@ export function LaunchMenu({ onPick }: Readonly<{ onPick: Pick }>) {
   return (
     <>
       <nav ref={nav} aria-label="Launch" data-ui="launch-menu" data-engaged={engaged || undefined} onPointerLeave={() => setEngaged(false)} onBlur={onBlur}>
-        <div ref={bar} data-ui="menu-bar" aria-hidden />
-        {groups.map((g) => (
-          <section key={g.name ?? "lead"} data-ui={g.name ? "menu-group" : "menu-lead"} data-tone={g.tone} aria-label={g.name}>
+        <div ref={bar} data-ui="menu-bar" aria-hidden {...introPart(last, "fade")} />
+        {groups.map((g, i) => (
+          <section key={g.name ?? "lead"} data-ui={g.name ? "menu-group" : "menu-lead"} data-tone={g.tone} aria-label={g.name} {...introPart(2 + i)}>
             {g.name && (
               <h2 data-ui="menu-label">
                 {"// "}
@@ -168,11 +171,11 @@ export function LaunchMenu({ onPick }: Readonly<{ onPick: Pick }>) {
           </section>
         ))}
       </nav>
-      <p data-ui="menu-help" aria-hidden>
+      <p data-ui="menu-help" aria-hidden {...introPart(last)}>
         <kbd>↑</kbd>
         <kbd>↓</kbd> move <kbd>↵</kbd> open <kbd>G</kbd> + key jump
       </p>
-      <svg ref={beam} data-ui="menu-thread" aria-hidden>
+      <svg ref={beam} data-ui="menu-thread" aria-hidden {...introPart(last, "fade")}>
         <path data-part="line" />
         <path data-part="light" pathLength={100} />
       </svg>

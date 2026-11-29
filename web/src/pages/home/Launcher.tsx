@@ -11,6 +11,7 @@ import { stagger } from "../../lib/motion";
 import { useRuns, useWorkspaces } from "../../lib/queries";
 import { useLink } from "../../lib/use-server-link";
 import { useUi } from "../../store/ui";
+import { introPart } from "./intro-part";
 import { orbStatus, searchPages } from "./launch";
 import { LaunchMenu } from "./LaunchMenu";
 import { greeting, shortDate } from "./NeonHome";
@@ -129,7 +130,7 @@ function launch(e: MouseEvent<HTMLAnchorElement>) {
 
 /**
  * Home: the launcher, with no sidebar (dev-plans/2026-11-28-home-split-index). The orb stands
- * large, partly off the left edge, and every page is a numbered list beside it (LaunchMenu.tsx),
+ * large on the left, whole, and every page is a numbered list beside it (LaunchMenu.tsx),
  * over a dot grid with a lens that follows the pointer. Picking a page carries its name into the
  * sidebar, which slides in. The same every time; what runs now is on Overview. Ctrl K (or the
  * chip) searches the pages by name.
@@ -168,7 +169,8 @@ export function Launcher() {
   return (
     <div data-ui="launcher">
       <DotLens keepClear={column} />
-      <header data-ui="launcher-head" className="enter" style={stagger(0)}>
+      {/* A little later than the rest, so the intro's mark has left the corner first. */}
+      <header data-ui="launcher-head" className="enter" {...introPart(3, "fade", stagger(0))}>
         <div className="flex flex-col gap-2">
           <span data-ui="launcher-mark" aria-label="devdeck">
             dd<span>.</span>
@@ -197,19 +199,19 @@ export function Launcher() {
         <EmptyOrb size="launcher" state={orb.state} fallback={<EmptyArt centerIcon={Terminal} />} />
       </div>
       {goTo ? (
-        <Link to={goTo.to} viewTransition data-ui="orb-state" data-state={orb.state} title={goTo.title} className="enter hover:text-ink" style={stagger(2)}>
+        <Link to={goTo.to} viewTransition data-ui="orb-state" data-state={orb.state} title={goTo.title} className="enter hover:text-ink" {...introPart(6, "slide", stagger(2))}>
           <span data-ui="orb-mark" aria-hidden />
           {goTo.text ?? orb.text}
         </Link>
       ) : (
-        <span data-ui="orb-state" data-state={orb.state} className="enter" style={stagger(2)}>
+        <span data-ui="orb-state" data-state={orb.state} className="enter" {...introPart(6, "slide", stagger(2))}>
           <span data-ui="orb-mark" aria-hidden />
           {orb.text}
         </span>
       )}
 
       <div ref={column} data-ui="launcher-column">
-        <div data-ui="launcher-intro" className="enter" style={stagger(1)}>
+        <div data-ui="launcher-intro" className="enter" {...introPart(1, "slide", stagger(1))}>
           <h1 data-ui="greeting" className="m-0">
             {greeting(date)}
             {name && `, ${name}`}

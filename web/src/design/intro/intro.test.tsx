@@ -6,12 +6,20 @@ import { chooseIntro, markIntroSeen } from "./choose";
 import { Intro } from "./Intro";
 
 const draws: number[] = [];
+const orbs: { x: number; y: number; r: number }[] = [];
 const disposed = vi.fn();
 vi.mock("./scene", () => ({
-  createIntroScene: () => ({ draw: (_f: unknown, t: number) => draws.push(t), dispose: disposed }),
+  createIntroScene: () => ({
+    draw: (_f: unknown, t: number, targets: { orb: (typeof orbs)[number] }) => {
+      draws.push(t);
+      orbs.push(targets.orb);
+    },
+    dispose: disposed,
+  }),
 }));
 
 beforeEach(() => {
+  window.history.pushState({}, "", "/stacks"); // not Home: the shorter film
   vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame", "performance", "setTimeout", "Date"] });
 });
 
@@ -19,6 +27,8 @@ afterEach(() => {
   cleanup();
   vi.useRealTimers();
   draws.length = 0;
+  orbs.length = 0;
+  document.querySelector('[data-ui="launcher"]')?.remove();
   disposed.mockClear();
   sessionStorage.clear();
   useUi.setState({ effects: null, reduceMotion: false });
@@ -111,6 +121,75 @@ describe("the launch intro", () => {
     expect(onDone).toHaveBeenCalledOnce();
     expect(draws).toHaveLength(0);
     expect(document.querySelector("canvas")).toBeNull();
+  });
+});
+
+describe("the launch intro, starting on Home", () => {
+  const root = () => document.documentElement.dataset;
+
+  /** Home's orb slot, partly off the left edge, as the app puts it under the stage. */
+  const mountSlot = () => {
+    const home = document.createElement("div");
+    home.dataset.ui = "launcher";
+    const orb = home.appendChild(document.createElement("div"));
+    orb.dataset.ui = "orb";
+    orb.getBoundingClientRect = () => DOMRect.fromRect({ x: -200, y: 50, width: 800, height: 800 });
+    document.body.appendChild(home);
+  };
+
+  const start = () => {
+    window.history.pushState({}, "", "/");
+    const view = renderIntro("3d");
+    view.onApp.mockImplementation(mountSlot);
+    return view;
+  };
+
+  it("forms the orb in the centre, moves it left, then brings the page in and ends", async () => {
+    const { onDone } = start();
+    await play(4.1);
+    expect(root().intro).toBe("");
+    expect(root().arrive).toBeUndefined();
+    expect(orbs.at(-1)!.x).toBeCloseTo(window.innerWidth / 2, 0); // still in the centre
+    const centreRadius = orbs.at(-1)!.r;
+
+    await play(0.75); // under way: the page starts to fade in, the particles still stand in for the orb
+    expect(root().arrive).toBe("");
+    expect(root().intro).toBe("");
+    expect(orbs.at(-1)!.x).toBeLessThan(window.innerWidth / 2);
+
+    await play(0.4); // arrived: Home's own orb takes over
+    expect(root().intro).toBeUndefined();
+    expect(root().arrive).toBe("");
+    expect(orbs.at(-1)!.x).toBeCloseTo(200, 0);
+    expect(orbs.at(-1)!.r).toBeGreaterThan(centreRadius);
+    expect(onDone).not.toHaveBeenCalled();
+
+    await play(0.8);
+    expect(onDone).toHaveBeenCalledOnce();
+    expect([root().intro, root().arrive]).toEqual([undefined, undefined]);
+  });
+
+  it("any key skips to the orb in its place with the page coming in", async () => {
+    const { onDone } = start();
+    await play(0.5);
+    fireEvent.keyDown(window, { key: "Enter" });
+    await play(0.05);
+    expect(root().intro).toBeUndefined();
+    expect(root().arrive).toBe("");
+    expect(orbs.at(-1)!.x).toBeCloseTo(200, 0);
+    await play(0.9);
+    expect(onDone).toHaveBeenCalledOnce();
+    expect(root().arrive).toBeUndefined();
+  });
+
+  it("brings nothing in while it waits for the server, even when skipped", async () => {
+    window.history.pushState({}, "", "/");
+    renderIntro("3d", { ready: false });
+    await play(1);
+    fireEvent.keyDown(window, { key: "Enter" });
+    await play(2);
+    expect(root().intro).toBe("");
+    expect(root().arrive).toBeUndefined();
   });
 });
 
