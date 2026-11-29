@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { createMemoryRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { routes } from "../app/routes";
 import { addSample, dockerBytes, gigabytes, HISTORY_SECONDS, percentOf, type DockerUsage, type MachineUsage } from "../lib/system";
@@ -73,6 +73,10 @@ describe("sizes", () => {
     expect(percentOf({ used: 0, total: 0 })).toBe(0);
   });
 });
+
+// The graphs' code loads only when the page opens. Loaded here first: in a full run the first load can take
+// longer than a test waits for something to show.
+beforeAll(() => import("./overview/charts"), 60_000);
 
 describe("Overview, this computer", () => {
   it("shows CPU, memory and each disk, and marks one that is nearly full", async () => {

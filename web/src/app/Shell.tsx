@@ -3,6 +3,7 @@ import { Outlet, useLocation } from "react-router";
 
 import { cn } from "@/lib/utils";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { World } from "../design/world/World";
 import { useDesktopWindow } from "../lib/desktop";
 import { useReportUiState } from "../lib/ui-state";
 import { useUi } from "../store/ui";
@@ -93,6 +94,8 @@ export function Shell() {
   return (
     <SidebarProvider open={sidebarOpen} onOpenChange={setSidebarOpen}>
       <SkipLink />
+      {/* Behind everything, and here so that no page change remounts it. */}
+      <World />
       <AppSidebar />
       {/* The top bar is a banner, so it sits beside <main>, not inside it. */}
       {/* No background of its own: the page's colour is behind it, with the vignette between (looks.css). */}

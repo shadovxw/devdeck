@@ -17,6 +17,8 @@ devdeck has one style: Inter and JetBrains Mono, heavy titles ending in an accen
 
 **Effects** (Off, Reduced, Full; Full until you choose) sets how much moves and glows: the orb and the dot lens on Home, the launch intro, and, with Full only, the glow (on buttons, and around menus and other floating layers, which below Full have no shadow at all) and, on a dark page, faint scanlines (not on Home) with a soft vignette behind the page (barely visible on a near-black one). Reduced draws still frames and a short fade instead of the intro; Off draws plain art. The focus ring shows at every setting. **Reduce motion** (or your system's setting) turns movement into cuts.
 
+Behind every page but Home is one moving background: the dot grid, particles in the accent colour and a soft light. It shifts as you change page and a little with the pointer, brightens while devdeck works and tints red once when something fails. With Full it moves; with Reduced it is one still picture without the light; with Off or Reduce motion there is only the page's still dot grid. It pauses when the window is hidden or not in use.
+
 ## Make your own theme
 
 1. Pick a theme and press **Duplicate & edit**. The built-in themes can't be changed; your copy can.

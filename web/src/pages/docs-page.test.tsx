@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { createMemoryRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { routes } from "../app/routes";
 import { useUi } from "../store/ui";
@@ -69,6 +69,10 @@ afterEach(() => {
   calls.length = 0;
   delete (window as unknown as { hacked?: boolean }).hacked;
 });
+
+// The Markdown renderer loads only when the page opens. Loaded here first: in a full run the first load can take
+// longer than a test waits for something to show.
+beforeAll(() => import("./docs/Markdown"), 60_000);
 
 describe("the Docs page", () => {
   it("lists the guides and shows the first one, with its table and links", async () => {

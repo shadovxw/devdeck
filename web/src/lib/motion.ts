@@ -35,5 +35,26 @@ export const cardPop = {
   still: { duration: 0 },
 } as const;
 
+/**
+ * The motion pass's springs (dev-plans/2026-11-29-cyber-ui), one for each kind of thing that
+ * moves: ui for buttons, bars and underlines (snappy, no visible overshoot), panel for panels
+ * and dialogs, camera for the world and its light (heavy and slow), orb for the orb's flight.
+ */
+export const spring = {
+  ui: { type: "spring", stiffness: 520, damping: 42, mass: 0.8 },
+  panel: { type: "spring", stiffness: 260, damping: 30, mass: 1 },
+  camera: { type: "spring", stiffness: 60, damping: 20, mass: 1.4 },
+  orb: { type: "spring", stiffness: 140, damping: 22, mass: 1.2 },
+} as const;
+
+/** Seconds between neighbours when several things arrive in turn. */
+export const gap = { panels: 0.05, rows: 0.02, chars: 0.012 } as const;
+
+/** How much may move: everything; still frames and fades only; or nothing. */
+export type MotionLevel = "full" | "reduced" | "off";
+
+/** The level the Effects setting and reduced motion (devdeck's own, or the system's) add up to. */
+export const motionLevel = (effects: MotionLevel, reduceMotion: boolean): MotionLevel => (reduceMotion ? "off" : effects);
+
 /** Position in a reading-order stagger. Pair it with the .enter class (40 ms apart). */
 export const stagger = (index: number): CSSProperties => ({ "--i": index }) as CSSProperties;

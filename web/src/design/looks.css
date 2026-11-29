@@ -260,6 +260,86 @@ html:root:not([data-effects="full"]) {
   box-shadow: none;
 }
 
+/* --- The world behind every page (design/world) -------------------------------------
+   The launch intro's dot grid, particles in depth and one soft light, moved by transforms
+   only. It takes no clicks. */
+[data-ui="world"] {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  transition: opacity var(--dur-move) var(--ease-out);
+  /* A layer of its own in a page change, so the cross-fade never takes a still of it. */
+  view-transition-name: world;
+}
+
+/* Wider than the window, so its shifting never shows an edge. */
+[data-ui="world-grid"] {
+  position: absolute;
+  inset: -48px;
+  background-image: radial-gradient(circle at 1px 1px, var(--neon-grid) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+[data-ui="world-canvas"] {
+  position: absolute;
+  inset: -12px;
+  width: calc(100% + 24px);
+  height: calc(100% + 24px);
+}
+
+[data-ui="world-light"],
+[data-ui="world-pulse"] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1100px;
+  height: 1100px;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--primary) var(--world-light), transparent), transparent);
+}
+
+/* A failure tints the upper middle red, once. */
+[data-ui="world-pulse"] {
+  top: calc(38% - 550px);
+  left: calc(50% - 550px);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--critical) var(--world-light), transparent), transparent);
+  opacity: 0;
+}
+
+/* The two rules below change the page for the world's sake, so neither reaches Home, where the
+   world is out of sight. */
+/* The top bar stays solid, or what scrolls under it would show through. A soft edge hangs
+   below it, no taller than the page's own top space, so the world doesn't start at a hard line. */
+:root[data-world]:not([data-home-bare]) [data-ui="topbar"]::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  inset-inline: 0;
+  height: 12px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--bg), transparent);
+}
+
+/* While the world is there its grid is the page's, in place of the page's own. */
+:root[data-world]:not([data-home-bare]) .page-area {
+  background-image: none;
+}
+
+/* Home has a scene of its own (the orb and the dot lens): the world stays, out of sight. */
+:root[data-home-bare] [data-ui="world"] {
+  opacity: 0;
+}
+
+/* The live picture only, as it is: no still of the old one, and no fade. */
+::view-transition-old(world) {
+  display: none;
+}
+
+::view-transition-new(world) {
+  animation: none;
+}
+
 /* --- Floating layers: glass ------------------------------------------------------- */
 :root :is([role="menu"], [data-slot="sheet-content"], [data-slot="tooltip-content"], [data-ui="rail-flyout"]) {
   background-color: var(--neon-glass);
