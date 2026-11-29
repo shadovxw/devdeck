@@ -58,7 +58,7 @@ export function typeRows(counts: Record<string, number> | undefined) {
  * part of the picture (pieces.css), unseen until then; all but the name describes the card's button either
  * way.
  */
-function Dossier({ id, w, services }: Readonly<{ id: string; w: WorkspaceSummary; services: Array<ServiceStatus & { key: string }> }>) {
+function Dossier({ id, w, tone, services }: Readonly<{ id: string; w: WorkspaceSummary; tone: ProjectState["tone"]; services: Array<ServiceStatus & { key: string }> }>) {
   const total = w.repos || 1;
   const totals = [
     { n: w.repos, label: w.repos === 1 ? "repo" : "repos" },
@@ -68,7 +68,7 @@ function Dossier({ id, w, services }: Readonly<{ id: string; w: WorkspaceSummary
   return (
     <span data-ui="project-sheet">
       <span aria-hidden className="flex items-center gap-2.5">
-        <span data-ui="project-diamond" />
+        <span data-ui="project-mark" data-tone={tone} />
         <span data-ui="project-name" className="truncate">
           {w.name}
         </span>
@@ -138,7 +138,7 @@ function Card({ w, index, state, runs }: Readonly<{ w: WorkspaceSummary; index: 
         </span>
         <span data-ui="project-foot" className="flex flex-col gap-2 px-5 pb-5 pt-12">
           <span className="flex items-center gap-2.5">
-            <span data-ui="project-diamond" aria-hidden />
+            <span data-ui="project-mark" data-tone={state.tone} aria-hidden />
             <span data-ui="project-name" className="truncate">
               {w.name}
             </span>
@@ -147,7 +147,7 @@ function Card({ w, index, state, runs }: Readonly<{ w: WorkspaceSummary; index: 
             {projectShape(w)}
           </span>
         </span>
-        <Dossier id={dossier} w={w} services={services} />
+        <Dossier id={dossier} w={w} tone={state.tone} services={services} />
       </span>
     </button>
   );

@@ -40,7 +40,7 @@ body { min-height: 100vh; overflow-x: hidden; background: var(--bg); color: var(
 .kicker { display: block; margin-top: 10px; font: 700 12px var(--code); letter-spacing: 0.25em; text-transform: uppercase; color: var(--primary); }
 .chip { position: fixed; top: 32px; right: 40px; height: 40px; padding: 0 14px; border: 0; border-radius: 4px; background: var(--fill); color: var(--ink); font: 12px var(--code); cursor: pointer; }
 .state { position: fixed; left: 40px; bottom: 36px; display: flex; align-items: center; gap: 8px; font: 11px var(--code); letter-spacing: 0.25em; text-transform: uppercase; color: var(--ink-3); }
-.state i { width: 7px; height: 7px; transform: rotate(45deg); background: var(--primary); box-shadow: 0 0 10px var(--primary); }
+.state i { width: 6px; height: 6px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 10px var(--primary); }
 
 main { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 100vh; margin-left: 46vw; padding: 88px 40px 72px 0; max-width: 700px; }
 h1 { margin: 0; font-size: clamp(36px, 3.6vw, 56px); font-weight: 900; line-height: 1; letter-spacing: -0.045em; }
@@ -56,7 +56,7 @@ a.row { --tone: var(--primary); display: grid; grid-template-columns: 34px auto 
 .num { font: 11px var(--code); color: var(--ink-3); }
 .name { font-size: clamp(18px, 1.7vw, 24px); font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; }
 .hint { justify-self: end; font: 12px var(--code); color: var(--ink-3); text-align: right; transition: opacity 180ms var(--ease); }
-.gem { align-self: center; width: 8px; height: 8px; transform: rotate(45deg); border: 1px solid var(--tone); }
+.gem { align-self: center; justify-self: center; width: 6px; height: 6px; border-radius: 50%; background: color-mix(in srgb, var(--tone) 60%, transparent); }
 a.row:is(:hover, :focus-visible) { background: var(--fill); transform: translateX(6px); outline: none; }
 a.row:is(:hover, :focus-visible) .num { color: var(--tone); }
 a.row:is(:hover, :focus-visible) .hint { opacity: 1; color: var(--ink-2); }
@@ -75,11 +75,11 @@ h2 small, .extra, .legend, #cursor, #beam { display: none; }
 :root[data-menu="rich"] li { position: relative; --tone: var(--primary); }
 :root[data-menu="rich"] [data-tone="work"] li, :root[data-menu="rich"] [data-tone="work"] ul { --tone: var(--link); }
 :root[data-menu="rich"] [data-tone="system"] li, :root[data-menu="rich"] [data-tone="system"] ul { --tone: var(--mid); }
-/* A rail joins each group's pages, with a diamond on it for each. */
+/* A rail joins each group's pages. */
 :root[data-menu="rich"] .group ul { position: relative; --tone: var(--primary); }
 :root[data-menu="rich"] .group ul::before { content: ""; position: absolute; left: 16px; top: 8px; bottom: 8px; width: 1px; background: linear-gradient(transparent, color-mix(in srgb, var(--tone) 55%, transparent) 18%, color-mix(in srgb, var(--tone) 55%, transparent) 82%, transparent); }
 :root[data-menu="rich"] a.row { position: relative; grid-template-columns: 9px 24px auto 1fr; gap: 14px; padding-right: 68px; background: none; transform: none; transition: opacity 220ms var(--ease); }
-:root[data-menu="rich"] .gem { grid-column: 1; grid-row: 1; width: 9px; height: 9px; background: var(--bg); }
+:root[data-menu="rich"] .gem { grid-column: 1; grid-row: 1; }
 :root[data-menu="rich"] .num { grid-column: 2; grid-row: 1; }
 :root[data-menu="rich"] .name { grid-column: 3; grid-row: 1; transform-origin: left center; transition: transform 320ms var(--ease), opacity 220ms var(--ease); }
 :root[data-menu="rich"] .hint { grid-column: 4; grid-row: 1; }
@@ -87,8 +87,6 @@ h2 small, .extra, .legend, #cursor, #beam { display: none; }
 :root[data-menu="rich"] nav[data-engaged] li:not([data-active]) :is(.name, .gem) { opacity: 0.62; }
 :root[data-menu="rich"] li[data-active] .name { transform: scale(1.3); background: linear-gradient(90deg, var(--primary), var(--mid), var(--critical)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 :root[data-menu="rich"] li[data-active] .num { color: var(--tone); font-weight: 700; }
-:root[data-menu="rich"] li[data-active] .gem { background: var(--tone); }
-:root[data-menu="rich"][data-dots="lens"] li[data-active] .gem { box-shadow: 0 0 12px var(--tone); }
 :root[data-menu="rich"] li[data-active] .hint { opacity: 1; color: var(--ink-2); }
 :root[data-menu="rich"] li[data-active][data-subs] .hint { opacity: 0; }
 /* The selected page's sub-pages and shortcut, on the right of its row. */
@@ -98,20 +96,15 @@ h2 small, .extra, .legend, #cursor, #beam { display: none; }
 .sub:is(:hover, :focus-visible) { color: var(--ink); background: color-mix(in srgb, var(--primary) 24%, transparent); outline: none; }
 .go { display: flex; gap: 3px; margin-left: 4px; }
 kbd { display: inline-block; min-width: 20px; padding: 2px 5px; border-radius: 3px; background: var(--fill); color: var(--ink-2); font: 10px var(--code); text-align: center; }
-/* Marker choices, to replace the hollow diamonds (the Marker switch). None of them keeps the
-   second diamond where the thread meets the bar. */
-:root:not([data-marker="now"]) #tip { display: none; }
-:root[data-menu="rich"]:is([data-marker="tick"], [data-marker="dot"], [data-marker="one"]) .gem { justify-self: center; border: 0; box-shadow: none; }
+/* How the selected page is marked on the rail (the Marker switch). No diamonds: the owner does
+   not like them here. */
 /* Line: nothing on the rail but a short bright stretch beside the selected page. */
-:root[data-menu="rich"][data-marker="tick"] .gem { width: 3px; height: 0; border-radius: 3px; transform: none; background: var(--tone); transition: height 240ms var(--ease); }
+:root[data-menu="rich"][data-marker="tick"] .gem { width: 3px; height: 0; border-radius: 3px; background: var(--tone); transition: height 240ms var(--ease); }
 :root[data-menu="rich"][data-marker="tick"] li[data-active] .gem { height: 22px; }
 /* Dots: small round points, like the orb's. */
-:root[data-menu="rich"][data-marker="dot"] .gem { width: 5px; height: 5px; border-radius: 50%; transform: none; background: color-mix(in srgb, var(--tone) 70%, var(--bg)); transition: transform 240ms var(--ease); }
+:root[data-menu="rich"][data-marker="dot"] .gem { width: 5px; height: 5px; background: color-mix(in srgb, var(--tone) 70%, var(--bg)); transition: transform 240ms var(--ease); }
 :root[data-menu="rich"][data-marker="dot"] li[data-active] .gem { background: var(--tone); transform: scale(1.8); }
-/* One diamond: solid, and only on the selected page. */
-:root[data-menu="rich"][data-marker="one"] .gem { width: 8px; height: 8px; visibility: hidden; }
-:root[data-menu="rich"][data-marker="one"] li[data-active] .gem { visibility: visible; background: var(--tone); }
-:root[data-menu="rich"][data-dots="lens"]:is([data-marker="tick"], [data-marker="dot"], [data-marker="one"]) li[data-active] .gem { box-shadow: 0 0 10px var(--tone); }
+:root[data-menu="rich"][data-dots="lens"] li[data-active] .gem { box-shadow: 0 0 10px var(--tone); }
 /* One bar that slides to the selected page; the thread from the orb ends where it starts. */
 :root[data-menu="rich"] #cursor { display: block; position: absolute; left: 0; right: 0; top: 0; height: 0; border-radius: 4px; background: linear-gradient(90deg, color-mix(in srgb, var(--cursor-tone, var(--primary)) 22%, transparent), color-mix(in srgb, var(--cursor-tone, var(--primary)) 7%, transparent) 60%, transparent); transition: transform 360ms var(--ease), height 360ms var(--ease); }
 :root[data-menu="rich"] #beam { display: block; position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; fill: none; }
@@ -120,7 +113,6 @@ kbd { display: inline-block; min-width: 20px; padding: 2px 5px; border-radius: 3
 :root[data-dots="lens"] #pulse { opacity: 1; animation: travel 1.8s linear infinite; }
 :root[data-dots="lens"] #beam { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--primary) 60%, transparent)); }
 @keyframes travel { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
-#tip { fill: var(--primary); transition: transform 360ms var(--ease); }
 :root[data-menu="rich"] .legend { display: flex; align-items: center; gap: 6px; margin: clamp(10px, 2vh, 22px) 0 0 104px; padding-left: 12px; font: 11px var(--code); color: var(--ink-3); }
 .legend kbd:not(:first-child) { margin-left: 6px; }
 .legend kbd:nth-child(2) { margin-left: 0; }
@@ -265,7 +257,6 @@ kbd { display: inline-block; min-width: 20px; padding: 2px 5px; border-radius: 3
 <svg id="beam" class="late" aria-hidden="true">
   <path id="thread"/>
   <path id="pulse" pathLength="100"/>
-  <rect id="tip" width="7" height="7"/>
 </svg>
 
 <span class="state reveal"><i></i><span id="state">Idle · Ready</span></span>
@@ -281,8 +272,6 @@ kbd { display: inline-block; min-width: 20px; padding: 2px 5px; border-radius: 3
   <div>Marker
     <button type="button" data-set="marker" data-value="tick">Line</button>
     <button type="button" data-set="marker" data-value="dot">Dots</button>
-    <button type="button" data-set="marker" data-value="one">One diamond</button>
-    <button type="button" data-set="marker" data-value="now">Before</button>
   </div>
   <div>Theme
     <button type="button" data-set="theme" data-value="neon">Dark purple</button>
@@ -539,7 +528,6 @@ kbd { display: inline-block; min-width: 20px; padding: 2px 5px; border-radius: 3
   const bar = document.getElementById("cursor");
   const thread = document.getElementById("thread");
   const pulse = document.getElementById("pulse");
-  const tip = document.getElementById("tip");
   const stateText = document.getElementById("state");
   let active = 0, goAt = 0, said = 0;
 
@@ -596,7 +584,6 @@ kbd { display: inline-block; min-width: 20px; padding: 2px 5px; border-radius: 3
     const mx = sx + (ex - sx) * 0.55;
     const d = `M ${sx} ${sy} C ${mx} ${sy} ${mx} ${ey} ${ex} ${ey}`;
     for (const path of [thread, pulse]) { path.setAttribute("d", d); path.style.d = `path("${d}")`; }
-    tip.style.transform = `translate(${ex}px, ${ey}px) rotate(45deg) translate(-3.5px, -3.5px)`;
   }
 
   addEventListener("keydown", (e) => {

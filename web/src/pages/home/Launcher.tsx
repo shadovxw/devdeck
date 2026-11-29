@@ -124,7 +124,7 @@ function launch(e: MouseEvent<HTMLAnchorElement>) {
   globalThis.setTimeout(() => delete root.dataset.launch, LAUNCH_MS);
 }
 
-/** One page around the orb: a diamond in its group's colour, its name, and what it is for. */
+/** One page around the orb: a dot in its group's colour, its name, and what it is for. */
 function Node({ node, index }: Readonly<{ node: OrbitNode; index: number }>) {
   const { item, tone, cos, sin, side } = node;
   const keys = shortcutKeys(item.path);
@@ -132,7 +132,7 @@ function Node({ node, index }: Readonly<{ node: OrbitNode; index: number }>) {
     <li data-ui="orbit-node" data-side={side} data-tone={tone} style={{ "--cos": cos, "--sin": sin, ...stagger(3 + (index % 4)) } as CSSProperties} className="enter">
       <Link to={item.path} viewTransition onClick={launch} data-ui="orbit-link" aria-keyshortcuts={keys?.join(" ")} title={keys ? `${item.label} (${keys.join(" ")})` : item.label}>
         <span data-ui="orbit-name">
-          <span data-ui="orbit-diamond" aria-hidden />
+          <span data-ui="orbit-mark" aria-hidden />
           {item.label}
         </span>
         {item.hint && <span data-ui="orbit-hint">{item.hint}</span>}
@@ -223,12 +223,12 @@ export function Launcher() {
       </div>
       {goTo ? (
         <Link to={goTo.to} viewTransition data-ui="orb-state" data-state={orb.state} title={goTo.title} className="enter hover:text-ink" style={stagger(2)}>
-          <span data-ui="orb-diamond" aria-hidden />
+          <span data-ui="orb-mark" aria-hidden />
           {goTo.text ?? orb.text}
         </Link>
       ) : (
         <span data-ui="orb-state" data-state={orb.state} className="enter" style={stagger(2)}>
-          <span data-ui="orb-diamond" aria-hidden />
+          <span data-ui="orb-mark" aria-hidden />
           {orb.text}
         </span>
       )}

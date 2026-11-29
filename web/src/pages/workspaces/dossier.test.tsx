@@ -52,6 +52,16 @@ describe("the dossier", () => {
     expect(panel.queryByText("node")).toBeNull();
   });
 
+  it.each<{ name: string; errors: number; warnings: number; tone: string }>([
+    { name: "stopped", errors: 0, warnings: 0, tone: "quiet" },
+    { name: "with warnings", errors: 0, warnings: 2, tone: "warning" },
+    { name: "with errors", errors: 1, warnings: 0, tone: "critical" },
+  ])("marks the name with the state's tone, $name", ({ errors, warnings, tone }) => {
+    render(<WorkspaceCards items={[{ ...demo, errors, warnings }]} onSelect={() => {}} />);
+    const tones = [...document.querySelectorAll<HTMLElement>("[data-ui=project-mark]")].map((m) => m.dataset.tone);
+    expect(tones).toEqual([tone, tone]); // the resting card's and the dossier's
+  });
+
   it("gives every card its own description", () => {
     render(<WorkspaceCards items={[demo, { ...demo, id: "other", name: "other" }]} onSelect={() => {}} />);
     const ids = [...document.querySelectorAll("[data-ui=project-card]")].map((b) => b.getAttribute("aria-describedby"));

@@ -1,5 +1,8 @@
 # Changes
 
+## 2026-11-29: no diamonds
+- The owner does not like the diamonds. Removed all of them from the mockup: the row markers, the one where the thread met the bar, the one beside the state line, and those in the Plain menu (now small dots). The Marker switch keeps Line (default) and Dots.
+
 ## 2026-11-28: mockup
 - The owner did not like the hollow diamonds on the menu rows. Added a Marker switch: Line (new default: only the selected page is marked, by a short bright stretch of the rail), Dots, One diamond, and Before. All but Before also drop the small diamond where the thread meets the bar. The choice is still open.
 - Fixed: the group rails showed through during the intro.

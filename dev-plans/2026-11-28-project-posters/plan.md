@@ -76,7 +76,9 @@ The image is the one new thing that crosses from the disk to the browser.
 - With no poster, or one that fails to load: the project's initials, large and heavy, on the faint dot grid, drawn from theme tokens. Most projects will look like this, so it has to look finished.
 - A fade from the card's own colour sits behind the text over a poster, so the name and state stay readable on any image.
 - The image is `<img alt="" draggable="false">` with `pointer-events: none`, so a press that slips doesn't drag the picture off.
-- In Paper the panel and the page are both white, so the card gets its own surface: `--ink` mixed 6% into `--bg`. Not `--fill`: in this style it is a see-through tint, so the frame showed through the card and the fades did nothing (found while building P3).
+- **The card's own surface** is `--primary` mixed 4% into `--bg` (2026-11-29; it was 6% `--ink`, which read as a flat grey slab on a purple-black page). In a dark theme the picture fades into a near black like the page's; in Paper, where panel and page are both white, the tint still sets the card apart. Not `--fill`: in this style it is a see-through tint, so the frame showed through the card and the fades did nothing (found while building P3).
+- **Accent (2026-11-29):** the frame, both glows and the initials' full stop use `--primary`. `--link` is left for "live / connected" (look plan, decision 2). The frame is the accent, bright at two corners and mixed into `--bg` between, never see-through. The 20px corners are cut at the top left, which a covered card still shows, and the bottom right.
+- **State (2026-11-29):** on a card the state's words sit on a solid backing of the card's colour, so how well they read never depends on the picture. Paper's `--warning` (3.2:1) and `--good` (4.2:1) are still under 4.5:1 on it: that is the theme's colours, not the card. The dot by the name takes the state's colour; stopped is a ring.
 
 **The fan** (`design/fan/CardFan.tsx`)
 - **Up to 6 cards in a fan;** more start another fan below. A narrower page takes 5, 4 or 3 to a fan, so that an open card always has room for its gaps.
