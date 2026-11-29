@@ -75,9 +75,9 @@ const coreFragment = `uniform vec3 uColor; uniform float uPulse; varying vec3 vN
   void main() { float f = pow(1.0 - max(dot(vN, vV), 0.0), 2.2); gl_FragColor = vec4(uColor, f * 0.95 + 0.06 + 0.1 * uPulse); }`;
 
 /** Builds the orb on canvas and starts drawing it. `still` draws one frame only. */
-export function createOrb(canvas: HTMLCanvasElement, opts: { state: OrbState; colors: OrbColors; still: boolean }): Orb {
+export function createOrb(canvas: HTMLCanvasElement, opts: { state: OrbState; colors: OrbColors; still: boolean; maxPixelRatio?: number }): Orb {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, opts.maxPixelRatio ?? 2));
   const scene = new Scene();
   const camera = new PerspectiveCamera(ORB_CAMERA.fov, 1, 0.1, 50);
   camera.position.set(0, 0, ORB_CAMERA.z);

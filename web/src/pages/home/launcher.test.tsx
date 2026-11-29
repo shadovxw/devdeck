@@ -92,17 +92,71 @@ describe("Neon Home, the launcher", () => {
     expect(await screen.findByRole("region", { name: "No projects yet" })).toBeTruthy();
   });
 
-  it("has no sidebar: every page sits around the orb, with what it is for, and a legend", async () => {
+  it("has no sidebar: every page is in a numbered list, by group, with what it is for", async () => {
     mockServer();
     renderAt("/");
-    const orbit = within(await screen.findByRole("navigation", { name: "Launch" }));
-    expect(orbit.getByRole("link", { name: /Stacks/ }).getAttribute("href")).toBe("/stacks");
-    expect(orbit.getByRole("link", { name: /Overview/ }).textContent).toContain("everything at a glance");
-    expect(orbit.queryByRole("link", { name: /^Home/ })).toBeNull();
+    const menu = within(await screen.findByRole("navigation", { name: "Launch" }));
+    expect(menu.getByRole("link", { name: /Stacks/ }).getAttribute("href")).toBe("/stacks");
+    expect(menu.getByRole("link", { name: /Overview/ }).textContent).toContain("everything at a glance");
+    expect(menu.queryByRole("link", { name: /^Home/ })).toBeNull();
+    expect(menu.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["// Workyour code", "// Runwhat's running", "// Systemsetup"]);
     expect(document.documentElement.dataset.homeBare).toBe("");
     expect(document.querySelector('[data-ui="topbar"]')).toBeNull();
-    const legend = within(screen.getByRole("list", { name: "Groups" }));
-    expect(legend.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["// Workyour code", "// Runwhat's running", "// Systemsetup"]);
+  });
+
+  const selected = () => document.querySelector('[data-ui="menu-item"][data-active] [data-ui="menu-name"]')?.textContent;
+  const press = (key: string, more: Record<string, unknown> = {}) => fireEvent.keyDown(document.activeElement ?? document.body, { key, ...more });
+
+  it("one page is always selected: the arrows move it round the list and the numbers pick it", async () => {
+    mockServer();
+    renderAt("/");
+    await screen.findByRole("navigation", { name: "Launch" });
+    expect(selected()).toBe("Overview");
+    press("ArrowDown");
+    expect(selected()).toBe("Projects");
+    expect(document.activeElement?.textContent).toContain("Projects"); // Enter is then the link's own
+    press("ArrowUp");
+    press("ArrowUp");
+    expect(selected()).toBe("Settings"); // round from the top
+    press("4");
+    expect(selected()).toBe("Stacks");
+    press("5", { ctrlKey: true }); // a browser shortcut, not ours
+    expect(selected()).toBe("Stacks");
+  });
+
+  it("selects the page under the pointer, and keeps it when the pointer leaves", async () => {
+    mockServer();
+    renderAt("/");
+    const menu = await screen.findByRole("navigation", { name: "Launch" });
+    fireEvent.pointerEnter(within(menu).getByRole("link", { name: /Repositories/ }).closest("li") as HTMLElement);
+    expect(selected()).toBe("Repositories");
+    expect(menu.dataset.engaged).toBe("true");
+    fireEvent.pointerLeave(menu);
+    expect(menu.dataset.engaged).toBeUndefined();
+    expect(selected()).toBe("Repositories");
+  });
+
+  it("offers a page's sub-pages, and shows its shortcut", async () => {
+    mockServer();
+    renderAt("/");
+    const menu = within(await screen.findByRole("navigation", { name: "Launch" }));
+    const row = (name: RegExp) => within(menu.getByRole("link", { name }).closest("li") as HTMLElement);
+    expect(row(/^Stacks/).getByRole("link", { name: "Logs" }).getAttribute("href")).toBe("/logs");
+    expect(row(/^Stacks/).getByRole("link", { name: "Images and tags" })).toBeTruthy();
+    expect(row(/^Connections/).getByRole("link", { name: "Claude access" }).getAttribute("href")).toBe("/claude");
+    expect(menu.queryByRole("link", { name: "Resources" })).toBeNull();
+    expect(menu.getByRole("link", { name: /^Stacks/ }).getAttribute("aria-keyshortcuts")).toBe("G S");
+  });
+
+  it("leaves the arrows and numbers to the page search while it is open", async () => {
+    mockServer();
+    renderAt("/");
+    await screen.findByRole("navigation", { name: "Launch" });
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    const box = await screen.findByRole("combobox", { name: "Where to?" });
+    fireEvent.keyDown(box, { key: "ArrowDown" });
+    fireEvent.keyDown(box, { key: "4" });
+    expect(selected()).toBe("Overview");
   });
 
   it("picking a page names it for the flight into the sidebar, and the sidebar comes back", async () => {

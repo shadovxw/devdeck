@@ -7,14 +7,14 @@ import { createOrb, type Orb } from "./scene";
 export { readOrbColors };
 
 /** The orb's canvas. Loaded lazily by EmptyOrb, so three.js is its own chunk. */
-export default function OrbCanvas({ state, still, className }: Readonly<{ state: OrbState; still: boolean; className?: string }>) {
+export default function OrbCanvas({ state, still, className, maxPixelRatio }: Readonly<{ state: OrbState; still: boolean; className?: string; maxPixelRatio?: number }>) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const orb = useRef<Orb | null>(null);
 
   useEffect(() => {
     const el = canvas.current;
     if (!el) return;
-    orb.current = createOrb(el, { state, colors: readOrbColors(), still });
+    orb.current = createOrb(el, { state, colors: readOrbColors(), still, maxPixelRatio });
     // A theme change rewrites <html>'s style: take the new colours.
     const watch = new MutationObserver(() => orb.current?.setColors(readOrbColors()));
     watch.observe(document.documentElement, { attributes: true, attributeFilter: ["style"] });
@@ -25,7 +25,7 @@ export default function OrbCanvas({ state, still, className }: Readonly<{ state:
     };
     // state is applied below without rebuilding the scene
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [still]);
+  }, [still, maxPixelRatio]);
 
   useEffect(() => {
     orb.current?.setState(state);
