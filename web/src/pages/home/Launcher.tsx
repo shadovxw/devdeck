@@ -14,7 +14,20 @@ import { useUi } from "../../store/ui";
 import { introPart } from "./intro-part";
 import { orbStatus, searchPages } from "./launch";
 import { LaunchMenu } from "./LaunchMenu";
-import { greeting, shortDate } from "./NeonHome";
+
+/** "Good morning" before noon, "Good afternoon" until six, "Good evening" after. */
+export function greeting(date: Date): string {
+  const h = date.getHours();
+  if (h < 5 || h >= 18) return "Good evening";
+  return h < 12 ? "Good morning" : "Good afternoon";
+}
+
+/** "SUN 22 NOV", in the language of the page. */
+function shortDate(date: Date): string {
+  const day = date.toLocaleDateString("en-GB", { weekday: "short" });
+  const rest = date.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  return `${day} ${rest}`.toUpperCase();
+}
 
 /**
  * "Where to?": a page search. Typing lists the pages that match (by name, group, or what the page

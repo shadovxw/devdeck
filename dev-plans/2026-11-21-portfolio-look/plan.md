@@ -89,6 +89,8 @@ The owner: "match the mockup and start; the theme will be Neon; we can customise
 
 ## 8a. Home as a launcher (decided 2026-11-22)
 
+**Changed 2026-11-29:** Overview now shows the computer (CPU, memory, disk, Docker) with one line about running stacks; the dashboard below is gone. See [the machine-overview plan](../2026-11-29-machine-overview/plan.md).
+
 After P4 the owner chose to make Neon's Home a **fixed launcher**: the same every time, a place to go somewhere from, not a dashboard whose content changes. Their answers:
 
 - **Neon only.** Flat's Home stays as it is.

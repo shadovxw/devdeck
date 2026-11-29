@@ -7,7 +7,6 @@ import {
   Database,
   FileCode,
   FolderGit2,
-  Gauge,
   GitBranch,
   GitFork,
   HardDrive,
@@ -106,12 +105,11 @@ const GROUPS: GroupDef[] = [
       {
         path: "/overview",
         label: "Overview",
-        hint: "everything at a glance",
+        hint: "this computer at a glance",
         icon: LayoutDashboard,
         empty: {
-          headline: "Nothing is running",
-          text: "Start a stack and what runs, what needs a look and how long it has been up show here.",
-          cta: { label: "Open projects", icon: Boxes, to: "/workspaces" },
+          headline: "No readings yet",
+          text: "CPU, memory, disk space and what Docker takes on this computer.",
         },
       },
     ],
@@ -164,20 +162,6 @@ const GROUPS: GroupDef[] = [
     name: "Run",
     blurb: "what's running",
     items: [
-      {
-        path: "/resources",
-        label: "Resources",
-        icon: Gauge,
-        phase: "Phase 5",
-        empty: {
-          headline: "Nothing running yet",
-          text: "CPU, memory and disk per service show up once a stack is running.",
-          kicker: "00 $ Resources · flat line",
-          command: "devdeck up <stack>",
-          cta: { label: "Start a stack", to: "/workspaces" },
-          orb: "resources",
-        },
-      },
       {
         path: "/hosts",
         label: "Remote hosts",
