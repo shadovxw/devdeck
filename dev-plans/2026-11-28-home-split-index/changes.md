@@ -1,5 +1,8 @@
 # Changes
 
+## 2026-11-29: centred on any screen
+- The ball now stands 24px into a centred block, not 24px from the window's edge. See [screen fit](../2026-11-29-screen-fit/changes.md).
+
 ## 2026-11-29: H2, the intro, and the whole orb
 - `design/intro/timeline.ts`: `HOME` (the times when starting on Home), `timesFor`, `orbAlong` (the centre-to-slot path), a `travel` value, and a skip that lands where the intro's orb gives way to Home's, so it doesn't blink.
 - `design/intro/Intro.tsx`: sets `data-arrive` on `<html>` as the orb arrives. `design/intro/scene.ts`: the intro's orb has the core, with the shader shared from `orb/scene.ts`.

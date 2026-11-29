@@ -103,7 +103,7 @@ export function Shell() {
           id="main"
           tabIndex={-1}
           style={bare ? { viewTransitionName: "home" } : undefined}
-          className="page-area mx-auto w-full max-w-[1440px] px-3 py-3 outline-none md:px-5 md:py-4"
+          className="page-area mx-auto w-full max-w-[clamp(1440px,86vw,1920px)] px-3 py-3 outline-none md:px-5 md:py-4"
         >
           <Outlet />
         </main>

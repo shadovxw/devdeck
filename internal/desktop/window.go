@@ -77,14 +77,25 @@ func Run(ctx context.Context, cfg config.Config, version string) error {
 		}
 	}
 
-	size := LoadSize(cfg.DataDir)
+	// The window is fitted to this screen before it opens, so it is never bigger than the
+	// screen, also not when it is restored from maximised.
+	state := LoadState(cfg.DataDir)
+	var least Size
+	area, saved := workArea(), state.Size
+	state.Size, least = fit(saved, area)
+	log.Info().Any("screen", area).Any("saved", saved).Any("size", state.Size).Bool("maximised", state.Maximised).Msg("window size")
+	startState := options.Normal
+	if state.Maximised {
+		startState = options.Maximised
+	}
 	var wctx context.Context
 	err := wails.Run(&options.App{
-		Title:     "devdeck",
-		Width:     size.Width,
-		Height:    size.Height,
-		MinWidth:  MinWidth,
-		MinHeight: MinHeight,
+		Title:            "devdeck",
+		Width:            state.Width,
+		Height:           state.Height,
+		MinWidth:         least.Width,
+		MinHeight:        least.Height,
+		WindowStartState: startState,
 		// No system title bar: the web app draws its own top bar, which is also the part you
 		// drag, with the window buttons beside the theme switch. Wails still gives the window
 		// its shadow, snapping and edge resizing.
@@ -114,7 +125,7 @@ func Run(ctx context.Context, cfg config.Config, version string) error {
 		},
 		OnBeforeClose: func(c context.Context) bool {
 			w, h := runtime.WindowGetSize(c)
-			SaveSize(cfg.DataDir, Size{Width: w, Height: h})
+			SaveState(cfg.DataDir, closing(state, Size{Width: w, Height: h}, runtime.WindowIsMaximised(c), runtime.WindowIsMinimised(c)))
 			return false // close
 		},
 		OnShutdown: func(context.Context) { closeServer() },
