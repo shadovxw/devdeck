@@ -23,11 +23,11 @@ import { useDebounced } from "../lib/use-debounced";
 
 // Inside a table the fields look like text until pointed at.
 const cell =
-  "h-9 w-full min-w-0 rounded-ctl bg-transparent px-2 text-[14px] text-ink outline-none placeholder:text-ink-3 hover:bg-fill focus-visible:bg-inset focus-visible:ring-2 focus-visible:ring-accent";
+  "h-9 w-full min-w-0 rounded-ctl bg-transparent px-2 text-base text-ink outline-none placeholder:text-ink-3 hover:bg-fill focus-visible:bg-inset focus-visible:ring-2 focus-visible:ring-accent";
 // Every action is a pill (a shadcn badge) on the sidebar's background; see design/pills.ts.
 const button = pill;
 const primary = pillPrimary;
-const th = "px-3 py-2 text-start text-[13px] font-medium text-ink-3";
+const th = "px-3 py-2 text-start text-sm font-medium text-ink-3";
 
 /** A block of the page: a title with a status or action beside it, a line of help, then its content. */
 function Section({ title, hint, aside, children }: { title: string; hint?: string; aside?: ReactNode; children: ReactNode }) {
@@ -35,8 +35,8 @@ function Section({ title, hint, aside, children }: { title: string; hint?: strin
     <section aria-label={title} className="flex flex-col gap-3 rounded-ctl bg-inset p-4">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div>
-          <h2 className="m-0 flex items-center gap-3 text-[16px] font-medium text-ink">{title}</h2>
-          {hint && <p className="m-0 mt-1 text-[13px] text-ink-3">{hint}</p>}
+          <h2 className="m-0 flex items-center gap-3 text-base font-medium text-ink">{title}</h2>
+          {hint && <p className="m-0 mt-1 text-sm text-ink-3">{hint}</p>}
         </div>
         {aside}
       </div>
@@ -52,7 +52,7 @@ function Section({ title, hint, aside, children }: { title: string; hint?: strin
 function Status({ ok, children }: { ok: boolean; children: ReactNode }) {
   const tone = ok ? "var(--good)" : "var(--critical)";
   return (
-    <Badge variant="outline" className="h-6 gap-1.5 bg-transparent px-2.5 text-[12px] font-medium text-ink" style={{ borderColor: tone }}>
+    <Badge variant="outline" className="h-6 gap-1.5 bg-transparent px-2.5 text-sm font-medium text-ink" style={{ borderColor: tone }}>
       <svg width="9" height="9" viewBox="0 0 12 12" aria-hidden className="shrink-0">
         {ok ? <circle cx="6" cy="6" r="4.5" fill={tone} /> : <path d="M6 1.2 11 10.2H1Z" fill={tone} />}
       </svg>
@@ -87,13 +87,13 @@ export function reach(match: string): string {
 function CheckResult({ result }: { result: GitCheck | Error }) {
   if (result instanceof Error) {
     return (
-      <p role="alert" className="m-0 text-[13px] text-critical">
+      <p role="alert" className="m-0 text-base text-critical">
         {result.message}
       </p>
     );
   }
   return (
-    <p className="m-0 text-[13px] text-ink-2">
+    <p className="m-0 text-base text-ink-2">
       Signed in as <span className="font-mono text-ink">{result.login}</span>. Token may: <span className="font-mono">{(result.scopes ?? []).join(", ") || "nothing listed"}</span>.{" "}
       {result.orgs && result.orgs.length > 0 ? (
         <>
@@ -112,10 +112,10 @@ const signInCommand = "gh auth login --hostname github.com --git-protocol https 
 function AddAccount() {
   const [copied, setCopied] = useState(false);
   return (
-    <div className="flex flex-col gap-2 rounded-ctl bg-fill p-3 text-[13px] text-ink-2">
+    <div className="flex flex-col gap-2 rounded-ctl bg-fill p-3 text-base text-ink-2">
       <p className="m-0">Run this in a terminal, sign in as the account you want to add, then reload this page.</p>
       <div className="flex flex-wrap items-center gap-2">
-        <code className="rounded-ctl bg-inset px-3 py-2 font-mono text-[12px] text-ink">{signInCommand}</code>
+        <code className="rounded-ctl bg-inset px-3 py-2 font-mono text-sm text-ink">{signInCommand}</code>
         <button
           type="button"
           onClick={() => {
@@ -137,7 +137,7 @@ function AddressTester() {
   const match = useMatch(settled);
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-ctl bg-fill px-3 py-2">
-      <label htmlFor="try-address" className="text-[13px] font-medium text-ink-2">
+      <label htmlFor="try-address" className="text-base font-medium text-ink-2">
         Test a repository URL
       </label>
       <input
@@ -149,7 +149,7 @@ function AddressTester() {
         autoComplete="off"
         className={`${pillInput} w-96 max-w-full font-mono`}
       />
-      <span role="status" className="text-[13px] text-ink-2">
+      <span role="status" className="text-base text-ink-2">
         {settled === "" || match.isPending
           ? "No rule matched yet."
           : match.isError
@@ -181,27 +181,27 @@ function SetupSection({ state }: { state: GitSetup }) {
       aside={state.git_found ? <Status ok={working}>{working ? "Set up" : broken ? "Set up, program missing" : "Not configured"}</Status> : undefined}
     >
       {!state.git_found ? (
-        <p className="m-0 text-[14px] text-ink-2">Git isn’t installed, so there is nothing to set up.</p>
+        <p className="m-0 text-base text-ink-2">Git isn’t installed, so there is nothing to set up.</p>
       ) : (
         <>
-          {working && state.registered_program !== "" && <p className="m-0 text-[13px] text-ink-3">Git runs <span className="font-mono">{state.registered_program}</span>.</p>}
+          {working && state.registered_program !== "" && <p className="m-0 text-sm text-ink-3">Git runs <span className="font-mono">{state.registered_program}</span>.</p>}
           {broken && (
-            <p className="m-0 text-[13px] text-warning">
+            <p className="m-0 text-base text-warning">
               The program git is set to run, <span className="font-mono">{state.registered_program}</span>, isn’t there any more, so git is asking as it did before. Set up the helper again from this devdeck.
             </p>
           )}
           {learn && (
             <div className="flex flex-col gap-2">
-              <p className="m-0 text-[13px] text-ink-2">
+              <p className="m-0 text-base text-ink-2">
                 {state.applied ? "What was changed" : "What this would change"} in your global git settings, for github.com only:
               </p>
-              <pre className="m-0 overflow-x-auto rounded-ctl bg-fill p-3 font-mono text-[12px] leading-5 text-ink-2">{state.commands.join("\n")}</pre>
-              {state.general_helpers.length > 0 && <p className="m-0 text-[12px] text-ink-3">Your other helper ({state.general_helpers.join(", ")}) stays in the list after devdeck.</p>}
+              <pre className="m-0 overflow-x-auto rounded-ctl bg-fill p-3 font-mono text-sm leading-5 text-ink-2">{state.commands.join("\n")}</pre>
+              {state.general_helpers.length > 0 && <p className="m-0 text-sm text-ink-3">Your other helper ({state.general_helpers.join(", ")}) stays in the list after devdeck.</p>}
             </div>
           )}
           {confirming ? (
             <div role="alertdialog" aria-label="Confirm the change" className="flex flex-wrap items-center gap-3">
-              <p className="m-0 text-[14px] text-ink">
+              <p className="m-0 text-base text-ink">
                 {confirming === "apply" ? "Change your global git settings as shown? What is there now is saved, and Undo puts it back." : "Put your global git settings back as they were?"}
               </p>
               <span className="ms-auto flex gap-2">
@@ -236,7 +236,7 @@ function SetupSection({ state }: { state: GitSetup }) {
             </div>
           )}
           {error && (
-            <p role="alert" className="m-0 text-[13px] text-critical">
+            <p role="alert" className="m-0 text-base text-critical">
               {error.message}
             </p>
           )}
@@ -294,10 +294,10 @@ function Editor({ overview }: { overview: GitOverview }) {
         }
       >
         {draft.connections.length === 0 ? (
-          <p className="m-0 text-[14px] text-ink-3">No profile yet. Add one for each account you use.</p>
+          <p className="m-0 text-base text-ink-3">No profile yet. Add one for each account you use.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-[14px]">
+            <table className="w-full border-collapse text-base">
               <thead>
                 <tr>
                   <th className={th}>Profile</th>
@@ -317,7 +317,7 @@ function Editor({ overview }: { overview: GitOverview }) {
                   return (
                     <tr key={i} className="border-t border-line align-top">
                       <td className="px-1 py-1.5">
-                        <input aria-label={`Id of connection ${i + 1}`} value={c.id} onChange={(e) => setConn(i, { id: e.target.value })} placeholder="e.g. office" className={`${cell} w-32 font-mono text-[13px]`} />
+                        <input aria-label={`Id of connection ${i + 1}`} value={c.id} onChange={(e) => setConn(i, { id: e.target.value })} placeholder="e.g. office" className={`${cell} w-32 font-mono text-base`} />
                       </td>
                       <td className="px-1 py-1.5">
                         <select aria-label={`GitHub account of ${name}`} value={c.gh_user} onChange={(e) => setConn(i, { gh_user: e.target.value })} className={`${pillSelect} w-44`}>
@@ -371,7 +371,7 @@ function Editor({ overview }: { overview: GitOverview }) {
           return (
             <div key={i} className="flex flex-col gap-1">
               {c.gh_user !== "" && !there && (
-                <p className="m-0 text-[13px] text-warning">
+                <p className="m-0 text-base text-warning">
                   gh isn’t signed in to {c.gh_user}. Run <span className="font-mono">gh auth login</span> for it.
                 </p>
               )}
@@ -391,10 +391,10 @@ function Editor({ overview }: { overview: GitOverview }) {
         }
       >
         {draft.rules.length === 0 ? (
-          <p className="m-0 text-[14px] text-ink-3">No rule yet. A repository no rule matches is flagged on the Repositories page.</p>
+          <p className="m-0 text-base text-ink-3">No rule yet. A repository no rule matches is flagged on the Repositories page.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-[14px]">
+            <table className="w-full border-collapse text-base">
               <thead>
                 <tr>
                   <th className={th}>Repository pattern</th>
@@ -409,9 +409,9 @@ function Editor({ overview }: { overview: GitOverview }) {
                 {draft.rules.map((r, i) => (
                   <tr key={i} className="border-t border-line">
                     <td className="px-1 py-1.5">
-                      <input aria-label={`Pattern of rule ${i + 1}`} value={r.match} onChange={(e) => setRule(i, { match: e.target.value })} placeholder="github.com/owner/*" spellCheck={false} className={`${cell} w-80 max-w-full font-mono text-[13px]`} />
+                      <input aria-label={`Pattern of rule ${i + 1}`} value={r.match} onChange={(e) => setRule(i, { match: e.target.value })} placeholder="github.com/owner/*" spellCheck={false} className={`${cell} w-80 max-w-full font-mono text-base`} />
                     </td>
-                    <td className="whitespace-nowrap px-3 py-2 text-[13px] text-ink-3">{reach(r.match)}</td>
+                    <td className="whitespace-nowrap px-3 py-2 text-sm text-ink-3">{reach(r.match)}</td>
                     <td className="px-1 py-1.5">
                       <select aria-label={`Connection of rule ${i + 1}`} value={r.connection} onChange={(e) => setRule(i, { connection: e.target.value })} className={`${pillSelect} w-44`}>
                         {r.connection === "" && <option value="">Pick a profile…</option>}
@@ -440,17 +440,17 @@ function Editor({ overview }: { overview: GitOverview }) {
       {(dirty || save.isSuccess || save.error) && (
         <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 rounded-ctl bg-fill px-4 py-3">
           {dirty && (
-            <p className="m-0 text-[14px] text-ink">
+            <p className="m-0 text-base text-ink">
               <span className="font-medium">Unsaved changes</span> <span className="text-ink-3">You have made changes that are not saved.</span>
             </p>
           )}
           {!dirty && save.isSuccess && (
-            <p role="status" className="m-0 text-[14px] text-ink-2">
+            <p role="status" className="m-0 text-base text-ink-2">
               Saved.
             </p>
           )}
           {save.error && (
-            <p role="alert" className="m-0 text-[13px] text-critical">
+            <p role="alert" className="m-0 text-base text-critical">
               {save.error.message}
             </p>
           )}
@@ -532,12 +532,12 @@ export function GitHubConnectionPage() {
           }
         >
           {o.accounts_error && (
-            <p role="alert" className="m-0 text-[13px] text-critical">
+            <p role="alert" className="m-0 text-base text-critical">
               {o.accounts_error}
             </p>
           )}
           {o.accounts.length === 0 && !o.accounts_error && (
-            <p className="m-0 text-[14px] text-ink-2">
+            <p className="m-0 text-base text-ink-2">
               gh isn’t signed in to any account. Run <span className="font-mono">gh auth login</span> in a terminal.
             </p>
           )}
@@ -545,12 +545,12 @@ export function GitHubConnectionPage() {
             {o.accounts.map((a) => (
               <li key={a.login} className="flex flex-col gap-2 rounded-ctl bg-fill px-4 py-3">
                 <span className="flex items-center gap-2">
-                  <span className="font-mono text-[14px] text-ink">{a.login}</span>
-                  {a.active && <span className="text-[12px] text-ink-3">Current</span>}
+                  <span className="font-mono text-base text-ink">{a.login}</span>
+                  {a.active && <span className="text-sm text-ink-3">Current</span>}
                 </span>
                 <span className="flex flex-wrap gap-1.5">
                   {a.scopes.map((s) => (
-                    <span key={s} className="rounded-ctl bg-inset px-2 py-0.5 text-[12px] text-ink-3">
+                    <span key={s} className="rounded-ctl bg-inset px-2 py-0.5 text-sm text-ink-3">
                       {s}
                     </span>
                   ))}

@@ -59,9 +59,9 @@ export function ConnectionsPage() {
             <>
               <Icon size={22} aria-hidden className={k.to ? "shrink-0 text-accent" : "shrink-0 text-ink-3"} />
               <span className="flex min-w-0 flex-1 flex-col gap-1">
-                <span className="text-[16px] font-medium text-ink">{k.name}</span>
-                <span className="text-[13px] text-ink-3">{k.text}</span>
-                <span className="text-[13px] text-ink-2">{k.name === "GitHub" ? githubStatus(git) : k.name === "Docker Hub" ? dockerStatus(docker) : `Comes with ${k.phase}`}</span>
+                <span className="text-base font-medium text-ink">{k.name}</span>
+                <span className="text-sm text-ink-3">{k.text}</span>
+                <span className="text-base text-ink-2">{k.name === "GitHub" ? githubStatus(git) : k.name === "Docker Hub" ? dockerStatus(docker) : `Comes with ${k.phase}`}</span>
               </span>
               {k.to && <ChevronRight size={18} aria-hidden className="shrink-0 text-ink-3" />}
             </>

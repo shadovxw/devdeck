@@ -50,7 +50,7 @@ export function SaveFilterForm({ workspace, stack, query, onDone }: Readonly<Pro
         placeholder="Name, e.g. API errors"
         maxLength={60}
         autoComplete="off"
-        className="h-[34px] w-64 max-w-full bg-fill px-3 text-[13px] text-ink outline-none placeholder:text-ink-3 hover:bg-fill-hover"
+        className="h-[34px] w-64 max-w-full bg-fill px-3 text-base text-ink outline-none placeholder:text-ink-3 hover:bg-fill-hover"
       />
       <button type="submit" disabled={!name.trim() || save.isPending} className={small}>
         Save
@@ -59,7 +59,7 @@ export function SaveFilterForm({ workspace, stack, query, onDone }: Readonly<Pro
         Cancel
       </button>
       {save.error && (
-        <span role="alert" className="text-[13px] text-critical">
+        <span role="alert" className="text-base text-critical">
           {save.error.message}
         </span>
       )}

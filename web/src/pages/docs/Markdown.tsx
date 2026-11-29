@@ -34,7 +34,7 @@ function CodeBlock({ children }: Readonly<{ children?: ReactNode }>) {
         {copied ? <Check size={13} aria-hidden /> : <Copy size={13} aria-hidden />}
         {copied ? "Copied" : "Copy"}
       </button>
-      <pre className="m-0 overflow-auto bg-inset p-4 pe-24 font-mono text-[12.5px] leading-5 text-ink">{children}</pre>
+      <pre className="m-0 overflow-auto bg-inset p-4 pe-24 font-mono text-sm leading-5 text-ink">{children}</pre>
     </div>
   );
 }
@@ -42,13 +42,13 @@ function CodeBlock({ children }: Readonly<{ children?: ReactNode }>) {
 /** A guide, as text with the app's own look. Raw HTML in a guide is not rendered. */
 export default function Markdown({ text, ids }: Readonly<{ text: string; ids: string[] }>) {
   return (
-    <div className="max-w-3xl text-[14px] leading-6 text-ink-2">
+    <div className="max-w-3xl text-base leading-6 text-ink-2">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
-          h1: ({ children }) => <h2 className="m-0 mb-3 text-[24px] font-semibold leading-8 text-ink">{children}</h2>,
-          h2: ({ children }) => <h3 className="m-0 mb-2 mt-8 text-[18px] font-semibold text-ink">{children}</h3>,
-          h3: ({ children }) => <h4 className="m-0 mb-1.5 mt-5 text-[15px] font-semibold text-ink">{children}</h4>,
+          h1: ({ children }) => <h2 className="m-0 mb-3 text-2xl font-semibold leading-8 text-ink">{children}</h2>,
+          h2: ({ children }) => <h3 className="m-0 mb-2 mt-8 text-lg font-semibold text-ink">{children}</h3>,
+          h3: ({ children }) => <h4 className="m-0 mb-1.5 mt-5 text-base font-semibold text-ink">{children}</h4>,
           p: ({ children }) => <p className="m-0 my-3">{children}</p>,
           ul: ({ children }) => <ul className="my-3 ps-5">{children}</ul>,
           ol: ({ children }) => <ol className="my-3 ps-5">{children}</ol>,
@@ -58,13 +58,13 @@ export default function Markdown({ text, ids }: Readonly<{ text: string; ids: st
           strong: ({ children }) => <strong className="font-semibold text-ink">{children}</strong>,
           pre: ({ children }) => <CodeBlock>{children}</CodeBlock>,
           code: ({ children, className }: ComponentProps<"code">) =>
-            className ? <code className={className}>{children}</code> : <code className="bg-inset px-1 py-0.5 font-mono text-[12.5px] text-ink">{children}</code>,
+            className ? <code className={className}>{children}</code> : <code className="bg-inset px-1 py-0.5 font-mono text-sm text-ink">{children}</code>,
           table: ({ children }) => (
             <div className="my-3 overflow-x-auto">
-              <table className="w-full border-collapse text-[13.5px]">{children}</table>
+              <table className="w-full border-collapse text-base">{children}</table>
             </div>
           ),
-          th: ({ children }) => <th className="px-3 py-2 text-start text-[12.5px] font-medium text-ink-3">{children}</th>,
+          th: ({ children }) => <th className="px-3 py-2 text-start text-sm font-medium text-ink-3">{children}</th>,
           td: ({ children }) => <td className="border-t border-line px-3 py-2 align-top">{children}</td>,
           a: ({ href, children }) => {
             const l = docLink(href, ids);

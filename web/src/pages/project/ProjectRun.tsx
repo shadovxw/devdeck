@@ -21,7 +21,7 @@ export function ProjectRun({ project, runs }: Readonly<{ project: WorkspaceDetai
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="text-[13px] text-ink-3">
+        <span className="text-sm text-ink-3">
           {count} stack{count === 1 ? "" : "s"}
         </span>
         <button type="button" onClick={() => setAdding(true)} disabled={sample} title={sample ? SAMPLE_WHY : "Add a stack to this project"} className={`${startButton} ms-auto`}>

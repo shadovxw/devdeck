@@ -67,8 +67,8 @@ export function WorkspacesPage() {
       <Sheet open={adding} onOpenChange={setAdding}>
         <SheetContent side="right" className="w-full gap-0 overflow-y-auto border-0 bg-surface-1 sm:max-w-2xl">
           <SheetHeader className="pe-12 pt-5">
-            <SheetTitle className="text-[18px] text-ink">New project</SheetTitle>
-            <SheetDescription className="text-[14px] leading-5 text-ink-3">
+            <SheetTitle className="text-lg text-ink">New project</SheetTitle>
+            <SheetDescription className="text-base leading-5 text-ink-3">
               Pick one repo, or the folder that holds several. devdeck lists what it finds; tick what belongs, name it, and create.
             </SheetDescription>
           </SheetHeader>

@@ -41,7 +41,7 @@ function SkipLink() {
         e.preventDefault();
         document.getElementById("main")?.focus();
       }}
-      className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:bg-primary focus:px-3 focus:py-2 focus:text-[13px] focus:font-medium focus:text-primary-foreground"
+      className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:bg-primary focus:px-3 focus:py-2 focus:text-base focus:font-medium focus:text-primary-foreground"
     >
       Skip to content
     </a>

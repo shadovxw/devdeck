@@ -7,7 +7,7 @@ import { Slot } from "radix-ui"
 // shadow. Primary is the blue action, everything else sits on --fill. The focus ring
 // is the global :focus-visible outline in index.css.
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 text-[13px] font-medium whitespace-nowrap transition-colors outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
+  "inline-flex shrink-0 items-center justify-center gap-2 text-base font-medium whitespace-nowrap transition-colors outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
   {
     variants: {
       variant: {

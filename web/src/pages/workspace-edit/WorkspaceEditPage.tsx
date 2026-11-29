@@ -43,7 +43,7 @@ function Segmented({ mode, onChange }: Readonly<{ mode: Mode; onChange: (mode: M
       type="button"
       aria-pressed={mode === m}
       onClick={() => onChange(m)}
-      className={`h-[34px] px-3.5 text-[13px] font-medium transition-colors ${mode === m ? "bg-primary text-primary-foreground" : "bg-fill text-ink hover:bg-fill-hover"}`}
+      className={`h-[34px] px-3.5 text-base font-medium transition-colors ${mode === m ? "bg-primary text-primary-foreground" : "bg-fill text-ink hover:bg-fill-hover"}`}
     >
       {text}
     </button>
@@ -140,7 +140,7 @@ export function WorkspaceEditPage() {
     return (
       <>
         <PageHeader title="Edit workspace" group="Workspace" parent="Workspaces" parentTo="/workspaces" />
-        <p role="alert" className="mt-6 text-[14px] text-critical">
+        <p role="alert" className="mt-6 text-base text-critical">
           workspace.yaml couldn’t be read: {ed.file.error.message}
         </p>
       </>
@@ -193,7 +193,7 @@ export function WorkspaceEditPage() {
 
         <div className="flex h-[calc(100dvh-15rem)] min-h-[28rem] min-w-0 flex-col bg-bg max-lg:order-1">
           {ed.changedOnDisk && (
-            <div role="alert" className="flex flex-wrap items-center gap-3 bg-fill px-4 py-2 text-[13px] text-ink">
+            <div role="alert" className="flex flex-wrap items-center gap-3 bg-fill px-4 py-2 text-base text-ink">
               <span className="min-w-0 flex-1">{fileName} changed on disk after you opened it.</span>
               <button type="button" onClick={() => setComparing(true)} className={quietButton}>
                 Compare
@@ -224,7 +224,7 @@ export function WorkspaceEditPage() {
               <FormView text={ed.text} onChange={ed.edit} readOnly={readOnly} />
             )}
           </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 bg-surface-1 px-4 py-1.5 font-mono text-[11.5px] text-ink-3">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 bg-surface-1 px-4 py-1.5 font-mono text-sm text-ink-3">
             <span>
               Ln {cursor.line}, Col {cursor.col}
             </span>

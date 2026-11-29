@@ -61,7 +61,7 @@ export function ProjectDatabases({ workspace }: Readonly<{ workspace: string }>)
       {warnings.length > 0 && (
         <ul aria-label="Needs a look" data-ui="db-warnings" className="m-0 flex list-none flex-col gap-1.5 p-3">
           {warnings.map((w, i) => (
-            <li key={i} className="text-[13px] text-ink-2">
+            <li key={i} className="text-base text-ink-2">
               {w.message}
             </li>
           ))}

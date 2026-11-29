@@ -9,7 +9,7 @@ import { useCreateWorkspace, usePickFolder, useScanFolder, useValidateWorkspace 
 import type { ScanResult } from "../../lib/types";
 import { useDebounced } from "../../lib/use-debounced";
 
-const field = "h-10 w-full min-w-0 bg-inset px-3 text-[14px] text-ink placeholder:text-ink-3 outline-none focus-visible:ring-2 focus-visible:ring-accent";
+const field = "h-10 w-full min-w-0 bg-inset px-3 text-base text-ink placeholder:text-ink-3 outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
 /** A numbered step of the form, framed like the design's board. */
 function Step({ n, title, children }: Readonly<{ n: string; title: string; children: React.ReactNode }>) {
@@ -82,7 +82,7 @@ export function NewProject({ onCreated }: Readonly<{ onCreated: (id: string) => 
     <div className="flex flex-col gap-4 px-4 pb-6">
       <Step n="01" title="Pick a folder">
         <form onSubmit={submitScan} className="flex flex-wrap items-end gap-3">
-          <label className="flex min-w-[220px] flex-1 flex-col gap-1.5 text-[13px] text-ink-3">
+          <label className="flex min-w-[220px] flex-1 flex-col gap-1.5 text-sm text-ink-3">
             One repo, or the folder that holds several
             <input value={root} onChange={(e) => setRoot(e.target.value)} placeholder="~/code" spellCheck={false} autoComplete="off" className={`${field} font-mono`} />
           </label>
@@ -96,17 +96,17 @@ export function NewProject({ onCreated }: Readonly<{ onCreated: (id: string) => 
           </button>
         </form>
         {pick.isPending && (
-          <p role="status" className="m-0 text-[13px] text-ink-3">
+          <p role="status" className="m-0 text-sm text-ink-3">
             A folder window has opened. If you can’t see it, look for it in the taskbar.
           </p>
         )}
         {pick.isError && (
-          <p role="alert" className="m-0 text-[14px] text-critical">
+          <p role="alert" className="m-0 text-base text-critical">
             {pick.error.message}
           </p>
         )}
         {scan.isError && (
-          <p role="alert" className="m-0 text-[14px] text-critical">
+          <p role="alert" className="m-0 text-base text-critical">
             {scan.error.message}
           </p>
         )}
@@ -122,16 +122,16 @@ export function NewProject({ onCreated }: Readonly<{ onCreated: (id: string) => 
         <>
           <Step n="02" title="What devdeck found">
             {found.repos.length === 0 ? (
-              <p className="m-0 text-[13px] text-ink-3">No git repositories in this folder. The project can still be created, and repos added to its file later.</p>
+              <p className="m-0 text-sm text-ink-3">No git repositories in this folder. The project can still be created, and repos added to its file later.</p>
             ) : (
               <ul aria-label="Repos found" className="m-0 flex list-none flex-col gap-1 p-0">
                 {found.repos.map((r) => (
                   <li key={r.id}>
                     <label data-ui="new-repo" className="flex cursor-pointer items-center gap-3 px-2 py-1.5">
                       <input type="checkbox" checked={!off.has(r.id)} onChange={() => toggle(r.id)} aria-label={`Include ${r.id}`} />
-                      <span className="min-w-0 flex-1 truncate text-[14px] text-ink">{r.id}</span>
+                      <span className="min-w-0 flex-1 truncate text-base text-ink">{r.id}</span>
                       {r.type && <span data-ui="new-repo-type">{r.type}</span>}
-                      <span className="hidden max-w-[45%] truncate font-mono text-[12px] text-ink-3 sm:block">{r.remote ?? "no remote"}</span>
+                      <span className="hidden max-w-[45%] truncate font-mono text-sm text-ink-3 sm:block">{r.remote ?? "no remote"}</span>
                     </label>
                   </li>
                 ))}
@@ -140,14 +140,14 @@ export function NewProject({ onCreated }: Readonly<{ onCreated: (id: string) => 
           </Step>
 
           <Step n="03" title="Name it">
-            <label className="flex flex-col gap-1.5 text-[13px] text-ink-3">
+            <label className="flex flex-col gap-1.5 text-sm text-ink-3">
               Name
               <input value={name} onChange={(e) => setName(e.target.value)} spellCheck={false} autoComplete="off" aria-invalid={!nameOk} className={`${field} font-mono`} />
             </label>
-            {!nameOk && <p className="m-0 text-[12.5px] text-warning">Lower case letters, digits and dashes, starting with a letter.</p>}
+            {!nameOk && <p className="m-0 text-sm text-warning">Lower case letters, digits and dashes, starting with a letter.</p>}
             <div aria-live="polite">{issues.length > 0 && <IssueList issues={issues} />}</div>
             {create.error && !(create.error instanceof ApiError && create.error.issues.length > 0) && (
-              <p role="alert" className="m-0 text-[14px] text-critical">
+              <p role="alert" className="m-0 text-base text-critical">
                 {create.error instanceof ApiError ? create.error.message : "The project couldn’t be created."}
               </p>
             )}
@@ -162,7 +162,7 @@ export function NewProject({ onCreated }: Readonly<{ onCreated: (id: string) => 
               </button>
             </div>
             {showFile && (
-              <pre data-ui="new-file" aria-label="workspace.yaml" className="m-0 overflow-x-auto p-3 font-mono text-[12.5px] leading-5 text-ink-2">
+              <pre data-ui="new-file" aria-label="workspace.yaml" className="m-0 overflow-x-auto p-3 font-mono text-sm leading-5 text-ink-2">
                 {yaml}
               </pre>
             )}

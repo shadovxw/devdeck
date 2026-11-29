@@ -10,8 +10,8 @@ const viewHeight = 320;
 const overscan = 8;
 
 const select =
-  "h-9 max-w-[18rem] rounded-ctl bg-inset px-3 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-accent";
-const small = `${quietButton} !h-9 !px-3 !text-[14px] disabled:cursor-not-allowed disabled:opacity-45`;
+  "h-9 max-w-[18rem] rounded-ctl bg-inset px-3 text-base text-ink outline-none focus-visible:ring-2 focus-visible:ring-accent";
+const small = `${quietButton} !h-9 !px-3 !text-base disabled:cursor-not-allowed disabled:opacity-45`;
 
 /** 14:03:22.481, in the viewer's own time zone. */
 function clock(iso: string): string {
@@ -52,7 +52,7 @@ export function LogView({ entries, label }: { entries: LogEntry[]; label: string
         setFollow(el.scrollHeight - el.scrollTop - el.clientHeight < rowHeight * 2);
       }}
       style={{ height: viewHeight }}
-      className="relative overflow-auto rounded-ctl bg-inset font-mono text-[12px] leading-5 text-ink-2 outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      className="relative overflow-auto rounded-ctl bg-inset font-mono text-sm leading-5 text-ink-2 outline-none focus-visible:ring-2 focus-visible:ring-accent"
     >
       {entries.length === 0 && <p className="m-0 p-3 text-ink-3">Nothing has been stored yet.</p>}
       <div style={{ height: entries.length * rowHeight, position: "relative" }}>
@@ -98,9 +98,9 @@ function CaptureRow({ info, workspace, stack }: { info: CaptureInfo; workspace: 
   return (
     <li className="flex flex-col gap-2 py-2">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-        <span className="w-56 min-w-0 truncate font-mono text-[13px] text-ink">{info.service}</span>
-        <span className="text-[13px] text-ink-2">{describe(info)}</span>
-        {sourceText[info.source] && <span className="text-[12px] text-ink-3">{sourceText[info.source]}</span>}
+        <span className="w-56 min-w-0 truncate font-mono text-base text-ink">{info.service}</span>
+        <span className="text-base text-ink-2">{describe(info)}</span>
+        {sourceText[info.source] && <span className="text-sm text-ink-3">{sourceText[info.source]}</span>}
         <span className="ms-auto flex flex-wrap items-center gap-2">
           {info.store === "off" ? (
             <button type="button" disabled={busy} onClick={() => set.mutate({ service: info.service, rule: { store: "all" } })} className={small}>
@@ -137,7 +137,7 @@ function CaptureRow({ info, workspace, stack }: { info: CaptureInfo; workspace: 
             placeholder="(?i)error|warn"
             spellCheck={false}
             autoComplete="off"
-            className="h-9 w-72 max-w-full rounded-ctl bg-inset px-3 font-mono text-[13px] text-ink outline-none placeholder:text-ink-3 focus-visible:ring-2 focus-visible:ring-accent"
+            className="h-9 w-72 max-w-full rounded-ctl bg-inset px-3 font-mono text-base text-ink outline-none placeholder:text-ink-3 focus-visible:ring-2 focus-visible:ring-accent"
           />
           <button type="submit" disabled={busy || !pattern.trim()} className={small}>
             Save
@@ -145,7 +145,7 @@ function CaptureRow({ info, workspace, stack }: { info: CaptureInfo; workspace: 
         </form>
       )}
       {error && (
-        <p role="alert" className="m-0 text-[13px] text-critical">
+        <p role="alert" className="m-0 text-base text-critical">
           {error.message}
         </p>
       )}
@@ -192,7 +192,7 @@ export function StackLogs({ workspace, stack, canControl }: { workspace: string;
           <Eraser size={14} aria-hidden />
           Clear view
         </button>
-        <span role="status" className="ms-auto text-[13px] tabular-nums text-ink-3">
+        <span role="status" className="ms-auto text-sm tabular-nums text-ink-3">
           {state === "loading" ? "Loading…" : state === "error" ? "Could not load the logs." : `${entries.length} line${entries.length === 1 ? "" : "s"}${paused ? " · paused" : ""}`}
         </span>
       </div>
@@ -201,7 +201,7 @@ export function StackLogs({ workspace, stack, canControl }: { workspace: string;
 
       {canControl && captures.data && captures.data.length > 0 && (
         <details className="rounded-ctl bg-inset px-3 py-2">
-          <summary className="cursor-pointer text-[13px] text-ink-2">What is stored</summary>
+          <summary className="cursor-pointer text-base text-ink-2">What is stored</summary>
           <ul className="m-0 mt-1 flex list-none flex-col divide-y divide-line p-0">
             {captures.data.map((c) => (
               <CaptureRow key={c.service} info={c} workspace={workspace} stack={stack} />

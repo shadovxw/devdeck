@@ -97,7 +97,7 @@ export function FeaturePage() {
 
       <div className="mt-4 flex flex-col gap-4">
         {reviews.message && (
-          <output className="m-0 block bg-inset px-4 py-3 text-[13.5px] text-ink-2">{reviews.message}</output>
+          <output className="m-0 block bg-inset px-4 py-3 text-base text-ink-2">{reviews.message}</output>
         )}
         {d.issues.length > 0 && (
           <section aria-label="Problems in feature.yaml" className="bg-inset p-4">
@@ -107,7 +107,7 @@ export function FeaturePage() {
         {d.problems.length > 0 && (
           <ul aria-label="Not everything could be read" className="m-0 flex list-none flex-col gap-1.5 bg-inset p-4">
             {d.problems.map((p) => (
-              <li key={p} className="flex items-start gap-2.5 text-[13.5px] text-ink-2">
+              <li key={p} className="flex items-start gap-2.5 text-base text-ink-2">
                 <span className="mt-[3px]">
                   <StatusMark level="warn" />
                 </span>
@@ -130,7 +130,7 @@ export function FeaturePage() {
           ]}
         />
         <div role="tabpanel" aria-label={tab}>
-          {tab === "overview" && (d.pr_list.length > 0 ? <Overview d={d} c={reviews} /> : <p className="m-0 text-[14px] text-ink-3">feature.yaml has errors, so its PRs can’t be shown. Fix the problems above.</p>)}
+          {tab === "overview" && (d.pr_list.length > 0 ? <Overview d={d} c={reviews} /> : <p className="m-0 text-base text-ink-3">feature.yaml has errors, so its PRs can’t be shown. Fix the problems above.</p>)}
           {tab === "checks" && <ChecksTab d={d} c={reviews} />}
           {tab === "activity" && <ActivityTab d={d} />}
           {tab === "files" && <FilesTab d={d} path={filePath} onPath={setFilePath} />}

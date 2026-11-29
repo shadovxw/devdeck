@@ -83,8 +83,8 @@ export function StackEditor({ workspace, stack, template, onClose }: Props) {
     <Sheet open onOpenChange={(open) => !open && onClose()}>
       <SheetContent side="right" className="w-full gap-0 overflow-y-auto border-0 bg-surface-1 sm:max-w-2xl">
         <SheetHeader className="pe-12 pt-5">
-          <SheetTitle className="text-[18px] text-ink">{editing ? `Edit ${stack}` : "Add a stack"}</SheetTitle>
-          <SheetDescription className="text-[14px] leading-5 text-ink-3">
+          <SheetTitle className="text-lg text-ink">{editing ? `Edit ${stack}` : "Add a stack"}</SheetTitle>
+          <SheetDescription className="text-base leading-5 text-ink-3">
             {editing
               ? "Change the file below. It is checked as you type and saved as you see it. The name can’t change here: to rename a stack, delete it and add it again."
               : "Upload a stack file, or write one below. It is checked as you type, and nothing is saved while it has errors."}
@@ -99,19 +99,19 @@ export function StackEditor({ workspace, stack, template, onClose }: Props) {
               {editing ? "Replace from a file…" : "Upload a .yaml file…"}
             </button>
             {uploadError && (
-              <p role="alert" className="m-0 text-[14px] text-critical">
+              <p role="alert" className="m-0 text-base text-critical">
                 {uploadError}
               </p>
             )}
           </div>
 
           {editing && file.isError && (
-            <p role="alert" className="m-0 text-[14px] text-critical">
+            <p role="alert" className="m-0 text-base text-critical">
               Could not load this stack’s file.
             </p>
           )}
 
-          <label className="flex flex-col gap-1.5 text-[13px] text-ink-3">
+          <label className="flex flex-col gap-1.5 text-sm text-ink-3">
             Stack file
             <textarea
               value={text}
@@ -122,7 +122,7 @@ export function StackEditor({ workspace, stack, template, onClose }: Props) {
               disabled={editing && file.isPending}
               rows={Math.min(24, Math.max(10, text.split("\n").length + 1))}
               spellCheck={false}
-              className="w-full resize-y rounded-ctl bg-inset p-3 font-mono text-[13px] leading-5 text-ink outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="w-full resize-y rounded-ctl bg-inset p-3 font-mono text-base leading-5 text-ink outline-none focus-visible:ring-2 focus-visible:ring-accent"
             />
           </label>
 
@@ -130,7 +130,7 @@ export function StackEditor({ workspace, stack, template, onClose }: Props) {
             <IssueList issues={saveIssues.length > 0 ? saveIssues : issues} />
           </div>
           {save.error && saveIssues.length === 0 && (
-            <p role="alert" className="m-0 text-[14px] text-critical">
+            <p role="alert" className="m-0 text-base text-critical">
               {save.error.message}
             </p>
           )}

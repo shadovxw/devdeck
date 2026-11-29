@@ -17,7 +17,7 @@ function DiffFallback() {
 
 function Problem({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <span role="alert" className="me-auto text-[13px] text-critical">
+    <span role="alert" className="me-auto text-base text-critical">
       {children}
     </span>
   );

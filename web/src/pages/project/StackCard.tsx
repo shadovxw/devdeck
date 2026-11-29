@@ -38,7 +38,7 @@ function StartProblem({ error, workspace, stack }: { error: Error; workspace: st
   const failed = refusalReport(error)?.checks.filter((c) => c.status === "fail") ?? [];
   return (
     <div role="alert" className="mx-4 mb-3 rounded-ctl bg-inset py-3">
-      <p className="m-0 px-4 text-[14px] text-critical">{error.message}</p>
+      <p className="m-0 px-4 text-base text-critical">{error.message}</p>
       {failed.length > 0 && (
         <ul className="m-0 mt-1 list-none p-0">
           {failed.map((c) => (
@@ -46,7 +46,7 @@ function StartProblem({ error, workspace, stack }: { error: Error; workspace: st
           ))}
         </ul>
       )}
-      <p className="m-0 mt-2 px-4 text-[13px]">
+      <p className="m-0 mt-2 px-4 text-base">
         <Link to={`/doctor?workspace=${encodeURIComponent(workspace)}&stack=${encodeURIComponent(stack)}`} className="text-accent hover:underline">
           Open Doctor for this stack
         </Link>
@@ -55,7 +55,7 @@ function StartProblem({ error, workspace, stack }: { error: Error; workspace: st
   );
 }
 
-const th = "px-4 py-2 text-start text-[13px] font-medium text-ink-3";
+const th = "px-4 py-2 text-start text-sm font-medium text-ink-3";
 
 type Controls = {
   onRestart: (service: string) => void;
@@ -68,7 +68,7 @@ type Controls = {
 function ServiceRows({ run, now, controls }: { run: RunStatus; now: number; controls: Controls }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-[14px]">
+      <table className="w-full border-collapse text-base">
         <thead>
           <tr>
             <th className={th}>State</th>
@@ -112,7 +112,7 @@ function ServiceRow({ service: s, now, controls, logsTo }: { service: RunStatus[
         </td>
         <td className="px-4 py-2.5 font-medium">
           {name}
-          {s.optional && <span className="ms-2 text-[12px] font-normal text-ink-3">optional</span>}
+          {s.optional && <span className="ms-2 text-sm font-normal text-ink-3">optional</span>}
         </td>
         <td className="px-4 py-2.5 font-mono text-xs tabular-nums text-ink-2">{s.ports?.length ? s.ports.join(", ") : (s.port ?? "")}</td>
         <td className="px-4 py-2.5 tabular-nums text-ink-2">{upFor}</td>
@@ -162,7 +162,7 @@ function ServiceRow({ service: s, now, controls, logsTo }: { service: RunStatus[
       {s.last_error && (
         <tr>
           <td />
-          <td colSpan={5} className="break-words px-4 pb-3 text-[13px] text-ink-3">
+          <td colSpan={5} className="break-words px-4 pb-3 text-sm text-ink-3">
             {s.last_error}
           </td>
         </tr>
@@ -199,14 +199,14 @@ export function StackCard({ workspace, stack, run, now, index }: { workspace: Wo
     <section aria-label={`Stack ${stack.name}`} className="enter rounded-sheet bg-surface-1 pb-2" style={stagger(index + 1)}>
       <div className="flex flex-wrap items-center gap-3 px-4 py-3">
         <div className="min-w-0 flex-1">
-          <h2 className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-[16px] font-semibold text-ink">
+          <h2 className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-base font-semibold text-ink">
             {stack.name}
-            <span className="text-[13px] font-normal">
+            <span className="text-base font-normal">
               <ServiceStateMark state={look.state} text={look.text} />
             </span>
-            {run?.state === "running" && <span className="text-[13px] font-normal tabular-nums text-ink-3">Up {formatUptime(now - Date.parse(run.started_at))}</span>}
+            {run?.state === "running" && <span className="text-sm font-normal tabular-nums text-ink-3">Up {formatUptime(now - Date.parse(run.started_at))}</span>}
           </h2>
-          {stack.description && <p className="m-0 mt-0.5 text-[13px] text-ink-3">{stack.description}</p>}
+          {stack.description && <p className="m-0 mt-0.5 text-sm text-ink-3">{stack.description}</p>}
         </div>
 
         <Link
@@ -277,11 +277,11 @@ export function StackCard({ workspace, stack, run, now, index }: { workspace: Wo
 
       {confirming && (
         <div role="group" aria-label={`Confirm deleting ${stack.name}`} className="mx-4 mb-3 flex flex-col gap-2.5 rounded-ctl bg-inset p-3">
-          <p className="m-0 text-[13px] leading-5 text-ink-2">
+          <p className="m-0 text-base leading-5 text-ink-2">
             Delete “{stack.name}”? Its file moves to a trash folder inside the workspace. Your repositories aren’t touched.
           </p>
           {del.error && (
-            <p role="alert" className="m-0 text-[13px] text-critical">
+            <p role="alert" className="m-0 text-base text-critical">
               {del.error.message}
             </p>
           )}
@@ -290,7 +290,7 @@ export function StackCard({ workspace, stack, run, now, index }: { workspace: Wo
               type="button"
               onClick={() => del.mutate(stack.name, { onSuccess: () => setConfirming(false) })}
               disabled={del.isPending}
-              className="inline-flex h-8 items-center rounded-ctl bg-critical px-3 text-[13px] font-medium text-white transition hover:brightness-110 active:scale-[.97] disabled:opacity-50"
+              className="inline-flex h-8 items-center rounded-ctl bg-critical px-3 text-base font-medium text-white transition hover:brightness-110 active:scale-[.97] disabled:opacity-50"
             >
               {del.isPending ? "Deleting…" : "Delete"}
             </button>
@@ -301,7 +301,7 @@ export function StackCard({ workspace, stack, run, now, index }: { workspace: Wo
                 del.reset();
               }}
               disabled={del.isPending}
-              className={`${quietButton} !h-8 !px-3 !text-[13px]`}
+              className={`${quietButton} !h-8 !px-3 !text-base`}
             >
               Cancel
             </button>
@@ -312,12 +312,12 @@ export function StackCard({ workspace, stack, run, now, index }: { workspace: Wo
 
       {start.error && !run && <StartProblem error={start.error} workspace={workspace.id} stack={stack.name} />}
       {stop.error && (
-        <p role="alert" className="m-0 px-4 pb-3 text-[14px] text-critical">
+        <p role="alert" className="m-0 px-4 pb-3 text-base text-critical">
           {stop.error.message}
         </p>
       )}
       {(restart.error ?? startService.error ?? stopService.error) && (
-        <p role="alert" className="m-0 px-4 pb-3 text-[14px] text-critical">
+        <p role="alert" className="m-0 px-4 pb-3 text-base text-critical">
           {(restart.error ?? startService.error ?? stopService.error)?.message}
         </p>
       )}

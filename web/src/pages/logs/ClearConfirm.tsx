@@ -17,7 +17,7 @@ export function ClearConfirm({ workspace, stack, target, onCancel, onCleared }: 
   const clear = useClearLogs(workspace, stack);
   return (
     <div role="alertdialog" aria-labelledby="clear-title" className="flex flex-wrap items-center gap-3 bg-inset px-3.5 py-3">
-      <p id="clear-title" className="m-0 text-[14px] text-ink">
+      <p id="clear-title" className="m-0 text-base text-ink">
         Delete the stored logs of {target ? <span className="font-mono">{target}</span> : "every service of this stack"}? This removes the files, not only this view, and can’t be undone.
       </p>
       <span className="ms-auto flex gap-2">
@@ -25,7 +25,7 @@ export function ClearConfirm({ workspace, stack, target, onCancel, onCleared }: 
           type="button"
           disabled={clear.isPending}
           onClick={() => clear.mutate(target, { onSuccess: onCleared })}
-          className="inline-flex h-[34px] items-center gap-2 bg-critical px-3.5 text-[13px] font-medium text-white transition-colors hover:bg-critical/90 disabled:opacity-45"
+          className="inline-flex h-[34px] items-center gap-2 bg-critical px-3.5 text-base font-medium text-white transition-colors hover:bg-critical/90 disabled:opacity-45"
         >
           <Trash2 size={14} aria-hidden />
           Delete
@@ -35,7 +35,7 @@ export function ClearConfirm({ workspace, stack, target, onCancel, onCleared }: 
         </button>
       </span>
       {clear.error && (
-        <p role="alert" className="m-0 w-full text-[13px] text-critical">
+        <p role="alert" className="m-0 w-full text-base text-critical">
           {clear.error.message}
         </p>
       )}

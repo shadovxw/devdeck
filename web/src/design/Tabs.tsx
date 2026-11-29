@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 /** The look of one tab (dev-plans/02-frontend-design-system.md section 6.2), for the toggles that are not a single choice. */
 export const tabClass = (selected: boolean) =>
   cn(
-    "inline-flex h-7 items-center gap-1.5 border-b-2 text-[13px] font-medium transition-colors",
+    "inline-flex h-7 items-center gap-1.5 border-b-2 text-base font-medium transition-colors",
     selected ? "border-selected text-ink" : "border-transparent text-ink-3 hover:text-ink-2",
   );
 
@@ -51,7 +51,7 @@ export function Tabs<T extends string>({ label, items, value, onChange, classNam
         return (
           <button key={item.value} type="button" role="tab" aria-selected={selected} tabIndex={selected ? 0 : -1} onClick={() => onChange(item.value)} className={tabClass(selected)}>
             {item.label}
-            {item.count !== undefined && <span className="font-mono text-[11px] text-ink-3">{item.count}</span>}
+            {item.count !== undefined && <span className="font-mono text-label text-ink-3">{item.count}</span>}
           </button>
         );
       })}

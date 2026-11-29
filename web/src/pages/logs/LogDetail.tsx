@@ -9,7 +9,7 @@ import type { LogEntry } from "../../lib/types";
 const fieldText = (v: unknown): string => (typeof v === "string" ? v : JSON.stringify(v));
 
 const small =
-  "inline-flex h-8 items-center gap-2 px-3 text-[13px] text-ink-2 transition-colors hover:bg-fill-hover hover:text-ink disabled:cursor-not-allowed disabled:opacity-45";
+  "inline-flex h-8 items-center gap-2 px-3 text-base text-ink-2 transition-colors hover:bg-fill-hover hover:text-ink disabled:cursor-not-allowed disabled:opacity-45";
 
 type Props = {
   workspace: string;
@@ -31,7 +31,7 @@ export function LogDetail({ workspace, stack, entry, onClose, onGroup, onFilter,
   const time = new Date(entry.time);
 
   return (
-    <section aria-label="Selected line" className="flex min-w-0 flex-col gap-3 bg-inset p-3 ps-4 text-[13px] shadow-[inset_3px_0_0_var(--selected)]">
+    <section aria-label="Selected line" className="flex min-w-0 flex-col gap-3 bg-inset p-3 ps-4 text-base shadow-[inset_3px_0_0_var(--selected)]">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
         <LevelMark level={entry.level} />
         <span className="font-mono text-ink-2">{entry.service}</span>
@@ -44,11 +44,11 @@ export function LogDetail({ workspace, stack, entry, onClose, onGroup, onFilter,
         </button>
       </div>
 
-      <pre className="m-0 max-h-60 overflow-auto whitespace-pre-wrap break-words font-mono text-[12px] leading-5 text-ink">{entry.text}</pre>
+      <pre className="m-0 max-h-60 overflow-auto whitespace-pre-wrap break-words font-mono text-sm leading-5 text-ink">{entry.text}</pre>
       {entry.truncated ? <p className="m-0 text-ink-3">Cut from {entry.truncated.toLocaleString()} bytes.</p> : null}
 
       {fields.length > 0 && (
-        <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 font-mono text-[12px]">
+        <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 font-mono text-sm">
           {fields.map(([k, v]) => (
             <div key={k} className="group contents">
               <dt className="text-ink-3">{k}</dt>
@@ -59,7 +59,7 @@ export function LogDetail({ workspace, stack, entry, onClose, onGroup, onFilter,
                     type="button"
                     aria-label={`Filter on ${k}=${fieldText(v)}`}
                     onClick={() => onFilter(`${k}=${fieldText(v)}`)}
-                    className="font-sans text-[11px] text-link opacity-0 hover:underline focus-visible:opacity-100 group-hover:opacity-100"
+                    className="font-sans text-label text-link opacity-0 hover:underline focus-visible:opacity-100 group-hover:opacity-100"
                   >
                     + filter
                   </button>
@@ -78,7 +78,7 @@ export function LogDetail({ workspace, stack, entry, onClose, onGroup, onFilter,
               Open {entry.caller} in VS Code
             </a>
           ) : (
-            <span className="font-mono text-[12px] text-ink-3" title={where.isPending ? "Looking for the file…" : "That file isn’t in this service’s repo"}>
+            <span className="font-mono text-sm text-ink-3" title={where.isPending ? "Looking for the file…" : "That file isn’t in this service’s repo"}>
               {entry.caller}
             </span>
           ))}

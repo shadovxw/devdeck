@@ -12,8 +12,8 @@ const AUTO = [
 ] as const;
 
 const row = "flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-2";
-const label = "m-0 text-[14px] font-medium leading-5 text-ink";
-const value = "m-0 font-mono text-[13px] text-ink-2";
+const label = "m-0 text-base font-medium leading-5 text-ink";
+const value = "m-0 font-mono text-base text-ink-2";
 
 /** One line saying where this build stands. */
 function Status({ state }: Readonly<{ state: UpdateState }>) {
@@ -45,7 +45,7 @@ function ConfirmInstall({ state, onInstall, onCancel, busy }: Readonly<{ state: 
   const installLabel = n > 0 ? `Stop ${stacks} and install` : "Install and restart";
   return (
     <div role="alertdialog" aria-label="Install the update" className="flex flex-col gap-3 bg-inset px-3.5 py-3">
-      <p className="m-0 text-[13px] text-ink">
+      <p className="m-0 text-base text-ink">
         Install devdeck {state.ready}? devdeck closes, updates and opens again.
         {n > 0 && ` This stops ${n} running ${n === 1 ? "stack" : "stacks"}.`}
       </p>
@@ -70,12 +70,12 @@ export function About() {
   const setAuto = useSetAutoUpdate();
   const [confirming, setConfirming] = useState(false);
 
-  if (isPending) return <p className="m-0 text-[13px] text-ink-3">Loading…</p>;
-  if (error || !state) return <p className="m-0 text-[13px] text-ink-3">The version couldn’t be read{error ? `: ${error.message}` : "."}</p>;
+  if (isPending) return <p className="m-0 text-sm text-ink-3">Loading…</p>;
+  if (error || !state) return <p className="m-0 text-sm text-ink-3">The version couldn’t be read{error ? `: ${error.message}` : "."}</p>;
 
   if (install.isSuccess) {
     return (
-      <output className="m-0 block text-[13px] text-ink">
+      <output className="m-0 block text-base text-ink">
         Installing devdeck {state.ready}. devdeck closes now and opens again when the update is done.
       </output>
     );
@@ -97,7 +97,7 @@ export function About() {
         )}
       </dl>
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-ink">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-base text-ink">
         <Status state={state} />
         {state.checked_at && !state.dev && <span className="text-ink-3">Checked {checkedAgo(state.checked_at)}.</span>}
       </div>
@@ -106,7 +106,7 @@ export function About() {
         <ConfirmInstall state={state} busy={install.isPending} onInstall={() => install.mutate()} onCancel={() => setConfirming(false)} />
       )}
       {install.error && (
-        <p role="alert" className="m-0 text-[13px] text-ink">
+        <p role="alert" className="m-0 text-base text-ink">
           The update didn’t start: {install.error.message}
         </p>
       )}
@@ -134,7 +134,7 @@ export function About() {
           </Button>
         )}
       </div>
-      {state.available && !state.installable && state.not_installable && <p className="m-0 text-[13px] text-ink-3">{state.not_installable}</p>}
+      {state.available && !state.installable && state.not_installable && <p className="m-0 text-sm text-ink-3">{state.not_installable}</p>}
       {!state.dev && (
         <div className="mt-4">
           <SegmentedRow

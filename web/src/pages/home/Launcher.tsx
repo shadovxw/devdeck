@@ -103,13 +103,13 @@ function WhereTo({ onClose }: Readonly<{ onClose: () => void }>) {
               onMouseDown={(e) => e.preventDefault()}
               onMouseEnter={() => setActive(i)}
               onClick={() => go(item.path)}
-              className="flex cursor-pointer items-center gap-3 px-3 py-2 text-[14px] text-ink-2 data-[active]:bg-fill data-[active]:text-ink"
+              className="flex cursor-pointer items-center gap-3 px-3 py-2 text-base text-ink-2 data-[active]:bg-fill data-[active]:text-ink"
             >
               <Icon size={16} aria-hidden className="shrink-0 text-ink-3" />
               <span className="flex-1 truncate">{item.label}</span>
-              <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-3">{item.parent ?? item.group}</span>
+              <span className="font-mono text-label uppercase tracking-[0.08em] text-ink-3">{item.parent ?? item.group}</span>
               {keys && (
-                <span aria-hidden className="inline-flex gap-0.5 font-mono text-[10px]">
+                <span aria-hidden className="inline-flex gap-0.5 font-mono text-label">
                   {keys.map((k) => (
                     <kbd key={k} className="bg-fill px-1 py-px text-ink-2">
                       {k}

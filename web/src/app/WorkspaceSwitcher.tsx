@@ -30,7 +30,7 @@ export function WorkspaceSwitcher() {
   return (
     <SidebarMenu data-ui="switcher">
       <SidebarMenuItem>
-        <SidebarMenuButton asChild tooltip={label} data-ui="quiet" className="h-9 gap-2.5 bg-fill px-3 text-[13px] font-medium text-ink hover:bg-fill-hover group-data-[collapsible=icon]:bg-transparent">
+        <SidebarMenuButton asChild tooltip={label} data-ui="quiet" className="h-9 gap-2.5 bg-fill px-3 text-base font-medium text-ink hover:bg-fill-hover group-data-[collapsible=icon]:bg-transparent">
           <Link to={to} viewTransition onClick={() => setOpenMobile(false)} aria-label={`Project: ${label}`}>
             <Layers size={17} className="text-ink-3" aria-hidden />
             <span className="flex-1 truncate text-start">{label}</span>

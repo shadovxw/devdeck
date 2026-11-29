@@ -8,7 +8,7 @@ import type { GitRepo } from "../../lib/git";
 import type { Repo } from "../../lib/types";
 import { filterRows, gitLabel, noFilter, repoRows, sharedPrefix, type RepoFilter, type RepoRow } from "./repo-rows";
 
-const th = "px-3 py-2 text-start text-[12px] font-medium text-ink-3";
+const th = "px-3 py-2 text-start text-sm font-medium text-ink-3";
 const td = "px-3 py-2 align-middle";
 
 function Chip({ on, onClick, children, count }: Readonly<{ on: boolean; onClick: () => void; children: React.ReactNode; count: number }>) {
@@ -17,10 +17,10 @@ function Chip({ on, onClick, children, count }: Readonly<{ on: boolean; onClick:
       type="button"
       aria-pressed={on}
       onClick={onClick}
-      className={`inline-flex h-7 items-center gap-1.5 px-2.5 text-[12.5px] transition-colors ${on ? "bg-primary text-primary-foreground" : "bg-fill text-ink hover:bg-fill-hover"}`}
+      className={`inline-flex h-7 items-center gap-1.5 px-2.5 text-sm transition-colors ${on ? "bg-primary text-primary-foreground" : "bg-fill text-ink hover:bg-fill-hover"}`}
     >
       {children}
-      <span className={`font-mono text-[11px] ${on ? "opacity-80" : "text-ink-3"}`}>{count}</span>
+      <span className={`font-mono text-label ${on ? "opacity-80" : "text-ink-3"}`}>{count}</span>
     </button>
   );
 }
@@ -31,15 +31,15 @@ function Row({ row, prefix, root }: Readonly<{ row: RepoRow; prefix: string; roo
   const dim = prefix !== "" && repo.id.startsWith(prefix);
   return (
     <tr className="hover:bg-fill/50">
-      <td className={`${td} whitespace-nowrap font-mono text-[13px]`}>
+      <td className={`${td} whitespace-nowrap font-mono text-base`}>
         {dim && <span className="text-ink-3">{prefix}</span>}
         <b className="font-semibold text-ink">{dim ? repo.id.slice(prefix.length) : repo.id}</b>
       </td>
       <td className={td}>
-        <span className="rounded-tag bg-inset px-1.5 py-0.5 font-mono text-[12px] text-ink-2">{type}</span>
+        <span className="rounded-tag bg-inset px-1.5 py-0.5 font-mono text-sm text-ink-2">{type}</span>
       </td>
-      <td className={`${td} whitespace-nowrap font-mono text-[12.5px] text-ink-2`}>{git?.work?.branch ?? <span className="text-ink-3">–</span>}</td>
-      <td className={`${td} whitespace-nowrap text-[13px]`}>
+      <td className={`${td} whitespace-nowrap font-mono text-sm text-ink-2`}>{git?.work?.branch ?? <span className="text-ink-3">–</span>}</td>
+      <td className={`${td} whitespace-nowrap text-base`}>
         {label.tone === "none" ? (
           <span className="inline-flex items-center gap-1.5 text-ink-3">
             <StatusMark level="warn" />
@@ -49,7 +49,7 @@ function Row({ row, prefix, root }: Readonly<{ row: RepoRow; prefix: string; roo
           <span className={label.tone === "dirty" ? "font-medium text-ink" : "text-ink-3"}>{label.text}</span>
         )}
       </td>
-      <td className={`${td} max-w-64 truncate font-mono text-[12.5px] text-ink-3`} title={repo.remote}>
+      <td className={`${td} max-w-64 truncate font-mono text-sm text-ink-3`} title={repo.remote}>
         {repo.remote ?? "–"}
       </td>
       {root && (
@@ -83,7 +83,7 @@ export function RepoTable({ workspace, repos, git, root }: Readonly<{ workspace:
   const local = shown.filter((r) => r.repo.local_only);
   const flip = (t: string) => setFilter((f) => ({ ...f, types: f.types.includes(t) ? f.types.filter((x) => x !== t) : [...f.types, t] }));
 
-  if (repos.length === 0) return <p className="m-0 py-4 text-[14px] text-ink-3">This workspace has no repositories yet. Add some in its file.</p>;
+  if (repos.length === 0) return <p className="m-0 py-4 text-base text-ink-3">This workspace has no repositories yet. Add some in its file.</p>;
 
   return (
     <div className="flex flex-col gap-3">
@@ -96,7 +96,7 @@ export function RepoTable({ workspace, repos, git, root }: Readonly<{ workspace:
             onChange={(e) => setFilter((f) => ({ ...f, text: e.target.value }))}
             placeholder="Filter repositories"
             aria-label="Filter repositories"
-            className="h-7 w-56 bg-inset ps-8 pe-2 text-[13px] text-ink outline-none placeholder:text-ink-3 focus-visible:ring-2 focus-visible:ring-accent"
+            className="h-7 w-56 bg-inset ps-8 pe-2 text-base text-ink outline-none placeholder:text-ink-3 focus-visible:ring-2 focus-visible:ring-accent"
           />
         </label>
         {types.map(([t, n]) => (
@@ -116,7 +116,7 @@ export function RepoTable({ workspace, repos, git, root }: Readonly<{ workspace:
       </div>
 
       {attention > 0 && (
-        <output className="m-0 flex items-center gap-2 bg-fill px-3 py-2 text-[13px] text-ink-2">
+        <output className="m-0 flex items-center gap-2 bg-fill px-3 py-2 text-base text-ink-2">
           <StatusMark level="warn" />
           <span className="flex-1">{attention === 1 ? "1 repository needs" : `${attention} repositories need`} a look at its remote or GitHub profile.</span>
           <Link to="/repos" className="font-medium text-ink underline underline-offset-2">
@@ -126,10 +126,10 @@ export function RepoTable({ workspace, repos, git, root }: Readonly<{ workspace:
       )}
 
       {shown.length === 0 ? (
-        <p className="m-0 py-4 text-[14px] text-ink-3">No repository matches.</p>
+        <p className="m-0 py-4 text-base text-ink-3">No repository matches.</p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-[14px]" aria-label={`Repositories of ${workspace}`}>
+          <table className="w-full border-collapse text-base" aria-label={`Repositories of ${workspace}`}>
             <thead>
               <tr>
                 <th className={th}>Repository</th>
@@ -150,7 +150,7 @@ export function RepoTable({ workspace, repos, git, root }: Readonly<{ workspace:
               ))}
               {local.length > 0 && (
                 <tr>
-                  <td colSpan={root ? 6 : 5} className="px-3 pb-1 pt-4 text-[12px] font-medium text-ink-3">
+                  <td colSpan={root ? 6 : 5} className="px-3 pb-1 pt-4 text-sm font-medium text-ink-3">
                     Local only <span className="font-normal">· no remote, not git repositories</span>
                   </td>
                 </tr>

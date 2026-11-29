@@ -17,15 +17,15 @@ import {
 } from "../lib/docker";
 import { stagger } from "../lib/motion";
 
-const th = "px-3 py-2 text-start text-[13px] font-medium text-ink-3";
+const th = "px-3 py-2 text-start text-sm font-medium text-ink-3";
 const td = "px-3 py-2 align-top";
 
 function Section({ title, hint, children }: Readonly<{ title: string; hint?: string; children: ReactNode }>) {
   return (
     <section aria-label={title} className="enter mt-4 flex flex-col gap-3 rounded-ctl bg-inset p-5" style={{ ...stagger(1) }}>
       <div>
-        <h2 className="m-0 text-[16px] font-medium text-ink">{title}</h2>
-        {hint && <p className="m-0 mt-1 text-[13px] text-ink-3">{hint}</p>}
+        <h2 className="m-0 text-base font-medium text-ink">{title}</h2>
+        {hint && <p className="m-0 mt-1 text-sm text-ink-3">{hint}</p>}
       </div>
       {children}
     </section>
@@ -36,7 +36,7 @@ function Section({ title, hint, children }: Readonly<{ title: string; hint?: str
 function Mark({ ok, children }: Readonly<{ ok: boolean; children: ReactNode }>) {
   const tone = ok ? "var(--good)" : "var(--warning)";
   return (
-    <span className="inline-flex items-center gap-2 text-[13px] text-ink-2">
+    <span className="inline-flex items-center gap-2 text-base text-ink-2">
       <svg width="10" height="10" viewBox="0 0 12 12" aria-hidden className="shrink-0">
         {ok ? <circle cx="6" cy="6" r="4.5" fill={tone} /> : <path d="M6 1.2 11 10.2H1Z" fill={tone} />}
       </svg>
@@ -79,9 +79,9 @@ function AccountRow({ a }: Readonly<{ a: DockerAccount }>) {
 
   return (
     <tr className="border-t border-line">
-      <td className={`${td} font-mono text-[13px] text-ink`}>{a.id}</td>
-      <td className={`${td} text-[14px] text-ink`}>{a.username}</td>
-      <td className={`${td} text-[13px] text-ink-2`}>{a.namespaces.length > 0 ? a.namespaces.join(", ") : "—"}</td>
+      <td className={`${td} font-mono text-base text-ink`}>{a.id}</td>
+      <td className={`${td} text-base text-ink`}>{a.username}</td>
+      <td className={`${td} text-base text-ink-2`}>{a.namespaces.length > 0 ? a.namespaces.join(", ") : "—"}</td>
       <td className={td}>
         <div className="flex flex-col gap-2">
           <Mark ok={a.token_set}>{a.token_set ? "Token saved" : "No token yet"}</Mark>
@@ -138,12 +138,12 @@ function AccountRow({ a }: Readonly<{ a: DockerAccount }>) {
             </div>
           )}
           {result && (
-            <p role="status" className="m-0 text-[13px] text-ink-2">
+            <p role="status" className="m-0 text-base text-ink-2">
               Signed in as {result.username}. Can push to: {result.namespaces.join(", ")}.
             </p>
           )}
           {error && (
-            <p role="alert" className="m-0 text-[13px] text-ink">
+            <p role="alert" className="m-0 text-base text-ink">
               {error.message}
             </p>
           )}
@@ -151,7 +151,7 @@ function AccountRow({ a }: Readonly<{ a: DockerAccount }>) {
       </td>
       <td className={`${td} text-end`}>
         {sure ? (
-          <span className="inline-flex items-center gap-2 text-[13px] text-ink-2">
+          <span className="inline-flex items-center gap-2 text-base text-ink-2">
             Remove {a.id} and its token?
             <button type="button" className={pillDanger} disabled={del.isPending} onClick={() => del.mutate(a.id)}>
               Remove
@@ -193,15 +193,15 @@ function AddAccount() {
         );
       }}
     >
-      <label className="flex flex-col gap-1 text-[13px] text-ink-3" title="A short name for this account, for example work or personal.">
+      <label className="flex flex-col gap-1 text-sm text-ink-3" title="A short name for this account, for example work or personal.">
         Name
         <input value={id} onChange={(e) => setId(e.target.value)} placeholder="work" spellCheck={false} autoComplete="off" className={`${pillInput} w-32 font-mono`} />
       </label>
-      <label className="flex flex-col gap-1 text-[13px] text-ink-3">
+      <label className="flex flex-col gap-1 text-sm text-ink-3">
         Docker Hub username
         <input value={username} onChange={(e) => setUsername(e.target.value)} placeholder="username" spellCheck={false} autoComplete="off" className={`${pillInput} w-48`} />
       </label>
-      <label className="flex flex-col gap-1 text-[13px] text-ink-3" title="The organisations this account can push to, besides its own username. Images are pushed with the account that owns the first part of their repository name.">
+      <label className="flex flex-col gap-1 text-sm text-ink-3" title="The organisations this account can push to, besides its own username. Images are pushed with the account that owns the first part of their repository name.">
         Organisations (optional)
         <input value={namespaces} onChange={(e) => setNamespaces(e.target.value)} placeholder="acme, acme-labs" spellCheck={false} autoComplete="off" className={`${pillInput} w-56`} />
       </label>
@@ -209,7 +209,7 @@ function AddAccount() {
         Add account
       </button>
       {save.error && (
-        <p role="alert" className="m-0 basis-full text-[13px] text-ink">
+        <p role="alert" className="m-0 basis-full text-base text-ink">
           {save.error.message}
         </p>
       )}
@@ -229,16 +229,16 @@ function BuildSecrets() {
   return (
     <>
       {secrets.length === 0 ? (
-        <p className="m-0 text-[13px] text-ink-3">No build secrets yet.</p>
+        <p className="m-0 text-sm text-ink-3">No build secrets yet.</p>
       ) : (
         <ul className="m-0 flex list-none flex-col p-0">
           {secrets.map((s) => (
             <li key={s.name} className="flex flex-wrap items-center gap-3 border-t border-line py-2 first:border-t-0">
-              <span className="font-mono text-[13px] text-ink">{s.name}</span>
+              <span className="font-mono text-base text-ink">{s.name}</span>
               <Mark ok={s.value_set}>{s.value_set ? "Value saved" : "No value"}</Mark>
               <span className="flex-1" />
               {removing === s.name ? (
-                <span className="inline-flex items-center gap-2 text-[13px] text-ink-2">
+                <span className="inline-flex items-center gap-2 text-base text-ink-2">
                   Remove {s.name}?
                   <button
                     type="button"
@@ -279,11 +279,11 @@ function BuildSecrets() {
           );
         }}
       >
-        <label className="flex flex-col gap-1 text-[13px] text-ink-3" title="The name a workspace file uses: secrets: [{id: ..., from: keyring, name: this name}].">
+        <label className="flex flex-col gap-1 text-sm text-ink-3" title="The name a workspace file uses: secrets: [{id: ..., from: keyring, name: this name}].">
           Name
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder="npm-token" spellCheck={false} autoComplete="off" className={`${pillInput} w-44 font-mono`} />
         </label>
-        <label className="flex flex-col gap-1 text-[13px] text-ink-3">
+        <label className="flex flex-col gap-1 text-sm text-ink-3">
           Value
           <input
             type="password"
@@ -299,7 +299,7 @@ function BuildSecrets() {
           Save secret
         </button>
         {(set.error ?? del.error) && (
-          <p role="alert" className="m-0 basis-full text-[13px] text-ink">
+          <p role="alert" className="m-0 basis-full text-base text-ink">
             {(set.error ?? del.error)?.message}
           </p>
         )}
@@ -325,12 +325,12 @@ export function DockerHubPage() {
       />
 
       {q.data && !q.data.docker_installed && (
-        <p role="status" className="enter mt-4 rounded-ctl bg-fill p-3 text-[13px] text-ink-2" style={stagger(1)}>
+        <p role="status" className="enter mt-4 rounded-ctl bg-fill p-3 text-base text-ink-2" style={stagger(1)}>
           Docker isn’t installed, or isn’t on the PATH. Install Docker Desktop to build images.
         </p>
       )}
       {q.isError && (
-        <p role="alert" className="mt-4 text-[14px] text-ink">
+        <p role="alert" className="mt-4 text-base text-ink">
           The Docker accounts couldn’t be read: {q.error.message}
         </p>
       )}
@@ -338,7 +338,7 @@ export function DockerHubPage() {
       <Section title="Accounts" hint="A token is made on hub.docker.com under Account settings, Personal access tokens, with Read & Write permission. It is kept in your OS keychain and never shown again.">
         {accounts.length > 0 && (
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-[14px]">
+            <table className="w-full border-collapse text-base">
               <thead>
                 <tr>
                   <th className={th}>Name</th>
@@ -358,7 +358,7 @@ export function DockerHubPage() {
             </table>
           </div>
         )}
-        {q.data && accounts.length === 0 && <p className="m-0 text-[13px] text-ink-3">No account yet. Add one to push images.</p>}
+        {q.data && accounts.length === 0 && <p className="m-0 text-sm text-ink-3">No account yet. Add one to push images.</p>}
         <AddAccount />
       </Section>
 

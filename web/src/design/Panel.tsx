@@ -23,7 +23,7 @@ export function Panel({ title, kicker, action, label, className, children }: Rea
   return (
     <section data-ui="panel" aria-label={label ?? title} className={cn("min-w-0", className)}>
       <div data-ui="panel-head" className="mb-5 flex items-baseline justify-between gap-4">
-        <h2 className="m-0 text-[14px] font-semibold leading-5 text-ink">
+        <h2 className="m-0 text-base font-semibold leading-5 text-ink">
           {kicker && <span>{kicker} </span>}
           {title}
         </h2>

@@ -58,7 +58,7 @@ export function QueryBar({ value, onChange }: Readonly<Props>) {
         {tokens.length > 0 && (
           <ul aria-label="Active filters" className="m-0 flex list-none flex-wrap gap-1.5 p-0">
             {tokens.map((t) => (
-              <li key={`${t.kind}:${t.key}${t.value}`} className="inline-flex items-center bg-bg font-mono text-[12px]">
+              <li key={`${t.kind}:${t.key}${t.value}`} className="inline-flex items-center bg-bg font-mono text-sm">
                 <span className={`ps-2 ${t.not ? "text-critical" : "text-ink-3"}`}>{t.key}</span>
                 <span className={`pe-1 text-ink ${t.key ? "ps-px" : "ps-2"}`}>{t.value}</span>
                 <button type="button" aria-label={t.remove} onClick={() => onChange(withoutToken(value, t))} className="inline-flex size-6 items-center justify-center text-ink-3 hover:text-ink">
@@ -85,14 +85,14 @@ export function QueryBar({ value, onChange }: Readonly<Props>) {
           aria-describedby={error ? "log-search-problem" : undefined}
           spellCheck={false}
           autoComplete="off"
-          className="min-w-40 flex-1 bg-transparent font-mono text-[12px] text-ink outline-none placeholder:text-ink-3"
+          className="min-w-40 flex-1 bg-transparent font-mono text-sm text-ink outline-none placeholder:text-ink-3"
         />
-        <kbd aria-hidden className="bg-bg px-1.5 font-mono text-[10.5px] text-ink-3">
+        <kbd aria-hidden className="bg-bg px-1.5 font-mono text-label text-ink-3">
           /
         </kbd>
       </div>
       {error && (
-        <span id="log-search-problem" role="alert" className="absolute top-10 text-[12px] text-critical">
+        <span id="log-search-problem" role="alert" className="absolute top-10 text-sm text-critical">
           {error}
         </span>
       )}

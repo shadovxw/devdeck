@@ -55,7 +55,7 @@ export function UpdateNotice() {
       toastOptions={{
         unstyled: true,
         classNames: {
-          toast: "flex w-[356px] items-start gap-3 bg-surface-float p-3.5 text-[13px] text-ink shadow-[var(--shadow-float)]",
+          toast: "flex w-[356px] items-start gap-3 bg-surface-float p-3.5 text-base text-ink shadow-[var(--shadow-float)]",
           title: "font-medium text-ink",
           description: "mt-0.5 text-ink-3",
           actionButton: "ms-auto shrink-0 font-semibold text-link hover:underline",

@@ -4,11 +4,11 @@ import type { GitRepo } from "../../lib/git";
 import type { Issue, IssueFix } from "../../lib/types";
 import { repoAtLine, type Outline } from "../../lib/yaml-doc";
 
-const label = "m-0 pb-1.5 text-[11px] font-medium uppercase tracking-wide text-ink-3";
+const label = "m-0 pb-1.5 text-label font-medium uppercase tracking-wide text-ink-3";
 
 function Fact({ name, children }: Readonly<{ name: string; children: React.ReactNode }>) {
   return (
-    <div className="flex items-baseline justify-between gap-3 py-0.5 text-[13px]">
+    <div className="flex items-baseline justify-between gap-3 py-0.5 text-base">
       <dt className="shrink-0 text-ink-3">{name}</dt>
       <dd className="m-0 min-w-0 truncate text-end font-mono text-ink">{children}</dd>
     </div>
@@ -32,7 +32,7 @@ function GitFacts({ localOnly, row }: Readonly<{ localOnly: boolean; row: GitRep
 /** The repo under the cursor, checked against this machine: its folder, branch, remote, profile and the stacks using it. */
 function AtCursor({ outline, line, git, stacks }: Readonly<{ outline: Outline; line: number; git: GitRepo[]; stacks: Array<{ name: string; repos: string[] }> }>) {
   const repo = repoAtLine(outline, line);
-  if (!repo) return <p className="m-0 text-[13px] text-ink-3">Put the cursor in a repo to see it checked here.</p>;
+  if (!repo) return <p className="m-0 text-sm text-ink-3">Put the cursor in a repo to see it checked here.</p>;
 
   const row = git.find((g) => g.repo === repo.id);
   const users = stacks.filter((s) => s.repos.includes(repo.id)).map((s) => s.name);
@@ -63,7 +63,7 @@ function Checks({ issues, valid }: Readonly<{ issues: Issue[]; valid: boolean }>
   return (
     <ul className="m-0 flex list-none flex-col gap-1 p-0">
       {rows.map((r) => (
-        <li key={r.text} className="flex items-center gap-2 text-[13px] text-ink-2">
+        <li key={r.text} className="flex items-center gap-2 text-base text-ink-2">
           <StatusMark level={r.ok ? "ok" : "warn"} />
           {r.text}
         </li>
@@ -102,11 +102,11 @@ export function Inspector({
       <section aria-live="polite">
         <h3 className={label}>Problems · {issues.length}</h3>
         {issues.length === 0 ? (
-          <p className="m-0 text-[13px] text-ink-3">None.</p>
+          <p className="m-0 text-sm text-ink-3">None.</p>
         ) : (
           <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
             {issues.map((i, n) => (
-              <li key={`${i.line}-${i.path}-${n}`} className="flex items-start gap-2 text-[13px] leading-5">
+              <li key={`${i.line}-${i.path}-${n}`} className="flex items-start gap-2 text-base leading-5">
                 <span className="mt-[3px]">
                   <Mark severity={i.severity} />
                 </span>
@@ -128,7 +128,7 @@ export function Inspector({
                           key={f.id}
                           type="button"
                           onClick={() => onFix(i, f)}
-                          className="h-6 bg-fill px-2 text-[12px] text-ink transition-colors hover:bg-fill-hover active:bg-fill-press"
+                          className="h-6 bg-fill px-2 text-sm text-ink transition-colors hover:bg-fill-hover active:bg-fill-press"
                         >
                           {f.label}
                         </button>

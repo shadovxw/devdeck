@@ -15,18 +15,18 @@ export function blockerOf(row: ImageRow): string | undefined {
 
 export const listGrid = "grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-4 gap-y-3 lg:grid-cols-[auto_minmax(0,1.2fr)_minmax(0,1.4fr)_minmax(0,0.9fr)_minmax(0,1.2fr)_9rem_auto]";
 const cell = "col-span-full min-w-0 lg:col-span-1";
-const label = "text-[12px] text-ink-3";
+const label = "text-sm text-ink-3";
 
 function SourceCell({ row }: Readonly<{ row: ImageRow }>) {
-  if (row.folder_missing) return <span className="text-[13px] text-ink-3">Not on this PC</span>;
+  if (row.folder_missing) return <span className="text-sm text-ink-3">Not on this PC</span>;
   const ahead = row.ahead ?? 0;
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="truncate font-mono text-[12.5px] text-ink-2" title={row.branch}>
+      <span className="truncate font-mono text-sm text-ink-2" title={row.branch}>
         {row.branch ?? "—"}
         {row.commit && <span className="text-ink-3"> @ {short(row.commit)}</span>}
       </span>
-      <span className="flex flex-wrap gap-1.5 text-[12px]">
+      <span className="flex flex-wrap gap-1.5 text-sm">
         {row.ahead === undefined ? (
           <span className="rounded-tag bg-inset px-2 py-0.5 text-ink-3">{row.last ? "since last build unknown" : "not built here yet"}</span>
         ) : ahead > 0 ? (
@@ -44,15 +44,15 @@ function SourceCell({ row }: Readonly<{ row: ImageRow }>) {
 
 function LatestCell({ hub, loading, now }: Readonly<{ hub: ImageTags | undefined; loading: boolean; now: number }>) {
   if (loading) return <output aria-label="Reading the tags…" className="skeleton block h-9 w-28" />;
-  if (!hub || hub.error) return <span className="text-[12.5px] text-ink-3" title={hub?.error}>{hub ? "Couldn’t read Docker Hub" : "—"}</span>;
+  if (!hub || hub.error) return <span className="text-sm text-ink-3" title={hub?.error}>{hub ? "Couldn’t read Docker Hub" : "—"}</span>;
   const latest = hub.tags[0];
-  if (!latest) return <span className="text-[13px] text-ink-3">No tag yet</span>;
+  if (!latest) return <span className="text-sm text-ink-3">No tag yet</span>;
   return (
     <div className="flex flex-col gap-0.5">
-      <b className="truncate font-mono text-[13px] font-semibold text-ink" title={latest.name}>
+      <b className="truncate font-mono text-base font-semibold text-ink" title={latest.name}>
         {latest.name}
       </b>
-      {latest.pushed_at && <small className="text-[12px] text-ink-3">{ago(latest.pushed_at, now)}</small>}
+      {latest.pushed_at && <small className="text-sm text-ink-3">{ago(latest.pushed_at, now)}</small>}
     </div>
   );
 }
@@ -90,24 +90,24 @@ function Detail({ row, hub, onPick, now }: Readonly<{ row: ImageRow; hub: ImageT
     <div className="grid gap-6 bg-inset p-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h4 className="m-0 text-[12px] font-medium uppercase tracking-wide text-ink-3">Tags on Docker Hub</h4>
-          <a href={`https://hub.docker.com/r/${row.repository}/tags`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[12.5px] text-ink-2 underline underline-offset-2">
+          <h4 className="m-0 text-sm font-medium uppercase tracking-wide text-ink-3">Tags on Docker Hub</h4>
+          <a href={`https://hub.docker.com/r/${row.repository}/tags`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm text-ink-2 underline underline-offset-2">
             Open on Docker Hub <ExternalLink size={12} aria-hidden />
           </a>
         </div>
-        {hub?.error && <p className="m-0 text-[13px] text-ink-3">The tags couldn’t be read from Docker Hub: {hub.error}</p>}
-        {!hub?.error && tags.length === 0 && <p className="m-0 text-[13px] text-ink-3">No tag on Docker Hub yet for {row.repository}.</p>}
+        {hub?.error && <p className="m-0 text-sm text-ink-3">The tags couldn’t be read from Docker Hub: {hub.error}</p>}
+        {!hub?.error && tags.length === 0 && <p className="m-0 text-sm text-ink-3">No tag on Docker Hub yet for {row.repository}.</p>}
         {tags.length > 0 && (
           <>
-            <p className="m-0 text-[12px] text-ink-3">Newest first. Click one to put it in the tag box.</p>
+            <p className="m-0 text-sm text-ink-3">Newest first. Click one to put it in the tag box.</p>
             <ul aria-label={`Tags of ${row.repository}`} className="m-0 flex list-none flex-col p-0">
               {tags.map((t) => (
                 <li key={t.name}>
-                  <button type="button" onClick={() => onPick(t.name)} className="grid w-full grid-cols-[minmax(0,1fr)_auto_auto_auto] items-baseline gap-3 px-2 py-1 text-start text-[13px] hover:bg-fill">
+                  <button type="button" onClick={() => onPick(t.name)} className="grid w-full grid-cols-[minmax(0,1fr)_auto_auto_auto] items-baseline gap-3 px-2 py-1 text-start text-base hover:bg-fill">
                     <span className="truncate font-mono text-ink">{t.name}</span>
-                    <span className="font-mono text-[12px] text-ink-3">{row.last?.ok && row.last.tag === t.name ? short(row.last.revision) : ""}</span>
-                    <span className="text-[12px] text-ink-3">{formatBytes(t.size)}</span>
-                    <span className="text-[12px] text-ink-3">{t.pushed_at ? ago(t.pushed_at, now) : ""}</span>
+                    <span className="font-mono text-sm text-ink-3">{row.last?.ok && row.last.tag === t.name ? short(row.last.revision) : ""}</span>
+                    <span className="text-sm text-ink-3">{formatBytes(t.size)}</span>
+                    <span className="text-sm text-ink-3">{t.pushed_at ? ago(t.pushed_at, now) : ""}</span>
                   </button>
                 </li>
               ))}
@@ -117,16 +117,16 @@ function Detail({ row, hub, onPick, now }: Readonly<{ row: ImageRow; hub: ImageT
       </div>
 
       <div className="flex flex-col gap-3">
-        <h4 className="m-0 text-[12px] font-medium uppercase tracking-wide text-ink-3">Build settings</h4>
-        <dl className="m-0 grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-[13px]">
+        <h4 className="m-0 text-sm font-medium uppercase tracking-wide text-ink-3">Build settings</h4>
+        <dl className="m-0 grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-base">
           <dt className={label}>Dockerfile</dt>
-          <dd className="m-0 break-all font-mono text-[12.5px] text-ink-2">{row.dockerfile}</dd>
+          <dd className="m-0 break-all font-mono text-sm text-ink-2">{row.dockerfile}</dd>
           <dt className={label}>Context</dt>
-          <dd className="m-0 break-all font-mono text-[12.5px] text-ink-2">{row.context}</dd>
+          <dd className="m-0 break-all font-mono text-sm text-ink-2">{row.context}</dd>
           {row.platforms.length > 0 && (
             <>
               <dt className={label}>Platform</dt>
-              <dd className="m-0 font-mono text-[12.5px] text-ink-2">{row.platforms.join(", ")}</dd>
+              <dd className="m-0 font-mono text-sm text-ink-2">{row.platforms.join(", ")}</dd>
             </>
           )}
           <dt className={label}>Pushed with</dt>
@@ -145,11 +145,11 @@ function Detail({ row, hub, onPick, now }: Readonly<{ row: ImageRow; hub: ImageT
         </dl>
         <div>
           <p className={`m-0 mb-1 ${label}`}>The same build by hand</p>
-          <pre aria-label="Command" className="m-0 overflow-auto bg-bg p-2.5 font-mono text-[12px] leading-5 text-ink-2">
+          <pre aria-label="Command" className="m-0 overflow-auto bg-bg p-2.5 font-mono text-sm leading-5 text-ink-2">
             {buildCommand(row, "<tag>")}
           </pre>
         </div>
-        {row.dirty && <p className="m-0 bg-fill p-2.5 text-[13px] text-ink">Uncommitted changes would go into the image, so the tag won’t match commit {short(row.commit)}.</p>}
+        {row.dirty && <p className="m-0 bg-fill p-2.5 text-base text-ink">Uncommitted changes would go into the image, so the tag won’t match commit {short(row.commit)}.</p>}
       </div>
     </div>
   );
@@ -158,13 +158,13 @@ function Detail({ row, hub, onPick, now }: Readonly<{ row: ImageRow; hub: ImageT
 function Confirm({ row, tag, clash, onConfirm, onCancel }: Readonly<{ row: ImageRow; tag: string; clash: boolean; onConfirm: () => void; onCancel: () => void }>) {
   return (
     <div role="group" aria-label="Confirm the build" className="flex flex-col gap-2 bg-fill p-3">
-      <p className="m-0 text-[13px] leading-5 text-ink-2">
+      <p className="m-0 text-base leading-5 text-ink-2">
         Build {row.repository} from {row.branch ?? "the current folder"}
         {row.commit ? ` at ${short(row.commit)}` : ""} and push it as <span className="font-mono text-ink">{`${row.repository}:${tag}`}</span> to Docker Hub with the account {row.account}?
         {row.dirty ? " The folder has uncommitted changes, and the image is built from them." : ""}
         {clash ? " Docker Hub already has this tag: pushing replaces it." : ""}
       </p>
-      <pre aria-label="Command" className="m-0 overflow-auto bg-bg p-2.5 font-mono text-[12px] leading-5 text-ink-2">
+      <pre aria-label="Command" className="m-0 overflow-auto bg-bg p-2.5 font-mono text-sm leading-5 text-ink-2">
         {buildCommand(row, tag)}
       </pre>
       <div className="flex items-center gap-2">
@@ -185,12 +185,12 @@ function JobPanel({ job, row, hasHosts, onDismiss }: Readonly<{ job: BuildJob; r
     <div className="flex flex-col gap-2">
       <Output lines={job.lines} />
       {job.state === "exists" && (
-        <p role="status" className="m-0 text-[13px] text-ink">
+        <p role="status" className="m-0 text-base text-ink">
           {job.message}
         </p>
       )}
       {finished && (
-        <p role="status" className="m-0 flex flex-wrap items-center gap-3 text-[13px] text-ink">
+        <p role="status" className="m-0 flex flex-wrap items-center gap-3 text-base text-ink">
           <Mark ok={job.state === "ok"}>{job.state === "ok" ? `Pushed ${row.repository}:${job.tag}` : `Failed: ${job.error ?? "the build didn’t finish"}`}</Mark>
           <button type="button" className={pillSmall} onClick={onDismiss}>
             Dismiss
@@ -198,7 +198,7 @@ function JobPanel({ job, row, hasHosts, onDismiss }: Readonly<{ job: BuildJob; r
         </p>
       )}
       {job.state === "ok" && hasHosts && (
-        <p className="m-0 text-[13px] text-ink-2">
+        <p className="m-0 text-base text-ink-2">
           <Link to={"/hosts?" + new URLSearchParams({ deploy: [row.repository, job.tag].join(":") }).toString()} className="underline">
             Deploy {job.tag} to a host
           </Link>{" "}
@@ -244,8 +244,8 @@ export function ImageRowView(p: Readonly<RowProps>) {
       <div className={`${listGrid} p-4`}>
         <input type="checkbox" checked={p.selected} onChange={(e) => p.onSelect(e.target.checked)} aria-label={`Select ${row.repository}`} className="mt-1 size-4 accent-[var(--primary)]" />
         <div className="min-w-0">
-          <h3 className="m-0 truncate text-[14px] font-semibold text-ink">{row.image}</h3>
-          <p className="m-0 truncate font-mono text-[12px] text-ink-3" title={row.repository}>
+          <h3 className="m-0 truncate text-base font-semibold text-ink">{row.image}</h3>
+          <p className="m-0 truncate font-mono text-sm text-ink-3" title={row.repository}>
             {row.repository}
           </p>
         </div>
@@ -265,7 +265,7 @@ export function ImageRowView(p: Readonly<RowProps>) {
             Tag for {row.repository}
           </label>
           <div className="flex items-center gap-1.5">
-            <span className="font-mono text-[13px] text-ink-3">:</span>
+            <span className="font-mono text-sm text-ink-3">:</span>
             <input
               id={id}
               value={tag}
@@ -277,8 +277,8 @@ export function ImageRowView(p: Readonly<RowProps>) {
               className={`${pillInput} w-full min-w-0 font-mono`}
             />
           </div>
-          {tag !== "" && !validTag && <p className="m-0 mt-1 text-[12px] text-ink-3">Letters, digits, dots, dashes and underscores.</p>}
-          {clash && <p className="m-0 mt-1 text-[12px] text-ink">{tag} already exists on Docker Hub: pushing would replace it.</p>}
+          {tag !== "" && !validTag && <p className="m-0 mt-1 text-sm text-ink-3">Letters, digits, dots, dashes and underscores.</p>}
+          {clash && <p className="m-0 mt-1 text-sm text-ink">{tag} already exists on Docker Hub: pushing would replace it.</p>}
         </div>
         <div className={`${cell} lg:w-36`}>
           <ActionCell job={job} canBuild={canBuild} clash={clash} onAsk={p.onAsk} />
@@ -286,7 +286,7 @@ export function ImageRowView(p: Readonly<RowProps>) {
       </div>
 
       {blocker && (
-        <p role="status" className="m-0 px-4 pb-3 text-[13px] text-ink">
+        <p role="status" className="m-0 px-4 pb-3 text-base text-ink">
           {blocker}{" "}
           {(row.problem || row.secrets.some((s) => s.problem)) && !row.folder_missing && (
             <Link to="/connections/docker" className="underline">

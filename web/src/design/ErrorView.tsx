@@ -41,7 +41,7 @@ function CopyDetails({ text }: { text: string }) {
     <button
       type="button"
       onClick={() => void copy()}
-      className="inline-flex h-8 items-center gap-2 rounded-ctl px-2.5 text-[13px] text-ink-2 transition hover:bg-accent-soft hover:text-ink active:scale-[.97]"
+      className="inline-flex h-8 items-center gap-2 rounded-ctl px-2.5 text-base text-ink-2 transition hover:bg-accent-soft hover:text-ink active:scale-[.97]"
     >
       {copied ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}
       {copied ? "Copied" : "Copy details"}
@@ -78,10 +78,10 @@ export function ErrorView({
       {standalone && <Logo className="mb-4 size-10" />}
       <EmptyArt centerIcon={TriangleAlert} tone="critical" />
       {info.status && (
-        <span className="mt-3 rounded-tag bg-fill px-2 py-0.5 font-mono text-[12px] text-ink-2">Error {info.status}</span>
+        <span className="mt-3 rounded-tag bg-fill px-2 py-0.5 font-mono text-sm text-ink-2">Error {info.status}</span>
       )}
-      <Heading className="m-0 mt-3 text-[26px] font-bold leading-tight tracking-tight text-ink">{title}</Heading>
-      <p className="m-0 mt-2.5 max-w-[56ch] text-[15px] leading-6 text-ink-3">{text}</p>
+      <Heading className="m-0 mt-3 text-2xl font-bold leading-tight tracking-tight text-ink">{title}</Heading>
+      <p className="m-0 mt-2.5 max-w-[56ch] text-base leading-6 text-ink-3">{text}</p>
 
       <div className="mt-7 flex flex-wrap items-center justify-center gap-4">
         <button type="button" onClick={() => window.location.reload()} className={primaryButton}>
@@ -96,12 +96,12 @@ export function ErrorView({
       </div>
 
       <details className="group mt-9 w-full max-w-[680px] text-start">
-        <summary className="cursor-pointer list-none text-center text-[13px] text-ink-3 transition hover:text-ink [&::-webkit-details-marker]:hidden">
+        <summary className="cursor-pointer list-none text-center text-sm text-ink-3 transition hover:text-ink [&::-webkit-details-marker]:hidden">
           <span className="group-open:hidden">Show technical details</span>
           <span className="hidden group-open:inline">Hide technical details</span>
         </summary>
         <div className="mt-3 rounded-sheet bg-inset p-3">
-          <pre className="m-0 max-h-60 overflow-auto whitespace-pre-wrap break-words font-mono text-[12px] leading-5 text-ink-2">{details}</pre>
+          <pre className="m-0 max-h-60 overflow-auto whitespace-pre-wrap break-words font-mono text-sm leading-5 text-ink-2">{details}</pre>
           <div className="mt-2 flex justify-end">
             <CopyDetails text={details} />
           </div>

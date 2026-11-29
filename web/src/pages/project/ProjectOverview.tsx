@@ -26,8 +26,8 @@ function Card({ data }: NodeProps<CardNode>) {
       <Icon size={16} aria-hidden data-ui="flow-icon" className="shrink-0" />
       <div className="flex min-w-0 flex-col">
         <span data-ui="flow-kind">{KIND[data.kind]}</span>
-        <b className="truncate text-[13.5px] text-ink">{data.label}</b>
-        {data.sub && <span className="truncate font-mono text-[11px] text-ink-3">{data.sub}</span>}
+        <b className="truncate text-base text-ink">{data.label}</b>
+        {data.sub && <span className="truncate font-mono text-label text-ink-3">{data.sub}</span>}
       </div>
       <span data-ui="flow-dot" aria-hidden className="ms-auto shrink-0" />
       <Handle type="source" position={Position.Right} isConnectable={false} />
@@ -87,7 +87,7 @@ export function ProjectOverview({ project, runs, onOpen }: Readonly<{ project: W
         {modes.length > 1 && (
           <label data-ui="project-mode" className="flex items-center gap-2">
             <span data-ui="project-mode-label">Showing</span>
-            <select value={mode} onChange={(e) => setPicked(e.target.value)} aria-label="Run mode on the canvas" className="h-[30px] min-w-28 bg-fill px-2 text-[13px] text-ink outline-none">
+            <select value={mode} onChange={(e) => setPicked(e.target.value)} aria-label="Run mode on the canvas" className="h-[30px] min-w-28 bg-fill px-2 text-base text-ink outline-none">
               {modes.map((m) => (
                 <option key={m} value={m}>
                   {m}
@@ -105,7 +105,7 @@ export function ProjectOverview({ project, runs, onOpen }: Readonly<{ project: W
 
       <div data-ui="flow-canvas" className="h-[460px] w-full">
         {graph.nodes.length === 0 ? (
-          <p className="m-0 p-6 text-[14px] text-ink-3">Nothing to draw yet: add repos or a run mode to the project&apos;s file.</p>
+          <p className="m-0 p-6 text-base text-ink-3">Nothing to draw yet: add repos or a run mode to the project&apos;s file.</p>
         ) : (
           <ReactFlow
             key={mode} // a new mode is a new drawing: fit it again
@@ -132,7 +132,7 @@ export function ProjectOverview({ project, runs, onOpen }: Readonly<{ project: W
       {problems.length > 0 && (
         <ul aria-label="Needs a look" data-ui="db-warnings" className="m-0 flex list-none flex-col gap-1.5 p-3">
           {problems.map((p, i) => (
-            <li key={i} className="truncate text-[13px] text-ink-2" title={p}>
+            <li key={i} className="truncate text-base text-ink-2" title={p}>
               {p}
             </li>
           ))}

@@ -52,14 +52,14 @@ export function ProjectHeader({ project, runs }: Readonly<{ project: WorkspaceDe
               {state.text}
             </span>
           </div>
-          {project.description && <p className="m-0 max-w-[70ch] text-[14px] leading-6 text-ink-3">{project.description}</p>}
+          {project.description && <p className="m-0 max-w-[70ch] text-base leading-6 text-ink-3">{project.description}</p>}
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
           {modes.length > 0 && (
             <label data-ui="project-mode" className="flex items-center gap-2">
               <span data-ui="project-mode-label">Mode</span>
-              <select value={mode} onChange={(e) => setPicked(e.target.value)} aria-label="Run mode" className="h-[34px] min-w-28 bg-fill px-2 text-[13px] text-ink outline-none">
+              <select value={mode} onChange={(e) => setPicked(e.target.value)} aria-label="Run mode" className="h-[34px] min-w-28 bg-fill px-2 text-base text-ink outline-none">
                 {modes.map((m) => (
                   <option key={m} value={m}>
                     {m}
@@ -95,7 +95,7 @@ export function ProjectHeader({ project, runs }: Readonly<{ project: WorkspaceDe
         </div>
       </div>
       {start.error && (
-        <p role="alert" className="m-0 px-6 pb-4 text-[13px] text-critical">
+        <p role="alert" className="m-0 px-6 pb-4 text-base text-critical">
           {start.error.message}
         </p>
       )}

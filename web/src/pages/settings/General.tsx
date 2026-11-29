@@ -8,10 +8,10 @@ export function General() {
   return (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pb-2">
       <div className="min-w-0 flex-1">
-        <label htmlFor="your-name" className="m-0 text-[14px] font-medium leading-5 text-ink">
+        <label htmlFor="your-name" className="m-0 text-base font-medium leading-5 text-ink">
           Your name
         </label>
-        <p className="m-0 mt-0.5 text-[13px] text-ink-3">Home greets you with it. It stays on this machine.</p>
+        <p className="m-0 mt-0.5 text-sm text-ink-3">Home greets you with it. It stays on this machine.</p>
       </div>
       <Input
         id="your-name"

@@ -16,7 +16,7 @@ export function FixLine({ text }: { text: string }) {
       </a>
     );
   }
-  if (!looksLikeCommand.test(text)) return <span className="text-[13px] text-ink-2">{text}</span>;
+  if (!looksLikeCommand.test(text)) return <span className="text-base text-ink-2">{text}</span>;
 
   const copy = () => {
     // Clipboard access can be refused; the text stays selectable either way.
@@ -52,8 +52,8 @@ export function CheckRow({ check }: { check: DoctorCheck }) {
           <StatusMark level={check.status} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="m-0 text-[14px] text-ink">{check.title}</p>
-          {check.detail && <p className="m-0 mt-0.5 break-words text-[13px] text-ink-3">{check.detail}</p>}
+          <p className="m-0 text-base text-ink">{check.title}</p>
+          {check.detail && <p className="m-0 mt-0.5 break-words text-sm text-ink-3">{check.detail}</p>}
         </div>
         {check.stack && <span className="mt-0.5 shrink-0 font-mono text-xs text-ink-3">{check.stack}</span>}
       </div>

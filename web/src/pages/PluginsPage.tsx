@@ -46,7 +46,7 @@ function Row({ plugin }: { plugin: Plugin }) {
   );
 }
 
-const th = "px-4 py-2.5 text-start text-[13px] font-medium text-ink-3";
+const th = "px-4 py-2.5 text-start text-sm font-medium text-ink-3";
 
 export function PluginsPage() {
   const item = navByPath("/plugins");
@@ -58,13 +58,13 @@ export function PluginsPage() {
 
       <section className="enter mt-4 rounded-sheet bg-surface-1" style={stagger(1)}>
         <div className="flex items-center gap-2 px-4 py-3">
-          <p className="m-0 flex-1 text-[13px] text-ink-3">{data ? `${data.length} plugins` : ""}</p>
+          <p className="m-0 flex-1 text-sm text-ink-3">{data ? `${data.length} plugins` : ""}</p>
           <button
             type="button"
             onClick={() => void refetch()}
             disabled={isFetching}
             title="Run every plugin’s check again"
-            className="inline-flex h-9 items-center gap-2 rounded-ctl px-3 text-[14px] text-ink-2 transition hover:bg-accent-soft hover:text-ink active:scale-[.97] disabled:opacity-50"
+            className="inline-flex h-9 items-center gap-2 rounded-ctl px-3 text-base text-ink-2 transition hover:bg-accent-soft hover:text-ink active:scale-[.97] disabled:opacity-50"
           >
             <RotateCw size={15} className={isFetching ? "animate-spin" : undefined} aria-hidden />
             Check all
@@ -85,7 +85,7 @@ export function PluginsPage() {
         {isError && <p className="m-0 px-4 py-8 text-ink-3">Could not load plugins.</p>}
         {data && (
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-[14px]">
+            <table className="w-full border-collapse text-base">
               <thead>
                 <tr>
                   <th className={th}>Status</th>

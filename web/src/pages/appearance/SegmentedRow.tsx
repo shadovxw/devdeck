@@ -15,8 +15,8 @@ export function SegmentedRow<T extends string>({ title, description, options, va
   return (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pb-2">
       <div className="min-w-0 flex-1">
-        <h3 className="m-0 text-[14px] font-medium leading-5 text-ink">{title}</h3>
-        <p className="m-0 mt-0.5 text-[13px] text-ink-3">{description}</p>
+        <h3 className="m-0 text-base font-medium leading-5 text-ink">{title}</h3>
+        <p className="m-0 mt-0.5 text-sm text-ink-3">{description}</p>
       </div>
       <fieldset className="m-0 inline-flex border-0 bg-fill p-0.5">
         <legend className="sr-only">{title}</legend>
@@ -26,7 +26,7 @@ export function SegmentedRow<T extends string>({ title, description, options, va
             type="button"
             aria-pressed={value === id}
             onClick={() => onChange(id)}
-            className={`inline-flex h-7 items-center gap-1.5 px-3 text-[13px] ${value === id ? "bg-ink font-semibold text-bg" : "text-ink-3 hover:text-ink"}`}
+            className={`inline-flex h-7 items-center gap-1.5 px-3 text-sm ${value === id ? "bg-ink font-semibold text-bg" : "text-ink-3 hover:text-ink"}`}
           >
             {Icon && <Icon size={14} aria-hidden />}
             {label}

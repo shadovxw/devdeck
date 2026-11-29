@@ -18,15 +18,40 @@ function rootTokens(): Record<string, string> {
   return out;
 }
 
-describe("Paper", () => {
+describe("Cyber", () => {
   it("has exactly the values design/tokens.css has", () => {
     const fromCss = rootTokens();
-    for (const [name, value] of Object.entries(BUILT_INS.paper.tokens)) {
+    for (const [name, value] of Object.entries(BUILT_INS.cyber.tokens)) {
       if (name === "color-scheme") continue;
       expect(fromCss[name], name).toBe(value.replace(/\s+/g, " "));
     }
   });
 
+  it("passes every contrast check", () => {
+    const failing = contrastChecks(BUILT_INS.cyber.tokens).filter((c) => !c.ok);
+    expect(failing.map((c) => `${c.id} ${c.ratio.toFixed(1)}`)).toEqual([]);
+  });
+
+  it("keeps the orb, the intro and the brand in the colours they had", () => {
+    const t = BUILT_INS.cyber.tokens;
+    expect([t["--orb-primary"], t["--orb-critical"], t["--orb-link"]]).toEqual(["#c27aff", "#f87171", "#e9d5ff"]);
+    expect([t["--brand"], t["--brand-deck-from"], t["--mark-prompt"]]).toEqual([BUILT_INS["paper-dark"].tokens["--brand"], BUILT_INS["paper-dark"].tokens["--brand-deck-from"], BUILT_INS["paper-dark"].tokens["--mark-prompt"]]);
+  });
+
+  it("sets the same tokens as every older base, so none is left over from another theme", () => {
+    const names = Object.keys(BUILT_INS.cyber.tokens).sort();
+    for (const base of Object.values(BUILT_INS)) expect(Object.keys(base.tokens).sort(), base.id).toEqual(names);
+  });
+});
+
+describe("a theme saved under the id the built-in now has", () => {
+  it("is kept, under another id", () => {
+    const text = JSON.stringify({ schema: 1, id: "cyber", name: "Cyber", base: "paper-dark", colors: { primary: "#112233" } });
+    expect(parseTheme(text).theme).toMatchObject({ id: "cyber-custom", name: "Cyber", colors: { primary: "#112233" } });
+  });
+});
+
+describe("Paper, an older base", () => {
   it("passes every contrast check", () => {
     const failing = contrastChecks(BUILT_INS.paper.tokens).filter((c) => !c.ok);
     expect(failing.map((c) => `${c.id} ${c.ratio.toFixed(1)}`)).toEqual([]);
@@ -37,7 +62,7 @@ describe("Paper", () => {
   });
 });
 
-describe("Paper Dark", () => {
+describe("Paper Dark, an older base", () => {
   const dark = BUILT_INS["paper-dark"].tokens;
 
   it("is a dark page with light text, light logo marks and a heavier shadow", () => {

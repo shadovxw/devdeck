@@ -39,7 +39,7 @@ export function SavedFilters({ workspace, filters, sample, onApply }: Readonly<P
   return (
     <ul aria-label="Saved filters" className="m-0 flex list-none flex-wrap gap-2 p-0">
       {filters.map((f, n) => (
-        <li key={f.id} className="inline-flex items-center bg-fill text-[13px] text-ink-2">
+        <li key={f.id} className="inline-flex items-center bg-fill text-base text-ink-2">
           {deleting === f.id ? (
             <span className="flex items-center gap-2 ps-3 pe-1">
               Delete “{f.name}”?
@@ -60,7 +60,7 @@ export function SavedFilters({ workspace, filters, sample, onApply }: Readonly<P
               >
                 {f.name}
                 {n < keyed && (
-                  <kbd aria-hidden className="bg-bg px-1 font-mono text-[10.5px] text-ink-3">
+                  <kbd aria-hidden className="bg-bg px-1 font-mono text-label text-ink-3">
                     Alt {n + 1}
                   </kbd>
                 )}

@@ -80,11 +80,11 @@ function ToolRow({ d, pr, tool, c, now }: RowProps & Readonly<{ now: number }>) 
       <span className="mt-[5px]">
         <ToolMark run={run} saved={saved} />
       </span>
-      <span className="flex min-w-0 flex-col text-[13px]">
+      <span className="flex min-w-0 flex-col text-base">
         <span className="text-ink" title={tool.about}>
           {tool.name}
         </span>
-        <span className="min-w-0 break-words text-[12px] leading-snug">
+        <span className="min-w-0 break-words text-sm leading-snug">
           <ToolLine run={run} saved={saved} tool={tool} c={c} now={now} />
         </span>
       </span>
@@ -101,15 +101,15 @@ export function ReviewSection({ d, pr, c }: Readonly<{ d: FeatureDetail; pr: Fea
   return (
     <section aria-label="Code review on this branch" className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="m-0 text-[12px] font-medium uppercase tracking-wide text-ink-3">Code review on this branch</h3>
+        <h3 className="m-0 text-sm font-medium uppercase tracking-wide text-ink-3">Code review on this branch</h3>
         <button type="button" disabled={Boolean(why) || !anyUsable || c.starting} onClick={() => c.start(pr.id)} className={pillSmall} title={why || "Runs every installed tool on this branch, except the Claude review, which has its own button"}>
           Run all
         </button>
       </div>
-      <p className="m-0 text-[12px] text-ink-3">
+      <p className="m-0 text-sm text-ink-3">
         Runs on <code className="break-all font-mono">{pr.branch}</code> in a separate checkout. Each result is saved in the plan’s reviews folder.
       </p>
-      {why && <p className="m-0 bg-bg p-2.5 text-[12.5px] text-ink-2">{why}</p>}
+      {why && <p className="m-0 bg-bg p-2.5 text-sm text-ink-2">{why}</p>}
       <ul aria-label="Review tools" className="m-0 flex list-none flex-col gap-0.5 p-0">
         {d.tools.map((t) => (
           <ToolRow key={t.id} d={d} pr={pr} tool={t} c={c} now={now} />
@@ -178,9 +178,9 @@ export function ChecksTab({ d, c }: Readonly<{ d: FeatureDetail; c: ReviewContro
   return (
     <div className="flex flex-col gap-5">
       <div className="overflow-x-auto bg-inset p-3">
-        <table aria-label="Reviews of every PR" className="w-full min-w-[720px] border-separate border-spacing-y-0.5 text-[12.5px]">
+        <table aria-label="Reviews of every PR" className="w-full min-w-[720px] border-separate border-spacing-y-0.5 text-sm">
           <thead>
-            <tr className="text-left text-[11.5px] font-medium text-ink-3">
+            <tr className="text-left text-sm font-medium text-ink-3">
               <th className="px-2 py-1 font-medium">PR</th>
               <th className="px-2 py-1 font-medium">State</th>
               {d.tools.map((t) => (
@@ -195,7 +195,7 @@ export function ChecksTab({ d, c }: Readonly<{ d: FeatureDetail; c: ReviewContro
             {d.pr_list.map((pr) => (
               <tr key={pr.id} className="bg-bg">
                 <td className="whitespace-nowrap px-2 py-2">
-                  <b className="font-mono text-[12px] font-medium">{pr.id}</b> <span className="text-ink-3">{pr.repo}</span>
+                  <b className="font-mono text-sm font-medium">{pr.id}</b> <span className="text-ink-3">{pr.repo}</span>
                 </td>
                 <td className="px-2 py-2">
                   <StateChip state={pr.state} />
@@ -212,28 +212,28 @@ export function ChecksTab({ d, c }: Readonly<{ d: FeatureDetail; c: ReviewContro
             ))}
           </tbody>
         </table>
-        <p className="m-0 mt-2 px-1 text-[12px] text-ink-3">A dot after a result means the branch has new commits since it ran. Click a result to read it.</p>
+        <p className="m-0 mt-2 px-1 text-sm text-ink-3">A dot after a result means the branch has new commits since it ran. Click a result to read it.</p>
       </div>
 
       <section aria-label="Review tools" className="flex flex-col gap-2">
-        <h2 className="m-0 text-[12px] font-medium uppercase tracking-wide text-ink-3">Tools</h2>
+        <h2 className="m-0 text-sm font-medium uppercase tracking-wide text-ink-3">Tools</h2>
         <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-1.5 p-0">
           {d.tools.map((t) => (
             <li key={t.id} className="flex flex-col gap-1 bg-inset p-3">
               <span className="flex items-baseline justify-between gap-2">
-                <b className="text-[13.5px] font-medium text-ink">{t.name}</b>
-                <span className="text-[11.5px] text-ink-3">{t.usable ? "Installed" : "Not installed"}</span>
+                <b className="text-base font-medium text-ink">{t.name}</b>
+                <span className="text-sm text-ink-3">{t.usable ? "Installed" : "Not installed"}</span>
               </span>
-              <span className="text-[12.5px] text-ink-3">{t.about}</span>
+              <span className="text-sm text-ink-3">{t.about}</span>
               {t.programs.some((p) => !p.found) && (
-                <span className="text-[12px] text-ink-2">
+                <span className="text-sm text-ink-2">
                   Missing: {t.programs.filter((p) => !p.found).map((p) => p.name).join(", ")}. {missingHint(t)}
                 </span>
               )}
             </li>
           ))}
         </ul>
-        <p className="m-0 text-[12px] text-ink-3">These run on your machine, on a separate checkout of each branch. SonarQube, CodeRabbit and a Claude review come in later PRs.</p>
+        <p className="m-0 text-sm text-ink-3">These run on your machine, on a separate checkout of each branch. SonarQube, CodeRabbit and a Claude review come in later PRs.</p>
       </section>
     </div>
   );

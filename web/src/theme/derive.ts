@@ -47,6 +47,8 @@ function deriveSurface(t: TokenMap) {
   t["--strip-idle"] = blend(bg, ink, 0.38);
   t["--strip-bad"] = ink;
   t["--sidebar"] = bg;
+  // Cyan for live data: bright on a dark page, deep enough to read on a light one.
+  t["--signal"] = dark ? "#3ef0ff" : "#0a8a99";
 }
 
 function deriveText(t: TokenMap) {

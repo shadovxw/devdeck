@@ -27,9 +27,9 @@ export function Modal({
           className={`fixed left-1/2 top-1/2 z-50 flex max-h-[88dvh] w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-sheet bg-surface-1 outline-none ${wide ? "max-w-5xl" : "max-w-md"}`}
         >
           <div className="flex flex-col gap-1 px-5 pb-3 pt-5">
-            <Dialog.Title className="m-0 text-[16px] font-semibold text-ink">{title}</Dialog.Title>
+            <Dialog.Title className="m-0 text-base font-semibold text-ink">{title}</Dialog.Title>
             {description ? (
-              <Dialog.Description className="m-0 text-[13px] leading-5 text-ink-3">{description}</Dialog.Description>
+              <Dialog.Description className="m-0 text-sm leading-5 text-ink-3">{description}</Dialog.Description>
             ) : (
               <Dialog.Description className="sr-only">{title}</Dialog.Description>
             )}

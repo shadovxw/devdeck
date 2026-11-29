@@ -34,7 +34,7 @@ function StateMark({ state }: { state: RepoState }) {
   );
 }
 
-const th = "px-4 py-2 text-start text-[13px] font-medium text-ink-3";
+const th = "px-4 py-2 text-start text-sm font-medium text-ink-3";
 
 /** The branch, how it compares with its upstream, and how many files have changes. */
 function Where({ r }: { r: GitRepo }) {
@@ -43,10 +43,10 @@ function Where({ r }: { r: GitRepo }) {
   const level = w.upstream !== "" && w.ahead === 0 && w.behind === 0;
   return (
     <div className="flex flex-col gap-0.5">
-      <span className="font-mono text-[12px] text-ink" title={w.upstream ? `Tracks ${w.upstream}` : undefined}>
+      <span className="font-mono text-sm text-ink" title={w.upstream ? `Tracks ${w.upstream}` : undefined}>
         {w.detached ? "detached HEAD" : w.branch}
       </span>
-      <span className="text-[12px] text-ink-3">
+      <span className="text-sm text-ink-3">
         {w.upstream === "" ? (
           "no upstream"
         ) : level ? (
@@ -78,8 +78,8 @@ const verbs: Record<RepoOpName, { label: string; doing: string }> = {
 function Confirm({ title, command, onRun, onCancel, busy }: { title: string; command: string; onRun: () => void; onCancel: () => void; busy?: boolean }) {
   const [copied, setCopied] = useState(false);
   return (
-    <div role="alertdialog" aria-label={title} className="mt-2 flex flex-col gap-2 rounded-ctl bg-fill p-3 text-start text-[13px] text-ink-2">
-      <code className="break-all rounded-ctl bg-inset px-2.5 py-1.5 font-mono text-[12px] text-ink">{command}</code>
+    <div role="alertdialog" aria-label={title} className="mt-2 flex flex-col gap-2 rounded-ctl bg-fill p-3 text-start text-base text-ink-2">
+      <code className="break-all rounded-ctl bg-inset px-2.5 py-1.5 font-mono text-sm text-ink">{command}</code>
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={onRun} disabled={busy} className={pillPrimary}>
           Run
@@ -135,38 +135,38 @@ function Row({ r }: { r: GitRepo }) {
         <div className="font-medium text-ink" title={r.remote || undefined}>
           {r.repo}
         </div>
-        <div className="text-[12px] text-ink-3">{r.workspace_name}</div>
+        <div className="text-sm text-ink-3">{r.workspace_name}</div>
       </td>
       <td className="px-4 py-2.5">
         <Where r={r} />
       </td>
       <td className="px-4 py-2.5">
-        {r.connection ? <span className="rounded-ctl bg-fill px-2 py-0.5 font-mono text-[12px] text-ink">{r.connection}</span> : <span className="text-ink-3">—</span>}
+        {r.connection ? <span className="rounded-ctl bg-fill px-2 py-0.5 font-mono text-sm text-ink">{r.connection}</span> : <span className="text-ink-3">—</span>}
       </td>
       <td className="px-4 py-2.5">
         <StateMark state={r.state} />
         {r.state === "wrong-identity" && (
-          <div className="mt-1 font-mono text-[12px] text-ink-3">
+          <div className="mt-1 font-mono text-sm text-ink-3">
             {r.actual.email || "no email"} instead of {r.expected.email || r.expected.name}
           </div>
         )}
         {fix.error && (
-          <div role="alert" className="mt-1 text-[12px] text-critical">
+          <div role="alert" className="mt-1 text-sm text-critical">
             {fix.error.message}
           </div>
         )}
         {op.isPending && (
-          <div role="status" className="mt-1 text-[12px] text-ink-3">
+          <div role="status" className="mt-1 text-sm text-ink-3">
             {verbs[(op.variables?.op ?? "fetch") as RepoOpName].doing}
           </div>
         )}
         {op.error && (
-          <div role="alert" className="mt-1 max-w-[26rem] whitespace-pre-wrap break-words text-[12px] text-critical">
+          <div role="alert" className="mt-1 max-w-[26rem] whitespace-pre-wrap break-words text-sm text-critical">
             {op.error.message}
           </div>
         )}
         {output !== "" && !op.isPending && !op.error && (
-          <pre className="m-0 mt-1 max-h-24 max-w-[26rem] overflow-auto whitespace-pre-wrap break-words font-mono text-[11px] text-ink-3">{output}</pre>
+          <pre className="m-0 mt-1 max-h-24 max-w-[26rem] overflow-auto whitespace-pre-wrap break-words font-mono text-label text-ink-3">{output}</pre>
         )}
       </td>
       <td className="px-3 py-1.5 text-end">
@@ -281,9 +281,9 @@ function BulkBar({ repos }: { repos: GitRepo[] }) {
         {button("clone")}
       </div>
       {confirm && (
-        <div role="alertdialog" aria-label={`Confirm ${bulkText[confirm].button.toLowerCase()}`} className="mt-3 flex flex-col gap-2 rounded-ctl bg-inset px-4 py-3 text-[13px] text-ink-2">
+        <div role="alertdialog" aria-label={`Confirm ${bulkText[confirm].button.toLowerCase()}`} className="mt-3 flex flex-col gap-2 rounded-ctl bg-inset px-4 py-3 text-base text-ink-2">
           <p className="m-0">{bulkText[confirm].confirm}</p>
-          <p className="m-0 font-mono text-[12px] text-ink">{repos.filter(picks[confirm]).map((r) => r.repo).join(", ")}</p>
+          <p className="m-0 font-mono text-sm text-ink">{repos.filter(picks[confirm]).map((r) => r.repo).join(", ")}</p>
           <div className="flex gap-2">
             <button type="button" onClick={() => void run(confirm)} className={pillPrimary}>
               {bulkText[confirm].button}
@@ -295,7 +295,7 @@ function BulkBar({ repos }: { repos: GitRepo[] }) {
         </div>
       )}
       {progress && t && (
-        <div className="mt-3 text-[13px]">
+        <div className="mt-3 text-base">
           <p role="status" className="m-0 text-ink-2">
             {progress.running ? `${t.doing} ${progress.done + 1} of ${progress.total}…` : `${t.done} ${progress.total - progress.failed.length} of ${progress.total}.`}
           </p>
@@ -355,14 +355,14 @@ export function ReposPage() {
   return (
     <>
       {header}
-      <p role="status" className="enter m-0 mt-4 text-[14px] text-ink-2" style={stagger(1)}>
+      <p role="status" className="enter m-0 mt-4 text-base text-ink-2" style={stagger(1)}>
         {repos.data.length} {repos.data.length === 1 ? "repository" : "repositories"}{flagged > 0 ? `, ${flagged} need${flagged === 1 ? "s" : ""} attention` : ", all fine"}.
       </p>
       <div className="enter mt-3" style={stagger(1)}>
         <BulkBar repos={repos.data} />
       </div>
       <div className="enter mt-3 overflow-x-auto rounded-ctl bg-inset" style={stagger(2)}>
-        <table className="w-full border-collapse text-[14px]">
+        <table className="w-full border-collapse text-base">
           <thead>
             <tr>
               <th className={th}>Repository</th>

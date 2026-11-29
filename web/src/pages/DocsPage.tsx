@@ -23,7 +23,7 @@ export function DocsPage() {
 
       {list.isPending && <output aria-label="Loading the guides…" className="skeleton mt-6 block h-48 w-full" />}
       {list.isError && (
-        <p role="alert" className="mt-6 text-[14px] text-ink">
+        <p role="alert" className="mt-6 text-base text-ink">
           The guides couldn’t be read: {list.error.message}
         </p>
       )}
@@ -37,7 +37,7 @@ export function DocsPage() {
                 key={g.id}
                 to={`/docs/${g.id}`}
                 aria-current={g.id === current ? "page" : undefined}
-                className={`px-3 py-1.5 text-[13.5px] transition-colors ${g.id === current ? "bg-fill font-medium text-ink" : "text-ink-2 hover:bg-fill hover:text-ink"}`}
+                className={`px-3 py-1.5 text-base transition-colors ${g.id === current ? "bg-fill font-medium text-ink" : "text-ink-2 hover:bg-fill hover:text-ink"}`}
               >
                 {g.title}
               </Link>
@@ -47,7 +47,7 @@ export function DocsPage() {
           <article aria-label={guides.find((g) => g.id === current)?.title} className="min-w-0 pb-16">
             {doc.isPending && <output aria-label="Loading the guide…" className="skeleton block h-64 w-full" />}
             {doc.isError && (
-              <p role="alert" className="text-[14px] text-ink">
+              <p role="alert" className="text-base text-ink">
                 {doc.error.message}
               </p>
             )}

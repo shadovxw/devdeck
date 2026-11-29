@@ -62,7 +62,7 @@ type Props = {
   renderDetail?: (e: LogEntry) => ReactNode;
 };
 
-const check = "inline-flex cursor-pointer items-center gap-1.5 text-[12px] text-ink-2 select-none";
+const check = "inline-flex cursor-pointer items-center gap-1.5 text-sm text-ink-2 select-none";
 
 /**
  * The lines as a table, drawn a window at a time (fixed row height), so thousands of
@@ -202,13 +202,13 @@ export function LogList({ entries, label, selected, onSelect, follow, hasOlder, 
         </label>
       </div>
       {hasOlder && (
-        <button type="button" onClick={onLoadOlder} className="inline-flex items-center gap-2 self-start px-1 py-1 text-[13px] text-link hover:underline">
+        <button type="button" onClick={onLoadOlder} className="inline-flex items-center gap-2 self-start px-1 py-1 text-base text-link hover:underline">
           <ChevronDown size={16} aria-hidden />
           Load older lines
         </button>
       )}
       <div className="flex min-w-0 flex-col overflow-hidden">
-        <div aria-hidden className={`${columns} h-7 items-center px-3 font-mono text-[11px] uppercase tracking-[0.06em] text-ink-3`}>
+        <div aria-hidden className={`${columns} h-7 items-center px-3 font-mono text-label uppercase tracking-[0.06em] text-ink-3`}>
           <span />
           <span>Time</span>
           <span>Service</span>
@@ -228,7 +228,7 @@ export function LogList({ entries, label, selected, onSelect, follow, hasOlder, 
             setTop(el.scrollTop);
             setAtEnd(el.scrollHeight - el.scrollTop - el.clientHeight < rowHeight * 2);
           }}
-          className="relative h-[min(60vh,34rem)] min-h-[16rem] overflow-auto font-mono text-[12px] text-ink-2 outline-none focus-visible:outline-offset-[-2px]"
+          className="relative h-[min(60vh,34rem)] min-h-[16rem] overflow-auto font-mono text-sm text-ink-2 outline-none focus-visible:outline-offset-[-2px]"
         >
           {entries.length === 0 && (typeof empty === "string" ? <p className="m-0 p-3 text-ink-3">{empty}</p> : <div className="px-3">{empty}</div>)}
           <div style={{ height: total, position: "relative" }}>
@@ -265,7 +265,7 @@ export function LogList({ entries, label, selected, onSelect, follow, hasOlder, 
                       {view === "parsed" && e.fields && <span className="ms-3 text-ink-3">{fieldHint(e)}</span>}
                     </span>
                     {repeat > 1 && (
-                      <span className="shrink-0 bg-fill px-1.5 text-[10.5px] leading-[18px] text-ink-3" title={`The same line, ${repeat.toLocaleString()} times in a row`}>
+                      <span className="shrink-0 bg-fill px-1.5 text-label leading-[18px] text-ink-3" title={`The same line, ${repeat.toLocaleString()} times in a row`}>
                         ×{repeat.toLocaleString()}
                       </span>
                     )}
@@ -282,7 +282,7 @@ export function LogList({ entries, label, selected, onSelect, follow, hasOlder, 
           </div>
         </div>
         <div className="flex items-center justify-end gap-1 pt-1">
-          <button type="button" onClick={copyAll} disabled={entries.length === 0} title="Copy the loaded lines" aria-label="Copy the loaded lines" className="inline-flex h-7 items-center gap-1.5 px-2 text-[12px] text-ink-3 hover:bg-fill hover:text-ink disabled:opacity-40">
+          <button type="button" onClick={copyAll} disabled={entries.length === 0} title="Copy the loaded lines" aria-label="Copy the loaded lines" className="inline-flex h-7 items-center gap-1.5 px-2 text-sm text-ink-3 hover:bg-fill hover:text-ink disabled:opacity-40">
             <Copy size={14} aria-hidden />
             {copied ? "Copied" : ""}
           </button>

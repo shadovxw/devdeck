@@ -28,10 +28,11 @@ html:root {
 
   /* The tokens below are also set by the theme, which writes them inline on <html>; !important is how
      the style wins over that for these few. */
-  /* Quiet controls (workspace switcher, segmented toggles) are a faint ink fill, no border. */
-  --fill: color-mix(in srgb, var(--ink) 7%, transparent) !important;
-  --fill-hover: color-mix(in srgb, var(--ink) 11%, transparent) !important;
-  --fill-press: color-mix(in srgb, var(--ink) 15%, transparent) !important;
+  /* Quiet controls (workspace switcher, segmented toggles) are a faint ink fill, no border,
+     that takes the accent under the pointer. */
+  --fill: color-mix(in srgb, var(--ink) 5%, transparent) !important;
+  --fill-hover: color-mix(in srgb, var(--primary) 12%, transparent) !important;
+  --fill-press: color-mix(in srgb, var(--primary) 18%, transparent) !important;
 
   /* No orange: "restarting" uses the warning colour, so green, yellow and red only mean status. */
   --serious: var(--warning) !important;
@@ -44,12 +45,22 @@ html:root {
   /* Floating layers glow faintly instead of casting a shadow. */
   --shadow-float: 0 0 24px color-mix(in srgb, var(--primary) 16%, transparent) !important;
 
-  /* The empty-page illustration takes the theme's surfaces instead of Paper's white tiles. */
-  --tile-top: var(--fill-hover);
-  --tile-side: var(--fill);
-  --tile-line: color-mix(in srgb, var(--primary) 45%, transparent);
-  --tile-icon: var(--ink);
-  --tile-shadow: color-mix(in srgb, var(--primary) 18%, transparent);
+  /* The empty-page illustration stands in for the orb, so it draws with the orb's colours. */
+  --tile-top: color-mix(in srgb, var(--orb-ink) 11%, transparent);
+  --tile-side: color-mix(in srgb, var(--orb-ink) 7%, transparent);
+  --tile-line: color-mix(in srgb, var(--orb-primary) 45%, transparent);
+  --tile-icon: var(--orb-ink);
+  --tile-shadow: color-mix(in srgb, var(--orb-primary) 18%, transparent);
+}
+
+/* The launch intro, the sidebar logo and the "dd." mark keep the orb's colours whatever the
+   accent is. A theme without its own --orb-* tokens points them at its own colours, so for it
+   nothing changes. */
+:root :is([data-ui="intro"], [data-ui="logo"], [data-ui="wordmark-neon"], [data-ui="launcher-mark"]) {
+  --primary: var(--orb-primary);
+  --ink: var(--orb-ink);
+  --ink-3: var(--orb-ink-3);
+  --bg: var(--orb-bg);
 }
 
 /* --- Ground: a faint dot grid behind the content --------------------------------- */

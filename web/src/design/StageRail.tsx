@@ -31,7 +31,7 @@ export function StageRail({ stages, done, warn = false, compact = false }: Reado
         ))}
       </ol>
       {!compact && (
-        <div aria-hidden className="flex justify-between font-mono text-[10px] uppercase tracking-[0.04em] text-ink-3">
+        <div aria-hidden className="flex justify-between font-mono text-label uppercase tracking-[0.04em] text-ink-3">
           {stages.map((s) => (
             <span key={s}>{s}</span>
           ))}
