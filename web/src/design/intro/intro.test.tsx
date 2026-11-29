@@ -19,7 +19,7 @@ vi.mock("./scene", () => ({
 }));
 
 beforeEach(() => {
-  window.history.pushState({}, "", "/stacks"); // not Home: the shorter film
+  window.history.pushState({}, "", "/hosts"); // not Home: the shorter film
   vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame", "performance", "setTimeout", "Date"] });
 });
 

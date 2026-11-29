@@ -266,7 +266,7 @@ export function LogsView({ workspace, stack, sample, query, onQuery, selectors, 
               follow={following}
               hasOlder={stream.hasOlder}
               onLoadOlder={() => void stream.loadOlder()}
-              empty={stream.state !== "ready" ? "Loading…" : filters ? <NoResults query={filters} onClear={() => onQuery({ since: query.since, until: query.until })} /> : running ? <QuietEmpty line="Running · waiting for the first line" /> : <QuietEmpty line="Stack stopped · start it to stream logs" action={{ label: "Open stacks", to: `/stacks?workspace=${encodeURIComponent(workspace)}` }} />}
+              empty={stream.state !== "ready" ? "Loading…" : filters ? <NoResults query={filters} onClear={() => onQuery({ since: query.since, until: query.until })} /> : running ? <QuietEmpty line="Running · waiting for the first line" /> : <QuietEmpty line="Stack stopped · start it to stream logs" action={{ label: "Open stacks", to: `/workspaces/${encodeURIComponent(workspace)}?tab=run` }} />}
               rowActions={rowActions}
               renderDetail={(e) => (
                 <LogDetail workspace={workspace} stack={stack} entry={e} onClose={() => setSelected(undefined)} onGroup={choose} onFilter={filterBy} onMute={() => addMute(muteOfText(messageOf(e)))} />
@@ -374,7 +374,7 @@ export function LogsPage() {
         <EmptyState
           icon={ScrollText}
           variant="logs"
-          empty={{ headline: "Nothing streaming", text: "Logs come from a stack’s services and containers. Add a stack, start it, and its logs appear here.", kicker: "00 $ Logs · no stack", cta: { label: "Start a stack", to: `/stacks?workspace=${encodeURIComponent(id ?? "")}` }, command: "devdeck up <stack>" }}
+          empty={{ headline: "Nothing streaming", text: "Logs come from a stack’s services and containers. Add a stack, start it, and its logs appear here.", kicker: "00 $ Logs · no stack", cta: { label: "Start a stack", to: id ? `/workspaces/${encodeURIComponent(id)}?tab=run` : "/workspaces" }, command: "devdeck up <stack>" }}
         />
       )}
       {ready && <LogsView key={`${id}/${stack}`} workspace={id} stack={stack} sample={detail.data.source === "example"} query={query} onQuery={setQuery} selectors={selectors} title={item.label} group={item.group} />}

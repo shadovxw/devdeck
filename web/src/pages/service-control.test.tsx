@@ -58,7 +58,7 @@ function mockServer(services: RunStatus["services"], fail?: string) {
 }
 
 function renderStacks() {
-  const router = createMemoryRouter(routes, { initialEntries: ["/stacks"] });
+  const router = createMemoryRouter(routes, { initialEntries: ["/workspaces/demo?tab=run"] });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>

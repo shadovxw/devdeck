@@ -357,17 +357,17 @@ describe("workspaces page", () => {
     await waitFor(() => expect(posted).toContainEqual({ url: "/api/v1/workspaces/demo/stacks/full/start", body: undefined }));
   });
 
-  it("opening a project makes it the current one: Stacks and the sidebar's switcher follow it", async () => {
+  it("opening a project makes it the current one: the old Stacks address and the sidebar's switcher follow it", async () => {
     mockServer({ list: [demo, sample] });
     renderAt("/workspaces/demo");
     await screen.findByRole("region", { name: "Details of demo" });
     await waitFor(() => expect(useCurrentProject.getState().id).toBe("demo"));
     cleanup();
 
-    // Left to itself, Stacks would show the example (the first with no errors); it shows the current one.
+    // The old Stacks address names no project, so it goes to the current one.
     useUi.setState({ sidebarOpen: true });
     renderAt("/stacks");
-    await waitFor(() => expect((screen.getByLabelText("Workspace") as HTMLSelectElement).value).toBe("demo"));
+    await screen.findByRole("region", { name: "Details of demo" });
     expect(screen.getByRole("link", { name: "Project: demo" }).getAttribute("href")).toBe("/workspaces/demo");
   });
 

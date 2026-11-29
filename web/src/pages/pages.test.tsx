@@ -59,9 +59,9 @@ afterEach(() => {
 describe("pages", () => {
   it("shows only the breadcrumb and title at the top of a page, with no phase label or scope chip", async () => {
     mockServer();
-    renderAt("/stacks");
-    expect(await screen.findByRole("heading", { level: 1, name: "Stacks" })).toBeTruthy();
-    expect(screen.getByRole("navigation", { name: "Breadcrumb" }).textContent).toBe("Run/Stacks");
+    renderAt("/hosts");
+    expect(await screen.findByRole("heading", { level: 1, name: "Remote hosts" })).toBeTruthy();
+    expect(screen.getByRole("navigation", { name: "Breadcrumb" }).textContent).toBe("Run/Remote hosts");
     expect(screen.queryByText(/Phase \d/)).toBeNull();
     expect(screen.queryByText("Local workspace")).toBeNull();
   });
@@ -85,8 +85,8 @@ describe("pages", () => {
 
   it("keeps the top bar to the sidebar toggle; the workspace switcher is in the sidebar", async () => {
     mockServer();
-    renderAt("/stacks");
-    await screen.findByRole("heading", { level: 1, name: "Stacks" });
+    renderAt("/hosts");
+    await screen.findByRole("heading", { level: 1, name: "Remote hosts" });
     const bar = within(document.querySelector('[data-ui="topbar"]') as HTMLElement);
     expect(bar.queryByText("Git")).toBeNull();
     expect(bar.queryByText("Docker")).toBeNull();
@@ -97,13 +97,12 @@ describe("pages", () => {
 
   it("shows Group / Parent / Page in the breadcrumb of a family page, and its family as tabs", async () => {
     mockServer();
-    renderAt("/logs");
-    await screen.findByRole("heading", { level: 1, name: "Logs" });
-    expect(screen.getByRole("navigation", { name: "Breadcrumb" }).textContent).toBe("Run/Stacks/Logs");
-    const tabs = within(screen.getByRole("navigation", { name: "Stacks pages" }));
-    expect(tabs.getByRole("link", { name: "Logs" }).getAttribute("aria-current")).toBe("page");
-    expect(tabs.getByRole("link", { name: "Stacks" }).getAttribute("aria-current")).toBeNull();
-    expect(tabs.getByRole("link", { name: "Images and tags" })).toBeTruthy();
+    renderAt("/images");
+    await screen.findByRole("heading", { level: 1, name: "Images and tags" });
+    expect(screen.getByRole("navigation", { name: "Breadcrumb" }).textContent).toBe("Run/Logs/Images and tags");
+    const tabs = within(screen.getByRole("navigation", { name: "Logs pages" }));
+    expect(tabs.getByRole("link", { name: "Images and tags" }).getAttribute("aria-current")).toBe("page");
+    expect(tabs.getByRole("link", { name: "Logs" }).getAttribute("aria-current")).toBeNull();
     // Resources isn't built yet: a dimmed tab that says when it comes.
     expect(tabs.getByText("Resources").getAttribute("title")).toBe("Comes in Phase 5");
   });
@@ -111,11 +110,12 @@ describe("pages", () => {
   it("lists only built pages in the sidebar, the rest under Coming soon", async () => {
     mockServer();
     useUi.setState({ sidebarOpen: true });
-    renderAt("/stacks");
-    await screen.findByRole("heading", { level: 1, name: "Stacks" });
+    renderAt("/hosts");
+    await screen.findByRole("heading", { level: 1, name: "Remote hosts" });
     const dock = within(screen.getByRole("navigation", { name: "Pages" }));
-    expect(dock.queryByRole("link", { name: "Logs" })).toBeNull(); // a tab of Stacks now
-    expect(dock.getByRole("link", { name: "Stacks" }).getAttribute("aria-keyshortcuts")).toBe("G S");
+    expect(dock.queryByRole("link", { name: "Images and tags" })).toBeNull(); // a tab of Logs
+    expect(dock.getByRole("link", { name: "Logs" }).getAttribute("aria-keyshortcuts")).toBe("G L");
+    expect(dock.queryByRole("link", { name: "Stacks" })).toBeNull(); // a tab inside a project
     expect(dock.queryByRole("link", { name: "Databases" })).toBeNull(); // not built: folded away
     const soon = dock.getByRole("button", { name: "Coming soon" });
     expect(soon.getAttribute("aria-expanded")).toBe("false");
@@ -128,8 +128,8 @@ describe("pages", () => {
 
   it("starts collapsed and remembers when you expand the sidebar", async () => {
     mockServer();
-    renderAt("/stacks");
-    await screen.findByRole("heading", { level: 1, name: "Stacks" });
+    renderAt("/hosts");
+    await screen.findByRole("heading", { level: 1, name: "Remote hosts" });
     expect(localStorage.getItem("devdeck.sidebar")).toBeNull();
     expect(document.querySelector('[data-slot="sidebar"]')?.getAttribute("data-state")).toBe("collapsed");
 
@@ -142,8 +142,8 @@ describe("pages", () => {
   it("keeps groups open with plain labels; only Coming soon folds", async () => {
     mockServer();
     useUi.setState({ sidebarOpen: true });
-    renderAt("/stacks");
-    await screen.findByRole("heading", { level: 1, name: "Stacks" });
+    renderAt("/hosts");
+    await screen.findByRole("heading", { level: 1, name: "Remote hosts" });
     const dock = within(screen.getByRole("navigation", { name: "Pages" }));
     expect(dock.queryByRole("button", { name: "Run" })).toBeNull();
     expect(dock.getByText("Run")).toBeTruthy();
@@ -154,8 +154,8 @@ describe("pages", () => {
 
   it("reaches every page of a group from the folded rail's flyout", async () => {
     mockServer();
-    renderAt("/stacks");
-    await screen.findByRole("heading", { level: 1, name: "Stacks" });
+    renderAt("/hosts");
+    await screen.findByRole("heading", { level: 1, name: "Remote hosts" });
     fireEvent.click(screen.getByRole("button", { name: "Run pages" }));
     const flyout = within(await screen.findByRole("navigation", { name: "Run pages" }));
     expect(flyout.getByRole("link", { name: "Logs" }).getAttribute("href")).toBe("/logs");
@@ -179,10 +179,10 @@ describe("pages", () => {
 
   it("marks the current page's sidebar item, its family's first page for a tab", async () => {
     mockServer();
-    renderAt("/logs");
-    await screen.findByRole("heading", { name: "Logs" });
+    renderAt("/images");
+    await screen.findByRole("heading", { name: "Images and tags" });
     const dock = screen.getByRole("navigation", { name: "Pages" });
-    expect(within(dock).getByRole("link", { name: "Stacks" }).getAttribute("aria-current")).toBe("page");
+    expect(within(dock).getByRole("link", { name: "Logs" }).getAttribute("aria-current")).toBe("page");
     expect(within(dock).getByRole("link", { name: "Projects" }).getAttribute("aria-current")).toBeNull();
   });
 

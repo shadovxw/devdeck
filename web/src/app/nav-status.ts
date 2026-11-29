@@ -42,7 +42,7 @@ export function useNavStatus(): Record<string, NavStatus | undefined> {
   const workspaces = useWorkspaces();
   const doctor = useDoctor(defaultDoctorWorkspace(workspaces.data ?? []), undefined, HEALTH_EVERY);
   return {
-    "/stacks": stacksStatus(runs.data),
+    "/workspaces": stacksStatus(runs.data),
     "/doctor": healthStatus(doctor.data),
   };
 }

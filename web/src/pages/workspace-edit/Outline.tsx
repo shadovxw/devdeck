@@ -8,12 +8,13 @@ const row = "flex w-full items-center gap-2 px-2 py-1 text-start text-[13px] tra
 
 /** The shape of the file at a glance: its sections, its repos (a mark on the ones with a problem), its stack files. */
 export function Outline({
+  project,
   outline,
   issues,
   stacks,
   cursorLine,
   onGo,
-}: Readonly<{ outline: OutlineData; issues: Issue[]; stacks: string[]; cursorLine: number; onGo: (line: number) => void }>) {
+}: Readonly<{ project: string; outline: OutlineData; issues: Issue[]; stacks: string[]; cursorLine: number; onGo: (line: number) => void }>) {
   const activeRepo = repoAtLine(outline, cursorLine);
   const activeSection = sectionAtLine(outline, cursorLine);
   const worst = (from: number, to: number): Issue["severity"] | undefined => {
@@ -65,7 +66,7 @@ export function Outline({
           <ul className="m-0 flex list-none flex-col p-0">
             {stacks.map((name) => (
               <li key={name}>
-                <Link to="/stacks" title={`Edit the ${name} stack on the Stacks page`} className={`${row} font-mono text-ink-3 hover:text-ink`}>
+                <Link to={`/workspaces/${encodeURIComponent(project)}?tab=run`} title={`Edit the ${name} stack on the project’s Run tab`} className={`${row} font-mono text-ink-3 hover:text-ink`}>
                   stacks/{name}.yaml
                 </Link>
               </li>

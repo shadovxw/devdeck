@@ -61,7 +61,7 @@ function StackCard({ run, index, now }: Readonly<{ run: RunStatus; index: number
           </span>
         </div>
         <h3 data-ui="card-title" className="m-0 truncate">
-          <Link to={`/stacks?workspace=${encodeURIComponent(run.workspace)}`}>{run.stack}</Link>
+          <Link to={`/workspaces/${encodeURIComponent(run.workspace)}?tab=run`}>{run.stack}</Link>
         </h3>
       </div>
       <dl data-ui="card-facts" className="m-0 flex flex-wrap gap-5">

@@ -21,7 +21,7 @@ import { PluginsPage } from "../pages/PluginsPage";
 import { HostsPage } from "../pages/HostsPage";
 import { ReposPage } from "../pages/ReposPage";
 import { SettingsPage } from "../pages/SettingsPage";
-import { StacksPage } from "../pages/StacksPage";
+import { StacksRedirect } from "../pages/project/StacksRedirect";
 import { WorkspacesPage } from "../pages/WorkspacesPage";
 import { WorkspaceEditPage } from "../pages/workspace-edit/WorkspaceEditPage";
 import { ProjectPage } from "../pages/ProjectPage";
@@ -35,7 +35,6 @@ const built: Record<string, ReactElement> = {
   "/workspaces": <WorkspacesPage />,
   "/": <HomePage />,
   "/overview": <OverviewPage />,
-  "/stacks": <StacksPage />,
   "/doctor": <DoctorPage />,
   "/logs": <LogsPage />,
   "/connections": <ConnectionsPage />,
@@ -81,6 +80,8 @@ export const routes: RouteObject[] = [
             element: built[item.path] ?? <Placeholder item={item} />,
           })),
           { path: "/workspaces/:id", element: <ProjectPage /> },
+          // Stacks are a project's Run tab now; old links keep working.
+          { path: "/stacks", element: <StacksRedirect /> },
           { path: "/workspaces/:id/edit", element: <WorkspaceEditPage /> },
           { path: "/features/:workspace/:name", element: <FeaturePage /> },
           { path: "/docs/:id", element: <DocsPage /> },

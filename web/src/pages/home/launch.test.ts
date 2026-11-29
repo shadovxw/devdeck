@@ -15,7 +15,7 @@ const run = (stack: string, state: RunStatus["state"], services: ServiceStatus[]
 
 describe("searchPages", () => {
   it.each([
-    ["a name's start", "sta", "/stacks"],
+    ["a name's start", "repo", "/repos"],
     ["any word of a name", "hosts", "/hosts"],
     ["ignores case", "LOGS", "/logs"],
     ["a sub-page by name", "images", "/images"],
@@ -35,7 +35,7 @@ describe("searchPages", () => {
   });
 
   it("finds sub-pages by their parent, and pages by what they are for", () => {
-    expect(searchPages("stacks").map((p) => p.path)).toEqual(expect.arrayContaining(["/stacks", "/logs"]));
+    expect(searchPages("logs").map((p) => p.path)).toEqual(expect.arrayContaining(["/logs", "/images"]));
     expect(searchPages("folder").map((p) => p.path)).toContain("/workspaces");
   });
 
@@ -87,7 +87,7 @@ describe("menuGroups", () => {
 
   it("offers a page's built sub-pages only", () => {
     const subs = (path: string) => entries.find((e) => e.item.path === path)?.subs.map((s) => s.path);
-    expect(subs("/stacks")).toEqual(["/logs", "/images"]); // Resources isn't built yet
+    expect(subs("/logs")).toEqual(["/images"]); // Resources isn't built yet
     expect(subs("/connections")).toEqual(["/connections/github", "/connections/docker", "/claude"]);
     expect(subs("/doctor")).toEqual([]); // Findings isn't built yet
   });

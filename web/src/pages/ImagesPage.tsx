@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router";
 
 import { navByPath } from "../app/nav";
-import { EmptyState } from "../design/EmptyState";
+import { EmptyState, QuietEmpty } from "../design/EmptyState";
 import { PageHeader } from "../design/PageHeader";
 import { pill } from "../design/pills";
 import { useAllImageTags, useBuildJobs, useBuilds, useImages, type ImageRow, type ImageTags } from "../lib/docker";
@@ -33,6 +33,11 @@ function SummaryCard({ label, value, note }: Readonly<{ label: string; value: nu
 
 /** Build and push Docker images: see where each stands, type a tag, and devdeck builds it on this PC and pushes it with the right account. */
 export function ImagesPage() {
+  return <ImagesView />;
+}
+
+/** The images list: every project's on the Images page, or one project's on its Images tab. */
+export function ImagesView({ workspace }: Readonly<{ workspace?: string }>) {
   const item = navByPath("/images");
   const images = useImages();
   const builds = useBuilds();
@@ -48,7 +53,8 @@ export function ImagesPage() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [batchAsking, setBatchAsking] = useState(false);
 
-  const all = useMemo(() => images.data ?? [], [images.data]);
+  const all = useMemo(() => (images.data ?? []).filter((r) => !workspace || r.workspace === workspace), [images.data, workspace]);
+  const history = (builds.data ?? []).filter((b) => !workspace || b.workspace === workspace);
   const rows = useMemo(() => sortImages(filterImages(all, filter)), [all, filter]);
   const summary = summarize(all);
   const running = jobs.filter((j) => j.state === "running" || j.state === "queued").length;
@@ -81,16 +87,18 @@ export function ImagesPage() {
 
   return (
     <>
-      <PageHeader
-        title={item.label}
-        group={item.group}
-        description="Builds on this PC from the commit checked out, then pushes to Docker Hub. Type a tag and confirm."
-        actions={
-          <Link to="/connections/docker" className={pill}>
-            Docker Hub accounts
-          </Link>
-        }
-      />
+      {!workspace && (
+        <PageHeader
+          title={item.label}
+          group={item.group}
+          description="Builds on this PC from the commit checked out, then pushes to Docker Hub. Type a tag and confirm."
+          actions={
+            <Link to="/connections/docker" className={pill}>
+              Docker Hub accounts
+            </Link>
+          }
+        />
+      )}
 
       {images.isPending && (
         <output aria-label="Loading images…" className="mt-4 grid gap-3">
@@ -104,7 +112,8 @@ export function ImagesPage() {
           The images couldn’t be read: {images.error.message}
         </p>
       )}
-      {images.data && all.length === 0 && (
+      {images.data && all.length === 0 && workspace && <QuietEmpty line="No images yet · add images: to a repository in this project's file" />}
+      {images.data && all.length === 0 && !workspace && (
         <EmptyState
           icon={Container}
           empty={{
@@ -117,12 +126,14 @@ export function ImagesPage() {
 
       {all.length > 0 && (
         <>
+          {!workspace && (
           <section aria-label="Summary" className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
             <SummaryCard label="Images" value={summary.total} note={`in ${summary.workspaces} ${summary.workspaces === 1 ? "workspace" : "workspaces"}`} />
             <SummaryCard label="Up to date" value={summary.upToDate} note="last build is the current commit" />
             <SummaryCard label="Changed since last build" value={summary.ahead} note="commits on top of what was built" />
             <SummaryCard label="Building now" value={running} note={running === 0 ? "nothing queued" : "running or waiting"} />
           </section>
+          )}
 
           <div className="mt-5 flex flex-wrap items-center gap-2">
             <label className="relative">
@@ -231,7 +242,7 @@ export function ImagesPage() {
         </div>
       )}
 
-      <History builds={builds.data ?? []} />
+      <History builds={history} canClear={!workspace} />
     </>
   );
 }

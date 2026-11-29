@@ -618,3 +618,19 @@ describe("time helpers", () => {
     expect(took(3725)).toBe("62 min 5 s");
   });
 });
+
+describe("a project's Images tab", () => {
+  it("shows only that project's images and builds, and no way to clear everyone's history", async () => {
+    mockServer({
+      images: [image(), image({ workspace: "other", repo: "shop", image: "shop", repository: "acme/demo-shop" })],
+      builds: [build(1), build(2, { workspace: "other", tag: "9.9.9" })],
+    });
+    renderAt("/workspaces/demo?tab=images");
+    expect(await screen.findByText("acme/demo-api", { exact: false, selector: "span, b, a, code, p" })).toBeTruthy();
+    expect(screen.queryByText(/acme\/demo-shop/)).toBeNull();
+    const history = within(screen.getByRole("region", { name: "Build history" }));
+    expect(await history.findByText(/1\.0\.3/)).toBeTruthy();
+    expect(history.queryByText(/9\.9\.9/)).toBeNull();
+    expect(history.queryByRole("button", { name: /Clear/ })).toBeNull();
+  });
+});

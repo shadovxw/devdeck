@@ -1,4 +1,4 @@
-import { Boxes, Layers } from "lucide-react";
+import { Boxes } from "lucide-react";
 import { Link } from "react-router";
 
 import { quietButton } from "../../design/buttons";
@@ -10,7 +10,7 @@ import { stagger } from "../../lib/motion";
  */
 export function NeonEmptyOverview({ hasWorkspace }: Readonly<{ hasWorkspace: boolean }>) {
   const [line, to, label, Icon] = hasWorkspace
-    ? ["No stacks running · start one to see it here", "/stacks", "Open stacks", Layers] as const
+    ? ["No stacks running · start one to see it here", "/workspaces", "Open projects", Boxes] as const
     : ["No workspace yet · add one to start", "/workspaces", "Open workspaces", Boxes] as const;
   return (
     <div data-ui="quiet-empty" className="enter flex flex-wrap items-center gap-x-6 gap-y-3 py-16" style={stagger(1)}>
