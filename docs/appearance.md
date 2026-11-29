@@ -15,7 +15,7 @@ The launch intro, the orb, the sidebar logo and the "dd." mark keep their own co
 
 devdeck has one style: Inter and JetBrains Mono, heavy titles ending in an accent-coloured full stop, upper-case mono labels (`// WORKSPACE`), a short accent bar beside the current page, a faint dot grid and glass menus. Your theme sets every colour, so it works with any theme, light or dark.
 
-**Effects** (Off, Reduced, Full; Full until you choose) sets how much moves and glows: the orb and the dot lens on Home, the launch intro, the glow on buttons. Reduced draws still frames and a short fade instead of the intro; Off draws plain art. **Reduce motion** (or your system's setting) turns movement into cuts.
+**Effects** (Off, Reduced, Full; Full until you choose) sets how much moves and glows: the orb and the dot lens on Home, the launch intro, and, with Full only, the glow (on buttons, and around menus and other floating layers, which below Full have no shadow at all) and, on a dark page, faint scanlines (not on Home) with a soft vignette behind the page (barely visible on a near-black one). Reduced draws still frames and a short fade instead of the intro; Off draws plain art. The focus ring shows at every setting. **Reduce motion** (or your system's setting) turns movement into cuts.
 
 ## Make your own theme
 

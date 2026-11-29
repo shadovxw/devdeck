@@ -95,7 +95,8 @@ export function Shell() {
       <SkipLink />
       <AppSidebar />
       {/* The top bar is a banner, so it sits beside <main>, not inside it. */}
-      <div className="relative flex min-h-svh min-w-0 flex-1 flex-col bg-bg">
+      {/* No background of its own: the page's colour is behind it, with the vignette between (looks.css). */}
+      <div className="relative flex min-h-svh min-w-0 flex-1 flex-col">
         <TopBar bare={bare} />
         <LinkStrip />
         {/* Home has its own view-transition name, so leaving it is a scene change, not a page fade (motion.css). */}

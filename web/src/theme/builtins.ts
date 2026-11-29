@@ -1,4 +1,4 @@
-import { tokensWith } from "./derive";
+import { SCHEME_TOKENS, tokensWith } from "./derive";
 import type { BaseId, RoleId, ThemeData, TokenMap } from "./types";
 
 /**
@@ -56,7 +56,7 @@ const PAPER_TOKENS: TokenMap = {
   "--sidebar-accent": "#f3f3f3",
   "--sidebar-accent-foreground": "#0a0a0a",
   "--sidebar-ring": "#0b3d91",
-  "--signal": "#0a8a99",
+  ...SCHEME_TOKENS.light,
   "--mark-prompt": "#0b0f12",
   "--mark-under": "#0b0f12",
   "--brand": "#0bbfa9",
@@ -103,7 +103,7 @@ const DARK_EXTRA: TokenMap = {
   "--brand-deck-from": "#13c8cc",
   "--brand-deck-to": "#1fe8bf",
   "--shadow-float": "0 10px 30px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.4)",
-  "--signal": "#3ef0ff",
+  ...SCHEME_TOKENS.dark,
 };
 
 const PAPER_DARK_TOKENS: TokenMap = { ...tokensWith(PAPER_TOKENS, DARK_ROLES), ...DARK_EXTRA };

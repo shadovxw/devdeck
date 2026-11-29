@@ -51,6 +51,10 @@
   /* Cyan, for live data only: chart strokes and what is running. */
   --signal: #3ef0ff;
 
+  /* Atmosphere over a dark page, with Effects Full only (design/looks.css). */
+  --scanline: rgba(255, 255, 255, 0.018);
+  --vignette: rgba(0, 0, 0, 0.45);
+
   /* The 60-minute status strip. */
   --strip-ok: #202327;
   --strip-idle: #5b5f65;

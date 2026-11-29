@@ -22,8 +22,9 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  /* Controls add a soft halo to this (design/looks.css). */
   :focus-visible {
-    outline: 2px solid var(--focus);
+    outline: 1px solid var(--focus);
     outline-offset: 2px;
     border-radius: 0;
   }
@@ -36,16 +37,16 @@
   html {
     accent-color: var(--primary);
     caret-color: var(--ink);
-    scrollbar-width: thin;
-    scrollbar-color: var(--line-strong) transparent;
     /* The sticky top bar must not cover whatever has keyboard focus. */
     scroll-padding-top: 4.5rem;
     -webkit-tap-highlight-color: transparent;
   }
 
-  ::selection {
-    background: color-mix(in srgb, var(--accent) 32%, transparent);
-    color: inherit;
+  /* Thin accent scrollbars. In this layer, so a part can still hide its own with a utility
+     (width isn't inherited, so every element is named). */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--primary) 40%, transparent) transparent;
   }
 
   /* No double-tap-zoom delay on controls. */

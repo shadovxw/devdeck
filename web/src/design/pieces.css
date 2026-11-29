@@ -927,7 +927,8 @@
   color: var(--ink);
 }
 
-[data-ui="menu-link"]:focus-visible {
+/* Home's rows draw their ring inside the row (:root, to win over the shared ring in looks.css). */
+:root [data-ui="menu-link"]:focus-visible {
   outline: 1px solid color-mix(in srgb, var(--primary) 70%, transparent);
   outline-offset: -1px;
 }
@@ -1319,6 +1320,12 @@
 
 [data-ui="project-card"]:hover {
   transform: translateY(-3px);
+}
+
+/* The cut corners clip anything outside the card, so its focus ring goes just inside. */
+:root [data-ui="project-card"]:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
 }
 
 :root[data-effects="full"] [data-ui="project-card"]:is(:hover, :focus-visible) {

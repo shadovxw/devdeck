@@ -1,6 +1,6 @@
 # Minimal cyberpunk UI and motion
 
-> 2026-11-29 · owner: Vrishank Warrier · from the owner's design spec (private; not in this repo) · refines [`2026-11-21-portfolio-look/`](../2026-11-21-portfolio-look/plan.md) · status: **approved 2026-11-29; step 1 built.**
+> 2026-11-29 · owner: Vrishank Warrier · from the owner's design spec (private; not in this repo) · refines [`2026-11-21-portfolio-look/`](../2026-11-21-portfolio-look/plan.md) · status: **approved 2026-11-29; steps 1 and 2 built.**
 
 ## Goal
 
@@ -17,7 +17,7 @@ The launch intro (nothing in `web/src/design/intro/` changes), the Home orb, the
 3. **Frozen colours are pinned** with `--orb-*` tokens. `design/orb/model.ts` reads them first, and `looks.css` gives them to the intro, the logo and "dd.". On the older bases they follow the theme, so nothing changes there.
 4. **The mini-orbs and the sidebar logo stay as they looked** (purple in the owner's theme), even though the spec also says purple appears only in the intro and Home's orb: "identical to before" wins.
 5. **WebGL contexts:** the spec's "one in total" can't hold with the frozen orbs, which each make their own. The world layer adds one (plain `three`).
-6. **One grid:** the world's dot grid; no 48px line grid on top. Scanlines and vignette stay, at Effects Full only.
+6. **One grid:** the world's dot grid; no 48px line grid on top. Scanlines and vignette stay, at Effects Full only. **The vignette lies under the page** (the spec draws it on top): drawn over the words, even 5% takes muted text on a panel below 4.5:1, and the spec's 45% leaves about 2:1 in the lower corners. The scanlines stay on top, below floating layers, and off on Home so the orb is untouched.
 7. **Effects Off** keeps a static CSS dot grid and nothing else.
 8. **"Soon" cards** dim the icon and title only, so body text stays readable, and carry a `SOON` tag.
 9. **No registry installs** (`shadcn add`): the installed `radix-ui` and `motion` cover what is needed.
@@ -30,7 +30,7 @@ The launch intro (nothing in `web/src/design/intro/` changes), the Home orb, the
 Each ends with lint, typecheck, Vitest and a browser check, then the owner commits.
 
 1. Tokens, Cyber, Paper removed, type scale. **Done.**
-2. Focus, selection, scrollbars, atmosphere.
+2. Focus, selection, scrollbars, atmosphere. **Done.**
 2a. Motion foundation: springs in `lib/motion.ts`, one motion-level helper, the world layer, performance check.
 2b. Route transitions with View Transitions: orb flight, menu name to page title, mini-orb in the top bar.
 3. One Button and one segmented control.

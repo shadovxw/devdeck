@@ -53,6 +53,15 @@ html:root {
   --tile-shadow: color-mix(in srgb, var(--orb-primary) 18%, transparent);
 }
 
+/* Glow is an effect, and the only shadow: below Full there is none, and floating layers stand
+   off the page by their glass and colour. (An empty shadow rather than none, so it can sit
+   in a list.) */
+html:root:not([data-effects="full"]) {
+  --neon-glow: 0 0 #0000;
+  --neon-glow-strong: 0 0 #0000;
+  --shadow-float: 0 0 #0000 !important;
+}
+
 /* The launch intro, the sidebar logo and the "dd." mark keep the orb's colours whatever the
    accent is. A theme without its own --orb-* tokens points them at its own colours, so for it
    nothing changes. */
@@ -233,11 +242,22 @@ html:root {
     var(--neon-glow);
 }
 
-/* --- Focus: the ring glows -------------------------------------------------------- */
-/* Only on controls. Something with tabindex="-1" (the page's <main>, which the skip link and
-   page changes move focus to) is a focus target, not a control: it never glows. */
+/* --- Focus: a thin ring with a soft halo, the same on every control ---------------- */
+/* Outside any layer, so a control's own outline-none can't take it away. It stays whatever
+   Effects is set to. Something with tabindex="-1" (the page's <main>, which the skip link and
+   page changes move focus to) is a focus target, not a control. */
 :root :focus-visible:not([tabindex="-1"]) {
-  box-shadow: var(--neon-glow);
+  outline: 1px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--focus) 18%, transparent);
+}
+
+/* Two text fields mark focus themselves, and a click counts as focus-visible in a text
+   field: the code editor has its cursor and active line (a ring round it is half clipped),
+   and Home's search has the bar's line under it. */
+:root :is(.cm-content, [data-ui="where-to-bar"] input):focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 
 /* --- Floating layers: glass ------------------------------------------------------- */
@@ -247,13 +267,41 @@ html:root {
   backdrop-filter: blur(14px) saturate(140%);
 }
 
-/* --- Selection and scrollbars carry the accent ------------------------------------ */
-:root {
-  scrollbar-color: color-mix(in srgb, var(--primary) 55%, transparent) transparent;
-}
-
+/* --- Selection carries the accent --------------------------------------------------- */
 :root ::selection {
   background: color-mix(in srgb, var(--primary) 35%, transparent);
+  color: var(--ink);
+}
+
+/* --- Atmosphere, with Effects Full only (dev-plans/2026-11-29-cyber-ui) -------------
+   A light theme sets both colours to transparent, so it has neither. */
+/* The page's colour is painted by <html> alone here, so the vignette can lie between it and
+   the page: it darkens the ground and never the words on it. */
+:root[data-effects="full"] body,
+/* The desktop sidebar is the page's colour too: painted, it would show as an edge beside the
+   vignetted page. Nothing scrolls under it. */
+:root[data-effects="full"] [data-slot="sidebar-inner"] {
+  background: transparent;
+}
+
+:root[data-effects="full"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(120% 80% at 50% 0%, transparent 60%, var(--vignette) 100%);
+}
+
+/* Scanlines lie over the page and under floating layers (z-50) and the launch intro. Home
+   has none, so its orb is drawn as it always was. */
+:root[data-effects="full"]:not([data-home-bare]) body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, var(--scanline) 0 1px, transparent 1px 3px);
 }
 
 /* --- Family tabs (design/FamilyTabs.tsx): mono, upper case, the accent under the open one --- */

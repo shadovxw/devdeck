@@ -38,6 +38,20 @@ describe("Cyber", () => {
     expect([t["--brand"], t["--brand-deck-from"], t["--mark-prompt"]]).toEqual([BUILT_INS["paper-dark"].tokens["--brand"], BUILT_INS["paper-dark"].tokens["--brand-deck-from"], BUILT_INS["paper-dark"].tokens["--mark-prompt"]]);
   });
 
+  // The scanlines lie over the words, so muted text must still read under one. (The vignette
+  // lies under the page: it darkens the ground only.)
+  it("keeps muted text readable under a scanline, on the page and on a panel", () => {
+    const t = BUILT_INS.cyber.tokens;
+    const alpha = Number(/([\d.]+)\)$/.exec(t["--scanline"])![1]);
+    const lit = (color: string) => blend(color, "#ffffff", alpha);
+    for (const ground of ["--bg", "--surface-float"]) expect(contrast(lit(t["--ink-3"]), lit(t[ground])), ground).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("gives a light page no scanlines and no vignette", () => {
+    const light = tokensOf({ base: "cyber", colors: { background: "#ffffff", text: "#111111" } });
+    expect([light["--scanline"], light["--vignette"]]).toEqual(["transparent", "transparent"]);
+  });
+
   it("sets the same tokens as every older base, so none is left over from another theme", () => {
     const names = Object.keys(BUILT_INS.cyber.tokens).sort();
     for (const base of Object.values(BUILT_INS)) expect(Object.keys(base.tokens).sort(), base.id).toEqual(names);
