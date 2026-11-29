@@ -24,6 +24,7 @@
 
 **How it is built:**
 - It replaces §8c of [the look plan](../2026-11-21-portfolio-look/plan.md).
+- The two sides are centred as one block and scale with the window ([screen fit](../2026-11-29-screen-fit/plan.md)).
 - Home keeps its one WebGL orb. The dots are our own Canvas 2D layer, so there is no second WebGL context.
 - Dots follow Effects: Full has the lens, Reduced and reduce motion a still frame, Off the CSS grid. Colours are read from theme tokens. The frame loop runs only while the lens moves, and the lens fades out near the text.
 - The list is built from `nav.ts`. Ctrl K search, the orb's state line and the flight of a picked page's name into the sidebar stay. The G shortcuts are the sidebar's, which is mounted on Home too, so the menu only shows them.

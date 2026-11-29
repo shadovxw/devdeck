@@ -720,13 +720,20 @@
 /* Home is the page's own dot grid, with the orb large on the left and the pages as a numbered list
    beside it (dev-plans/2026-11-28-home-split-index).
 
+   The two sides are one block: the orb's side, --list wide, and the menu's, --col wide. Both grow
+   with the window up to a limit (and the orb's no wider than the window is tall, so a very wide
+   screen doesn't pull the two apart); what is left over is split evenly, --inset on each side.
+
    --orb is the side of the orb's square canvas. The ball in it, with its breathing, is 0.694 of
    that across and starts 0.153 in from the canvas's left edge. The canvas is placed so the whole
-   ball stands 24px in from the window's edge, and is small enough to end 32px before the list,
-   which starts at --list. In a low window it also leaves room under the header. */
+   ball stands 24px into the block, and is small enough to end 32px before the list, which starts
+   --list into it. In a low window it also leaves room under the header. */
 [data-ui="launcher"] {
-  --list: 46vw;
-  --orb: min(104svh, 56vw, calc((var(--list) - 56px) / 0.694), calc((100svh - 224px) / 0.694));
+  --list: min(46vw, 100svh, 1100px);
+  --col: clamp(700px, 38vw, 900px);
+  --inset: max(0px, (100% - var(--list) - var(--col)) / 2);
+  --label: clamp(104px, 6.4vw, 136px);
+  --orb: min(104svh, calc((var(--list) - 56px) / 0.694), calc((100svh - 224px) / 0.694));
   position: relative;
   min-height: max(560px, 100svh);
   overflow: hidden;
@@ -806,7 +813,7 @@
 [data-ui="launcher-orb"] {
   position: absolute;
   top: calc(50% - var(--orb) / 2);
-  left: calc(24px - var(--orb) * 0.153);
+  left: calc(var(--inset) + 24px - var(--orb) * 0.153);
   width: var(--orb);
   height: var(--orb);
 }
@@ -815,7 +822,7 @@
 [data-ui="launcher-orb"]:not(:has([data-ui="orb"])) {
   display: flex;
   align-items: center;
-  left: 24px;
+  left: calc(var(--inset) + 24px);
   width: calc(var(--list) - 48px);
 }
 
@@ -831,15 +838,15 @@
   flex-direction: column;
   justify-content: center;
   min-height: max(560px, 100svh);
-  max-width: 700px;
-  margin-left: var(--list);
+  max-width: var(--col);
+  margin-left: calc(var(--inset) + var(--list));
   padding: 88px 40px 56px 0;
 }
 
 [data-ui="launcher-about"] {
   margin-top: 12px;
   margin-bottom: clamp(14px, 3vh, 32px);
-  font-size: 15px;
+  font-size: clamp(15px, min(0.9vw, 1.6svh), 19px);
   line-height: 1.5;
   color: var(--ink-3);
 }
@@ -857,12 +864,12 @@
 
 [data-ui="menu-group"] {
   display: grid;
-  grid-template-columns: 104px 1fr;
+  grid-template-columns: var(--label) 1fr;
   margin-top: clamp(8px, 1.8vh, 20px);
 }
 
 [data-ui="menu-lead"] {
-  margin-left: 104px;
+  margin-left: var(--label);
 }
 
 /* The two-line label sits level with its first row, so the bar passes behind it evenly. */
@@ -871,7 +878,7 @@
   margin: 0;
   padding: 3px 0 0 8px;
   font-family: var(--font-code);
-  font-size: 11px;
+  font-size: clamp(11px, min(0.58vw, 1.05svh), 13px);
   font-weight: 700;
   line-height: 1.25;
   letter-spacing: 0.18em;
@@ -882,7 +889,7 @@
 [data-ui="menu-label"] small {
   display: block;
   margin-top: 1px;
-  font-size: 10px;
+  font-size: 0.91em;
   font-weight: 400;
   letter-spacing: 0.06em;
   text-transform: none;
@@ -956,7 +963,8 @@
 
 [data-ui="menu-name"] {
   justify-self: start;
-  font-size: clamp(18px, 1.7vw, 24px);
+  /* 24px on a laptop; more only where the window is both wider and taller. */
+  font-size: min(32px, max(clamp(18px, 1.7vw, 24px), min(1.5vw, 2.6svh)));
   font-weight: 800;
   letter-spacing: -0.03em;
   white-space: nowrap;
@@ -969,7 +977,7 @@
 [data-ui="menu-hint"] {
   justify-self: end;
   font-family: var(--font-code);
-  font-size: 12px;
+  font-size: clamp(12px, min(0.7vw, 1.25svh), 15px);
   text-align: right;
   color: var(--ink-3);
   transition: opacity var(--dur-quick) var(--ease-out);
@@ -1067,7 +1075,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  margin: clamp(10px, 2vh, 22px) 0 0 104px;
+  margin: clamp(10px, 2vh, 22px) 0 0 var(--label);
   padding-left: 12px;
   font-family: var(--font-code);
   font-size: 11px;
@@ -1170,12 +1178,10 @@
 
 /* Narrower windows: more room for the menu, so a page's sub-pages never cover its name. */
 @media (min-width: 900px) and (max-width: 1280px) {
-  [data-ui="launcher"] { --list: 40vw; }
+  [data-ui="launcher"] { --list: 40vw; --label: 88px; }
   [data-ui="launcher-column"] { padding-right: 24px; }
-  [data-ui="menu-group"] { grid-template-columns: 88px 1fr; }
   :root main [data-ui="menu-label"] { padding-left: 2px; }
   [data-ui="menu-label"] small { font-size: 9.5px; letter-spacing: 0; white-space: nowrap; }
-  [data-ui="menu-lead"], [data-ui="menu-help"] { margin-left: 88px; }
   [data-ui="menu-link"] { gap: 10px; padding-right: 60px; }
   [data-ui="menu-item"][data-active] [data-ui="menu-name"] { transform: scale(1.15); }
   [data-ui="menu-extra"] { right: 6px; gap: 4px; }
@@ -1210,7 +1216,7 @@
 
   [data-ui="launcher-head"] { align-self: stretch; }
   [data-ui="launcher-orb"]:not(:has([data-ui="orb"])) { width: var(--orb); height: auto; }
-  [data-ui="launcher-column"] { position: relative; width: min(640px, 100%); min-height: 0; margin: 0; padding: 0; }
+  [data-ui="launcher-column"] { position: relative; width: min(640px, 100%); max-width: none; min-height: 0; margin: 0; padding: 0; }
   [data-ui="menu-group"] { grid-template-columns: 1fr; }
   :root main [data-ui="menu-label"] { padding: 0 12px 4px; }
   [data-ui="menu-lead"] { margin-left: 0; }
@@ -1289,7 +1295,7 @@
 /* The one heading on Home grows with the window. */
 @media (min-height: 781px), (max-width: 899px) {
   [data-ui="launcher-intro"] [data-ui="greeting"] {
-    font-size: clamp(36px, 3.6vw, 56px);
+    font-size: clamp(36px, min(3.6vw, 6.6svh), 72px);
   }
 }
 
@@ -1717,7 +1723,8 @@ img[data-ui="project-art"] ~ [data-ui="project-foot"] {
 
 /* The sections: mono, upper case, a gradient line under the open one. */
 .project-tabs {
-  gap: 28px;
+  flex-wrap: wrap;
+  gap: 8px 28px;
 }
 
 .project-tabs [role="tab"] {
