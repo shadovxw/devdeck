@@ -1,16 +1,19 @@
 import { Search, Terminal } from "lucide-react";
-import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { Link, useNavigate } from "react-router";
 
 import { shortcutKeys } from "../../app/shortcuts";
 import { workspaceLabel } from "../../app/WorkspaceSwitcher";
+import { DotLens } from "../../design/DotLens";
 import { EmptyArt } from "../../design/EmptyArt";
 import { EmptyOrb } from "../../design/EmptyOrb";
 import { stagger } from "../../lib/motion";
 import { useRuns, useWorkspaces } from "../../lib/queries";
 import { useLink } from "../../lib/use-server-link";
 import { useUi } from "../../store/ui";
-import { launchLegend, orbitNodes, orbStatus, searchPages, type OrbitNode } from "./launch";
+import { introPart } from "./intro-part";
+import { orbStatus, searchPages } from "./launch";
+import { LaunchMenu } from "./LaunchMenu";
 import { greeting, shortDate } from "./NeonHome";
 
 /**
@@ -118,35 +121,19 @@ const LAUNCH_MS = 1200;
  * current row share one view-transition name for that one change.
  */
 function launch(e: MouseEvent<HTMLAnchorElement>) {
-  e.currentTarget.style.setProperty("view-transition-name", "launch-pick");
+  const name = e.currentTarget.querySelector<HTMLElement>('[data-ui="menu-name"]') ?? e.currentTarget;
+  name.style.setProperty("view-transition-name", "launch-pick");
   const root = document.documentElement;
   root.dataset.launch = "";
   globalThis.setTimeout(() => delete root.dataset.launch, LAUNCH_MS);
 }
 
-/** One page around the orb: a dot in its group's colour, its name, and what it is for. */
-function Node({ node, index }: Readonly<{ node: OrbitNode; index: number }>) {
-  const { item, tone, cos, sin, side } = node;
-  const keys = shortcutKeys(item.path);
-  return (
-    <li data-ui="orbit-node" data-side={side} data-tone={tone} style={{ "--cos": cos, "--sin": sin, ...stagger(3 + (index % 4)) } as CSSProperties} className="enter">
-      <Link to={item.path} viewTransition onClick={launch} data-ui="orbit-link" aria-keyshortcuts={keys?.join(" ")} title={keys ? `${item.label} (${keys.join(" ")})` : item.label}>
-        <span data-ui="orbit-name">
-          <span data-ui="orbit-mark" aria-hidden />
-          {item.label}
-        </span>
-        {item.hint && <span data-ui="orbit-hint">{item.hint}</span>}
-      </Link>
-    </li>
-  );
-}
-
 /**
- * Home: the orb launcher, with no sidebar (the "Home without sidebar" design,
- * dev-plans/2026-11-21-portfolio-look §8c). The greeting and what devdeck is for at the top, the
- * orb in the middle with every page around it, coloured by group, and a legend at the bottom.
- * Picking a page carries its name into the sidebar, which slides in. The same every time; what
- * runs now is on Overview. Ctrl K (or the chip) searches the pages by name.
+ * Home: the launcher, with no sidebar (dev-plans/2026-11-28-home-split-index). The orb stands
+ * large on the left, whole, and every page is a numbered list beside it (LaunchMenu.tsx),
+ * over a dot grid with a lens that follows the pointer. Picking a page carries its name into the
+ * sidebar, which slides in. The same every time; what runs now is on Overview. Ctrl K (or the
+ * chip) searches the pages by name.
  */
 export function Launcher() {
   const name = useUi((s) => s.name.trim());
@@ -154,12 +141,11 @@ export function Launcher() {
   const runs = useRuns();
   const link = useLink();
   const orb = link.view === "reconnecting" ? { state: "warn" as const, text: "Thinking · Reconnecting" } : orbStatus(runs.data);
-  const nodes = orbitNodes();
-  const legend = launchLegend();
   const date = new Date();
   const running = (runs.data?.length ?? 0) > 0;
   const [searching, setSearching] = useState(false);
   const chip = useRef<HTMLButtonElement>(null);
+  const column = useRef<HTMLDivElement>(null);
 
   // Ctrl K (or Cmd K) opens the page search, here on Home.
   useEffect(() => {
@@ -182,7 +168,9 @@ export function Launcher() {
 
   return (
     <div data-ui="launcher">
-      <header data-ui="launcher-head" className="enter" style={stagger(0)}>
+      <DotLens keepClear={column} />
+      {/* A little later than the rest, so the intro's mark has left the corner first. */}
+      <header data-ui="launcher-head" className="enter" {...introPart(3, "fade", stagger(0))}>
         <div className="flex flex-col gap-2">
           <span data-ui="launcher-mark" aria-label="devdeck">
             dd<span>.</span>
@@ -207,50 +195,34 @@ export function Launcher() {
         </div>
       )}
 
-      <div data-ui="launcher-intro" className="enter" style={stagger(1)}>
-        <h1 data-ui="greeting" className="m-0">
-          {greeting(date)}
-          {name && `, ${name}`}
-          <span aria-hidden>.</span>
-        </h1>
-        <p data-ui="launcher-about" className="m-0">
-          devdeck is your cockpit for local development: <span>link your repos, run their stacks, watch logs and health</span>, all in one place. Pick where to go.
-        </p>
-      </div>
-
       <div data-ui="launcher-orb">
         <EmptyOrb size="launcher" state={orb.state} fallback={<EmptyArt centerIcon={Terminal} />} />
       </div>
       {goTo ? (
-        <Link to={goTo.to} viewTransition data-ui="orb-state" data-state={orb.state} title={goTo.title} className="enter hover:text-ink" style={stagger(2)}>
+        <Link to={goTo.to} viewTransition data-ui="orb-state" data-state={orb.state} title={goTo.title} className="enter hover:text-ink" {...introPart(6, "slide", stagger(2))}>
           <span data-ui="orb-mark" aria-hidden />
           {goTo.text ?? orb.text}
         </Link>
       ) : (
-        <span data-ui="orb-state" data-state={orb.state} className="enter" style={stagger(2)}>
+        <span data-ui="orb-state" data-state={orb.state} className="enter" {...introPart(6, "slide", stagger(2))}>
           <span data-ui="orb-mark" aria-hidden />
           {orb.text}
         </span>
       )}
 
-      <nav aria-label="Launch" data-ui="orbit">
-        <ul className="m-0 list-none p-0">
-          {nodes.map((node, i) => (
-            <Node key={node.item.path} node={node} index={i} />
-          ))}
-        </ul>
-      </nav>
-
-      <ul data-ui="launch-legend" aria-label="Groups" className="enter m-0 list-none p-0" style={stagger(7)}>
-        {legend.map((g) => (
-          <li key={g.name} data-tone={g.tone}>
-            <span data-ui="legend-dot" aria-hidden />
-            {"// "}
-            {g.name}
-            <span data-ui="legend-blurb">{g.blurb}</span>
-          </li>
-        ))}
-      </ul>
+      <div ref={column} data-ui="launcher-column">
+        <div data-ui="launcher-intro" className="enter" {...introPart(1, "slide", stagger(1))}>
+          <h1 data-ui="greeting" className="m-0">
+            {greeting(date)}
+            {name && `, ${name}`}
+            <span aria-hidden>.</span>
+          </h1>
+          <p data-ui="launcher-about" className="m-0">
+            Link your repos, run their stacks, watch logs and health.
+          </p>
+        </div>
+        <LaunchMenu onPick={launch} />
+      </div>
     </div>
   );
 }

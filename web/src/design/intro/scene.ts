@@ -27,11 +27,13 @@ import {
   Scene,
   ShaderMaterial,
   Shape,
+  SphereGeometry,
   Vector3,
   WebGLRenderer,
 } from "three";
 
 import { orbPalette, spherePoints, type OrbColors } from "../orb/model";
+import { CORE_RADIUS, coreFragment, coreVertex } from "../orb/scene";
 import type { IntroFrame } from "./timeline";
 
 /** The mark's colours (the brand's) and the orb's (the theme's). */
@@ -223,6 +225,14 @@ export function createIntroScene(canvas: HTMLCanvasElement, colors: IntroColors)
   points.frustumCulled = false;
   scene.add(points);
 
+  // The orb's core, which forms as the particles arrive in it and goes where the orb goes.
+  const coreU = { uColor: { value: new Color(palette.top) }, uPulse: { value: 0 }, uFade: { value: 0 } };
+  const core = new Mesh(
+    new SphereGeometry(CORE_RADIUS, 48, 48),
+    new ShaderMaterial({ uniforms: coreU, vertexShader: coreVertex, fragmentShader: coreFragment, transparent: true, depthWrite: false, blending: AdditiveBlending }),
+  );
+  scene.add(core);
+
   let width = 0;
   let height = 0;
   const resize = () => {
@@ -252,6 +262,11 @@ export function createIntroScene(canvas: HTMLCanvasElement, colors: IntroColors)
       const [ox, oy] = toWorld(targets.orb.x, targets.orb.y);
       U.uOrbC.value.set(ox, oy, 0);
       U.uOrbR.value = targets.orb.r / k;
+      core.position.set(ox, oy, 0);
+      core.scale.setScalar(U.uOrbR.value);
+      coreU.uFade.value = Math.max(0, (f.stream - 0.6) / 0.4);
+      coreU.uPulse.value = 0.5 + 0.5 * Math.sin(t * 2.4);
+      core.visible = coreU.uFade.value > 0;
 
       stem.position.z = -5 * (1 - f.stem);
       stem.rotation.y = -1.1 * (1 - f.stem);

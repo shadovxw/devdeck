@@ -7,7 +7,8 @@
  * toward the pointer. Where the points sit and which colours it uses are in model.ts (tested);
  * this file is the WebGL part, which needs a real GPU and is left out of the coverage number.
  *
- * Only EmptyOrb loads this file, lazily, so three.js stays out of the main bundle.
+ * Only EmptyOrb and the launch intro's scene (for the core) load this file, both lazily, so
+ * three.js stays out of the main bundle.
  */
 import {
   AdditiveBlending,
@@ -68,16 +69,19 @@ const fragmentShader = `
     gl_FragColor = vec4(col, smoothstep(0.5, 0.0, d) * vA);
   }`;
 
-const coreVertex = `varying vec3 vN; varying vec3 vV;
+export const coreVertex = `varying vec3 vN; varying vec3 vV;
   void main() { vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position, 1.0); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`;
 
-const coreFragment = `uniform vec3 uColor; uniform float uPulse; varying vec3 vN; varying vec3 vV;
-  void main() { float f = pow(1.0 - max(dot(vN, vV), 0.0), 2.2); gl_FragColor = vec4(uColor, f * 0.95 + 0.06 + 0.1 * uPulse); }`;
+export const coreFragment = `uniform vec3 uColor; uniform float uPulse; uniform float uFade; varying vec3 vN; varying vec3 vV;
+  void main() { float f = pow(1.0 - max(dot(vN, vV), 0.0), 2.2); gl_FragColor = vec4(uColor, (f * 0.95 + 0.06 + 0.1 * uPulse) * uFade); }`;
+
+/** The core's radius, in the particle sphere's units. */
+export const CORE_RADIUS = 0.42;
 
 /** Builds the orb on canvas and starts drawing it. `still` draws one frame only. */
-export function createOrb(canvas: HTMLCanvasElement, opts: { state: OrbState; colors: OrbColors; still: boolean }): Orb {
+export function createOrb(canvas: HTMLCanvasElement, opts: { state: OrbState; colors: OrbColors; still: boolean; maxPixelRatio?: number }): Orb {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, opts.maxPixelRatio ?? 2));
   const scene = new Scene();
   const camera = new PerspectiveCamera(ORB_CAMERA.fov, 1, 0.1, 50);
   camera.position.set(0, 0, ORB_CAMERA.z);
@@ -100,9 +104,9 @@ export function createOrb(canvas: HTMLCanvasElement, opts: { state: OrbState; co
   group.add(new Points(geo, new ShaderMaterial({ uniforms, vertexShader, fragmentShader, transparent: true, depthWrite: false, blending: AdditiveBlending })));
 
   // The core: a fresnel glow in the accent.
-  const coreU = { uColor: { value: new Color() }, uPulse: { value: 0 } };
+  const coreU = { uColor: { value: new Color() }, uPulse: { value: 0 }, uFade: { value: 1 } };
   const core = new Mesh(
-    new SphereGeometry(0.42, 48, 48),
+    new SphereGeometry(CORE_RADIUS, 48, 48),
     new ShaderMaterial({ uniforms: coreU, vertexShader: coreVertex, fragmentShader: coreFragment, transparent: true, depthWrite: false, blending: AdditiveBlending }),
   );
   group.add(core);

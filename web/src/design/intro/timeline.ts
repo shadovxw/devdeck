@@ -1,8 +1,9 @@
 /**
  * The launch intro's timeline (dev-plans/2026-11-21-portfolio-look §8b, P9b), from the owner's
  * design: the D assembles, the lockup forms, then it hands off to the app and its particles
- * stream into Home's orb. Plain numbers only, so it is tested; scene.ts draws them and Intro.tsx
- * moves the DOM parts.
+ * stream into an orb. Starting on Home (dev-plans/2026-11-28-home-split-index, H2), the orb forms
+ * in the centre, moves left into its place, and Home fades in a part at a time. Plain numbers
+ * only, so it is tested; scene.ts draws them and Intro.tsx moves the DOM parts.
  */
 
 export const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
@@ -27,9 +28,44 @@ export const AT = {
   hold: 2.95,
   /** The hand-off starts: the mark flies to the sidebar, the particles stream to the orb. */
   exit: 3.0,
-  /** The intro is over and takes itself away. */
+  /** The intro is over and takes itself away (not starting on Home). */
   end: 4.2,
+  /** The intro's particles are an orb in place: Home's own orb takes over (not starting on Home). */
+  land: 3.9,
 } as const;
+
+/** Starting on Home: the orb forms in the centre, then moves to its place on the left. */
+export const HOME = {
+  /** The orb, formed in the centre, sets off. */
+  travel: 4.15,
+  /** The page's parts start to fade in, as the orb arrives. */
+  reveal: 4.7,
+  /** The orb is in its place: Home's own orb takes over. */
+  land: 5.05,
+  /** Over: late enough for the last part to have faded in (pieces.css, intro-arrive). */
+  end: 5.8,
+} as const;
+
+/** The moments that differ by where the app starts. */
+export const timesFor = (toHome: boolean): { land: number; end: number } => (toHome ? HOME : AT);
+
+/** A circle on screen: where an orb is, and its sphere's radius. */
+export type OrbPlace = { x: number; y: number; r: number };
+
+/** How small the centre orb is beside the one on the left, and its least radius in pixels. */
+const CENTRE_SCALE = 0.62;
+const CENTRE_MIN = 100;
+
+/**
+ * The particles' orb on its way from the centre of the window to Home's slot: at 0 in the centre,
+ * smaller (never past a fifth or so of the window's height, never bigger than the slot's), at 1
+ * the slot itself.
+ */
+export function orbAlong(travel: number, slot: OrbPlace, view: { width: number; height: number }): OrbPlace {
+  const r = Math.min(slot.r, Math.max(CENTRE_MIN, Math.min(slot.r * CENTRE_SCALE, view.height * 0.22)));
+  const mix = (from: number, to: number) => from + (to - from) * travel;
+  return { x: mix(view.width / 2, slot.x), y: mix(view.height / 2, slot.y), r: mix(r, slot.r) };
+}
 
 /** The letters of the wordmark. */
 export const WORD = "devdeck";
@@ -68,10 +104,12 @@ export type IntroFrame = {
   backdrop: number;
   /** The intro canvas over the app: it fades as the real orb takes over. */
   canvas: number;
+  /** The orb's way from the centre to Home's slot (orbAlong). Stays 0 when not starting on Home. */
+  travel: number;
 };
 
 /** The intro at time t (seconds). */
-export function introAt(t: number): IntroFrame {
+export function introAt(t: number, toHome = false): IntroFrame {
   const turn = inOut(span(t, 1.35, 0.6));
   const exit = inCubic(span(t, AT.exit, 0.42));
   const wordOut = 1 - span(t, 3.05, 0.15);
@@ -86,14 +124,16 @@ export function introAt(t: number): IntroFrame {
     cursor: t >= 1.4 && (t > 2.3 || Math.floor((t - 1.4) / 0.16) % 2 === 0),
     turn,
     exit,
-    mark: 1 - span(t, 3.35, 0.12),
+    // On Home the mark waits in the corner until the page's own mark fades in there.
+    mark: toHome ? 1 - span(t, HOME.reveal, 0.25) : 1 - span(t, 3.35, 0.12),
     sweep: t > 2.2 && t < 2.8 ? Math.sin(span(t, 2.2, 0.6) * Math.PI) : 0,
     letters: [...WORD].map((_, i) => outCubic(span(t, 1.85 + i * 0.05, 0.42))),
     word: (1 - exit) * wordOut,
     tagline: span(t, 2.3, 0.4) * (1 - span(t, 2.9, 0.2)),
     glow: span(t, 1.0, 0.8) * (1 - exit),
-    backdrop: 1 - outCubic(span(t, 3.1, 0.4)),
-    canvas: 1 - span(t, 3.9, 0.3),
+    backdrop: 1 - outCubic(span(t, toHome ? HOME.travel + 0.05 : 3.1, 0.4)),
+    canvas: 1 - span(t, timesFor(toHome).land, 0.3),
+    travel: toHome ? inOut(span(t, HOME.travel, HOME.land - HOME.travel)) : 0,
   };
 }
 
@@ -107,8 +147,11 @@ export function advance(t: number, dt: number, ready: boolean): number {
   return next;
 }
 
-/** Where a skip (any key or click) jumps to: the end, or the lockup while still waiting. */
-export const skipTo = (t: number, ready: boolean) => Math.max(t, ready ? AT.end - 0.3 : AT.hold);
+/**
+ * Where a skip (any key or click) jumps to: the moment the intro's orb is in place and starts to
+ * give way to the real one (so the orb never blinks), or the lockup while still waiting.
+ */
+export const skipTo = (t: number, ready: boolean, land: number = AT.land) => Math.max(t, ready ? land : AT.hold);
 
 /** How the intro plays here, or not at all. */
 export type IntroMode = "none" | "3d" | "fade" | "svg";

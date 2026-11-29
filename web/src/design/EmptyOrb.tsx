@@ -52,7 +52,8 @@ export function EmptyOrb({ state = "idle", size = "hero", fallback, webgl }: Rea
   return (
     <div data-ui="orb" data-size={size} data-state={state} aria-hidden className={cn("relative shrink-0", box)}>
       <Suspense fallback={null}>
-        <OrbCanvas state={state} still={still} className="block size-full" />
+        {/* Home's orb fills much of the window, so it is drawn a little softer to save the graphics card. */}
+        <OrbCanvas state={state} still={still} maxPixelRatio={size === "launcher" ? 1.5 : undefined} className="block size-full" />
       </Suspense>
     </div>
   );
