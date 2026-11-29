@@ -96,7 +96,8 @@ describe("Neon Home, the launcher", () => {
     mockServer();
     renderAt("/");
     const menu = within(await screen.findByRole("navigation", { name: "Launch" }));
-    expect(menu.getByRole("link", { name: /Stacks/ }).getAttribute("href")).toBe("/stacks");
+    expect(menu.getByRole("link", { name: /^Remote hosts/ }).getAttribute("href")).toBe("/hosts");
+    expect(menu.queryByRole("link", { name: /^(Stacks|Logs|Images)/ })).toBeNull(); // tabs inside a project
     expect(menu.getByRole("link", { name: /Overview/ }).textContent).toContain("everything at a glance");
     expect(menu.queryByRole("link", { name: /^Home/ })).toBeNull();
     expect(menu.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["// Workyour code", "// Runwhat's running", "// Systemsetup"]);
@@ -119,9 +120,9 @@ describe("Neon Home, the launcher", () => {
     press("ArrowUp");
     expect(selected()).toBe("Settings"); // round from the top
     press("4");
-    expect(selected()).toBe("Stacks");
+    expect(selected()).toBe("Remote hosts");
     press("5", { ctrlKey: true }); // a browser shortcut, not ours
-    expect(selected()).toBe("Stacks");
+    expect(selected()).toBe("Remote hosts");
   });
 
   it("selects the page under the pointer, and keeps it when the pointer leaves", async () => {
@@ -141,11 +142,9 @@ describe("Neon Home, the launcher", () => {
     renderAt("/");
     const menu = within(await screen.findByRole("navigation", { name: "Launch" }));
     const row = (name: RegExp) => within(menu.getByRole("link", { name }).closest("li") as HTMLElement);
-    expect(row(/^Stacks/).getByRole("link", { name: "Logs" }).getAttribute("href")).toBe("/logs");
-    expect(row(/^Stacks/).getByRole("link", { name: "Images and tags" })).toBeTruthy();
     expect(row(/^Connections/).getByRole("link", { name: "Claude access" }).getAttribute("href")).toBe("/claude");
     expect(menu.queryByRole("link", { name: "Resources" })).toBeNull();
-    expect(menu.getByRole("link", { name: /^Stacks/ }).getAttribute("aria-keyshortcuts")).toBe("G S");
+    expect(menu.getByRole("link", { name: /^Repositories/ }).getAttribute("aria-keyshortcuts")).toBe("G R");
   });
 
   it("leaves the arrows and numbers to the page search while it is open", async () => {
@@ -162,10 +161,10 @@ describe("Neon Home, the launcher", () => {
   it("picking a page names it for the flight into the sidebar, and the sidebar comes back", async () => {
     mockServer();
     renderAt("/");
-    const stacks = within(await screen.findByRole("navigation", { name: "Launch" })).getByRole("link", { name: /Stacks/ });
-    fireEvent.click(stacks);
+    const repos = within(await screen.findByRole("navigation", { name: "Launch" })).getByRole("link", { name: /Repositories/ });
+    fireEvent.click(repos);
     expect(document.documentElement.dataset.launch).toBe("");
-    expect(await screen.findByRole("heading", { level: 1, name: "Stacks" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "Repositories" })).toBeTruthy();
     expect(document.documentElement.dataset.homeBare).toBeUndefined();
   });
 
@@ -189,10 +188,10 @@ describe("Neon Home, the launcher", () => {
     fireEvent.keyDown(box, { key: "Escape" });
     expect((box as HTMLInputElement).value).toBe("");
 
-    fireEvent.change(box, { target: { value: "stac" } });
+    fireEvent.change(box, { target: { value: "repo" } });
     fireEvent.keyDown(box, { key: "Enter" });
-    expect(await screen.findByRole("heading", { level: 1, name: "Stacks" })).toBeTruthy();
-    expect(router.state.location.pathname).toBe("/stacks");
+    expect(await screen.findByRole("heading", { level: 1, name: "Repositories" })).toBeTruthy();
+    expect(router.state.location.pathname).toBe("/repos");
   });
 });
 

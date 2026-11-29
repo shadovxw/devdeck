@@ -10,7 +10,7 @@ const th = "px-3 py-2 text-start text-[13px] font-medium text-ink-3";
 const td = "px-3 py-2 align-top";
 
 /** The builds that finished, newest first, with a way to clear the list. */
-export function History({ builds }: Readonly<{ builds: BuildRecord[] }>) {
+export function History({ builds, workspace }: Readonly<{ builds: BuildRecord[]; workspace: string }>) {
   const now = useNow(true, 30_000);
   const clear = useClearBuilds();
   const [sure, setSure] = useState(false);
@@ -21,12 +21,12 @@ export function History({ builds }: Readonly<{ builds: BuildRecord[] }>) {
         {builds.length > 0 &&
           (sure ? (
             <span className="flex items-center gap-2 text-[13px] text-ink-2">
-              Clear the whole list?
+              Clear this project’s list?
               <button
                 type="button"
                 className={pillDanger}
                 onClick={() => {
-                  clear.mutate();
+                  clear.mutate(workspace);
                   setSure(false);
                 }}
               >

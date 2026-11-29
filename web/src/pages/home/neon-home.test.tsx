@@ -91,7 +91,7 @@ describe("Neon Home", () => {
     const card = screen.getByRole("article", { name: "demo-api in acme" });
     expect(within(card).getByText("[1] // acme")).toBeTruthy();
     expect(within(card).getByText("Running")).toBeTruthy();
-    expect(within(card).getByRole("link", { name: "demo-api" }).getAttribute("href")).toBe("/stacks?workspace=acme");
+    expect(within(card).getByRole("link", { name: "demo-api" }).getAttribute("href")).toBe("/workspaces/acme?tab=run");
     expect(within(card).getByText(":8080 :8081")).toBeTruthy();
     expect(within(card).getByText("1m 5s")).toBeTruthy();
     expect(within(card).getByRole("list").getAttribute("aria-label")).toBe("All 2 stages done");

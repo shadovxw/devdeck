@@ -8,7 +8,7 @@ import (
 // maxBuilds is how many finished builds the history keeps.
 const maxBuilds = 500
 
-// Build is one finished build, for the history on the Images page. It holds what was built
+// Build is one finished build, for the history on a project's Images tab. It holds what was built
 // and how it went: never a token, never the build's output.
 type Build struct {
 	ID         int64     `json:"id"`
@@ -85,11 +85,11 @@ func (h *History) Newest() (map[string]Build, error) {
 	return out, nil
 }
 
-// Clear empties the history.
-func (h *History) Clear() error {
+// Clear removes one workspace's builds, or every build when workspace is empty.
+func (h *History) Clear(workspace string) error {
 	if h == nil || h.DB == nil {
 		return nil
 	}
-	_, err := h.DB.Exec(`DELETE FROM image_builds`)
+	_, err := h.DB.Exec(`DELETE FROM image_builds WHERE ? = '' OR workspace = ?`, workspace, workspace)
 	return err
 }

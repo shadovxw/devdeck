@@ -188,7 +188,7 @@ export function WorkspaceEditPage() {
 
       <div className="mt-5 grid gap-5 lg:grid-cols-[13rem_minmax(0,1fr)_18rem]">
         <div className="max-lg:order-2 lg:h-[calc(100dvh-15rem)] lg:min-h-[28rem] lg:overflow-auto">
-          <Outline outline={outline} issues={ed.issues} stacks={(detail.data?.stacks ?? []).filter((s) => s.file !== "project.yaml").map((s) => s.name)} cursorLine={cursor.line} onGo={go} />
+          <Outline project={id} outline={outline} issues={ed.issues} stacks={(detail.data?.stacks ?? []).filter((s) => s.file !== "project.yaml").map((s) => s.name)} cursorLine={cursor.line} onGo={go} />
         </div>
 
         <div className="flex h-[calc(100dvh-15rem)] min-h-[28rem] min-w-0 flex-col bg-bg max-lg:order-1">

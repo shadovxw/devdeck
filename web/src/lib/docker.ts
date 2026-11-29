@@ -171,7 +171,7 @@ export function useBuilds() {
 export function useClearBuilds() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: () => api.delete<void>("/images/builds"),
+    mutationFn: (workspace: string) => api.delete<void>(`/images/builds?workspace=${encodeURIComponent(workspace)}`),
     onSuccess: () => void qc.invalidateQueries({ queryKey: keys.images }),
   });
 }

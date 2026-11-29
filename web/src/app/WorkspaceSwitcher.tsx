@@ -16,7 +16,7 @@ export function workspaceLabel(list: WorkspaceSummary[] | undefined): string {
 
 /**
  * The project switcher, in the sidebar's header (where you pick what you work in, as in VS Code
- * or Linear). It names the current project (the one opened last, which Stacks, Logs and Health
+ * or Linear). It names the current project (the one opened last, which Logs and Health
  * follow) and opens it; with none yet, it says how many there are and opens Projects.
  */
 export function WorkspaceSwitcher() {

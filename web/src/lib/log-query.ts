@@ -1,6 +1,6 @@
 import type { LogEntry, LogLevel } from "./types";
 
-/** What the Logs page can ask the server to filter on. Every filter that is set must match. */
+/** What the Logs tab can ask the server to filter on. Every filter that is set must match. */
 export type LogQuery = {
   services?: string[];
   levels?: LogLevel[];

@@ -2,7 +2,7 @@ import { create } from "zustand";
 
 /**
  * The current project (dev-plans/2026-11-22-projects §9, PJ3; what the sidebar plan called S6):
- * the one you opened last. Stacks, Logs and Health show it unless the address names another
+ * the one you opened last. Logs and Health show it unless the address names another
  * (?workspace=), and the sidebar's switcher says which it is. Kept in this browser.
  */
 const KEY = "devdeck.project";

@@ -5,7 +5,7 @@
 Each workspace is a card: its repos, stacks, flows and problems, and a bar showing its repos by type. Click a card to see its details below (the choice is kept in the address, `?open=<name>`). The tabs are:
 
 - **Repositories**: every repo of the file next to what git says about its folder (branch, clean or N changed or ahead and behind, remote). Filter by name, by type, by uncommitted changes or by behind. A shared prefix in the names is dimmed so the part that tells them apart stands out. Folders marked `local_only` are listed last. A note points to **Repositories** when a remote needs a GitHub profile.
-- **Stacks**: the stacks and flows, with **Open stack**.
+- **Stacks**: the stacks and flows. Stacks are added, started and stopped on the project’s **Run** tab.
 - **Problems**: grouped by file, with the line. For `workspace.yaml`, **Fix in the editor** opens the editor at that line.
 - **Settings**: the root folder and where the file is, and (for your own workspaces) delete, which moves the files to a trash folder and never touches your repositories.
 

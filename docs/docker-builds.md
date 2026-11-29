@@ -31,7 +31,7 @@ repos:
 
 A repository can list several images (several Dockerfiles or several Docker Hub repositories).
 
-**3. Build** (Images and tags). The page lists every image with:
+**3. Build** (the project’s **Images** tab). It lists each of the project’s images with:
 
 - **Source on this PC:** the branch and commit checked out, and how many commits are on top of the one the last good build here was made from (or "not built here yet"), and whether the folder has uncommitted changes (they are built into the image).
 - **Latest on Docker Hub:** the most recently pushed tag and how long ago. Open an image's details (the arrow) for the last 10 tags with their sizes, the build settings, the secrets, the last build here, and **the same build by hand**: the `docker buildx build` command devdeck runs, to read or paste.
@@ -43,7 +43,7 @@ The summary at the top counts the images, those whose last build is the current 
 
 ## Which account pushes
 
-The part of the repository before the slash is the namespace: `acme` in `acme/auth-service`. devdeck pushes with the account whose username is that namespace, or that lists it as an organisation. If **two** accounts own it, add `account: <name>` to the image. If **none** does, the Images page says so and links to the Docker Hub page. Accounts live in `docker-accounts.yaml` in devdeck's data folder, per person and per machine: a workspace never names a person's account unless it says `account:`.
+The part of the repository before the slash is the namespace: `acme` in `acme/auth-service`. devdeck pushes with the account whose username is that namespace, or that lists it as an organisation. If **two** accounts own it, add `account: <name>` to the image. If **none** does, the Images tab says so and links to the Docker Hub page. Accounts live in `docker-accounts.yaml` in devdeck's data folder, per person and per machine: a workspace never names a person's account unless it says `account:`.
 
 ## Build secrets
 

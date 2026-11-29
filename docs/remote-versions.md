@@ -63,7 +63,7 @@ The **Changes** list under the table is the host's change log: when, which servi
 
 ## After a build
 
-On the **Images and tags** page, once an image is pushed, **Deploy to a host** opens this page with the repository and tag. The services that use that repository have the tag filled in: check them and deploy.
+On a project’s **Images** tab, once an image is pushed, **Deploy to a host** opens this page with the repository and tag. The services that use that repository have the tag filled in: check them and deploy.
 
 ## Who did it
 

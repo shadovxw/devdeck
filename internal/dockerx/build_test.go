@@ -418,11 +418,23 @@ func TestHistory(t *testing.T) {
 	if err != nil || newest["demo/api/api"].Tag != "1.0.2" || newest["demo/web/web"].Tag != "2.0" || len(newest) != 2 {
 		t.Errorf("Newest = %+v %v", newest, err)
 	}
-	if err := h.Clear(); err != nil {
+	if err := h.Add(Build{Workspace: "other", Repo: "shop", Image: "shop", Repository: "acme/shop", Tag: "3.0"}); err != nil {
 		t.Fatal(err)
 	}
-	if got, _ := h.List(10); len(got) != 0 {
-		t.Error("Clear left builds")
+	for _, tc := range []struct {
+		name, workspace string
+		left            int
+	}{
+		{"a workspace with no builds", "nobody", 4},
+		{"one workspace only", "demo", 1},
+		{"everything", "", 0},
+	} {
+		if err := h.Clear(tc.workspace); err != nil {
+			t.Fatal(err)
+		}
+		if got, _ := h.List(10); len(got) != tc.left {
+			t.Errorf("clearing %s left %d builds, want %d", tc.name, len(got), tc.left)
+		}
 	}
 }
 
@@ -440,7 +452,7 @@ func TestHistoryKeepsTheNewest(t *testing.T) {
 
 func TestNilHistoryKeepsNothingAndFailsNothing(t *testing.T) {
 	var h *History
-	if h.Add(Build{}) != nil || h.Clear() != nil {
+	if h.Add(Build{}) != nil || h.Clear("") != nil {
 		t.Error("a nil history should do nothing")
 	}
 	if got, err := h.List(5); err != nil || len(got) != 0 || got == nil {

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 
 import { navByPath } from "../app/nav";
@@ -8,19 +8,19 @@ import { useCurrentProject } from "../lib/current-project";
 import { useGitRepos } from "../lib/git";
 import { stagger } from "../lib/motion";
 import { useRuns, useWorkspace } from "../lib/queries";
-import { useNow } from "../lib/use-now";
 import { ProjectDatabases } from "./project/ProjectDatabases";
 import { ProjectHeader } from "./project/ProjectHeader";
 import { ProjectLogs } from "./project/ProjectLogs";
 import { ProjectOverview } from "./project/ProjectOverview";
+import { ProjectRun } from "./project/ProjectRun";
 import { ProjectScripts } from "./project/ProjectScripts";
 import { ProjectVSCode } from "./project/ProjectVSCode";
-import { StackCard } from "./StacksPage";
+import { ImagesView } from "./ImagesPage";
 import { RepoTable } from "./workspaces/RepoTable";
 import { Problems, Settings } from "./workspaces/WorkspaceDetail";
 
-/** The project's sections (dev-plans/2026-11-22-projects §4.3). Images comes in a later step. */
-const TABS = ["overview", "code", "run", "databases", "logs", "scripts", "problems", "settings"] as const;
+/** The project's sections (dev-plans/2026-11-22-projects §4.3). */
+const TABS = ["overview", "code", "run", "databases", "logs", "images", "scripts", "problems", "settings"] as const;
 type Tab = (typeof TABS)[number];
 const isTab = (v: string | null): v is Tab => TABS.includes(v as Tab);
 
@@ -57,15 +57,16 @@ export function ProjectPage() {
   const project = useWorkspace(id);
   const runs = useRuns();
   const git = useGitRepos();
-  const mine = (runs.data ?? []).filter((r) => r.workspace === id);
-  const now = useNow(mine.length > 0);
-  // Opening a project makes it the current one: Stacks, Logs and Health follow it.
+  // Opening a project makes it the current one: Logs and Health follow it.
   const setCurrent = useCurrentProject((s) => s.set);
   useEffect(() => {
     if (project.data) setCurrent(id);
   }, [id, project.data, setCurrent]);
   const asked = params.get("tab");
   const tab: Tab = isTab(asked) ? asked : "overview";
+  // Once opened, Images stays mounted (hidden): its queue of builds lives in the page.
+  const [imagesFor, setImagesFor] = useState<string>();
+  if (tab === "images" && imagesFor !== id) setImagesFor(id);
 
   if (project.isPending) return <output aria-label="Loading project…" className="skeleton mt-10 block h-40 w-full" />;
   if (project.isError || !project.data) {
@@ -86,6 +87,7 @@ export function ProjectPage() {
     { value: "run" as const, label: "Run", count: d.stacks.length },
     { value: "databases" as const, label: "Databases" },
     { value: "logs" as const, label: "Logs" },
+    { value: "images" as const, label: "Images" },
     { value: "scripts" as const, label: "Scripts" },
     { value: "problems" as const, label: "Problems", count: d.issues.length },
     { value: "settings" as const, label: "Settings" },
@@ -109,25 +111,21 @@ export function ProjectPage() {
             </div>
           )}
 
-          {tab === "run" &&
-            (d.stacks.length === 0 ? (
-              <QuietEmpty line="No run modes yet · add a stack to run this project" action={{ label: "Open stacks", to: `/stacks?workspace=${encodeURIComponent(id)}` }} />
-            ) : (
-              <div className="flex flex-col gap-4">
-                {d.stacks.map((s, i) => (
-                  <StackCard key={s.name} workspace={d} stack={s} run={mine.find((r) => r.stack === s.name)} now={now} index={i} />
-                ))}
-              </div>
-            ))}
+          {tab === "run" && <ProjectRun project={d} runs={runs.data ?? []} />}
 
           {tab === "logs" &&
             (d.stacks.length === 0 ? (
-              <QuietEmpty line="Nothing to stream · this project has no run modes yet" />
+              <QuietEmpty line="Nothing to stream · this project has no stacks yet" action={{ label: "Add a stack", to: `/workspaces/${encodeURIComponent(id)}?tab=run` }} />
             ) : (
               <ProjectLogs project={d} runs={runs.data ?? []} />
             ))}
 
           {tab === "databases" && <ProjectDatabases workspace={id} />}
+          {imagesFor === id && (
+            <div hidden={tab !== "images"}>
+              <ImagesView key={id} workspace={id} />
+            </div>
+          )}
           {tab === "scripts" && <ProjectScripts workspace={id} example={d.source === "example"} />}
           {tab === "problems" && <Problems id={id} issues={d.issues} mine={own} />}
           {tab === "settings" && <Settings id={id} d={d} mine={own} onDeleted={() => navigate("/workspaces", { replace: true, viewTransition: true })} />}

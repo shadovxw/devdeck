@@ -59,15 +59,15 @@ const running: RunStatus = {
 };
 
 describe("the sidebar's live status", () => {
-  it("counts running stacks on Stacks and puts Doctor's failures on Health, in words for screen readers", async () => {
+  it("counts running stacks on Projects and puts Doctor's failures on Health, in words for screen readers", async () => {
     useUi.setState({ sidebarOpen: true });
     mockServer([running], { workspace: "acme", checks: [], passed: 4, warnings: 0, failures: 2, checked_at: "2026-11-22T10:00:00Z" });
     renderAt("/settings");
     const dock = within(await screen.findByRole("navigation", { name: "Pages" }));
-    await waitFor(() => expect(dock.getByRole("link", { name: "Stacks" }).getAttribute("aria-describedby")).toBeTruthy());
-    const stacks = dock.getByRole("link", { name: "Stacks" });
-    expect(document.getElementById(stacks.getAttribute("aria-describedby")!)!.textContent).toBe("1 running, 1 with a problem");
-    expect(within(stacks).getByText("1")).toBeTruthy();
+    await waitFor(() => expect(dock.getByRole("link", { name: "Projects" }).getAttribute("aria-describedby")).toBeTruthy());
+    const projects = dock.getByRole("link", { name: "Projects" });
+    expect(document.getElementById(projects.getAttribute("aria-describedby")!)!.textContent).toBe("1 running, 1 with a problem");
+    expect(within(projects).getByText("1")).toBeTruthy();
 
     await waitFor(() => expect(dock.getByRole("link", { name: "Health" }).getAttribute("aria-describedby")).toBeTruthy());
     const health = dock.getByRole("link", { name: "Health" });
@@ -81,7 +81,7 @@ describe("the sidebar's live status", () => {
     renderAt("/settings");
     const dock = within(await screen.findByRole("navigation", { name: "Pages" }));
     await waitFor(() => expect(doctorAsked).toHaveLength(1));
-    expect(dock.getByRole("link", { name: "Stacks" }).getAttribute("aria-describedby")).toBeNull();
+    expect(dock.getByRole("link", { name: "Projects" }).getAttribute("aria-describedby")).toBeNull();
     expect(dock.getByRole("link", { name: "Health" }).getAttribute("aria-describedby")).toBeNull();
     expect(document.querySelector('[data-ui="nav-status"]')).toBeNull();
   });
