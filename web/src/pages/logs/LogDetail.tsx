@@ -4,12 +4,12 @@ import { LevelMark } from "../../design/LevelMark";
 import { useWhere } from "../../lib/log-api";
 import { vscodeLink } from "../../lib/log-query";
 import type { LogEntry } from "../../lib/types";
+import { buttonVariants } from "@/components/ui/button";
 
 /** A field value as text: a string as it is, anything else (numbers, booleans, objects) as JSON. */
 const fieldText = (v: unknown): string => (typeof v === "string" ? v : JSON.stringify(v));
 
-const small =
-  "inline-flex h-8 items-center gap-2 px-3 text-base text-ink-2 transition-colors hover:bg-fill-hover hover:text-ink disabled:cursor-not-allowed disabled:opacity-45";
+const small = buttonVariants({ variant: "ghost" });
 
 type Props = {
   workspace: string;
@@ -39,7 +39,7 @@ export function LogDetail({ workspace, stack, entry, onClose, onGroup, onFilter,
           {Number.isNaN(time.getTime()) ? entry.time : time.toLocaleString()}
         </time>
         {entry.stream === "stderr" && <span className="text-ink-3">stderr</span>}
-        <button type="button" onClick={onClose} aria-label="Close the selected line" className={`${small} ms-auto !h-7 !px-2`}>
+        <button type="button" onClick={onClose} aria-label="Close the selected line" className={`${buttonVariants({ variant: "ghost", size: "icon-sm" })} ms-auto`}>
           <X size={14} aria-hidden />
         </button>
       </div>

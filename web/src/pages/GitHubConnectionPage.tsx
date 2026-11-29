@@ -209,7 +209,7 @@ function SetupSection({ state }: { state: GitSetup }) {
                   type="button"
                   disabled={busy}
                   onClick={() => (confirming === "apply" ? apply : undo).mutate(undefined, { onSuccess: () => setConfirming(null) })}
-                  className={primary}
+                  className={button}
                 >
                   {confirming === "apply" ? "Change the settings" : "Put them back"}
                 </button>
@@ -221,7 +221,7 @@ function SetupSection({ state }: { state: GitSetup }) {
           ) : (
             <div className="flex flex-wrap gap-2">
               {!working && (
-                <button type="button" onClick={() => setConfirming("apply")} className={primary}>
+                <button type="button" onClick={() => setConfirming("apply")} className={button}>
                   Set up helper
                 </button>
               )}

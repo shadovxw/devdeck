@@ -7,6 +7,7 @@ import { Tabs } from "../../design/Tabs";
 import { collapseRepeats, plainRows } from "../../lib/log-collapse";
 import { messageOf } from "../../lib/log-query";
 import type { LogEntry } from "../../lib/types";
+import { buttonVariants } from "@/components/ui/button";
 
 const overscan = 8;
 const defaultViewHeight = 420;
@@ -282,11 +283,11 @@ export function LogList({ entries, label, selected, onSelect, follow, hasOlder, 
           </div>
         </div>
         <div className="flex items-center justify-end gap-1 pt-1">
-          <button type="button" onClick={copyAll} disabled={entries.length === 0} title="Copy the loaded lines" aria-label="Copy the loaded lines" className="inline-flex h-7 items-center gap-1.5 px-2 text-sm text-ink-3 hover:bg-fill hover:text-ink disabled:opacity-40">
+          <button type="button" onClick={copyAll} disabled={entries.length === 0} title="Copy the loaded lines" aria-label="Copy the loaded lines" className={buttonVariants({ variant: "ghost", size: "sm" })}>
             <Copy size={14} aria-hidden />
             {copied ? "Copied" : ""}
           </button>
-          <button type="button" onClick={download} disabled={entries.length === 0} title="Download the loaded lines" aria-label="Download the loaded lines" className="inline-flex h-7 items-center px-2 text-ink-3 hover:bg-fill hover:text-ink disabled:opacity-40">
+          <button type="button" onClick={download} disabled={entries.length === 0} title="Download the loaded lines" aria-label="Download the loaded lines" className={buttonVariants({ variant: "ghost", size: "icon-sm" })}>
             <Download size={14} aria-hidden />
           </button>
         </div>

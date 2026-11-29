@@ -6,6 +6,7 @@ import { StatusPill } from "../design/StatusPill";
 import { stagger } from "../lib/motion";
 import { useCheckPlugin, usePlugins } from "../lib/queries";
 import type { Plugin } from "../lib/types";
+import { buttonVariants } from "@/components/ui/button";
 
 function installHint(p: Plugin): string | undefined {
   if (p.status.state !== "missing") return p.status.detail || p.description;
@@ -37,7 +38,7 @@ function Row({ plugin }: { plugin: Plugin }) {
           disabled={busy}
           title="Check again"
           aria-label={`Check ${plugin.name} again`}
-          className="grid size-8 place-items-center rounded-ctl text-ink-3 transition hover:bg-accent-soft hover:text-ink active:scale-90 disabled:opacity-50"
+          className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
         >
           <RotateCw size={15} className={busy ? "animate-spin" : undefined} />
         </button>
@@ -64,7 +65,7 @@ export function PluginsPage() {
             onClick={() => void refetch()}
             disabled={isFetching}
             title="Run every plugin’s check again"
-            className="inline-flex h-9 items-center gap-2 rounded-ctl px-3 text-base text-ink-2 transition hover:bg-accent-soft hover:text-ink active:scale-[.97] disabled:opacity-50"
+            className={buttonVariants({ variant: "secondary" })}
           >
             <RotateCw size={15} className={isFetching ? "animate-spin" : undefined} aria-hidden />
             Check all

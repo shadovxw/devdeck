@@ -17,10 +17,10 @@ function Chip({ on, onClick, children, count }: Readonly<{ on: boolean; onClick:
       type="button"
       aria-pressed={on}
       onClick={onClick}
-      className={`inline-flex h-7 items-center gap-1.5 px-2.5 text-sm transition-colors ${on ? "bg-primary text-primary-foreground" : "bg-fill text-ink hover:bg-fill-hover"}`}
+      className="segment segment-chip"
     >
       {children}
-      <span className={`font-mono text-label ${on ? "opacity-80" : "text-ink-3"}`}>{count}</span>
+      <span className="font-mono opacity-75">{count}</span>
     </button>
   );
 }

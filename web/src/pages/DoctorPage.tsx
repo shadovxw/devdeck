@@ -12,6 +12,7 @@ import { pickProject, useCurrentProject } from "../lib/current-project";
 import { stagger } from "../lib/motion";
 import { useDoctor, useWorkspace, useWorkspaces } from "../lib/queries";
 import type { DoctorCheck, DoctorReport } from "../lib/types";
+import { buttonVariants } from "@/components/ui/button";
 
 const GROUPS: Array<{ id: DoctorCheck["group"]; label: string }> = [
   { id: "tools", label: "Tools" },
@@ -23,7 +24,7 @@ const GROUPS: Array<{ id: DoctorCheck["group"]; label: string }> = [
 ];
 
 const select =
-  "h-9 max-w-[16rem] rounded-ctl bg-inset px-3 text-base text-ink outline-none " +
+  "h-8 max-w-[16rem] rounded-ctl bg-inset px-3 text-base text-ink outline-none " +
   "focus-visible:ring-2 focus-visible:ring-accent";
 
 function Summary({ report }: { report: DoctorReport }) {
@@ -157,7 +158,7 @@ export function DoctorPage() {
             onClick={() => void doctor.refetch()}
             disabled={!workspace || doctor.isFetching}
             title="Check again"
-            className="inline-flex h-9 items-center gap-2 rounded-ctl px-3 text-base text-ink-2 transition hover:bg-accent-soft hover:text-ink active:scale-[.97] disabled:opacity-50"
+            className={buttonVariants({ variant: "secondary" })}
           >
             <RotateCw size={15} className={doctor.isFetching ? "animate-spin" : undefined} aria-hidden />
             Check again

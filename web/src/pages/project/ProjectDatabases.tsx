@@ -32,11 +32,11 @@ function DatabaseCard({ db }: Readonly<{ db: ProjectDatabase }>) {
         <dd>{usedByText(db.used_by)}</dd>
       </dl>
       <div className="flex flex-wrap gap-2">
-        <button type="button" disabled title={soon} className={`${quietButton} disabled:cursor-not-allowed disabled:opacity-45`}>
+        <button type="button" disabled title={soon} className={quietButton}>
           <Table2 size={15} aria-hidden />
           Explorer
         </button>
-        <button type="button" disabled title={soon} className={`${quietButton} disabled:cursor-not-allowed disabled:opacity-45`}>
+        <button type="button" disabled title={soon} className={quietButton}>
           <TerminalSquare size={15} aria-hidden />
           SQL console
         </button>

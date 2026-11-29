@@ -43,7 +43,7 @@ export function EditorBar({ name, builtIn, dirty, onRename, onSave, onDiscard, o
         value={name}
         maxLength={40}
         onChange={(e) => onRename(e.target.value)}
-        className="h-[34px] w-60 bg-bg px-3 text-base font-semibold text-ink outline-none"
+        className="h-8 w-60 bg-bg px-3 text-base font-semibold text-ink outline-none"
       />
       {deleting ? (
         <span className="ms-auto flex items-center gap-2 text-base text-ink">

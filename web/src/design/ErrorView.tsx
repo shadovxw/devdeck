@@ -5,6 +5,7 @@ import { isRouteErrorResponse } from "react-router";
 import { primaryButton, quietButton } from "./buttons";
 import { EmptyArt } from "./EmptyArt";
 import { Logo } from "./Logo";
+import { buttonVariants } from "@/components/ui/button";
 
 export type ErrorInfo = { status?: number; message: string; stack?: string };
 
@@ -41,7 +42,7 @@ function CopyDetails({ text }: { text: string }) {
     <button
       type="button"
       onClick={() => void copy()}
-      className="inline-flex h-8 items-center gap-2 rounded-ctl px-2.5 text-base text-ink-2 transition hover:bg-accent-soft hover:text-ink active:scale-[.97]"
+      className={buttonVariants({ variant: "ghost" })}
     >
       {copied ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}
       {copied ? "Copied" : "Copy details"}

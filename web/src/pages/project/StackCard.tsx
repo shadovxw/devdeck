@@ -16,6 +16,7 @@ import { useWritesPaused } from "../../lib/use-server-link";
 import { StackEditor } from "../StackEditor";
 import { StackLogs } from "../StackLogs";
 import { startButton, stopButton } from "./stack-buttons";
+import { buttonVariants } from "@/components/ui/button";
 
 /** How a whole stack is shown: the same shapes as a service. */
 const runLook: Record<RunState | "none", { state: ServiceState; text: string }> = {
@@ -95,8 +96,7 @@ function ServiceRows({ run, now, controls }: { run: RunStatus; now: number; cont
 const stoppable: ServiceState[] = ["waiting", "building", "starting", "ready", "restarting"];
 const startable: ServiceState[] = ["stopped", "failed", "blocked"];
 
-const rowButton =
-  "grid size-8 place-items-center rounded-ctl text-ink-3 transition hover:bg-accent-soft hover:text-ink active:scale-90 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent";
+const rowButton = buttonVariants({ variant: "ghost", size: "icon-sm" });
 
 function ServiceRow({ service: s, now, controls, logsTo }: { service: RunStatus["services"][number]; now: number; controls: Controls; logsTo: string }) {
   const isCompose = s.kind === "compose" || isComposeId(s.id);
@@ -213,7 +213,7 @@ export function StackCard({ workspace, stack, run, now, index }: { workspace: Wo
           to={`/doctor?workspace=${encodeURIComponent(workspace.id)}&stack=${encodeURIComponent(stack.name)}`}
           title="Check this machine for the stack"
           aria-label={`Check the machine for ${stack.name}`}
-          className={`${quietButton} !h-9 !px-2.5`}
+          className={buttonVariants({ variant: "secondary", size: "icon" })}
         >
           <Stethoscope size={17} aria-hidden />
         </Link>
@@ -223,7 +223,7 @@ export function StackCard({ workspace, stack, run, now, index }: { workspace: Wo
           aria-expanded={showLogs}
           title={showLogs ? "Hide the logs" : "Show the logs"}
           aria-label={`Logs of ${stack.name}`}
-          className={`${quietButton} !h-9 !px-2.5`}
+          className={buttonVariants({ variant: "secondary", size: "icon" })}
         >
           <FileText size={16} aria-hidden />
         </button>
@@ -233,7 +233,7 @@ export function StackCard({ workspace, stack, run, now, index }: { workspace: Wo
             viewTransition
             title="Written in project.yaml: edit it there"
             aria-label={`Edit ${stack.name} in project.yaml`}
-            className={`${quietButton} !h-9 !px-2.5`}
+            className={buttonVariants({ variant: "secondary", size: "icon" })}
           >
             <Pencil size={16} aria-hidden />
           </Link>
@@ -246,7 +246,7 @@ export function StackCard({ workspace, stack, run, now, index }: { workspace: Wo
               disabled={Boolean(run)}
               title={run ? "Stop the stack before editing it" : "Edit this stack"}
               aria-label={`Edit ${stack.name}`}
-              className={`${quietButton} !h-9 !px-2.5 disabled:cursor-not-allowed disabled:opacity-45`}
+              className={buttonVariants({ variant: "secondary", size: "icon" })}
             >
               <Pencil size={16} aria-hidden />
             </button>
@@ -256,7 +256,7 @@ export function StackCard({ workspace, stack, run, now, index }: { workspace: Wo
               disabled={Boolean(run)}
               title={run ? "Stop the stack before deleting it" : "Delete this stack"}
               aria-label={`Delete ${stack.name}`}
-              className={`${quietButton} !h-9 !px-2.5 disabled:cursor-not-allowed disabled:opacity-45`}
+              className={buttonVariants({ variant: "secondary", size: "icon" })}
             >
               <Trash2 size={16} aria-hidden />
             </button>
@@ -290,7 +290,7 @@ export function StackCard({ workspace, stack, run, now, index }: { workspace: Wo
               type="button"
               onClick={() => del.mutate(stack.name, { onSuccess: () => setConfirming(false) })}
               disabled={del.isPending}
-              className="inline-flex h-8 items-center rounded-ctl bg-critical px-3 text-base font-medium text-white transition hover:brightness-110 active:scale-[.97] disabled:opacity-50"
+              className={buttonVariants({ variant: "destructive" })}
             >
               {del.isPending ? "Deleting…" : "Delete"}
             </button>
@@ -301,7 +301,7 @@ export function StackCard({ workspace, stack, run, now, index }: { workspace: Wo
                 del.reset();
               }}
               disabled={del.isPending}
-              className={`${quietButton} !h-8 !px-3 !text-base`}
+              className={quietButton}
             >
               Cancel
             </button>

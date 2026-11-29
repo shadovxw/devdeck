@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { Mute } from "../../lib/log-mutes";
 import { parseMuteInput } from "../../lib/log-mutes";
 import { displayOfPattern } from "../../lib/log-tokens";
+import { buttonVariants } from "@/components/ui/button";
 
 type Props = {
   mutes: Mute[];
@@ -99,7 +100,7 @@ export function MutedNoise({ mutes, onAdd, onToggle, onRemove, muted }: Readonly
               type="button"
               aria-label={`Remove the muted pattern ${displayOfPattern(m.pattern)}`}
               onClick={() => onRemove(m.pattern)}
-              className="inline-flex size-6 items-center justify-center text-ink-3 opacity-0 hover:text-ink focus-visible:opacity-100 group-hover:opacity-100"
+              className={`${buttonVariants({ variant: "ghost", size: "icon-sm" })} opacity-0 focus-visible:opacity-100 group-hover:opacity-100`}
             >
               <X size={12} aria-hidden />
             </button>

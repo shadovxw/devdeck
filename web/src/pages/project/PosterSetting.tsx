@@ -110,11 +110,11 @@ function Form({ id, project, file }: Props & Readonly<{ file: WorkspaceFile }>) 
           {refusal && <p className="m-0 text-critical">{refusal}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button type="submit" disabled={!dirty || blocked} title={paused ? PAUSED_TITLE : `Writes the poster line in ${fileName}`} className={`${primaryButton} disabled:opacity-50`}>
+          <button type="submit" disabled={!dirty || blocked} title={paused ? PAUSED_TITLE : `Writes the poster line in ${fileName}`} className={primaryButton}>
             {save.isPending ? "Saving…" : "Save"}
           </button>
           {saved && (
-            <button type="button" onClick={() => write("")} disabled={blocked} title={paused ? PAUSED_TITLE : `Removes the poster line from ${fileName}. The picture stays.`} className={`${quietButton} disabled:opacity-50`}>
+            <button type="button" onClick={() => write("")} disabled={blocked} title={paused ? PAUSED_TITLE : `Removes the poster line from ${fileName}. The picture stays.`} className={quietButton}>
               Remove
             </button>
           )}

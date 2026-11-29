@@ -94,7 +94,7 @@ export function StackEditor({ workspace, stack, template, onClose }: Props) {
         <div className="flex flex-col gap-4 px-4 pb-6">
           <div className="flex flex-wrap items-center gap-3">
             <input ref={picker} type="file" accept=".yaml,.yml,text/yaml" onChange={upload} className="sr-only" aria-label="Stack file" tabIndex={-1} />
-            <button type="button" onClick={() => picker.current?.click()} className={`${quietButton} h-10`}>
+            <button type="button" onClick={() => picker.current?.click()} className={quietButton}>
               <Upload size={17} aria-hidden />
               {editing ? "Replace from a file…" : "Upload a .yaml file…"}
             </button>
@@ -140,7 +140,7 @@ export function StackEditor({ workspace, stack, template, onClose }: Props) {
               type="button"
               onClick={() => save.mutate(text, { onSuccess: onClose })}
               disabled={blocked}
-              className={`${primaryButton} disabled:cursor-not-allowed disabled:opacity-45`}
+              className={primaryButton}
             >
               {editing ? <Save size={18} aria-hidden /> : <Plus size={18} aria-hidden />}
               {save.isPending ? "Saving…" : editing ? "Save changes" : "Add stack"}

@@ -199,49 +199,6 @@ html:root:not([data-effects="full"]) {
   box-shadow: var(--neon-glow);
 }
 
-/* --- Buttons ---------------------------------------------------------------------- */
-/* All buttons: mono, upper case, square. */
-:root :is([data-slot="button"], .btn-primary, .btn-quiet) {
-  font-family: var(--font-code);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  transition:
-    background-color var(--dur-quick) var(--ease-out),
-    box-shadow var(--dur-quick) var(--ease-out),
-    color var(--dur-quick) var(--ease-out);
-}
-
-/* The main button: solid ink (white on a dark theme), page-coloured text, 48px tall. */
-:root :is([data-slot="button"][data-variant="default"], .btn-primary) {
-  background: var(--ink);
-  color: var(--bg);
-}
-
-:root :is([data-slot="button"][data-variant="default"][data-size="default"], .btn-primary) {
-  height: 48px;
-  padding-inline: 22px;
-}
-
-:root :is([data-slot="button"][data-variant="default"], .btn-primary):hover {
-  background: color-mix(in srgb, var(--ink) 88%, var(--bg));
-  box-shadow: var(--neon-glow-strong);
-}
-
-/* Secondary and outline: transparent with a thin line. */
-:root :is([data-slot="button"]:is([data-variant="secondary"], [data-variant="outline"]), .btn-quiet) {
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--neon-line);
-}
-
-:root :is([data-slot="button"]:is([data-variant="secondary"], [data-variant="outline"]), .btn-quiet):hover {
-  background: var(--fill);
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--primary) 60%, transparent),
-    var(--neon-glow);
-}
-
 /* --- Focus: a thin ring with a soft halo, the same on every control ---------------- */
 /* Outside any layer, so a control's own outline-none can't take it away. It stays whatever
    Effects is set to. Something with tabindex="-1" (the page's <main>, which the skip link and

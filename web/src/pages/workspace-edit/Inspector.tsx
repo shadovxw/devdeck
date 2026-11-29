@@ -3,6 +3,7 @@ import { StatusMark } from "../../design/StatusMark";
 import type { GitRepo } from "../../lib/git";
 import type { Issue, IssueFix } from "../../lib/types";
 import { repoAtLine, type Outline } from "../../lib/yaml-doc";
+import { buttonVariants } from "@/components/ui/button";
 
 const label = "m-0 pb-1.5 text-label font-medium uppercase tracking-wide text-ink-3";
 
@@ -128,7 +129,7 @@ export function Inspector({
                           key={f.id}
                           type="button"
                           onClick={() => onFix(i, f)}
-                          className="h-6 bg-fill px-2 text-sm text-ink transition-colors hover:bg-fill-hover active:bg-fill-press"
+                          className={buttonVariants({ variant: "secondary", size: "sm" })}
                         >
                           {f.label}
                         </button>

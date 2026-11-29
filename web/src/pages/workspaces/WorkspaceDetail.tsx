@@ -9,6 +9,7 @@ import type { Issue, WorkspaceDetail as Detail } from "../../lib/types";
 import { ConvertCard } from "../project/ConvertCard";
 import { PosterSetting } from "../project/PosterSetting";
 import { useWorkspaceFile } from "../../lib/workspace-file";
+import { buttonVariants } from "@/components/ui/button";
 
 
 const editUrl = (id: string, line?: number) => {
@@ -40,7 +41,7 @@ export function Problems({ id, issues, mine }: Readonly<{ id: string; issues: Is
                   {(i.fixes ?? []).length > 0 && <span className="block text-sm text-ink-3">Can be fixed: {i.fixes?.map((f) => f.label).join(" or ")}.</span>}
                 </span>
                 {mine && file === "workspace.yaml" && (
-                  <Link to={editUrl(id, i.line)} className={`${quietButton} !h-7 !px-2.5 !text-sm`}>
+                  <Link to={editUrl(id, i.line)} className={buttonVariants({ variant: "secondary", size: "sm" })}>
                     {(i.fixes ?? []).length > 0 ? "Fix in the editor" : "Open in the editor"}
                   </Link>
                 )}
@@ -101,7 +102,7 @@ export function Settings({ id, d, mine, onDeleted }: Readonly<{ id: string; d: D
                   type="button"
                   onClick={() => del.mutate(id, { onSuccess: onDeleted })}
                   disabled={del.isPending}
-                  className="inline-flex h-[34px] items-center bg-critical px-3.5 text-base font-medium text-white transition-colors hover:bg-critical/90 disabled:opacity-50"
+                  className={buttonVariants({ variant: "destructive" })}
                 >
                   {del.isPending ? "Deleting…" : "Delete"}
                 </button>

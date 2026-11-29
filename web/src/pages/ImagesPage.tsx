@@ -11,6 +11,7 @@ import { useNow } from "../lib/use-now";
 import { BatchBar, BuildDock } from "./images/BuildDock";
 import { History } from "./images/History";
 import { blockerOf, ImageRowView, listGrid } from "./images/ImageRowView";
+import { Segmented } from "../design/Segmented";
 
 const chips: Array<{ chip: ImageFilter["chip"]; label: string }> = [
   { chip: "all", label: "All" },
@@ -105,18 +106,20 @@ export function ImagesView({ workspace }: Readonly<{ workspace: string }>) {
                 className="h-7 w-56 bg-inset ps-8 pe-2 text-base text-ink outline-none placeholder:text-ink-3 focus-visible:ring-2 focus-visible:ring-accent"
               />
             </label>
-            {chips.map((c) => (
-              <button
-                key={c.chip}
-                type="button"
-                aria-pressed={filter.chip === c.chip}
-                onClick={() => setFilter((f) => ({ ...f, chip: c.chip }))}
-                className={`inline-flex h-7 items-center gap-1.5 px-2.5 text-sm transition-colors ${filter.chip === c.chip ? "bg-primary text-primary-foreground" : "bg-fill text-ink hover:bg-fill-hover"}`}
-              >
-                {c.label}
-                <span className="font-mono text-label opacity-75">{filterImages(all, { ...noImageFilter, chip: c.chip }).length}</span>
-              </button>
-            ))}
+            <Segmented
+              label="Show"
+              value={filter.chip}
+              onChange={(chip) => setFilter((f) => ({ ...f, chip }))}
+              options={chips.map((c) => ({
+                id: c.chip,
+                label: (
+                  <>
+                    {c.label}
+                    <span className="font-mono opacity-75">{filterImages(all, { ...noImageFilter, chip: c.chip }).length}</span>
+                  </>
+                ),
+              }))}
+            />
             <span className="flex-1" />
             <span className="text-sm text-ink-3">Most commits since the last build first</span>
           </div>

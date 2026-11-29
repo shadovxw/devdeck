@@ -2,6 +2,7 @@ import { Trash2 } from "lucide-react";
 
 import { useClearLogs } from "../../lib/log-api";
 import { small } from "./styles";
+import { buttonVariants } from "@/components/ui/button";
 
 type Props = {
   workspace: string;
@@ -25,7 +26,7 @@ export function ClearConfirm({ workspace, stack, target, onCancel, onCleared }: 
           type="button"
           disabled={clear.isPending}
           onClick={() => clear.mutate(target, { onSuccess: onCleared })}
-          className="inline-flex h-[34px] items-center gap-2 bg-critical px-3.5 text-base font-medium text-white transition-colors hover:bg-critical/90 disabled:opacity-45"
+          className={buttonVariants({ variant: "destructive", size: "sm" })}
         >
           <Trash2 size={14} aria-hidden />
           Delete

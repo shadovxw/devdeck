@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import type { DoctorCheck } from "../lib/types";
 import { StatusMark } from "./StatusMark";
+import { buttonVariants } from "@/components/ui/button";
 
 /** A command or a link is shown as code; a sentence is shown as text. */
 const looksLikeCommand = /^(git|winget|npm|npx|go|docker|brew|scoop|apt|python|pip|copy|cp|cd)\s/;
@@ -36,7 +37,7 @@ export function FixLine({ text }: { text: string }) {
         onClick={copy}
         title={copied ? "Copied" : "Copy"}
         aria-label={`Copy: ${text}`}
-        className="grid size-7 shrink-0 place-items-center rounded-ctl text-ink-3 transition hover:bg-accent-soft hover:text-ink active:scale-90"
+        className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
       >
         <Copy size={14} aria-hidden />
       </button>

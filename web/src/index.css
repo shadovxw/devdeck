@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "./design/theme.css";
+@import "./design/buttons.css";
 @import "./design/motion.css";
 @import "./design/looks.css";
 @import "./design/pieces.css";

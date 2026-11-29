@@ -1,5 +1,6 @@
 import { EllipsisVertical } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { buttonVariants } from "@/components/ui/button";
 
 export type MenuItem = { label: string; onSelect: () => void; disabled?: boolean };
 
@@ -60,7 +61,7 @@ export function Menu({ label, items, className = "" }: Props) {
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={toggle}
-        className={`inline-grid size-7 place-items-center text-ink-3 transition-colors hover:bg-fill hover:text-ink ${className}`}
+        className={`${buttonVariants({ variant: "ghost", size: "icon-sm" })} ${className}`}
       >
         <EllipsisVertical size={16} aria-hidden />
       </button>

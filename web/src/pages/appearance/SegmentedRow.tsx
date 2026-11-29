@@ -1,11 +1,9 @@
-import type { LucideIcon } from "lucide-react";
-
-type Option<T extends string> = { id: T; label: string; icon?: LucideIcon };
+import { Segmented, type SegmentOption } from "../../design/Segmented";
 
 type Props<T extends string> = {
   title: string;
   description: string;
-  options: readonly Option<T>[];
+  options: readonly SegmentOption<T>[];
   value: T;
   onChange: (value: T) => void;
 };
@@ -18,21 +16,7 @@ export function SegmentedRow<T extends string>({ title, description, options, va
         <h3 className="m-0 text-base font-medium leading-5 text-ink">{title}</h3>
         <p className="m-0 mt-0.5 text-sm text-ink-3">{description}</p>
       </div>
-      <fieldset className="m-0 inline-flex border-0 bg-fill p-0.5">
-        <legend className="sr-only">{title}</legend>
-        {options.map(({ id, label, icon: Icon }) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={value === id}
-            onClick={() => onChange(id)}
-            className={`inline-flex h-7 items-center gap-1.5 px-3 text-sm ${value === id ? "bg-ink font-semibold text-bg" : "text-ink-3 hover:text-ink"}`}
-          >
-            {Icon && <Icon size={14} aria-hidden />}
-            {label}
-          </button>
-        ))}
-      </fieldset>
+      <Segmented label={title} options={options} value={value} onChange={onChange} />
     </div>
   );
 }

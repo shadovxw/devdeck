@@ -86,11 +86,11 @@ export function NewProject({ onCreated }: Readonly<{ onCreated: (id: string) => 
             One repo, or the folder that holds several
             <input value={root} onChange={(e) => setRoot(e.target.value)} placeholder="~/code" spellCheck={false} autoComplete="off" className={`${field} font-mono`} />
           </label>
-          <button type="button" onClick={browse} disabled={pick.isPending || scan.isPending} title="Choose the folder in a window" className={`${quietButton} h-10 disabled:opacity-50`}>
+          <button type="button" onClick={browse} disabled={pick.isPending || scan.isPending} title="Choose the folder in a window" className={quietButton}>
             <FolderOpen size={17} aria-hidden />
             {pick.isPending ? "Waiting for you…" : "Browse…"}
           </button>
-          <button type="submit" disabled={!root.trim() || scan.isPending || pick.isPending} className={`${quietButton} h-10 disabled:opacity-50`}>
+          <button type="submit" disabled={!root.trim() || scan.isPending || pick.isPending} className={quietButton}>
             <FolderSearch size={17} aria-hidden />
             {scan.isPending ? "Scanning…" : "Scan folder"}
           </button>
@@ -152,7 +152,7 @@ export function NewProject({ onCreated }: Readonly<{ onCreated: (id: string) => 
               </p>
             )}
             <div className="flex flex-wrap items-center gap-2">
-              <button type="button" onClick={() => create.mutate(yaml, { onSuccess: (sum) => onCreated(sum.id) })} disabled={blocked} className={`${primaryButton} disabled:cursor-not-allowed disabled:opacity-45`}>
+              <button type="button" onClick={() => create.mutate(yaml, { onSuccess: (sum) => onCreated(sum.id) })} disabled={blocked} className={primaryButton}>
                 <Plus size={18} aria-hidden />
                 Create project
               </button>

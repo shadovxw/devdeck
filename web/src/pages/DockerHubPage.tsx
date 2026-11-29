@@ -97,7 +97,7 @@ function AccountRow({ a }: Readonly<{ a: DockerAccount }>) {
                 placeholder="Docker Hub access token"
                 className={`${pillInput} w-64 font-mono`}
               />
-              <button type="submit" disabled={!token || setTok.isPending} className={pillPrimary}>
+              <button type="submit" disabled={!token || setTok.isPending} className={pill}>
                 Save token
               </button>
               <button
@@ -295,7 +295,7 @@ function BuildSecrets() {
             className={`${pillInput} w-64 font-mono`}
           />
         </label>
-        <button type="submit" disabled={!name || !value || set.isPending} className={pillPrimary}>
+        <button type="submit" disabled={!name || !value || set.isPending} className={pill}>
           Save secret
         </button>
         {(set.error ?? del.error) && (

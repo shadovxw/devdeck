@@ -11,7 +11,7 @@ const overscan = 8;
 
 const select =
   "h-9 max-w-[18rem] rounded-ctl bg-inset px-3 text-base text-ink outline-none focus-visible:ring-2 focus-visible:ring-accent";
-const small = `${quietButton} !h-9 !px-3 !text-base disabled:cursor-not-allowed disabled:opacity-45`;
+const small = quietButton;
 
 /** 14:03:22.481, in the viewer's own time zone. */
 function clock(iso: string): string {

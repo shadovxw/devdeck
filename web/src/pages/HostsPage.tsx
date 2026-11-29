@@ -31,6 +31,7 @@ import { readLine } from "../lib/log-line";
 import { stagger } from "../lib/motion";
 import { ActionOutput, ConfirmAction, RowActions, StackActions } from "./HostActions";
 import { HostVersions, type Deploy } from "./HostVersions";
+import { Tabs } from "../design/Tabs";
 
 // A state is never colour alone: each has its own shape and a word.
 type Shape = "dot" | "ring" | "triangle" | "square";
@@ -254,6 +255,13 @@ function Logs({ host, stack, services, service, setService }: Readonly<{ host: H
 
 type View = "services" | "compose" | "logs" | "versions";
 
+const VIEWS: { value: View; label: string }[] = [
+  { value: "services", label: "Services" },
+  { value: "compose", label: "Compose" },
+  { value: "versions", label: "Versions" },
+  { value: "logs", label: "Logs" },
+];
+
 function StackPanel({ host, stack, deploy }: Readonly<{ host: HostView; stack: AgentStack; deploy?: Deploy | null }>) {
   // A tag from a build opens the Versions tab, where it is filled in.
   const [view, setView] = useState<View>(deploy ? "versions" : "services");
@@ -263,11 +271,6 @@ function StackPanel({ host, stack, deploy }: Readonly<{ host: HostView; stack: A
   const action = useHostAction(host.workspace, host.id, stack.id);
   const names = [...new Set((services.data ?? []).map((c) => c.Service))].sort((a, b) => a.localeCompare(b));
   const writes = stack.allow_write ? { busy: action.state.running || confirm !== null, onPick: setConfirm } : undefined;
-  const tab = (v: View, label: string) => (
-    <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)} className={view === v ? pillPrimary : pill}>
-      {label}
-    </button>
-  );
   return (
     <section aria-label={`Stack ${stack.name}`} className="flex flex-col gap-3 rounded-ctl bg-inset p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -277,12 +280,7 @@ function StackPanel({ host, stack, deploy }: Readonly<{ host: HostView; stack: A
             {stack.allow_write ? "writes allowed on the host" : "read-only"}
           </span>
         </div>
-        <div role="tablist" aria-label={`Views of ${stack.name}`} className="flex gap-2">
-          {tab("services", "Services")}
-          {tab("compose", "Compose")}
-          {tab("versions", "Versions")}
-          {tab("logs", "Logs")}
-        </div>
+        <Tabs label={`Views of ${stack.name}`} items={VIEWS} value={view} onChange={setView} />
       </div>
       {writes && view === "services" && <StackActions busy={writes.busy} onPick={writes.onPick} />}
       {confirm && (

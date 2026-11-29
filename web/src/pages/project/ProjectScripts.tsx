@@ -35,7 +35,7 @@ function ScriptCard({ script, example, onRun }: Readonly<{ script: Script; examp
         <span data-ui="script-last" data-state={script.last?.state}>
           {script.last ? runSummary(script.last) : whereItRuns(script)}
         </span>
-        <button type="button" onClick={onRun} disabled={Boolean(why)} title={why ?? `Run ${name(script)}`} aria-label={`Run ${name(script)}`} className={primaryButton}>
+        <button type="button" onClick={onRun} disabled={Boolean(why)} title={why ?? `Run ${name(script)}`} aria-label={`Run ${name(script)}`} className={quietButton}>
           <Play size={13} fill="currentColor" aria-hidden />
           Run
         </button>

@@ -36,6 +36,7 @@ The plan is in [`dev-plans/00-implementation-plan.md`](dev-plans/00-implementati
 - The style lives in `web/src/design/looks.css` and `pieces.css`, built from theme tokens; components keep their plain base classes and expose `data-ui` hooks for it.
 - Minimal text; explanations go in tooltips. **Cyber** (dark, electric blue) is the one built-in theme and the default; people can make their own (`web/src/theme/`, `docs/appearance.md`), light ones too, so shared parts must not assume a dark page.
 - The launch intro, the Home orb, the mini-orbs, the sidebar logo and the `dd.` mark are frozen: they keep their shapes and colours (the `--orb-*` and `--brand*` tokens). Don't edit `web/src/design/intro/`.
+- Buttons are `<Button>` or a class from `buttonVariants`, and short either-or choices are `Segmented` (look in `design/buttons.css`). One primary a view at most; never give a button its own height, text size or red fill.
 - Text sizes come from the scale (`text-label`, `text-sm`, `text-base`, `text-title`, `text-metric`), never `text-[13px]`.
 - The full orb is Home's only; other empty pages get the mini-orb pattern (§8d).
 - Colours, type and motion come from tokens (`dev-plans/02-frontend-design-system.md`). Never hard-code a colour in a component: use the tokens, so every theme reaches every screen. The design samples in `ui-design/` are the reference.

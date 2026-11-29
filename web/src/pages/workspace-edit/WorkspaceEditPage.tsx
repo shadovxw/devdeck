@@ -15,6 +15,7 @@ import { Inspector } from "./Inspector";
 import { Outline } from "./Outline";
 import { useWorkspaceEditor } from "./useWorkspaceEditor";
 import type { Cursor, EditorHandle } from "./YamlEditor";
+import { Segmented } from "../../design/Segmented";
 
 // CodeMirror is the biggest thing in the app and only this page needs it.
 const YamlEditor = lazy(() => import("./YamlEditor"));
@@ -37,24 +38,10 @@ function fileState(readOnly: boolean, dirty: boolean, saved: boolean): string {
   return saved ? "saved" : "no changes";
 }
 
-function Segmented({ mode, onChange }: Readonly<{ mode: Mode; onChange: (mode: Mode) => void }>) {
-  const item = (m: Mode, text: string) => (
-    <button
-      type="button"
-      aria-pressed={mode === m}
-      onClick={() => onChange(m)}
-      className={`h-[34px] px-3.5 text-base font-medium transition-colors ${mode === m ? "bg-primary text-primary-foreground" : "bg-fill text-ink hover:bg-fill-hover"}`}
-    >
-      {text}
-    </button>
-  );
-  return (
-    <fieldset aria-label="Edit as" className="m-0 inline-flex min-w-0 border-0 p-0">
-      {item("form", "Form")}
-      {item("yaml", "YAML")}
-    </fieldset>
-  );
-}
+const EDIT_AS: { id: Mode; label: string }[] = [
+  { id: "form", label: "Form" },
+  { id: "yaml", label: "YAML" },
+];
 
 /**
  * The editor for one project's own file, workspace.yaml or project.yaml. The file is the source of truth: the Form and YAML views edit the
@@ -164,13 +151,13 @@ export function WorkspaceEditPage() {
         }
         actions={
           <>
-            <Segmented mode={mode} onChange={setMode} />
+            <Segmented label="Edit as" options={EDIT_AS} value={mode} onChange={setMode} />
             {vscode && (
               <a href={vscode} title={`Open ${fileName} in VS Code`} className={quietButton}>
                 <ExternalLink size={14} aria-hidden /> VS Code
               </a>
             )}
-            <button type="button" disabled={!ed.dirty} onClick={ed.discard} className={`${quietButton} disabled:cursor-not-allowed disabled:opacity-50`}>
+            <button type="button" disabled={!ed.dirty} onClick={ed.discard} className={quietButton}>
               <Undo2 size={14} aria-hidden /> Discard
             </button>
             <button
@@ -178,7 +165,7 @@ export function WorkspaceEditPage() {
               disabled={!ed.dirty || readOnly}
               onClick={() => setReviewing(true)}
               title="Review the changes, then save (Ctrl or ⌘ + S)"
-              className={`${primaryButton} disabled:cursor-not-allowed disabled:opacity-50`}
+              className={primaryButton}
             >
               <Save size={14} aria-hidden /> Review &amp; save
             </button>

@@ -1,6 +1,7 @@
 import { Plus, Trash2 } from "lucide-react";
 
 import { addRepo, formValues, removeRepo, setRepoField, setTopLevel } from "../../lib/yaml-doc";
+import { buttonVariants } from "@/components/ui/button";
 
 // The same file as the YAML view, as fields. Every change goes through the yaml Document, so comments,
 // blank lines and the order of keys stay as they were written.
@@ -56,7 +57,7 @@ export function FormView({ text, onChange, readOnly }: Readonly<{ text: string; 
             type="button"
             disabled={readOnly}
             onClick={() => onChange(addRepo(text))}
-            className="inline-flex h-7 items-center gap-1.5 bg-fill px-2.5 text-sm text-ink transition-colors enabled:hover:bg-fill-hover disabled:opacity-50"
+            className={buttonVariants({ variant: "secondary", size: "sm" })}
           >
             <Plus size={14} aria-hidden /> Add repo
           </button>
@@ -85,7 +86,7 @@ export function FormView({ text, onChange, readOnly }: Readonly<{ text: string; 
                   aria-label={`Remove repo ${r.id || r.index + 1}`}
                   title="Remove this repo from the file"
                   onClick={() => onChange(removeRepo(text, r.index))}
-                  className="grid size-7 place-items-center text-ink-3 transition-colors enabled:hover:bg-fill enabled:hover:text-ink disabled:opacity-50"
+                  className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
                 >
                   <Trash2 size={14} aria-hidden />
                 </button>

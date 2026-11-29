@@ -27,7 +27,7 @@ function TopBar({ bare }: Readonly<{ bare: boolean }>) {
       // In devdeck's own window a double click on the bar maximises it, as on any title bar.
       onDoubleClick={desktop ? (e) => e.target === e.currentTarget && toggleMaximise() : undefined}
     >
-      {!bare && <SidebarTrigger className="size-9 text-ink-2" title="Expand or collapse the sidebar (Ctrl+B)" />}
+      {!bare && <SidebarTrigger title="Expand or collapse the sidebar (Ctrl+B)" />}
       {/* Here and not in the sidebar's header, which the launch intro measures. Home has the big orb. */}
       {!bare && <TopOrb />}
       {/* The workspace switcher is in the sidebar's header (app/WorkspaceSwitcher.tsx). */}

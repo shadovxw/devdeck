@@ -3,6 +3,7 @@ import { useState } from "react";
 import { HexColorInput, HexColorPicker } from "react-colorful";
 
 import { gradeOf, type Check } from "../../theme/checks";
+import { buttonVariants } from "@/components/ui/button";
 
 type Props = {
   label: string;
@@ -46,7 +47,7 @@ export function RoleRow({ label, hint, color, changed, readOnly, checks, onChang
           disabled={readOnly}
           onClick={() => setOpen((v) => !v)}
           style={{ background: color }}
-          className="size-[34px] shrink-0 shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--ink)_20%,transparent)] disabled:cursor-default"
+          className="size-8 shrink-0 shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--ink)_20%,transparent)] disabled:cursor-default"
         />
         <span className="min-w-0 flex-1" title={hint}>
           <span className="block text-base font-medium text-ink">{label}</span>
@@ -60,7 +61,7 @@ export function RoleRow({ label, hint, color, changed, readOnly, checks, onChang
           readOnly={readOnly}
           aria-label={`${label}: hex colour`}
           spellCheck={false}
-          className="h-[34px] w-24 bg-fill px-2.5 font-mono text-sm uppercase text-ink outline-none hover:bg-fill-hover group-hover:bg-bg"
+          className="h-8 w-24 bg-fill px-2.5 font-mono text-sm uppercase text-ink outline-none hover:bg-fill-hover group-hover:bg-bg"
         />
         <button
           type="button"
@@ -68,7 +69,7 @@ export function RoleRow({ label, hint, color, changed, readOnly, checks, onChang
           title="Back to the base colour"
           disabled={!changed || readOnly}
           onClick={onReset}
-          className="inline-flex size-7 items-center justify-center text-ink-3 hover:bg-fill hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent"
+          className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
         >
           <RotateCcw size={14} aria-hidden />
         </button>

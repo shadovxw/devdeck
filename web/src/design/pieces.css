@@ -114,7 +114,8 @@
   color: var(--ink-3);
 }
 
-:root [data-ui="panel-head"] :is(a, button) {
+/* Plain links in a panel's head; a shared button keeps its own look (design/buttons.css). */
+:root [data-ui="panel-head"] :is(a, button):not(.btn, .segment) {
   font-family: var(--font-code);
   font-size: 12px;
   letter-spacing: 0.15em;

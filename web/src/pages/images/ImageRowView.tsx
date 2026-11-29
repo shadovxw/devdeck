@@ -6,6 +6,7 @@ import type { BuildJob, ImageRow, ImageTags } from "../../lib/docker";
 import { buildCommand, formatBytes, tagPattern } from "../../lib/images";
 import { ago } from "../../lib/time";
 import { Mark, Output, short } from "./parts";
+import { buttonVariants } from "@/components/ui/button";
 
 /** Why an image can't be built right now, in words; undefined when it can. */
 export function blockerOf(row: ImageRow): string | undefined {
@@ -249,7 +250,7 @@ export function ImageRowView(p: Readonly<RowProps>) {
             {row.repository}
           </p>
         </div>
-        <button type="button" aria-expanded={p.open} aria-label={`Details of ${row.repository}`} onClick={p.onToggle} className="grid size-8 place-items-center text-ink-3 hover:bg-fill-hover hover:text-ink lg:order-last">
+        <button type="button" aria-expanded={p.open} aria-label={`Details of ${row.repository}`} onClick={p.onToggle} className={`${buttonVariants({ variant: "ghost", size: "icon" })} lg:order-last`}>
           <ChevronDown size={16} aria-hidden className={p.open ? "rotate-180" : ""} />
         </button>
 
