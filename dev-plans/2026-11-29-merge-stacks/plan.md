@@ -18,4 +18,4 @@ Stacks, Logs, and Images and tags were pages of their own about things that belo
 ## Not included
 
 - Resources isn't built yet (Phase 5). It stays under Coming soon and becomes a project tab when it's built.
-- There is no view of logs or images across projects. Overview still shows everything that runs.
+- There is no view of logs or images across projects. Overview still shows everything that runs. (Changed later the same day: Overview shows the computer, with one line about running stacks. See [the machine-overview plan](../2026-11-29-machine-overview/plan.md). Resources left Coming soon with it.)

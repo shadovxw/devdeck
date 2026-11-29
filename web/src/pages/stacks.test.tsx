@@ -291,31 +291,26 @@ describe("a project's Run tab", () => {
 });
 
 describe("overview page", () => {
-  it("points to the projects when something can be started", async () => {
-    mockServer();
+  it("says nothing about stacks while none runs", async () => {
+    mockServer({ runs: [run("stopped", [])] });
     renderAt("/overview");
-    expect((await screen.findByRole("link", { name: /Open projects/ })).getAttribute("href")).toBe("/workspaces");
+    expect(await screen.findByRole("heading", { level: 1, name: "Overview" })).toBeTruthy();
+    await waitFor(() => expect(calls.some((c) => c.url === "/api/v1/runs")).toBe(true));
+    expect(screen.queryByRole("region", { name: "Running stacks" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Stop all/ })).toBeNull();
   });
 
-  it("points to Workspaces when there is none", async () => {
-    mockServer({ workspaces: [] });
+  it("shows one line while stacks run, and Stop all asks before it stops them", async () => {
+    mockServer({ runs: [run("degraded", [svc("api", "ready", { port: 8080 }), svc("web", "failed", { last_error: "boom" })])] });
     renderAt("/overview");
-    expect((await screen.findByRole("link", { name: /Open workspaces/ })).getAttribute("href")).toBe("/workspaces");
-  });
-
-  it("shows what is running, with problems first and their one action", async () => {
-    mockServer({
-      runs: [
-        run("degraded", [
-          svc("compose", "ready", { ready_at: readyAt }),
-          svc("api", "ready", { port: 8080, ready_at: readyAt }),
-          svc("web", "failed", { port: 5173, last_error: "It exited with code 1: boom" }),
-        ]),
-      ],
-    });
-    renderAt("/overview");
-    expect(await screen.findByRole("button", { name: /Restart web/ })).toBeTruthy();
-    expect(screen.getAllByText(/exited with code 1: boom/).length).toBeGreaterThan(0);
+    const strip = within(await screen.findByRole("region", { name: "Running stacks" }));
+    expect(strip.getByText(/1 stack running/).textContent).toBe("1 stack running · 1 problem");
+    expect(strip.getByRole("link", { name: /Open projects/ }).getAttribute("href")).toBe("/workspaces");
+    const stops = () => calls.filter((c) => c.url.endsWith("/stacks/full/stop")).length;
+    const before = stops();
+    fireEvent.click(strip.getByRole("button", { name: "Stop all" }));
+    expect(stops()).toBe(before);
+    fireEvent.click(strip.getByRole("button", { name: "Confirm stop all?" }));
+    await waitFor(() => expect(stops()).toBe(before + 1));
   });
 });
-

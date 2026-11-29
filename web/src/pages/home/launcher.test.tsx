@@ -8,6 +8,7 @@ import { routes } from "../../app/routes";
 import type { RunStatus, WorkspaceSummary } from "../../lib/types";
 import { PAUSED_TITLE, useServerLink } from "../../lib/server-link";
 import { useUi } from "../../store/ui";
+import { greeting } from "./Launcher";
 
 vi.mock("../../design/orb/OrbCanvas", () => ({ default: () => <canvas data-testid="orb-canvas" /> }));
 
@@ -29,6 +30,7 @@ function mockServer({ workspaces = [acme], runs = [] as RunStatus[] } = {}) {
       if (path === "/health") return json({ status: "ok", version: "test" });
       if (path === "/workspaces") return json(workspaces);
       if (path === "/runs") return json(runs);
+      if (path.startsWith("/system/")) return Promise.resolve(Response.json({ message: "not read here" }, { status: 404 }));
       if (path === "/ui/state") return Promise.resolve(new Response(null, { status: 204 }));
       return json([]);
     }),
@@ -56,6 +58,20 @@ afterEach(() => {
 /** The server went away 5s ago, after the app was up. */
 const serverGone = () => act(() => useServerLink.setState({ everUp: true, failures: 2, downSince: Date.now() - 5_000, lastFailAt: Date.now() }));
 
+describe("greeting", () => {
+  it.each([
+    [3, "Good evening"],
+    [5, "Good morning"],
+    [11, "Good morning"],
+    [12, "Good afternoon"],
+    [17, "Good afternoon"],
+    [18, "Good evening"],
+    [23, "Good evening"],
+  ])("at %i:00 says %s", (hour, want) => {
+    expect(greeting(new Date(2026, 10, 22, hour))).toBe(want);
+  });
+});
+
 describe("Neon Home, the launcher", () => {
   it("greets you by name, says the workspace, and shows the orb's state", async () => {
     mockServer();
@@ -78,7 +94,7 @@ describe("Neon Home, the launcher", () => {
     renderAt("/");
     const line = await screen.findByRole("link", { name: "Idle · 1 stack running" });
     expect(line.getAttribute("href")).toBe("/overview");
-    expect(screen.queryByText("web")).toBeNull(); // no stack cards: those are on Overview
+    expect(screen.queryByText("web")).toBeNull(); // Home shows nothing about the stack itself
     expect(screen.getByRole("navigation", { name: "Launch" })).toBeTruthy();
   });
 
@@ -98,7 +114,7 @@ describe("Neon Home, the launcher", () => {
     const menu = within(await screen.findByRole("navigation", { name: "Launch" }));
     expect(menu.getByRole("link", { name: /^Remote hosts/ }).getAttribute("href")).toBe("/hosts");
     expect(menu.queryByRole("link", { name: /^(Stacks|Logs|Images)/ })).toBeNull(); // tabs inside a project
-    expect(menu.getByRole("link", { name: /Overview/ }).textContent).toContain("everything at a glance");
+    expect(menu.getByRole("link", { name: /Overview/ }).textContent).toContain("this computer at a glance");
     expect(menu.queryByRole("link", { name: /^Home/ })).toBeNull();
     expect(menu.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["// Workyour code", "// Runwhat's running", "// Systemsetup"]);
     expect(document.documentElement.dataset.homeBare).toBe("");
@@ -230,13 +246,6 @@ describe("empty pages: the mini-orb pattern", () => {
     expect(await screen.findByRole("dialog")).toBeTruthy();
   });
 
-  it("the empty Overview is the quiet kind, pointing to Workspaces when there is none", async () => {
-    mockServer({ workspaces: [] });
-    renderAt("/overview");
-    expect(await screen.findByRole("heading", { level: 1, name: "Overview" })).toBeTruthy();
-    expect((await screen.findByRole("link", { name: /Open workspaces/ })).getAttribute("href")).toBe("/workspaces");
-    expect(screen.queryByRole("region", { name: "No projects yet" })).toBeNull();
-  });
 });
 
 describe("Settings → General", () => {

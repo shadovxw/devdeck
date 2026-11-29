@@ -201,7 +201,7 @@
 [data-ui="tag"][data-tone="primary"] { --tag: var(--primary); }
 [data-ui="tag"]:is([data-tone="ink"], [data-tone="ink-2"], [data-tone="ink-3"]) { --tag: var(--ink-2); }
 
-/* --- Home (pages/home/NeonHome.tsx) -------------------------------------------------- */
+/* --- Home's greeting (pages/home/Launcher.tsx) --------------------------------------- */
 :root [data-ui="kicker"] {
   font-family: var(--font-code);
   font-size: 12px;
@@ -223,71 +223,67 @@
   color: var(--primary);
 }
 
-:root [data-ui="greeting-summary"] {
-  font-size: 18px;
-  font-weight: 500;
-  color: var(--ink-3);
-}
-
-:root [data-ui="strip-box"] {
+/* --- Overview, this computer (pages/OverviewPage.tsx) --------------------------------- */
+:root [data-ui="running-strip"] {
   padding: 12px 16px;
   background: var(--neon-panel);
 }
 
-:root [data-ui="card-grid"] {
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+:root [data-ui="running-strip"] [data-tone="bad"] {
+  color: var(--critical);
 }
 
-:root [data-ui="stack-card"] {
-  padding: 20px;
-  background: var(--neon-panel);
-}
-
-:root [data-ui="card-label"] {
-  font-family: var(--font-code);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-}
-
-:root [data-ui="card-state"] {
-  flex: none;
-  font-family: var(--font-code);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-:root [data-ui="card-title"] {
-  font-size: 24px;
-  line-height: 1.1;
+:root [data-ui="usage-big"] {
+  font-size: 40px;
+  line-height: 1;
   font-weight: 900;
   letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
 }
 
-:root [data-ui="card-title"] a:hover {
-  color: var(--primary);
-}
-
-:root [data-ui="card-facts"] {
+:root :is([data-ui="usage-facts"], [data-ui="usage-table"]) {
   font-family: var(--font-code);
   font-size: 12px;
-}
-
-:root [data-ui="card-facts"] > div {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-:root [data-ui="card-facts"] dt {
-  text-transform: uppercase;
   color: var(--ink-3);
 }
 
-:root [data-ui="card-facts"] dd {
-  margin: 0;
+:root [data-ui="donut"] > span {
+  font-family: var(--font-code);
+  font-size: 15px;
+  color: var(--ink);
+}
+
+:root [data-ui="donut"][data-tone="bad"] > span {
+  color: var(--critical);
+}
+
+:root [data-ui="disk-grid"] {
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+:root [data-ui="panel"] [data-slot="chart"] {
+  font-family: var(--font-code);
+}
+
+:root [data-ui="usage-table"] :is(th, td) {
+  padding: 6px 0 6px 16px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+:root [data-ui="usage-table"] :is(th, td):first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+:root [data-ui="usage-table"] th {
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+:root [data-ui="usage-table"] td {
   color: var(--ink);
 }
 
