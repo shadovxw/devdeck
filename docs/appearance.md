@@ -19,6 +19,8 @@ devdeck has one style: Inter and JetBrains Mono, heavy titles ending in an accen
 
 Behind every page but Home is one moving background: the dot grid, particles in the accent colour and a soft light. It shifts as you change page and a little with the pointer, brightens while devdeck works and tints red once when something fails. With Full it moves; with Reduced it is one still picture without the light; with Off or Reduce motion there is only the page's still dot grid. It pauses when the window is hidden or not in use.
 
+Changing page, with Full: the old page falls back, the new title arrives first, and going back plays it in reverse. Leaving Home, the big orb flies into a small one in the top bar and the page's name flies into its title; going home flies the orb back. The small orb brightens while devdeck works and rings once when something fails. Reduced fades. Off, Reduce motion and changes made with the keyboard (except picking from Home's menu) don't animate.
+
 ## Make your own theme
 
 1. Pick a theme and press **Duplicate & edit**. The built-in themes can't be changed; your copy can.

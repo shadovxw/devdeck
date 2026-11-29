@@ -1,4 +1,4 @@
-import { useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { Outlet, useLocation } from "react-router";
 
 import { cn } from "@/lib/utils";
@@ -9,7 +9,9 @@ import { useReportUiState } from "../lib/ui-state";
 import { useUi } from "../store/ui";
 import { AppSidebar } from "./AppSidebar";
 import { LinkStrip } from "./LinkStrip";
+import { preloadTopOrb, TopOrb } from "./TopOrb";
 import { UpdateNotice } from "./UpdateNotice";
+import { useOrbFlight, useTravel } from "./use-travel";
 import { WindowControls } from "./WindowControls";
 
 function TopBar({ bare }: Readonly<{ bare: boolean }>) {
@@ -26,6 +28,8 @@ function TopBar({ bare }: Readonly<{ bare: boolean }>) {
       onDoubleClick={desktop ? (e) => e.target === e.currentTarget && toggleMaximise() : undefined}
     >
       {!bare && <SidebarTrigger className="size-9 text-ink-2" title="Expand or collapse the sidebar (Ctrl+B)" />}
+      {/* Here and not in the sidebar's header, which the launch intro measures. Home has the big orb. */}
+      {!bare && <TopOrb />}
       {/* The workspace switcher is in the sidebar's header (app/WorkspaceSwitcher.tsx). */}
       <span className="flex-1" />
       <WindowControls />
@@ -90,6 +94,9 @@ export function Shell() {
   const setSidebarOpen = useUi((s) => s.setSidebarOpen);
   const bare = useBareHome();
   useFirstLoad();
+  useTravel();
+  useOrbFlight(bare);
+  useEffect(preloadTopOrb, []);
   useReportUiState();
   return (
     <SidebarProvider open={sidebarOpen} onOpenChange={setSidebarOpen}>

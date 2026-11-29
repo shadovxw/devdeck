@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import { isTyping, shortcutKeys } from "../../app/shortcuts";
 import { orbRadiusPx } from "../../design/orb/model";
 import { introPart } from "./intro-part";
-import { menuGroups, type MenuEntry } from "./launch";
+import { menuDigits, menuGroups, type MenuEntry } from "./launch";
 import { threadPath } from "./thread";
 
 type Pick = (e: MouseEvent<HTMLAnchorElement>) => void;
@@ -31,7 +31,7 @@ function Row({ entry, active, onSelect, onPick }: Readonly<{ entry: MenuEntry; a
       <Link to={item.path} viewTransition onClick={onPick} data-ui="menu-link" aria-keyshortcuts={keys?.join(" ")} title={keys ? `${item.label} (${keys.join(" ")})` : item.label}>
         <span data-ui="menu-mark" aria-hidden />
         <span data-ui="menu-num" aria-hidden>
-          {String(index).padStart(2, "0")}
+          {menuDigits(index)}
         </span>
         <span data-ui="menu-name">{item.label}</span>
         {item.hint && <span data-ui="menu-hint">{item.hint}</span>}

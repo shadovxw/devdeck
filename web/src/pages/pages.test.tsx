@@ -61,7 +61,7 @@ describe("pages", () => {
     mockServer();
     renderAt("/hosts");
     expect(await screen.findByRole("heading", { level: 1, name: "Remote hosts" })).toBeTruthy();
-    expect(screen.getByRole("navigation", { name: "Breadcrumb" }).textContent).toBe("Run/Remote hosts");
+    expect(screen.getByRole("navigation", { name: "Breadcrumb" }).textContent).toBe("04Run/Remote hosts"); // 04: its number on Home's menu
     expect(screen.queryByText(/Phase \d/)).toBeNull();
     expect(screen.queryByText("Local workspace")).toBeNull();
   });
@@ -99,7 +99,7 @@ describe("pages", () => {
     mockServer();
     renderAt("/connections/github");
     await screen.findByRole("heading", { level: 1, name: "GitHub" });
-    expect(screen.getByRole("navigation", { name: "Breadcrumb" }).textContent).toBe("System/Connections/GitHub");
+    expect(screen.getByRole("navigation", { name: "Breadcrumb" }).textContent).toBe("06System/Connections/GitHub");
     const tabs = within(screen.getByRole("navigation", { name: "Connections pages" }));
     expect(tabs.getByRole("link", { name: "GitHub" }).getAttribute("aria-current")).toBe("page");
     expect(tabs.getByRole("link", { name: "Connections" }).getAttribute("aria-current")).toBeNull();
@@ -165,7 +165,7 @@ describe("pages", () => {
     mockServer();
     renderAt("/overview");
     expect(await screen.findByRole("heading", { level: 1, name: "Overview" })).toBeTruthy();
-    expect(screen.getByRole("navigation", { name: "Breadcrumb" }).textContent).toBe("devdeck/Overview");
+    expect(screen.getByRole("navigation", { name: "Breadcrumb" }).textContent).toBe("00devdeck/Overview");
   });
 
   it("shows Not found for unknown paths", async () => {

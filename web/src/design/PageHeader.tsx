@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router";
 
 import { familyOf } from "../app/nav";
+import { menuNumber } from "../pages/home/launch";
 import { stagger } from "../lib/motion";
 import { FamilyTabs } from "./FamilyTabs";
 
@@ -30,9 +31,16 @@ export function PageHeader({ title, group, parent: parentGiven, parentTo: parent
   const inFamily = head !== undefined && head.path !== pathname;
   const parent = parentGiven ?? (inFamily ? head.label : undefined);
   const parentTo = parentToGiven ?? (inFamily ? head.path : undefined);
+  const number = menuNumber(pathname);
   return (
     <header className="enter" style={stagger(0)}>
       <nav aria-label="Breadcrumb" data-ui="crumbs" className="text-sm text-ink-3">
+        {/* The page's number on Home's menu, which flies here when it is picked there. */}
+        {number && (
+          <span data-ui="crumb-index" aria-hidden className="me-3 inline-block text-primary">
+            {number}
+          </span>
+        )}
         {[group, parent].filter(Boolean).map((crumb) => (
           <span key={crumb}>
             {crumb === parent && parentTo ? (

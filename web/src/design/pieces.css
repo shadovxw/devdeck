@@ -650,35 +650,82 @@
   }
 }
 
-/* --- The orb carried across (P9c) -------------------------------------------------------
-   Home's orb and Workspaces' mini orb (three orbs, one lit) share one view-transition name, so
-   going from one to the other shrinks the big orb into the mini one while the pages cross-fade.
-   One per page, so the name stays unique; only with full effects and motion. */
-:root[data-effects="full"]:not([data-motion="reduced"]) :is([data-ui="orb"]:is([data-size="launcher"], [data-size="hero"]), [data-ui="mini-orb"][data-variant="workspaces"]) {
+/* --- The orb's flight -------------------------------------------------------------------
+   Home's orb and the small one in the top bar (app/TopOrb.tsx) share one view-transition name,
+   so leaving Home shrinks the big one into the bar, and going home flies it back and grows it.
+   Only one of them is ever there: the bar has none on Home. It flies only in a change that
+   leaves or reaches Home (data-orb-flight, app/use-travel.ts). Effects Full only; motion.css
+   cuts it for the keyboard and reduced motion. */
+:root[data-effects="full"]:not([data-motion="reduced"]) :is([data-ui="orb"][data-size="launcher"], [data-ui="top-orb"]) {
   view-transition-name: orb;
 }
 
-::view-transition-group(orb) {
-  animation-duration: 900ms;
-  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+:root[data-orb-flight]::view-transition-group(orb) {
+  animation-duration: var(--dur-orb);
+  animation-timing-function: var(--ease-orb);
 }
 
-::view-transition-old(orb),
-::view-transition-new(orb) {
+:root[data-orb-flight]::view-transition-old(orb),
+:root[data-orb-flight]::view-transition-new(orb) {
   height: 100%;
-  animation-duration: 900ms;
+  animation-duration: var(--dur-orb);
 }
 
-:root[data-input="keyboard"]::view-transition-group(orb),
-:root[data-input="keyboard"]::view-transition-old(orb),
-:root[data-input="keyboard"]::view-transition-new(orb) {
+/* A short blur while it is fastest. */
+:root[data-orb-flight]::view-transition-image-pair(orb) {
+  animation: flight-blur var(--dur-orb) var(--ease-out);
+}
+
+/* Between two pages the bar's orb stays where it is and goes on moving: no still of it, no fade. */
+:root:not([data-orb-flight])::view-transition-old(orb) {
+  display: none;
+}
+
+:root:not([data-orb-flight])::view-transition-group(orb),
+:root:not([data-orb-flight])::view-transition-new(orb) {
   animation: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  [data-ui="orb"] {
-    view-transition-name: none !important;
+@keyframes flight-blur {
+  30% {
+    filter: blur(2px);
   }
+}
+
+/* The small orb: the mini orb as it is, drawn at its 120px and scaled into 48px (any smaller
+   and its fine points fade into a smudge). Only the wrapper changes with devdeck's state. */
+[data-ui="top-orb"] {
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  transition: filter var(--dur-move) var(--ease-out);
+}
+
+[data-ui="top-orb-scale"] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 120px;
+  height: 120px;
+  transform: scale(0.4);
+  transform-origin: top left;
+}
+
+[data-ui="top-orb"][data-busy] {
+  filter: brightness(1.6) saturate(1.2);
+}
+
+/* The one ring for a failure or a lost server, in the colour TopOrb gives it. */
+[data-ui="top-orb-ring"] {
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1.5px currentColor,
+    0 0 10px currentColor;
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* --- Home without a sidebar (pages/home/Launcher.tsx) ------------------------------------
@@ -1149,14 +1196,33 @@
   }
 }
 
-/* Picking a page: its name flies into its sidebar row (one shared name, for that change only). */
-:root[data-launch] [data-slot="sidebar"] a[aria-current="page"]:not([href="/"]) {
+/* Picking a page: its name flies into the new page's title and its number into the breadcrumb
+   (one shared name each, for that change only; launch() in Launcher.tsx names the menu's). */
+:root[data-launch][data-effects="full"]:not([data-motion="reduced"]) :is([data-ui="page-title"], [data-ui="project-title"]) {
   view-transition-name: launch-pick;
 }
 
-::view-transition-group(launch-pick) {
-  animation-duration: 700ms;
-  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+:root[data-launch][data-effects="full"]:not([data-motion="reduced"]) [data-ui="crumb-index"] {
+  view-transition-name: launch-num;
+}
+
+::view-transition-group(launch-pick),
+::view-transition-group(launch-num) {
+  animation-duration: var(--dur-orb);
+  animation-timing-function: var(--ease-orb);
+}
+
+::view-transition-old(launch-pick),
+::view-transition-new(launch-pick),
+::view-transition-old(launch-num),
+::view-transition-new(launch-num) {
+  width: auto;
+  height: 100%;
+  animation-duration: var(--dur-orb);
+}
+
+::view-transition-image-pair(launch-pick) {
+  animation: flight-blur var(--dur-orb) var(--ease-out);
 }
 
 /* Short windows (a laptop at 125% scale): tighter rows, so the whole list fits. */

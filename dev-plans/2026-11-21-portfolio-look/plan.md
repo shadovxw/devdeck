@@ -148,6 +148,9 @@ Rules for when it plays and how it degrades:
 - **Flat** gets the same strip and back-off in its own plain style, with no orb.
 
 **Orb carried across (P9c).**
+
+**Changed 2026-11-29:** Home's orb now flies to a small orb in the top bar, on every page, in place of the flight to the Workspaces orb ([the cyber UI plan](../2026-11-29-cyber-ui/plan.md), step 2b).
+
 - With no workspace yet, Home's orb line reads `Idle · Set up a workspace` and opens Workspaces (the launcher has no separate Configure button). Any other way there (a tile, Where to?, `G W`) carries the orb too.
 - The orb travels to the Workspaces hero (`No workspace yet`, `+ Add workspace`, `← Home`) while the two pages slide across each other in about 0.9s. The sidebar's current-page bar moves with them.
 - **How:** one View Transition with `view-transition-name: orb` on both slots, so no second WebGL scene is needed.

@@ -1,6 +1,6 @@
 # Minimal cyberpunk UI and motion
 
-> 2026-11-29 · owner: Vrishank Warrier · from the owner's design spec (private; not in this repo) · refines [`2026-11-21-portfolio-look/`](../2026-11-21-portfolio-look/plan.md) · status: **approved 2026-11-29; steps 1, 2 and 2a built.**
+> 2026-11-29 · owner: Vrishank Warrier · from the owner's design spec (private; not in this repo) · refines [`2026-11-21-portfolio-look/`](../2026-11-21-portfolio-look/plan.md) · status: **approved 2026-11-29; steps 1 to 2b built.**
 
 ## Goal
 
@@ -32,7 +32,7 @@ Each ends with lint, typecheck, Vitest and a browser check, then the owner commi
 1. Tokens, Cyber, Paper removed, type scale. **Done.**
 2. Focus, selection, scrollbars, atmosphere. **Done.**
 2a. Motion foundation: springs in `lib/motion.ts`, one motion-level helper, the world layer, performance check. **Built; frame rate on real hardware still to be measured.**
-2b. Route transitions with View Transitions: orb flight, menu name to page title, mini-orb in the top bar.
+2b. Route transitions with View Transitions: orb flight, menu name to page title, mini-orb in the top bar. **Done.**
 3. One Button and one segmented control.
 4. Panel, page header, tabs, status dot, empty state, code block.
 5. DataTable.
