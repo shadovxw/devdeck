@@ -11,7 +11,7 @@ Two themes come with devdeck: **Paper** (light, the default) and **Paper Dark**.
 
 ## Style
 
-devdeck has one style: Inter and JetBrains Mono, heavy titles ending in an accent-coloured full stop, upper-case mono labels (`// WORKSPACE`), a diamond on the current page, a faint dot grid and glass menus. Your theme sets every colour, so it works with any theme, light or dark.
+devdeck has one style: Inter and JetBrains Mono, heavy titles ending in an accent-coloured full stop, upper-case mono labels (`// WORKSPACE`), a short accent bar beside the current page, a faint dot grid and glass menus. Your theme sets every colour, so it works with any theme, light or dark.
 
 **Effects** (Off, Reduced, Full; Full until you choose) sets how much moves and glows: the orb on Home, the launch intro, the glow on buttons. Reduced draws still frames and a short fade instead of the intro; Off draws plain art. **Reduce motion** (or your system's setting) turns movement into cuts.
 

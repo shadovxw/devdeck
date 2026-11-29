@@ -2,7 +2,7 @@
    need, then their look (dev-plans/2026-11-21-portfolio-look, decision 5).
    Colours come from theme tokens only. */
 
-/* --- StageRail, base: small squares, filled in ink when done (drawn as diamonds below) --- */
+/* --- StageRail, base: small squares, filled in ink when done (drawn round below) --- */
 [data-ui="stage-mark"] {
   flex: none;
   width: 8px;
@@ -152,12 +152,12 @@
   color: var(--critical);
 }
 
-/* StageRail: diamonds, filled in the accent when done (the warning colour when stuck). */
+/* StageRail: round marks, filled in the accent when done (the warning colour when stuck). */
 :root [data-ui="stage-mark"] {
   width: 10px;
   height: 10px;
   box-shadow: inset 0 0 0 1px var(--neon-line-soft);
-  transform: rotate(45deg);
+  border-radius: 50%;
 }
 
 :root [data-ui="stage-rail"] li[data-state="done"] [data-ui="stage-mark"] {
@@ -338,14 +338,14 @@
   gap: 8px;
 }
 
-:root [data-ui="orb-diamond"] {
-  width: 7px;
-  height: 7px;
-  transform: rotate(45deg);
+:root [data-ui="orb-mark"] {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
   background: var(--primary);
 }
 
-:root[data-effects="full"] [data-ui="orb-diamond"] {
+:root[data-effects="full"] [data-ui="orb-mark"] {
   box-shadow: 0 0 10px var(--primary);
 }
 
@@ -424,7 +424,7 @@
   color: var(--warning);
 }
 
-:root [data-ui="orb-state"][data-state="warn"] [data-ui="orb-diamond"] {
+:root [data-ui="orb-state"][data-state="warn"] [data-ui="orb-mark"] {
   background: var(--warning);
 }
 
@@ -836,12 +836,12 @@
   transition: color var(--dur-quick) var(--ease-out);
 }
 
-[data-ui="orbit-diamond"] {
+[data-ui="orbit-mark"] {
   flex: none;
-  width: 8px;
-  height: 8px;
-  transform: rotate(45deg);
-  border: 1px solid var(--tone);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--tone) 60%, transparent);
   transition: background var(--dur-quick) var(--ease-out);
 }
 
@@ -849,11 +849,11 @@
   color: var(--tone);
 }
 
-[data-ui="orbit-link"]:is(:hover, :focus-visible) [data-ui="orbit-diamond"] {
+[data-ui="orbit-link"]:is(:hover, :focus-visible) [data-ui="orbit-mark"] {
   background: var(--tone);
 }
 
-:root[data-effects="full"] [data-ui="orbit-link"]:is(:hover, :focus-visible) [data-ui="orbit-diamond"] {
+:root[data-effects="full"] [data-ui="orbit-link"]:is(:hover, :focus-visible) [data-ui="orbit-mark"] {
   box-shadow: 0 0 12px var(--tone);
 }
 
@@ -881,13 +881,14 @@
   color: var(--ink-3);
 }
 
-/* A diamond, like the destinations' markers. */
+/* A round dot, like the destinations' marks. */
 [data-ui="legend-dot"] {
   display: inline-block;
   width: 6px;
   height: 6px;
   margin-inline-end: 10px;
-  transform: rotate(45deg) translateY(-1px);
+  border-radius: 50%;
+  transform: translateY(-1px);
   background: var(--tone);
 }
 
@@ -1115,15 +1116,15 @@ img[data-ui="project-art"] ~ [data-ui="project-foot"] {
 [data-ui="project-state"][data-tone="warning"] { --tone: var(--warning); }
 [data-ui="project-state"][data-tone="critical"] { --tone: var(--critical); }
 
-[data-ui="project-diamond"] {
+[data-ui="project-mark"] {
   flex: none;
-  width: 8px;
-  height: 8px;
-  transform: rotate(45deg);
-  border: 1px solid var(--link);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--link) 60%, transparent);
 }
 
-[data-ui="project-card"]:is(:hover, :focus-visible) [data-ui="project-diamond"] {
+[data-ui="project-card"]:is(:hover, :focus-visible) [data-ui="project-mark"] {
   background: var(--link);
 }
 
@@ -1161,8 +1162,8 @@ img[data-ui="project-art"] ~ [data-ui="project-foot"] {
   transform: none;
 }
 
-/* The card's own :hover never matches in the fan (below), so the open card fills its diamond. */
-[data-ui="fan-card"][data-expanded] [data-ui="project-diamond"] {
+/* The card's own :hover never matches in the fan (below), so the open card brightens its mark. */
+[data-ui="fan-card"][data-expanded] [data-ui="project-mark"] {
   background: var(--link);
 }
 
@@ -1531,7 +1532,7 @@ img[data-ui="project-art"] ~ [data-ui="project-foot"] {
   flex: none;
   width: 7px;
   height: 7px;
-  transform: rotate(45deg);
+  border-radius: 50%;
   border: 1px solid var(--tone);
 }
 

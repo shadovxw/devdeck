@@ -68,7 +68,7 @@ function Dossier({ id, w, services }: Readonly<{ id: string; w: WorkspaceSummary
   return (
     <span data-ui="project-sheet">
       <span aria-hidden className="flex items-center gap-2.5">
-        <span data-ui="project-diamond" />
+        <span data-ui="project-mark" />
         <span data-ui="project-name" className="truncate">
           {w.name}
         </span>
@@ -138,7 +138,7 @@ function Card({ w, index, state, runs }: Readonly<{ w: WorkspaceSummary; index: 
         </span>
         <span data-ui="project-foot" className="flex flex-col gap-2 px-5 pb-5 pt-12">
           <span className="flex items-center gap-2.5">
-            <span data-ui="project-diamond" aria-hidden />
+            <span data-ui="project-mark" aria-hidden />
             <span data-ui="project-name" className="truncate">
               {w.name}
             </span>
