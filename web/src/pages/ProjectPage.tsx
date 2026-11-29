@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 
 import { navByPath } from "../app/nav";
@@ -64,6 +64,9 @@ export function ProjectPage() {
   }, [id, project.data, setCurrent]);
   const asked = params.get("tab");
   const tab: Tab = isTab(asked) ? asked : "overview";
+  // Once opened, Images stays mounted (hidden): its queue of builds lives in the page.
+  const [imagesFor, setImagesFor] = useState<string>();
+  if (tab === "images" && imagesFor !== id) setImagesFor(id);
 
   if (project.isPending) return <output aria-label="Loading project…" className="skeleton mt-10 block h-40 w-full" />;
   if (project.isError || !project.data) {
@@ -118,7 +121,11 @@ export function ProjectPage() {
             ))}
 
           {tab === "databases" && <ProjectDatabases workspace={id} />}
-          {tab === "images" && <ImagesView workspace={id} />}
+          {imagesFor === id && (
+            <div hidden={tab !== "images"}>
+              <ImagesView key={id} workspace={id} />
+            </div>
+          )}
           {tab === "scripts" && <ProjectScripts workspace={id} example={d.source === "example"} />}
           {tab === "problems" && <Problems id={id} issues={d.issues} mine={own} />}
           {tab === "settings" && <Settings id={id} d={d} mine={own} onDeleted={() => navigate("/workspaces", { replace: true, viewTransition: true })} />}

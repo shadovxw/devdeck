@@ -83,7 +83,7 @@ function ServiceRows({ run, now, controls }: { run: RunStatus; now: number; cont
         </thead>
         <tbody>
           {run.services.map((s) => (
-            <ServiceRow key={s.id} service={s} now={now} controls={controls} logsTo={`/logs?workspace=${encodeURIComponent(run.workspace)}&stack=${encodeURIComponent(run.stack)}&service=${encodeURIComponent(s.id)}`} />
+            <ServiceRow key={s.id} service={s} now={now} controls={controls} logsTo={`/workspaces/${encodeURIComponent(run.workspace)}?tab=logs&stack=${encodeURIComponent(run.stack)}&service=${encodeURIComponent(s.id)}`} />
           ))}
         </tbody>
       </table>

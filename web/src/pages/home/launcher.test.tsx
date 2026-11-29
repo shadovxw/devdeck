@@ -96,7 +96,8 @@ describe("Neon Home, the launcher", () => {
     mockServer();
     renderAt("/");
     const menu = within(await screen.findByRole("navigation", { name: "Launch" }));
-    expect(menu.getByRole("link", { name: /^Logs/ }).getAttribute("href")).toBe("/logs");
+    expect(menu.getByRole("link", { name: /^Remote hosts/ }).getAttribute("href")).toBe("/hosts");
+    expect(menu.queryByRole("link", { name: /^(Stacks|Logs|Images)/ })).toBeNull(); // tabs inside a project
     expect(menu.getByRole("link", { name: /Overview/ }).textContent).toContain("everything at a glance");
     expect(menu.queryByRole("link", { name: /^Home/ })).toBeNull();
     expect(menu.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["// Workyour code", "// Runwhat's running", "// Systemsetup"]);
@@ -119,9 +120,9 @@ describe("Neon Home, the launcher", () => {
     press("ArrowUp");
     expect(selected()).toBe("Settings"); // round from the top
     press("4");
-    expect(selected()).toBe("Logs");
+    expect(selected()).toBe("Remote hosts");
     press("5", { ctrlKey: true }); // a browser shortcut, not ours
-    expect(selected()).toBe("Logs");
+    expect(selected()).toBe("Remote hosts");
   });
 
   it("selects the page under the pointer, and keeps it when the pointer leaves", async () => {
@@ -141,10 +142,9 @@ describe("Neon Home, the launcher", () => {
     renderAt("/");
     const menu = within(await screen.findByRole("navigation", { name: "Launch" }));
     const row = (name: RegExp) => within(menu.getByRole("link", { name }).closest("li") as HTMLElement);
-    expect(row(/^Logs/).getByRole("link", { name: "Images and tags" }).getAttribute("href")).toBe("/images");
     expect(row(/^Connections/).getByRole("link", { name: "Claude access" }).getAttribute("href")).toBe("/claude");
     expect(menu.queryByRole("link", { name: "Resources" })).toBeNull();
-    expect(menu.getByRole("link", { name: /^Logs/ }).getAttribute("aria-keyshortcuts")).toBe("G L");
+    expect(menu.getByRole("link", { name: /^Repositories/ }).getAttribute("aria-keyshortcuts")).toBe("G R");
   });
 
   it("leaves the arrows and numbers to the page search while it is open", async () => {

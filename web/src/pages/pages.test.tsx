@@ -97,14 +97,13 @@ describe("pages", () => {
 
   it("shows Group / Parent / Page in the breadcrumb of a family page, and its family as tabs", async () => {
     mockServer();
-    renderAt("/images");
-    await screen.findByRole("heading", { level: 1, name: "Images and tags" });
-    expect(screen.getByRole("navigation", { name: "Breadcrumb" }).textContent).toBe("Run/Logs/Images and tags");
-    const tabs = within(screen.getByRole("navigation", { name: "Logs pages" }));
-    expect(tabs.getByRole("link", { name: "Images and tags" }).getAttribute("aria-current")).toBe("page");
-    expect(tabs.getByRole("link", { name: "Logs" }).getAttribute("aria-current")).toBeNull();
-    // Resources isn't built yet: a dimmed tab that says when it comes.
-    expect(tabs.getByText("Resources").getAttribute("title")).toBe("Comes in Phase 5");
+    renderAt("/connections/github");
+    await screen.findByRole("heading", { level: 1, name: "GitHub" });
+    expect(screen.getByRole("navigation", { name: "Breadcrumb" }).textContent).toBe("System/Connections/GitHub");
+    const tabs = within(screen.getByRole("navigation", { name: "Connections pages" }));
+    expect(tabs.getByRole("link", { name: "GitHub" }).getAttribute("aria-current")).toBe("page");
+    expect(tabs.getByRole("link", { name: "Connections" }).getAttribute("aria-current")).toBeNull();
+    expect(tabs.getByRole("link", { name: "Claude access" })).toBeTruthy();
   });
 
   it("lists only built pages in the sidebar, the rest under Coming soon", async () => {
@@ -113,9 +112,8 @@ describe("pages", () => {
     renderAt("/hosts");
     await screen.findByRole("heading", { level: 1, name: "Remote hosts" });
     const dock = within(screen.getByRole("navigation", { name: "Pages" }));
-    expect(dock.queryByRole("link", { name: "Images and tags" })).toBeNull(); // a tab of Logs
-    expect(dock.getByRole("link", { name: "Logs" }).getAttribute("aria-keyshortcuts")).toBe("G L");
-    expect(dock.queryByRole("link", { name: "Stacks" })).toBeNull(); // a tab inside a project
+    expect(dock.getByRole("link", { name: "Remote hosts" }).getAttribute("aria-keyshortcuts")).toBe("G O");
+    expect(dock.queryByRole("link", { name: /^(Stacks|Logs|Images)/ })).toBeNull(); // tabs inside a project
     expect(dock.queryByRole("link", { name: "Databases" })).toBeNull(); // not built: folded away
     const soon = dock.getByRole("button", { name: "Coming soon" });
     expect(soon.getAttribute("aria-expanded")).toBe("false");
@@ -158,10 +156,9 @@ describe("pages", () => {
     await screen.findByRole("heading", { level: 1, name: "Remote hosts" });
     fireEvent.click(screen.getByRole("button", { name: "Run pages" }));
     const flyout = within(await screen.findByRole("navigation", { name: "Run pages" }));
-    expect(flyout.getByRole("link", { name: "Logs" }).getAttribute("href")).toBe("/logs");
+    expect(flyout.getByRole("link", { name: "Remote hosts" }).getAttribute("href")).toBe("/hosts");
     expect(flyout.getByRole("link", { name: "Health" }).getAttribute("href")).toBe("/doctor");
-    expect(flyout.getByRole("link", { name: "Images and tags" })).toBeTruthy();
-    expect(flyout.getByText("Resources").getAttribute("title")).toBe("Comes in Phase 5"); // not built: no link
+    expect(flyout.queryByRole("link", { name: "Resources" })).toBeNull(); // not built: no link
   });
 
   it("has an Overview page under devdeck with its own empty state", async () => {
@@ -179,11 +176,11 @@ describe("pages", () => {
 
   it("marks the current page's sidebar item, its family's first page for a tab", async () => {
     mockServer();
-    renderAt("/images");
-    await screen.findByRole("heading", { name: "Images and tags" });
-    const dock = screen.getByRole("navigation", { name: "Pages" });
-    expect(within(dock).getByRole("link", { name: "Logs" }).getAttribute("aria-current")).toBe("page");
-    expect(within(dock).getByRole("link", { name: "Projects" }).getAttribute("aria-current")).toBeNull();
+    renderAt("/connections/github");
+    await screen.findByRole("heading", { level: 1, name: "GitHub" });
+    const dock = screen.getByRole("navigation", { name: "System" });
+    expect(within(dock).getByRole("link", { name: "Connections" }).getAttribute("aria-current")).toBe("page");
+    expect(within(screen.getByRole("navigation", { name: "Pages" })).getByRole("link", { name: "Projects" }).getAttribute("aria-current")).toBeNull();
   });
 
   it("shows a loading skeleton while the plugin list is on its way", async () => {

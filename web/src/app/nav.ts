@@ -16,12 +16,10 @@ import {
   LayoutDashboard,
   KeyRound,
   Lock,
-  Package,
   Play,
   Plus,
   Puzzle,
   Route,
-  ScrollText,
   Server,
   Settings,
   ShieldAlert,
@@ -167,16 +165,6 @@ const GROUPS: GroupDef[] = [
     blurb: "what's running",
     items: [
       {
-        path: "/logs",
-        label: "Logs",
-        hint: "every service, one stream",
-        icon: ScrollText,
-        empty: {
-          headline: "No logs to show",
-          text: "Start a stack and every service’s logs appear here, filterable by level, field or regex.",
-        },
-      },
-      {
         path: "/resources",
         label: "Resources",
         icon: Gauge,
@@ -188,16 +176,6 @@ const GROUPS: GroupDef[] = [
           command: "devdeck up <stack>",
           cta: { label: "Start a stack", to: "/workspaces" },
           orb: "resources",
-        },
-      },
-      {
-        path: "/images",
-        label: "Images and tags",
-        icon: Package,
-        empty: {
-          headline: "No images yet",
-          text: "Build and push Docker images by typing a tag.",
-          cta: { label: "Open workspaces", to: "/workspaces" },
         },
       },
       {
@@ -444,7 +422,6 @@ const GROUPS: GroupDef[] = [
 // them show as tabs under the page title (design/PageHeader). Every one is still its own route.
 // A family stays inside one group.
 const FAMILIES: Record<string, string[]> = {
-  "/logs": ["/resources", "/images"],
   "/databases": ["/migrations", "/sql", "/scripts"],
   "/flows": ["/runs", "/flow-trace"],
   "/doctor": ["/findings"],

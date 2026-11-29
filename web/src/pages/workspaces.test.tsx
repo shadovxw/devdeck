@@ -336,10 +336,10 @@ describe("workspaces page", () => {
     expect(router.state.location.search).toBe("?tab=run");
     expect(await details.findByRole("button", { name: /Start/ })).toBeTruthy(); // the stack's own start, in its card
 
-    // Logs: the stream of a run mode right here, and the full page a click away.
+    // Logs: the stream of a stack right here.
     fireEvent.click(details.getByRole("tab", { name: /Logs/ }));
-    expect((details.getByLabelText("Run mode") as HTMLSelectElement).value).toBe("full");
-    expect(details.getByRole("link", { name: /Full page/ }).getAttribute("href")).toBe("/logs?workspace=demo&stack=full");
+    expect((details.getByLabelText("Stack") as HTMLSelectElement).value).toBe("full");
+    expect(router.state.location.search).toBe("?tab=logs");
     expect(details.queryByRole("heading", { level: 1 })).toBeNull(); // no second page title
   });
 

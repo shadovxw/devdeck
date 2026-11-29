@@ -1,23 +1,17 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { ScrollText } from "lucide-react";
 import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
-import { useSearchParams } from "react-router";
 
-import { navByPath } from "../app/nav";
-import { EmptyState, NoResults, QuietEmpty } from "../design/EmptyState";
+import { NoResults, QuietEmpty } from "../design/EmptyState";
 import { levelOrder } from "../design/LevelMark";
 import type { MenuItem } from "../design/Menu";
-import { PageHeader } from "../design/PageHeader";
 import { StatusDot } from "../design/StatusDot";
-import { stagger } from "../lib/motion";
 import { useLogGroups, useLogHistogram, useLogTrends, useSavedFilters } from "../lib/log-api";
 import { filterSummary, messageOf, type LogQuery } from "../lib/log-query";
 import { serviceStats, servicesWithErrors } from "../lib/log-services";
 import { isMutedText, muteOfText, useMutes } from "../lib/log-mutes";
 import { useLogStream } from "../lib/log-stream";
 import { useCaptures } from "../lib/logs";
-import { useRuns, useWorkspace, useWorkspaces } from "../lib/queries";
-import { pickProject, useCurrentProject } from "../lib/current-project";
+import { useRuns } from "../lib/queries";
 import { useTopicHandler } from "../lib/socket";
 import type { CaptureInfo, LogBatch, LogEntry, LogLevel } from "../lib/types";
 import { useNow } from "../lib/use-now";
@@ -35,8 +29,6 @@ import { ServiceFacet } from "./logs/ServiceFacet";
 import { liveLabel, linesInLastMinute, statusLine } from "./logs/status";
 import { ViewToolbar } from "./logs/ViewToolbar";
 
-const select = "h-[34px] max-w-[16rem] bg-fill px-3 text-[13px] text-ink outline-none hover:bg-fill-hover";
-
 /** The filters in the address, so a view can be bookmarked and shared. */
 export function queryOfParams(p: URLSearchParams): LogQuery {
   const levels = p.getAll("level").filter((l): l is LogLevel => (levelOrder as string[]).includes(l));
@@ -51,10 +43,10 @@ export function queryOfParams(p: URLSearchParams): LogQuery {
   };
 }
 
-/** The address's parameters for a query, keeping the workspace and stack. */
-export function paramsOfQuery(keep: { workspace?: string; stack?: string }, q: LogQuery): URLSearchParams {
+/** The address's parameters for a query, keeping the project's tab and the stack. */
+export function paramsOfQuery(keep: { tab?: string; stack?: string }, q: LogQuery): URLSearchParams {
   const p = new URLSearchParams();
-  if (keep.workspace) p.set("workspace", keep.workspace);
+  if (keep.tab) p.set("tab", keep.tab);
   if (keep.stack) p.set("stack", keep.stack);
   for (const s of q.services ?? []) p.append("service", s);
   for (const l of q.levels ?? []) p.append("level", l);
@@ -93,12 +85,8 @@ type ViewProps = {
   sample: boolean;
   query: LogQuery;
   onQuery: (q: LogQuery) => void;
-  /** The workspace and stack pickers, which go in the page header. */
+  /** The stack picker, which goes next to the time range. */
   selectors: ReactNode;
-  title: string;
-  group: string;
-  /** Inside another page (a project's Logs tab): no page header, the pickers and status in a row. */
-  embedded?: boolean;
 };
 
 /** A new kind of error shows in the Errors panel at once, not at the next poll: at most one refresh a second, however many error lines a burst brings. */
@@ -121,8 +109,8 @@ function serviceNamesOf(captured: CaptureInfo[] | undefined, entries: LogEntry[]
   return [...set].sort((a, b) => a.localeCompare(b));
 }
 
-/** The page for one stack: filters, the level histogram, the errors, the stream and the selected line. */
-export function LogsView({ workspace, stack, sample, query, onQuery, selectors, title, group, embedded = false }: Readonly<ViewProps>) {
+/** The logs of one stack: filters, the level histogram, the errors, the stream and the selected line. */
+export function LogsView({ workspace, stack, sample, query, onQuery, selectors }: Readonly<ViewProps>) {
   const live = !query.until;
   // The muted patterns are the reader's own and are kept in this browser; they go with every request.
   const { mutes, add: addMute, toggle: toggleMute, remove: removeMute } = useMutes(workspace, stack);
@@ -189,15 +177,11 @@ export function LogsView({ workspace, stack, sample, query, onQuery, selectors, 
 
   return (
     <>
-      {embedded ? (
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-[13px] text-ink-2">
-          {liveLine}
-          {pickers}
-        </div>
-      ) : (
-        <PageHeader title={title} group={group} actions={pickers} summary={liveLine} />
-      )}
-      <div className={embedded ? "mt-4 flex flex-col gap-6" : "mt-8 flex flex-col gap-6"}>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-[13px] text-ink-2">
+        {liveLine}
+        {pickers}
+      </div>
+      <div className="mt-4 flex flex-col gap-6">
         <QueryBar value={query} onChange={onQuery} />
         <ViewToolbar
           live={live}
@@ -275,109 +259,6 @@ export function LogsView({ workspace, stack, sample, query, onQuery, selectors, 
           </div>
         </div>
       </div>
-    </>
-  );
-}
-
-/** Every service's logs of a stack in one place: filter, follow, narrow by time, group errors. */
-export function LogsPage() {
-  const item = navByPath("/logs");
-  const [params, setParams] = useSearchParams();
-  const workspaces = useWorkspaces();
-  const runs = useRuns();
-
-  const list = workspaces.data ?? [];
-  const fallback = (list.find((w) => w.errors === 0 && w.source === "local") ?? list.find((w) => w.errors === 0) ?? list[0])?.id;
-  const current = useCurrentProject((s) => s.id);
-  const setCurrent = useCurrentProject((s) => s.set);
-  // The address, else the current project, else the first that can run.
-  const id = pickProject(params.get("workspace"), current, list.map((w) => w.id), fallback);
-  const detail = useWorkspace(id);
-  const stacks = detail.data?.stacks ?? [];
-  const running = (runs.data ?? []).find((r) => r.workspace === id && stacks.some((s) => s.name === r.stack))?.stack;
-  const stack = params.get("stack") ?? running ?? stacks[0]?.name;
-  const query = useMemo(() => queryOfParams(params), [params]);
-
-  const setQuery = useCallback(
-    (q: LogQuery) => setParams(paramsOfQuery({ workspace: id, stack }, q), { replace: true }),
-    [setParams, id, stack],
-  );
-
-  const header = <PageHeader title={item.label} group={item.group} />;
-
-  if (workspaces.isSuccess && list.length === 0) {
-    return (
-      <>
-        {header}
-        <EmptyState
-          icon={ScrollText}
-          variant="logs"
-          empty={{ headline: "Nothing streaming", text: "Logs belong to a stack, and a stack to a workspace. Add one, start a stack, and its logs appear here.", kicker: "00 $ Logs · nothing streaming", cta: { label: "Add workspace", to: "/workspaces" } }}
-        />
-      </>
-    );
-  }
-
-  const selectors = (
-    <>
-      <label className="sr-only" htmlFor="logs-workspace">
-        Workspace
-      </label>
-      <select
-        id="logs-workspace"
-        className={select}
-        value={id ?? ""}
-        onChange={(e) => {
-          setCurrent(e.target.value);
-          setParams({ workspace: e.target.value }, { replace: true });
-        }}
-        disabled={list.length === 0}
-      >
-        {list.map((w) => (
-          <option key={w.id} value={w.id}>
-            {w.name}
-            {w.source === "example" ? " (sample)" : ""}
-          </option>
-        ))}
-      </select>
-      <label className="sr-only" htmlFor="logs-stack">
-        Stack
-      </label>
-      <select
-        id="logs-stack"
-        className={select}
-        value={stack ?? ""}
-        onChange={(e) => setParams(paramsOfQuery({ workspace: id, stack: e.target.value }, {}), { replace: true })}
-        disabled={stacks.length === 0}
-      >
-        {stacks.map((s) => (
-          <option key={s.name} value={s.name}>
-            {s.name}
-          </option>
-        ))}
-      </select>
-    </>
-  );
-
-  const ready = id && stack && detail.data && stacks.some((s) => s.name === stack);
-
-  return (
-    <>
-      {!ready && header}
-      {!ready && (
-        <div className="enter mt-4 flex flex-wrap items-center gap-3" style={stagger(1)}>
-          {selectors}
-        </div>
-      )}
-      {detail.isError && <p className="mt-4 text-ink-3">Could not load this workspace.</p>}
-      {detail.data && stacks.length === 0 && (
-        <EmptyState
-          icon={ScrollText}
-          variant="logs"
-          empty={{ headline: "Nothing streaming", text: "Logs come from a stack’s services and containers. Add a stack, start it, and its logs appear here.", kicker: "00 $ Logs · no stack", cta: { label: "Start a stack", to: id ? `/workspaces/${encodeURIComponent(id)}?tab=run` : "/workspaces" }, command: "devdeck up <stack>" }}
-        />
-      )}
-      {ready && <LogsView key={`${id}/${stack}`} workspace={id} stack={stack} sample={detail.data.source === "example"} query={query} onQuery={setQuery} selectors={selectors} title={item.label} group={item.group} />}
     </>
   );
 }

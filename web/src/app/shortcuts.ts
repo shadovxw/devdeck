@@ -13,8 +13,6 @@ export const GO_KEYS: Record<string, string> = {
   "/workspaces": "w",
   "/repos": "r",
   "/features": "f",
-  "/logs": "l",
-  "/images": "i",
   "/hosts": "o",
   "/doctor": "d",
   "/connections": "c",

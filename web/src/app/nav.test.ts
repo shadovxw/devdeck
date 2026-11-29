@@ -17,7 +17,7 @@ describe("nav config", () => {
       if (item.path === "/plugins") continue;
       expect(item.empty, item.path).toBeDefined();
       expect(item.empty!.headline.length, item.path).toBeGreaterThan(0);
-      const built = ["/", "/overview", "/workspaces", "/repos", "/features", "/logs", "/images", "/hosts", "/doctor", "/connections", "/connections/github", "/connections/docker", "/claude", "/docs", "/settings"];
+      const built = ["/", "/overview", "/workspaces", "/repos", "/features", "/hosts", "/doctor", "/connections", "/connections/github", "/connections/docker", "/claude", "/docs", "/settings"];
       expect(item.built, item.path).toBe(built.includes(item.path));
       expect(item.phase === undefined, item.path).toBe(item.built);
       const to = item.empty!.cta?.to;
@@ -49,14 +49,14 @@ describe("nav config", () => {
 
 describe("families", () => {
   it("lists a family parent first, and finds it from any of its pages", () => {
-    expect(familyOf("/logs")?.map((i) => i.path)).toEqual(["/logs", "/resources", "/images"]);
-    expect(familyOf("/images")?.[0].path).toBe("/logs");
+    expect(familyOf("/claude")?.map((i) => i.path)).toEqual(["/connections", "/connections/github", "/connections/docker", "/claude"]);
+    expect(familyOf("/connections")?.[0].path).toBe("/connections");
     expect(familyOf("/doctor")?.map((i) => i.tab ?? i.label)).toEqual(["Doctor", "Findings"]);
     expect(familyOf("/hosts")).toBeUndefined();
   });
 
   it("shows a family page under its first page in the sidebar", () => {
-    expect(sidebarPathOf("/images")).toBe("/logs");
+    expect(sidebarPathOf("/sql")).toBe("/databases");
     expect(sidebarPathOf("/claude")).toBe("/connections");
     expect(sidebarPathOf("/hosts")).toBe("/hosts");
   });

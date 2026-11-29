@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { tabClass } from "./Tabs";
 
 /**
- * The tabs of a page's family (nav.ts FAMILIES): Stacks · Logs · Resources · Images and tags.
+ * The tabs of a page's family (nav.ts FAMILIES), such as Databases · Migrations · SQL console.
  * The sidebar lists only the family's first page; these tabs reach the rest. A page that isn't
  * built yet is a dimmed tab that says which phase brings it. Nothing for a page with no family.
  */

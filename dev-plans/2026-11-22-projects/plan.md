@@ -212,7 +212,7 @@ What devdeck can do, from simple to more work:
 - **Opening a project scopes the app:** Logs, Images, Databases and Health show that project's.
 - **Workspaces, Repositories and Stacks** stop being separate places: they become the Code and Run sections of a project, and the Projects list.
 - **Cross-project views stay** where they help: Overview (everything running), Health, Connections, Settings.
-- **Done 2026-11-29** for Stacks: the page is gone, `/stacks` redirects to a project’s Run tab, and a project has an Images tab (`dev-plans/2026-11-29-merge-stacks`).
+- **Done 2026-11-29** for Stacks, Logs and Images: those pages are gone, their old addresses redirect to a project’s tabs, and there is no cross-project view of logs or images (`dev-plans/2026-11-29-merge-stacks`).
 - This is also what S6 ("a real current workspace that every page follows") was going to be: the open project is the current one.
 
 ## 10. Migration

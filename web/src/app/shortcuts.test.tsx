@@ -18,15 +18,15 @@ describe("the key map", () => {
   });
 
   it("finds the page for a key, in either case", () => {
-    expect(pathForKey("l")).toBe("/logs");
-    expect(pathForKey("L")).toBe("/logs");
+    expect(pathForKey("r")).toBe("/repos");
+    expect(pathForKey("R")).toBe("/repos");
     expect(pathForKey(",")).toBe("/settings");
     expect(pathForKey("?")).toBe("/docs");
     expect(pathForKey("z")).toBeUndefined();
   });
 
   it("shows a page's keys, or none", () => {
-    expect(shortcutKeys("/logs")).toEqual(["G", "L"]);
+    expect(shortcutKeys("/repos")).toEqual(["G", "R"]);
     expect(shortcutKeys("/databases")).toBeUndefined();
   });
 });
@@ -68,8 +68,8 @@ describe("useGoShortcuts", () => {
   it("opens a page with G then its key", () => {
     const { go, press } = setup();
     press("g");
-    press("l");
-    expect(go).toHaveBeenCalledWith("/logs");
+    press("r");
+    expect(go).toHaveBeenCalledWith("/repos");
   });
 
   it("forgets G after a moment, and ignores a key no page has", () => {

@@ -145,6 +145,8 @@ function mockServer(opts: Server = {}) {
   );
 }
 
+const IMAGES = "/workspaces/demo?tab=images";
+
 function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -275,7 +277,7 @@ describe("the Docker Hub page", () => {
   });
 });
 
-describe("the Images page", () => {
+describe("a project's images", () => {
   const hours = (n: number) => new Date(Date.now() - n * 3600_000).toISOString();
   const rowOf = async (repository = "acme/demo-api") => within(await screen.findByRole("region", { name: `Image ${repository}` }));
   const tagBox = (row: ReturnType<typeof within>) => row.getByPlaceholderText("tag, for example 1.0.4") as HTMLInputElement;
@@ -288,7 +290,7 @@ describe("the Images page", () => {
         { name: "1.0.94", pushed_at: hours(72) },
       ],
     });
-    renderAt("/images");
+    renderAt(IMAGES);
     const row = await rowOf();
     expect(row.getByText("demo-api".replace("demo-", "")).textContent).toBe("api");
     expect(row.getByText(/main/)).toBeTruthy();
@@ -316,7 +318,7 @@ describe("the Images page", () => {
         { name: "1.0.94", pushed_at: hours(72) },
       ],
     });
-    renderAt("/images");
+    renderAt(IMAGES);
     const row = await rowOf();
     fireEvent.click(row.getByRole("button", { name: "Details of acme/demo-api" }));
 
@@ -344,7 +346,7 @@ describe("the Images page", () => {
 
   it("puts a clicked tag in the box and warns when the tag typed exists on Docker Hub", async () => {
     mockServer({ tags: [{ name: "1.0.95", pushed_at: hours(2) }, { name: "1.0.94", pushed_at: hours(72) }] });
-    renderAt("/images");
+    renderAt(IMAGES);
     const row = await rowOf();
     fireEvent.click(row.getByRole("button", { name: "Details of acme/demo-api" }));
     fireEvent.click(await row.findByRole("button", { name: /^1\.0\.94/ }));
@@ -360,16 +362,16 @@ describe("the Images page", () => {
 
   it("says when Docker Hub has no tag yet or can't be read", async () => {
     mockServer({ tags: [] });
-    renderAt("/images");
+    renderAt(IMAGES);
     expect(await (await rowOf()).findByText("No tag yet")).toBeTruthy();
     cleanup();
 
     mockServer({ tags: "fail" });
-    renderAt("/images");
+    renderAt(IMAGES);
     expect(await (await rowOf()).findByText("Couldn’t read Docker Hub")).toBeTruthy();
   });
 
-  it("counts the images in the summary, and filters them by text and by chip", async () => {
+  it("sorts the images, and filters them by text and by chip", async () => {
     const ok = build(1);
     mockServer({
       images: [
@@ -378,10 +380,8 @@ describe("the Images page", () => {
         image({ repo: "docs", image: "docs", repository: "acme/docs", dirty: true }),
       ],
     });
-    renderAt("/images");
-    const summary = within(await screen.findByRole("region", { name: "Summary" }));
-    const num = (label: string) => summary.getByText(label).nextElementSibling?.textContent;
-    expect([num("Images"), num("Up to date"), num("Changed since last build")]).toEqual(["3", "1", "1"]);
+    renderAt(IMAGES);
+    await screen.findByRole("region", { name: "Image acme/api" });
 
     // most commits since the last build first
     expect(screen.getAllByRole("region", { name: /^Image / }).map((r) => r.getAttribute("aria-label"))).toEqual(["Image acme/api", "Image acme/docs", "Image acme/web"]);
@@ -404,7 +404,7 @@ describe("the Images page", () => {
         image({ image: "ghost", repository: "acme/ghost", folder_missing: true, branch: undefined, commit: undefined }),
       ],
     });
-    renderAt("/images");
+    renderAt(IMAGES);
     expect(await screen.findByText(/owns the namespace "other"/)).toBeTruthy();
     expect(screen.getByText("The repository isn’t on this machine.")).toBeTruthy();
     for (const input of screen.getAllByPlaceholderText("tag, for example 1.0.4")) expect((input as HTMLInputElement).disabled).toBe(true);
@@ -412,13 +412,13 @@ describe("the Images page", () => {
 
   it("explains the empty state", async () => {
     mockServer({ images: [] });
-    renderAt("/images");
-    expect(await screen.findByText("No images yet")).toBeTruthy();
+    renderAt(IMAGES);
+    expect(await screen.findByText(/No images yet/)).toBeTruthy();
   });
 
   it("only takes a tag docker accepts", async () => {
     mockServer();
-    renderAt("/images");
+    renderAt(IMAGES);
     const row = await rowOf();
     const button = row.getByRole("button", { name: "Build & push" }) as HTMLButtonElement;
     expect(button.disabled).toBe(true);
@@ -440,7 +440,7 @@ describe("the Images page", () => {
 
   it("asks first, shows the command, then builds and shows the output, the dock and the result", async () => {
     mockServer({ images: [image({ dirty: true })] });
-    renderAt("/images");
+    renderAt(IMAGES);
     const row = await rowOf();
     fireEvent.change(tagBox(row), { target: { value: "1.0.4" } });
     fireEvent.click(row.getByRole("button", { name: "Build & push" }));
@@ -469,7 +469,7 @@ describe("the Images page", () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
     mockServer();
-    renderAt("/images");
+    renderAt(IMAGES);
     await startBuild();
     const log = await screen.findByRole("log", { name: "Build output" });
     await waitFor(() => expect(log.textContent).toContain("#2 pushing"));
@@ -483,7 +483,7 @@ describe("the Images page", () => {
 
   it("offers to deploy the pushed tag to a host, when there is one", async () => {
     mockServer({ hosts: [{ workspace: "demo", id: "dev-box", name: "Dev box", token_set: true, tunnel: { open: false, users: 0 } }] });
-    renderAt("/images");
+    renderAt(IMAGES);
     await startBuild();
     const link = await screen.findByRole("link", { name: "Deploy 1.0.4 to a host" });
     expect(link.getAttribute("href")).toBe("/hosts?deploy=acme%2Fdemo-api%3A1.0.4");
@@ -491,7 +491,7 @@ describe("the Images page", () => {
 
   it("offers no deploy link without a host", async () => {
     mockServer({ hosts: [] });
-    renderAt("/images");
+    renderAt(IMAGES);
     await startBuild();
     expect(await screen.findByText("Pushed acme/demo-api:1.0.4")).toBeTruthy();
     expect(screen.queryByRole("link", { name: /Deploy 1\.0\.4/ })).toBeNull();
@@ -499,7 +499,7 @@ describe("the Images page", () => {
 
   it("can be cancelled before anything is sent", async () => {
     mockServer();
-    renderAt("/images");
+    renderAt(IMAGES);
     const row = await rowOf();
     fireEvent.change(tagBox(row), { target: { value: "1.0.4" } });
     fireEvent.click(row.getByRole("button", { name: "Build & push" }));
@@ -515,7 +515,7 @@ describe("the Images page", () => {
           ? ndjson([{ line: "pushing over it" }, { done: true, ok: true }])
           : Response.json({ message: "acme/demo-api:1.0.3 already exists on Docker Hub: building pushes over it.", exists: true }, { status: 409 }),
     });
-    renderAt("/images");
+    renderAt(IMAGES);
     await startBuild("1.0.3");
 
     const exists = within(await screen.findByRole("group", { name: "The tag already exists" }));
@@ -534,7 +534,7 @@ describe("the Images page", () => {
           ? Response.json({ message: "the build secret “gh_token”: no GitHub account rule matches this repository" }, { status: 409 })
           : ndjson([{ line: "denied: requested access to the resource is denied" }, { done: true, ok: false, error: "Docker Hub refused the push: the account can’t write to this repository." }]),
     });
-    renderAt("/images");
+    renderAt(IMAGES);
     await startBuild("2.0");
     expect(await screen.findByText(/no GitHub account rule matches/)).toBeTruthy();
     await startBuild("2.1");
@@ -547,7 +547,7 @@ describe("the Images page", () => {
       images: [image(), image({ repo: "web", image: "web", repository: "acme/demo-web", path: "C:/code/web" })],
       tags: [{ name: "1.0.0", pushed_at: hours(5) }],
     });
-    renderAt("/images");
+    renderAt(IMAGES);
     const api = await rowOf("acme/demo-api");
     const web = await rowOf("acme/demo-web");
     fireEvent.change(tagBox(api), { target: { value: "1.0.1" } });
@@ -575,7 +575,7 @@ describe("the Images page", () => {
       images: [image(), image({ repo: "web", image: "web", repository: "acme/demo-web" })],
       tags: [{ name: "1.0.0", pushed_at: hours(5) }],
     });
-    renderAt("/images");
+    renderAt(IMAGES);
     const api = await rowOf("acme/demo-api");
     const web = await rowOf("acme/demo-web");
     fireEvent.change(tagBox(api), { target: { value: "1.0.0" } }); // exists on Docker Hub
@@ -589,21 +589,23 @@ describe("the Images page", () => {
     expect(screen.queryByRole("region", { name: "Selected images" })).toBeNull();
   });
 
-  it("lists the build history, and clears it after a second click", async () => {
-    mockServer({ builds: [build(2, { tag: "1.0.4", ok: false, error: "denied", revision: undefined, dirty: true }), build(1)] });
-    renderAt("/images");
+  it("lists this project's build history, and clears only it after a second click", async () => {
+    mockServer({ builds: [build(2, { tag: "1.0.4", ok: false, error: "denied", revision: undefined, dirty: true }), build(1), build(3, { workspace: "other", tag: "9.9.9" })] });
+    renderAt(IMAGES);
     const table = within(await screen.findByRole("table"));
     expect(table.getByText("acme/demo-api:1.0.4")).toBeTruthy();
     expect(table.getByText("acme/demo-api:1.0.3")).toBeTruthy();
     expect(table.getByText("Failed")).toBeTruthy();
     expect(table.getByText("Pushed")).toBeTruthy();
     expect(table.getByText("abcdef1")).toBeTruthy();
+    expect(table.queryByText(/9\.9\.9/)).toBeNull(); // another project's build
     expect(table.getAllByText("1 min 35 s")).toHaveLength(2);
 
     fireEvent.click(screen.getByRole("button", { name: "Clear list" }));
     expect(sent("DELETE", "/images/builds")).toHaveLength(0);
     fireEvent.click(screen.getByRole("button", { name: "Clear" }));
     await waitFor(() => expect(sent("DELETE", "/images/builds")).toHaveLength(1));
+    expect(sent("DELETE", "/images/builds")[0].url).toBe("/api/v1/images/builds?workspace=demo");
     expect(await screen.findByText("Nothing has been built yet.")).toBeTruthy();
   });
 });
@@ -620,17 +622,18 @@ describe("time helpers", () => {
 });
 
 describe("a project's Images tab", () => {
-  it("shows only that project's images and builds, and no way to clear everyone's history", async () => {
-    mockServer({
-      images: [image(), image({ workspace: "other", repo: "shop", image: "shop", repository: "acme/demo-shop" })],
-      builds: [build(1), build(2, { workspace: "other", tag: "9.9.9" })],
-    });
-    renderAt("/workspaces/demo?tab=images");
-    expect(await screen.findByText("acme/demo-api", { exact: false, selector: "span, b, a, code, p" })).toBeTruthy();
-    expect(screen.queryByText(/acme\/demo-shop/)).toBeNull();
-    const history = within(screen.getByRole("region", { name: "Build history" }));
-    expect(await history.findByText(/1\.0\.3/)).toBeTruthy();
-    expect(history.queryByText(/9\.9\.9/)).toBeNull();
-    expect(history.queryByRole("button", { name: /Clear/ })).toBeNull();
+  it("shows only that project's images, and keeps what was typed when you switch tabs", async () => {
+    mockServer({ images: [image(), image({ workspace: "other", repo: "shop", image: "shop", repository: "acme/demo-shop" })] });
+    renderAt(IMAGES);
+    const box = (await screen.findByPlaceholderText("tag, for example 1.0.4")) as HTMLInputElement;
+    expect(screen.queryByRole("region", { name: "Image acme/demo-shop" })).toBeNull();
+    fireEvent.change(box, { target: { value: "1.0.9" } });
+    // Images stays mounted behind the other tabs, so its queue of builds isn't lost.
+    fireEvent.click(screen.getByRole("tab", { name: /Run/ }));
+    expect(box.isConnected).toBe(true);
+    expect(box.closest("[hidden]")).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "Images" }));
+    expect(box.closest("[hidden]")).toBeNull();
+    expect(box.value).toBe("1.0.9");
   });
 });

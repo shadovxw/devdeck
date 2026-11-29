@@ -10,7 +10,7 @@ const th = "px-3 py-2 text-start text-[13px] font-medium text-ink-3";
 const td = "px-3 py-2 align-top";
 
 /** The builds that finished, newest first, with a way to clear the list. */
-export function History({ builds, canClear = true }: Readonly<{ builds: BuildRecord[]; /** Off on a project's tab: clearing removes every project's builds. */ canClear?: boolean }>) {
+export function History({ builds, workspace }: Readonly<{ builds: BuildRecord[]; workspace: string }>) {
   const now = useNow(true, 30_000);
   const clear = useClearBuilds();
   const [sure, setSure] = useState(false);
@@ -18,16 +18,15 @@ export function History({ builds, canClear = true }: Readonly<{ builds: BuildRec
     <section id="build-history" aria-label="Build history" className="mt-6 flex flex-col gap-3 rounded-ctl bg-inset p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="m-0 text-[16px] font-medium text-ink">Build history</h2>
-        {canClear &&
-          builds.length > 0 &&
+        {builds.length > 0 &&
           (sure ? (
             <span className="flex items-center gap-2 text-[13px] text-ink-2">
-              Clear the whole list?
+              Clear this project’s list?
               <button
                 type="button"
                 className={pillDanger}
                 onClick={() => {
-                  clear.mutate();
+                  clear.mutate(workspace);
                   setSure(false);
                 }}
               >

@@ -1,36 +1,40 @@
-import { ExternalLink } from "lucide-react";
-import { useState } from "react";
-import { Link } from "react-router";
+import { useCallback, useMemo, type ReactNode } from "react";
+import { useSearchParams } from "react-router";
 
 import type { LogQuery } from "../../lib/log-query";
 import type { RunStatus, WorkspaceDetail } from "../../lib/types";
-import { LogsView } from "../LogsPage";
+import { LogsView, paramsOfQuery, queryOfParams } from "../LogsPage";
 import { defaultMode } from "./ProjectHeader";
 
+/** One stack's view, its filters read from the address and written back to it. */
+function AddressedLogs({ workspace, stack, sample, selectors }: Readonly<{ workspace: string; stack: string; sample: boolean; selectors: ReactNode }>) {
+  const [params, setParams] = useSearchParams();
+  const query = useMemo(() => queryOfParams(params), [params]);
+  const setQuery = useCallback((q: LogQuery) => setParams(paramsOfQuery({ tab: "logs", stack }, q), { replace: true }), [setParams, stack]);
+  return <LogsView workspace={workspace} stack={stack} sample={sample} query={query} onQuery={setQuery} selectors={selectors} />;
+}
+
 /**
- * A project's Logs tab (projects plan PJ3): the stream of one run mode, the one running by
- * default, with the same filters, histogram and errors as the Logs page. Filters stay in the tab
- * (not the address); "Full page" opens the Logs page on the same run mode.
+ * A project's Logs tab: the stream of one stack (the one running, by default) with its filters,
+ * histogram and errors. The stack and the filters are in the address (?tab=logs&stack=…), so a
+ * view can be bookmarked and shared.
  */
 export function ProjectLogs({ project, runs }: Readonly<{ project: WorkspaceDetail; runs: RunStatus[] }>) {
+  const [params, setParams] = useSearchParams();
   const modes = project.stacks.map((s) => s.name);
-  const [picked, setPicked] = useState<string>();
-  const stack = picked && modes.includes(picked) ? picked : defaultMode(modes, runs.filter((r) => r.workspace === project.id));
-  const [query, setQuery] = useState<LogQuery>({});
+  const asked = params.get("stack");
+  const stack = asked && modes.includes(asked) ? asked : defaultMode(modes, runs.filter((r) => r.workspace === project.id));
   if (!stack) return null;
 
   const selectors = (
     <>
-      <label className="sr-only" htmlFor="project-logs-mode">
-        Run mode
+      <label className="sr-only" htmlFor="project-logs-stack">
+        Stack
       </label>
       <select
-        id="project-logs-mode"
+        id="project-logs-stack"
         value={stack}
-        onChange={(e) => {
-          setPicked(e.target.value);
-          setQuery({});
-        }}
+        onChange={(e) => setParams(paramsOfQuery({ tab: "logs", stack: e.target.value }, {}), { replace: true })}
         className="h-[34px] min-w-28 bg-fill px-2 text-[13px] text-ink outline-none"
       >
         {modes.map((m) => (
@@ -39,12 +43,8 @@ export function ProjectLogs({ project, runs }: Readonly<{ project: WorkspaceDeta
           </option>
         ))}
       </select>
-      <Link to={`/logs?workspace=${encodeURIComponent(project.id)}&stack=${encodeURIComponent(stack)}`} viewTransition title="Open these logs on the Logs page" className="inline-flex h-[34px] items-center gap-1.5 px-2 text-[13px] text-link hover:underline">
-        <ExternalLink size={14} aria-hidden />
-        Full page
-      </Link>
     </>
   );
 
-  return <LogsView key={`${project.id}/${stack}`} embedded workspace={project.id} stack={stack} sample={project.source === "example"} query={query} onQuery={setQuery} selectors={selectors} title="Logs" group={project.name} />;
+  return <AddressedLogs key={`${project.id}/${stack}`} workspace={project.id} stack={stack} sample={project.source === "example"} selectors={selectors} />;
 }
