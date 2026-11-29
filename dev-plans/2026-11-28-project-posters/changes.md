@@ -133,3 +133,11 @@ The Bounce Cards source was pasted into the session. Its code isn't copied (lice
 **Pictures:** five hand-drawn sample SVGs for the local demo projects, in their folders under the git-ignored `.devdeck/data`, each with a `poster:` line saved through the app (which keeps a `.prev`). Nothing in the repo changed for them.
 
 **Checked:** typecheck, lint and 972 web tests pass. In the running app: all five posters load; with a middle card open there is a clear gap on both sides, nothing is cut off and the page doesn't scroll sideways. A card opening that the test hadn't pointed at was traced by logging pointer events: a real mouse was moving over the browser pane at the same time. That is likely also what caused the odd result in the entry above, which wasn't logged.
+
+## 2026-11-29: the cards match the theme
+Asked with a written restyle (made without the source), checked against the code first.
+- `design/pieces.css`: card surface 4% `--primary` in `--bg` (was 6% `--ink`); frame, glows and the initials' stop in `--primary` (were `--link`); corners cut top left and bottom right, 20px; the state on a solid backing; the name's dot in the state's tone, a ring when stopped.
+- `WorkspaceCards.tsx`: both marks carry `data-tone`; one table test.
+- Left out of that restyle: scanlines (plan §1 drops them), a filter-and-lift wrapper (fan cards never get hover, the glow already is its own layer, and a lift would fight the springs), `backdrop-filter` and fixed colours, a colour per project (no such setting), and a border for the Repositories "grey block", which is its loading skeleton.
+- `light-dark()` was tried for the surface and dropped: the build rewrites it into variables that follow `color-scheme` set in CSS, and themes set it at run time.
+- Checked in the browser: the owner's dark theme, Paper and Paper Dark; a card open; the initials card (by breaking one picture in the tab); the narrow row; the glow gone with Effects off.
