@@ -1,5 +1,18 @@
 # Changes
 
+## 2026-11-29: step 4, shared pieces
+- **Panel** (`design/pieces.css`): the top right corner is cut in the background, so menus aren't clipped; 16px padding; a 14×2 accent tick; the head is a small upper-case mono label.
+- **Page header:** title at 600; breadcrumbs muted, with the current page and its number in the accent; subtitle at most 72 characters wide.
+- **Tabs:** one style for `Tabs` and `FamilyTabs`, with a 2px line under the chosen one.
+- **Sliding marks** (`design/SlidingMark.tsx`): the tab line and the segment fill slide to the new choice at Effects Full, and cut for the keyboard. **Step 3 had left out the segment's slide;** added here. The motion code is loaded once, in `app/Shell.tsx`: with a loader inside each mark, the new mark was drawn before the code arrived, so it jumped.
+- **Status dot:** always 6px (the `size` prop is gone); warning and critical glow at Effects Full.
+- **Empty state:** muted upper-case kicker (good news stays green), title at 600 (`:root` on the rule, or the heavy-heading rule of `looks.css` won), command chip as tall as the button.
+- **Code block** (`design/CodeBlock.tsx`, moved out of the Docs reader): optional label, copy button clear of the cut corner, a fade on the right while there is more to scroll to, and then it takes keyboard focus. Used by the Docs guides and the Remote hosts example. Other `pre`s on a page only get the inset fill and the cut.
+- The Remote hosts example is labelled **workspace.yaml**, the real file; the spec says devdeck.yaml.
+- Type scale: the restyled labels use `--text-label`. Code text and the command chip are 12.5px, as the spec asks, and the scale has no such step, so they stay literal. Step 1 expected step 4 to move more of the old pixel sizes; only the rules it restyled were touched.
+- Tests: the code block's copy and fade, and one segment fill that screen readers skip.
+- Browser (a hidden pane): panels, title, crumbs, tabs and status dot measured; the family tab line passed through places in between; the segment fill ended exactly on the chosen segment (some earlier samples stopped part way, most likely the hidden pane slowing animation frames, so how smooth it looks was not judged); the Docs block's fade and copy button and the Remote hosts empty state looked right; Remote hosts, Docs and Settings had no sideways scrolling at 900px. One console error, "Transition was skipped" (React Router, when one page change interrupts another), also seen before this step.
+
 ## 2026-11-29: step 3, one button and a segmented control
 - `design/buttons.css` is the one button style (components layer, so a utility can still place or hide a button): primary (accent, cut at top right and bottom left, drawn in the background so the focus ring and glow aren't clipped), secondary, ghost, destructive (red words, never a red fill); 28px and 32px; mono 11px upper case; off is 40% with `cursor: not-allowed`, and still hoverable so its reason shows. The old Neon button rules in `looks.css` are gone.
 - `buttonVariants` (`components/ui/button.tsx`) names the classes. **A button counts as the shared Button when its classes come from it**, through `<Button>` or the older names (`pill*`, `primaryButton`, `quietButton`, `startButton`, the Logs `small`), which are now aliases of it. Call sites lost their own heights, text sizes and off styles; one-off buttons now take `buttonVariants` too. Fields beside buttons are 32px.

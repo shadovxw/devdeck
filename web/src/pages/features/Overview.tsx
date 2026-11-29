@@ -26,7 +26,7 @@ function Progress({ d }: Readonly<{ d: FeatureDetail }>) {
       <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-base tabular-nums text-ink-2">
         {STATE_ORDER.filter((s) => d.counts[s]).map((s) => (
           <li key={s} className="inline-flex items-center gap-1.5">
-            <StatusDot tone={STATE_TONE[s]} ring={s === "planned" || s === "waiting" || s === "closed"} size={7} />
+            <StatusDot tone={STATE_TONE[s]} ring={s === "planned" || s === "waiting" || s === "closed"} />
             <b className="font-semibold text-ink">{d.counts[s]}</b> {STATE_LABEL[s].toLowerCase()}
           </li>
         ))}

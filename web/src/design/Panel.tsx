@@ -22,8 +22,8 @@ type Props = {
 export function Panel({ title, kicker, action, label, className, children }: Readonly<Props>) {
   return (
     <section data-ui="panel" aria-label={label ?? title} className={cn("min-w-0", className)}>
-      <div data-ui="panel-head" className="mb-5 flex items-baseline justify-between gap-4">
-        <h2 className="m-0 text-base font-semibold leading-5 text-ink">
+      <div data-ui="panel-head" className="flex items-baseline justify-between gap-4">
+        <h2 className="m-0">
           {kicker && <span>{kicker} </span>}
           {title}
         </h2>

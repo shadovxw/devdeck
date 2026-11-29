@@ -55,7 +55,7 @@ export function ServiceFacet({ stats, picked, onToggle, onClear, onOnlyErrors }:
               <label className={`grid cursor-pointer grid-cols-[14px_1fr_48px_2.25rem] items-center gap-2 px-1.5 py-1 text-base hover:bg-fill ${dim ? "text-ink-3" : "text-ink"}`}>
                 <input type="checkbox" checked={on} onChange={() => onToggle(s.name)} className="size-3 cursor-pointer" />
                 <span className="flex min-w-0 items-center gap-2">
-                  <StatusDot tone={s.tone} size={6} />
+                  <StatusDot tone={s.tone} />
                   <span className="truncate font-mono text-sm">{s.name}</span>
                 </span>
                 {s.counts ? <Sparkline counts={s.counts} tone={s.tone === "critical" ? "critical" : "ink-3"} /> : <span />}

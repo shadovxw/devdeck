@@ -39,7 +39,7 @@ function Crumbs({ name }: Readonly<{ name: string }>) {
       <span className="mx-2" aria-hidden>
         /
       </span>
-      <span className="font-medium text-ink">{name}</span>
+      <span data-ui="crumb-current">{name}</span>
     </nav>
   );
 }

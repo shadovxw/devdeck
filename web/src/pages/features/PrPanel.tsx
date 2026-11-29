@@ -42,7 +42,7 @@ function Check({ c }: Readonly<{ c: PrCheck }>) {
   const word = c.state === "pass" ? "passed" : c.state === "fail" ? "failed" : "running";
   return (
     <li className="flex items-center gap-2 text-sm text-ink-2">
-      <StatusDot tone={tone} spin={c.state === "pending"} size={7} />
+      <StatusDot tone={tone} spin={c.state === "pending"} />
       <span className="min-w-0 flex-1 truncate text-ink" title={c.name}>
         {c.name}
       </span>

@@ -6,7 +6,7 @@ import { STATE_LABEL, STATE_TONE } from "./state";
 export function StateChip({ state }: Readonly<{ state: PrState }>) {
   return (
     <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-base text-ink">
-      <StatusDot tone={STATE_TONE[state]} ring={state === "planned" || state === "waiting" || state === "closed"} size={7} />
+      <StatusDot tone={STATE_TONE[state]} ring={state === "planned" || state === "waiting" || state === "closed"} />
       {STATE_LABEL[state]}
     </span>
   );

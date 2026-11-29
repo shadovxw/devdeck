@@ -99,8 +99,8 @@ html:root:not([data-effects="full"]) {
 
 /* --- Type ------------------------------------------------------------------------ */
 :root [data-ui="page-title"] {
-  font-weight: 900;
-  letter-spacing: -0.045em;
+  font-weight: 600;
+  letter-spacing: -0.03em;
 }
 
 /* The full stop in the accent colour. */
@@ -116,13 +116,16 @@ html:root:not([data-effects="full"]) {
 
 /* Breadcrumb as a terminal path: mono, upper case, wide. */
 :root [data-ui="crumbs"] {
-  font-family: var(--font-code);
-  font-size: 11px;
+  font-family: var(--label-font);
+  font-size: var(--text-label);
+  line-height: 16px;
   text-transform: uppercase;
   letter-spacing: 0.16em;
 }
 
-:root [data-ui="crumbs"] [aria-hidden] {
+/* Where you are is in the accent; the way there is muted. */
+:root [data-ui="crumb-current"],
+:root [data-ui="crumb-index"] {
   color: var(--primary);
 }
 
@@ -341,16 +344,40 @@ html:root:not([data-effects="full"]) {
   background: repeating-linear-gradient(to bottom, var(--scanline) 0 1px, transparent 1px 3px);
 }
 
-/* --- Family tabs (design/FamilyTabs.tsx): mono, upper case, the accent under the open one --- */
-:root [data-ui="family-tabs"] > * {
-  font-family: var(--font-code);
-  font-size: 12px;
+/* --- Tabs (design/Tabs.tsx and FamilyTabs.tsx): mono, upper case, the accent under the open one */
+[data-ui="tab"] {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  font-family: var(--label-font);
+  font-size: var(--text-label);
+  font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+  color: var(--ink-3);
+  transition: color var(--dur-quick) var(--ease-out);
 }
 
-:root [data-ui="family-tabs"] > [aria-current="page"] {
-  border-color: var(--primary);
+[data-ui="tab"]:not([aria-disabled="true"]):hover {
+  color: var(--ink-2);
+}
+
+[data-ui="tab"][data-selected] {
+  color: var(--primary);
+}
+
+:root[data-effects="full"] [data-ui="tab"][data-selected] {
+  text-shadow: 0 0 8px color-mix(in srgb, var(--primary) 60%, transparent);
+}
+
+[data-ui="tab-mark"] {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--primary);
 }
 
 /* --- The logo in the theme's accent, so a screen has one accent ------------------------- */

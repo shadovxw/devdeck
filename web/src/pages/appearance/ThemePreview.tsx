@@ -35,18 +35,18 @@ export function ThemePreview({ tokens, checks }: Readonly<{ tokens: TokenMap; ch
         </div>
         <div className="flex flex-col gap-2.5 p-3">
           <div className="flex items-center gap-2 bg-fill px-2 py-1.5">
-            <StatusDot tone="good" size={7} />
+            <StatusDot tone="good" />
             <b>vault</b>
             <span className="ms-auto font-mono text-ink-3">8200</span>
           </div>
           <div className="flex items-center gap-2 bg-fill px-2 py-1.5 shadow-[inset_2px_0_0_var(--selected)]">
-            <StatusDot tone="critical" size={7} />
+            <StatusDot tone="critical" />
             <b>auth</b>
             <span className="text-critical">exited 1</span>
             <span className="ms-auto font-mono text-ink-3">8083</span>
           </div>
           <div className="flex items-center gap-2 bg-fill px-2 py-1.5">
-            <StatusDot tone="neutral" size={7} />
+            <StatusDot tone="neutral" />
             <b>catalog</b>
             <span className="text-ink-3">needs auth</span>
           </div>
@@ -61,7 +61,7 @@ export function ThemePreview({ tokens, checks }: Readonly<{ tokens: TokenMap; ch
           <div className="flex flex-wrap gap-1.5">
             {(["good", "warning", "critical", "neutral"] as const).map((tone) => (
               <span key={tone} className="inline-flex items-center gap-1.5 bg-fill px-2 py-0.5 text-label">
-                <StatusDot tone={tone} size={6} />
+                <StatusDot tone={tone} />
                 {{ good: "Ready", warning: "Warning", critical: "Error", neutral: "Neutral" }[tone]}
               </span>
             ))}
@@ -69,7 +69,7 @@ export function ThemePreview({ tokens, checks }: Readonly<{ tokens: TokenMap; ch
         </div>
       </div>
       <p className="m-0 flex gap-2 bg-fill px-2.5 py-2 text-sm text-ink-2" role={failing.length > 0 ? "alert" : undefined}>
-        <StatusDot tone={failing.length > 0 ? "critical" : "good"} size={7} className="mt-1" />
+        <StatusDot tone={failing.length > 0 ? "critical" : "good"} className="mt-1" />
         <span>
           {summaryOf(failing)}
         </span>

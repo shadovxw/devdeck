@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { navByPath } from "../app/nav";
 import { LevelMark } from "../design/LevelMark";
 import { EmptyState } from "../design/EmptyState";
+import { CodeBlock } from "../design/CodeBlock";
 import { PageHeader } from "../design/PageHeader";
 import { pill, pillDanger, pillInput, pillPrimary, pillSelect, pillSmall } from "../design/pills";
 import {
@@ -526,7 +527,7 @@ export function HostsPage() {
             command: "devdeck agent",
           }}
         />
-        <pre className="enter mx-auto m-0 w-full max-w-[640px] overflow-x-auto rounded-ctl bg-sidebar p-3 font-mono text-sm text-ink" style={stagger(4)} title="In workspace.yaml">{example}</pre>
+        <CodeBlock label="Example · workspace.yaml" code={example} className="enter mx-auto w-full max-w-[560px] text-start" style={stagger(4)} />
       </>
     );
   }

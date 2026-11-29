@@ -95,21 +95,37 @@
   color: transparent;
 }
 
-/* Panel: the theme's card colour, no border, a mono label row. */
+/* Panel: the theme's card colour, no border, its top right corner cut, an accent tick at the
+   top left and a mono label row. The cut is drawn in the background: clipping the panel would
+   also clip a menu or a focus ring inside it. */
 :root [data-ui="panel"] {
-  padding: 20px 24px 24px;
-  background: var(--neon-panel);
+  position: relative;
+  padding: 16px;
+  background: linear-gradient(225deg, transparent calc(var(--cut) * 0.707), var(--surface-float) 0);
+}
+
+:root [data-ui="panel"]::before,
+:root [data-ui="code-frame"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 14px;
+  height: 2px;
+  background: var(--tick);
+  pointer-events: none;
 }
 
 :root [data-ui="panel-head"] {
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 :root [data-ui="panel-head"] h2 {
-  font-family: var(--font-code);
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 0.15em;
+  font-family: var(--label-font);
+  font-size: var(--text-label);
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-3);
 }
@@ -120,6 +136,12 @@
   font-size: 12px;
   letter-spacing: 0.15em;
   text-transform: uppercase;
+}
+
+/* A dot that needs a look glows a little, with Effects Full (design/StatusDot.tsx). */
+:root[data-effects="full"] [data-ui="status-dot"]:is([data-tone="warning"], [data-tone="critical"]) {
+  filter: drop-shadow(0 0 6px currentColor);
+  overflow: visible;
 }
 
 /* StatusStrip: `KEY:: VALUE`, the value coloured by meaning. */
@@ -1303,32 +1325,78 @@
   [data-ui="where-to-layer"] { top: 80px; }
 }
 
-/* --- Empty pages: the mini-orb pattern and the quieter kinds (design/EmptyState.tsx, §8d) --- */
-[data-ui="empty-kicker"] {
+/* --- Code: every block, and the one made for copying (design/CodeBlock.tsx) -------------- */
+/* Each is set in, with its top right corner cut (in the background, so nothing is clipped). */
+:root main pre {
+  background: linear-gradient(225deg, transparent calc(var(--cut) * 0.707), var(--inset) 0);
   font-family: var(--font-code);
-  font-size: 11px;
-  letter-spacing: 0.25em;
-  text-transform: uppercase;
-  color: var(--primary);
+  font-size: 12.5px;
+  color: var(--ink-2);
 }
 
-[data-ui="empty-title"] {
-  font-size: 30px;
-  line-height: 1.1;
-  font-weight: 900;
-  letter-spacing: -0.035em;
+[data-ui="code-label"] {
+  margin-bottom: 6px;
+  font-family: var(--label-font);
+  font-size: var(--text-label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+[data-ui="code-frame"] {
+  position: relative;
+}
+
+:root main [data-ui="code-frame"] pre {
+  margin: 0;
+  overflow-x: auto;
+  /* Room for the Copy button, so a short first line is never under it. */
+  padding: 14px 112px 14px 16px;
+  line-height: 20px;
+  text-align: start;
+}
+
+/* More to the right: the text fades out at that edge. */
+:root main [data-ui="code-frame"] pre[data-more] {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent);
+}
+
+/* Clear of the cut corner. */
+[data-ui="code-copy"] {
+  position: absolute;
+  top: 8px;
+  right: var(--cut);
+}
+
+/* --- Empty pages: the mini-orb pattern and the quieter kinds (design/EmptyState.tsx, §8d) --- */
+[data-ui="empty-kicker"] {
+  font-family: var(--label-font);
+  font-size: var(--text-label);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+/* :root, so it wins over the heavy headings of looks.css. */
+:root [data-ui="empty-title"] {
+  font-size: var(--text-title);
+  line-height: 34px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
   color: var(--ink);
 }
 
+/* The command chip: as tall as the button beside it. */
 [data-ui="empty-command"] {
   display: inline-flex;
   align-items: center;
-  height: 34px;
+  height: 32px;
   padding: 0 12px;
   font-family: var(--font-code);
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--ink-2);
-  background: var(--neon-panel);
+  background: var(--inset);
 }
 
 [data-ui="no-results"] {

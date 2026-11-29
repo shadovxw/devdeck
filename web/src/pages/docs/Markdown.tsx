@@ -1,10 +1,9 @@
-import { Check, Copy } from "lucide-react";
-import { isValidElement, useState, type ComponentProps, type ReactNode } from "react";
+import { isValidElement, type ComponentProps, type ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import { Link } from "react-router";
 import remarkGfm from "remark-gfm";
 
-import { pillSmall } from "../../design/pills";
+import { CodeBlock } from "../../design/CodeBlock";
 import { docLink } from "../../lib/docs";
 
 /** The text inside a node, for copying a code block. */
@@ -13,30 +12,6 @@ function textOf(node: ReactNode): string {
   if (Array.isArray(node)) return node.map(textOf).join("");
   if (isValidElement<{ children?: ReactNode }>(node)) return textOf(node.props.children);
   return "";
-}
-
-/** A code block with a button that copies it: the prompts and commands in a guide are made to be pasted. */
-function CodeBlock({ children }: Readonly<{ children?: ReactNode }>) {
-  const [copied, setCopied] = useState(false);
-  const copy = () => {
-    // Clipboard access can be refused; the text stays selectable either way.
-    navigator.clipboard
-      ?.writeText(textOf(children).replace(/\n$/, ""))
-      .then(() => {
-        setCopied(true);
-        setTimeout(() => setCopied(false), 1500);
-      })
-      .catch(() => undefined);
-  };
-  return (
-    <div className="relative my-3">
-      <button type="button" className={`${pillSmall} absolute end-2 top-2`} onClick={copy} aria-label={copied ? "Copied" : "Copy this block"}>
-        {copied ? <Check size={13} aria-hidden /> : <Copy size={13} aria-hidden />}
-        {copied ? "Copied" : "Copy"}
-      </button>
-      <pre className="m-0 overflow-auto bg-inset p-4 pe-24 font-mono text-sm leading-5 text-ink">{children}</pre>
-    </div>
-  );
 }
 
 /** A guide, as text with the app's own look. Raw HTML in a guide is not rendered. */
@@ -56,9 +31,14 @@ export default function Markdown({ text, ids }: Readonly<{ text: string; ids: st
           blockquote: ({ children }) => <blockquote className="m-0 my-3 bg-inset px-4 py-1 text-ink-2">{children}</blockquote>,
           hr: () => <hr className="my-6 h-px border-0 bg-line" />,
           strong: ({ children }) => <strong className="font-semibold text-ink">{children}</strong>,
-          pre: ({ children }) => <CodeBlock>{children}</CodeBlock>,
+          pre: ({ children }) => (
+            // The prompts and commands in a guide are made to be pasted.
+            <CodeBlock code={textOf(children).replace(/\n$/, "")} className="my-3">
+              {children}
+            </CodeBlock>
+          ),
           code: ({ children, className }: ComponentProps<"code">) =>
-            className ? <code className={className}>{children}</code> : <code className="bg-inset px-1 py-0.5 font-mono text-sm text-ink">{children}</code>,
+            className ? <code className={className}>{children}</code> : <code className="bg-fill px-1 py-px font-mono text-sm text-ink">{children}</code>,
           table: ({ children }) => (
             <div className="my-3 overflow-x-auto">
               <table className="w-full border-collapse text-base">{children}</table>

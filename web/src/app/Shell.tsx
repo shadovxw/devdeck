@@ -1,3 +1,4 @@
+import { LazyMotion } from "motion/react";
 import { useEffect, useLayoutEffect } from "react";
 import { Outlet, useLocation } from "react-router";
 
@@ -89,6 +90,9 @@ function useBareHome(): boolean {
   return bare;
 }
 
+// What the sliding marks need (design/SlidingMark.tsx), split out of the first load.
+const loadMotionFeatures = () => import("../lib/motion-features").then((mod) => mod.default);
+
 export function Shell() {
   const sidebarOpen = useUi((s) => s.sidebarOpen);
   const setSidebarOpen = useUi((s) => s.setSidebarOpen);
@@ -116,7 +120,9 @@ export function Shell() {
           style={bare ? { viewTransitionName: "home" } : undefined}
           className="page-area mx-auto w-full max-w-[clamp(1440px,86vw,1920px)] px-3 py-3 outline-none md:px-5 md:py-4"
         >
-          <Outlet />
+          <LazyMotion features={loadMotionFeatures}>
+            <Outlet />
+          </LazyMotion>
         </main>
       </div>
       <UpdateNotice />

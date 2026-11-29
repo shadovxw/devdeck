@@ -37,7 +37,7 @@ export function PageHeader({ title, group, parent: parentGiven, parentTo: parent
       <nav aria-label="Breadcrumb" data-ui="crumbs" className="text-sm text-ink-3">
         {/* The page's number on Home's menu, which flies here when it is picked there. */}
         {number && (
-          <span data-ui="crumb-index" aria-hidden className="me-3 inline-block text-primary">
+          <span data-ui="crumb-index" aria-hidden className="me-3 inline-block">
             {number}
           </span>
         )}
@@ -55,13 +55,13 @@ export function PageHeader({ title, group, parent: parentGiven, parentTo: parent
             </span>
           </span>
         ))}
-        <span className="font-medium text-ink">{title}</span>
+        <span data-ui="crumb-current">{title}</span>
       </nav>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h1 data-ui="page-title" className="m-0 text-title font-semibold leading-[34px] tracking-[-0.025em] text-ink">{title}</h1>
         {actions}
       </div>
-      {description && <p className="m-0 mt-1 text-base text-ink-3">{description}</p>}
+      {description && <p className="m-0 mt-1 max-w-[72ch] text-sm text-ink-3">{description}</p>}
       {summary && <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-base text-ink-2">{summary}</div>}
       <FamilyTabs />
     </header>

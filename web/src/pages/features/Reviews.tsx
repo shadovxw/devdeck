@@ -27,9 +27,9 @@ type RowProps = Readonly<{ d: FeatureDetail; pr: FeaturePr; tool: ToolInfo; c: R
 
 /** The dot at the start of a tool's row: spinning while it runs, else the colour of its last result. */
 function ToolMark({ run, saved }: Readonly<{ run?: ReviewRun; saved?: ReviewView }>) {
-  if (run) return <StatusDot tone="primary" spin size={7} />;
-  if (saved) return <StatusDot tone={TONE[saved.status]} ring={saved.status === "skip"} size={7} />;
-  return <StatusDot tone="neutral" size={7} />;
+  if (run) return <StatusDot tone="primary" spin />;
+  if (saved) return <StatusDot tone={TONE[saved.status]} ring={saved.status === "skip"} />;
+  return <StatusDot tone="neutral" />;
 }
 
 /** What a tool's row says: its run, its last result, that it isn't installed, or that it hasn't run. */
@@ -146,7 +146,7 @@ function ChecksCell({ pr }: Readonly<{ pr: FeaturePr }>) {
   const tone = checksTone(fail, pending);
   return (
     <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-ink-2" title={`${pass} passed, ${fail} failed, ${pending} running`}>
-      <StatusDot tone={tone} spin={fail === 0 && pending > 0} size={7} />
+      <StatusDot tone={tone} spin={fail === 0 && pending > 0} />
       {pass} of {checks.length}
     </span>
   );
@@ -157,7 +157,7 @@ function ResultCell({ run, saved, c, now }: Readonly<{ run?: ReviewRun; saved?: 
   if (run) {
     return (
       <span className="inline-flex items-center gap-1.5 text-primary">
-        <StatusDot tone="primary" spin size={7} />
+        <StatusDot tone="primary" spin />
         {run.state === "queued" ? "Waiting" : "Running"}
       </span>
     );
@@ -165,7 +165,7 @@ function ResultCell({ run, saved, c, now }: Readonly<{ run?: ReviewRun; saved?: 
   if (!saved) return <span className="text-ink-3">—</span>;
   return (
     <button type="button" onClick={() => c.openFile(saved.file)} title={`${saved.summary} · ${ago(saved.ran, now)}${saved.stale ? " · older commit" : ""}`} className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap text-ink hover:underline">
-      <StatusDot tone={TONE[saved.status]} ring={saved.status === "skip"} size={7} />
+      <StatusDot tone={TONE[saved.status]} ring={saved.status === "skip"} />
       {WORD[saved.status]}
       {saved.stale && <span className="text-warning">·</span>}
     </button>

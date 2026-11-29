@@ -87,7 +87,7 @@ function RowStatus({ status, id }: Readonly<{ status: NavStatus; id: string }>) 
   return (
     <span data-ui="nav-status" aria-hidden className="ms-auto flex items-center gap-1.5 group-data-[collapsible=icon]:absolute group-data-[collapsible=icon]:end-0.5 group-data-[collapsible=icon]:top-0.5">
       {status.count !== undefined && <span className="font-mono text-label tabular-nums text-ink-2 group-data-[collapsible=icon]:hidden">{status.count}</span>}
-      <StatusDot tone={status.tone} size={6} />
+      <StatusDot tone={status.tone} />
       <span id={id} hidden>
         {status.text}
       </span>

@@ -112,6 +112,8 @@
 
   /* The segmented control (design/Segmented.tsx): one choice of a few; the chosen one is filled. */
   .segmented {
+    /* The sliding fill is painted above this background and under every segment's words. */
+    isolation: isolate;
     display: inline-flex;
     flex-wrap: wrap;
     min-width: 0;
@@ -123,9 +125,17 @@
   }
 
   .segment {
+    position: relative;
     height: 28px;
     padding-inline: 12px;
     color: var(--ink-2);
+  }
+
+  [data-ui="segment-fill"] {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--primary);
   }
 
   /* A toggle on its own, among others that can be on at the same time (a filter chip). */
@@ -139,8 +149,12 @@
   }
 
   .segment[aria-pressed="true"] {
-    background: var(--primary);
     color: var(--on-primary);
+  }
+
+  /* A chip has no sliding fill: it fills itself. */
+  .segment-chip[aria-pressed="true"] {
+    background: var(--primary);
   }
 }
 
