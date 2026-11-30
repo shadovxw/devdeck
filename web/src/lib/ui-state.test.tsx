@@ -30,7 +30,7 @@ afterEach(() => {
 
 describe("buildSnapshot", () => {
   it("names the page from the sidebar and carries its address parameters", () => {
-    expect(buildSnapshot("/logs", "?stack=full&level=error", "")).toEqual({ route: "/logs", label: "Logs", params: { stack: "full", level: "error" } });
+    expect(buildSnapshot("/doctor", "?stack=full&level=error", "")).toEqual({ route: "/doctor", label: "Health", params: { stack: "full", level: "error" } });
   });
 
   it("has no label for a page that isn't in the sidebar, and no params or notice when there are none", () => {
@@ -43,10 +43,10 @@ describe("buildSnapshot", () => {
 
   it("cuts what the server would refuse", () => {
     const search = "?" + Array.from({ length: 25 }, (_, i) => `k${i}=v`).join("&") + "&long=" + "x".repeat(400) + "&" + "k".repeat(80) + "=1";
-    const snap = buildSnapshot("/logs", search, "");
+    const snap = buildSnapshot("/doctor", search, "");
     expect(Object.keys(snap.params ?? {})).toHaveLength(20);
 
-    const wide = buildSnapshot("/logs", "?long=" + "x".repeat(400) + "&" + "k".repeat(80) + "=1", "");
+    const wide = buildSnapshot("/doctor", "?long=" + "x".repeat(400) + "&" + "k".repeat(80) + "=1", "");
     expect(wide.params?.long).toHaveLength(300);
     expect(Object.keys(wide.params ?? {}).every((k) => k.length <= 50)).toBe(true);
     expect(buildSnapshot("/" + "a".repeat(300), "", "").route).toHaveLength(200);
@@ -77,7 +77,7 @@ function Reporter() {
   );
 }
 
-const mount = (path = "/logs?stack=full") =>
+const mount = (path = "/doctor?stack=full") =>
   render(
     <MemoryRouter initialEntries={[path]}>
       <Reporter />
@@ -92,7 +92,7 @@ describe("useReportUiState", () => {
     await settle(300);
     expect(puts).toHaveLength(0);
     await settle(200);
-    expect(puts).toEqual([{ url: "/api/v1/ui/state", body: { route: "/logs", label: "Logs", params: { stack: "full" } } }]);
+    expect(puts).toEqual([{ url: "/api/v1/ui/state", body: { route: "/doctor", label: "Health", params: { stack: "full" } } }]);
   });
 
   it("reports a change of page once, after things are still", async () => {

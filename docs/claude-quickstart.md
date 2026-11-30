@@ -45,7 +45,7 @@ Claude never gets secrets, and the connector can't write. Details: [`claude-conn
 |---|---|
 | Set devdeck up on my PC | [`teammate-setup.md`](teammate-setup.md): install the tools, get the workspace file, put my tokens in devdeck |
 | Add or change a workspace | **Workspaces → Edit file** (YAML or Form, checked as I type, a review before saving). [`workspace-editor.md`](workspace-editor.md) |
-| Build and push an image | **Images and tags**: type the tag, confirm. Several images can be ticked and built in a row. The `docker buildx` command is in each image's details, and **Copy log** copies the output. [`docker-builds.md`](docker-builds.md) |
+| Build and push an image | The project’s **Images** tab: type the tag, confirm. Several images can be ticked and built in a row. The `docker buildx` command is in each image's details, and **Copy log** copies the output. [`docker-builds.md`](docker-builds.md) |
 | See what is on Docker Hub | The latest tag shows on each image; its details list the last 10 tags |
 | Reach a remote host | **Remote hosts**. If it says the AWS sign-in expired, press **Sign in to AWS** (devdeck never keeps my password) |
 | Change an image tag on a host | **Remote hosts → the stack → Versions**: Save only, then Deploy one service, then Roll back if needed. Needs an agent from release `agent-dev-3` or newer. [`remote-versions.md`](remote-versions.md) |

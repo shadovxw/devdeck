@@ -57,16 +57,3 @@ export function filterImages(rows: ImageRow[], f: ImageFilter): ImageRow[] {
 export function sortImages(rows: ImageRow[]): ImageRow[] {
   return [...rows].sort((a, b) => (b.ahead ?? 0) - (a.ahead ?? 0) || a.image.localeCompare(b.image));
 }
-
-/** The four numbers at the top of the page. */
-export type ImageSummary = { total: number; upToDate: number; ahead: number; workspaces: number };
-
-/** Up to date: the last build succeeded from the commit checked out now, with nothing uncommitted. */
-export function summarize(rows: ImageRow[]): ImageSummary {
-  return {
-    total: rows.length,
-    upToDate: rows.filter((r) => r.last?.ok === true && r.ahead === 0 && !r.dirty).length,
-    ahead: rows.filter((r) => (r.ahead ?? 0) > 0).length,
-    workspaces: new Set(rows.map((r) => r.workspace_name)).size,
-  };
-}

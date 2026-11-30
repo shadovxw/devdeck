@@ -183,6 +183,13 @@ The answer to "check, fetch, check out dev, pull, and many more custom ones".
 - **From the terminal:** `devdeck run <script>` (new CLI command).
 - **Today's flows** become scripts: the same engine, a friendlier name. Triggers (on a schedule, before a PR) stay.
 
+**Decided in PJ4 (2026-11-24):**
+- Scripts live in `workspace.yaml` under `scripts:` until `project.yaml` (PJ9).
+- Commands run **without a shell**, like stack services: `&&`, pipes and redirects are refused with a message. Put several steps in the script instead.
+- Git steps are fetch, pull (fast-forward only), checkout and status. **No push**, so plan question 5 is answered with "not yet".
+- Runs are kept in memory, the last 20, so history is lost on restart. Stored history comes later.
+- `devdeck run <script>` in the terminal and flows becoming scripts are still to do.
+
 ## 8. VS Code
 
 What devdeck can do, from simple to more work:
@@ -205,6 +212,7 @@ What devdeck can do, from simple to more work:
 - **Opening a project scopes the app:** Logs, Images, Databases and Health show that project's.
 - **Workspaces, Repositories and Stacks** stop being separate places: they become the Code and Run sections of a project, and the Projects list.
 - **Cross-project views stay** where they help: Overview (everything running), Health, Connections, Settings.
+- **Done 2026-11-29** for Stacks, Logs and Images: those pages are gone, their old addresses redirect to a project’s tabs, and there is no cross-project view of logs or images (`dev-plans/2026-11-29-merge-stacks`).
 - This is also what S6 ("a real current workspace that every page follows") was going to be: the open project is the current one.
 
 ## 10. Migration
@@ -227,6 +235,12 @@ What devdeck can do, from simple to more work:
 | PJ7 | VS Code: open project or repo, generated `.code-workspace`, tasks from scripts and run modes | `Run Task` in VS Code lists the project's scripts |
 | PJ8 | The canvas as the Overview section (separate canvas plan) | Repos, services and databases as nodes with live state |
 | PJ9 | `project.yaml` v2 with inline run modes, databases and scripts; conversion offered | An existing workspace converts and still runs the same |
+
+Decided in PJ7: VS Code tasks call `devdeck run <script>` (a `process` task, no shell). The `.code-workspace` goes to `<root>/<id>.code-workspace` and is written only after review and confirm. VS Code is opened with `vscode://file/` links, not the `code` CLI.
+
+Decided in PJ8: the canvas is React Flow + dagre (left to right), read-only until PJ9. It shows one run mode at a time and is the default tab. Clicking a node opens its tab.
+
+Decided in PJ9: `project.yaml` is `version: 2` with `run.modes` (stacks without `version`) and `databases`. It is read into the same shapes as `workspace.yaml` + `stacks/`, so nothing downstream changes. Its schema is generated from the workspace and stack schemas. Converting keeps comments and leaves the old files as `.v1`; it is offered in Settings and never forced. The file still lives in devdeck's data folder (§13 question 4 stays open).
 | Later | The VS Code extension | Status bar and commands work against the local server |
 
 ## 12. Open questions (for the owner)

@@ -71,7 +71,7 @@ In the app, each of these goes to your OS keychain and is never shown again:
 - **Connections, Docker Hub**: add your account(s): your Docker Hub username, the organisations you push to, and an **access token** (hub.docker.com, Account settings, Personal access tokens, *Read & Write*). **Test** checks it. Build secrets that aren't a GitHub token (an npm token, say) go under **Build secrets**.
 - **Remote hosts**: open the host and paste **your** agent token.
 
-Then **Images and tags**: type a tag and build, and **Remote hosts, Versions** to change a tag on a host (see [`remote-versions.md`](remote-versions.md) and [`docker-builds.md`](docker-builds.md)).
+Then the project’s **Images** tab: type a tag and build, and **Remote hosts, Versions** to change a tag on a host (see [`remote-versions.md`](remote-versions.md) and [`docker-builds.md`](docker-builds.md)).
 
 ## 5. Have your own Claude write the YAML
 

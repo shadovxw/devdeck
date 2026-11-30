@@ -81,7 +81,7 @@ function mockServer(opts: Server = {}) {
 }
 
 function renderStacks(workspace?: string) {
-  const router = createMemoryRouter(routes, { initialEntries: [workspace ? `/stacks?workspace=${workspace}` : "/stacks"] });
+  const router = createMemoryRouter(routes, { initialEntries: [`/workspaces/${workspace ?? "demo"}?tab=run`] });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
@@ -199,7 +199,7 @@ describe("adding a stack", () => {
     renderStacks("sample");
     const add = (await screen.findByRole("button", { name: /Add stack/ })) as HTMLButtonElement;
     expect(add.disabled).toBe(true);
-    expect(add.title).toMatch(/Sample workspaces/);
+    expect(add.title).toMatch(/Example projects/);
     const card = within(await screen.findByRole("region", { name: "Stack full" }));
     expect(card.queryByRole("button", { name: /Edit full/ })).toBeNull();
     expect(card.queryByRole("button", { name: /Delete full/ })).toBeNull();

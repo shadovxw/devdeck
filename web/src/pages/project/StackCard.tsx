@@ -1,33 +1,21 @@
-import { FileText, Layers, Pencil, Play, Plus, RotateCw, Square, Stethoscope, Trash2 } from "lucide-react";
+import { FileText, Pencil, Play, RotateCw, Square, Stethoscope, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { Link, useSearchParams } from "react-router";
+import { Link } from "react-router";
 
-import { navByPath } from "../app/nav";
-import { BootSequence } from "../design/BootSequence";
-import { quietButton } from "../design/buttons";
-import { CheckRow } from "../design/CheckRow";
-import { EmptyState } from "../design/EmptyState";
-import { PageHeader } from "../design/PageHeader";
-import { ServiceStateMark } from "../design/ServiceStateMark";
-import { ApiError } from "../lib/api";
-import { stagger } from "../lib/motion";
-import { useDeleteStack, useRestartService, useRuns, useStartService, useStartStack, useStopService, useStopStack, useWorkspace, useWorkspaces } from "../lib/queries";
-import { formatUptime, isComposeId, serviceLabel } from "../lib/runs";
-import type { DoctorReport, RunState, RunStatus, ServiceState, StackDef, WorkspaceDetail } from "../lib/types";
-import { useNow } from "../lib/use-now";
-import { PAUSED_TITLE } from "../lib/server-link";
-import { useWritesPaused } from "../lib/use-server-link";
-import { StackEditor, stackTemplate } from "./StackEditor";
-import { StackLogs } from "./StackLogs";
-
-const select =
-  "h-9 max-w-[16rem] rounded-ctl bg-inset px-3 text-[14px] text-ink outline-none " +
-  "focus-visible:ring-2 focus-visible:ring-accent";
-
-const small =
-  "inline-flex h-9 items-center gap-2 rounded-ctl px-3 text-[14px] font-medium transition active:scale-[.97] disabled:cursor-not-allowed disabled:opacity-45";
-const startButton = `${small} bg-accent text-on-accent hover:brightness-110`;
-const stopButton = `${small} bg-fill text-ink hover:bg-fill-hover`;
+import { BootSequence } from "../../design/BootSequence";
+import { quietButton } from "../../design/buttons";
+import { CheckRow } from "../../design/CheckRow";
+import { ServiceStateMark } from "../../design/ServiceStateMark";
+import { ApiError } from "../../lib/api";
+import { stagger } from "../../lib/motion";
+import { useDeleteStack, useRestartService, useStartService, useStartStack, useStopService, useStopStack } from "../../lib/queries";
+import { formatUptime, isComposeId, serviceLabel } from "../../lib/runs";
+import { PAUSED_TITLE } from "../../lib/server-link";
+import type { DoctorReport, RunState, RunStatus, ServiceState, StackDef, WorkspaceDetail } from "../../lib/types";
+import { useWritesPaused } from "../../lib/use-server-link";
+import { StackEditor } from "../StackEditor";
+import { StackLogs } from "../StackLogs";
+import { startButton, stopButton } from "./stack-buttons";
 
 /** How a whole stack is shown: the same shapes as a service. */
 const runLook: Record<RunState | "none", { state: ServiceState; text: string }> = {
@@ -95,7 +83,7 @@ function ServiceRows({ run, now, controls }: { run: RunStatus; now: number; cont
         </thead>
         <tbody>
           {run.services.map((s) => (
-            <ServiceRow key={s.id} service={s} now={now} controls={controls} logsTo={`/logs?workspace=${encodeURIComponent(run.workspace)}&stack=${encodeURIComponent(run.stack)}&service=${encodeURIComponent(s.id)}`} />
+            <ServiceRow key={s.id} service={s} now={now} controls={controls} logsTo={`/workspaces/${encodeURIComponent(run.workspace)}?tab=logs&stack=${encodeURIComponent(run.stack)}&service=${encodeURIComponent(s.id)}`} />
           ))}
         </tbody>
       </table>
@@ -183,7 +171,7 @@ function ServiceRow({ service: s, now, controls, logsTo }: { service: RunStatus[
   );
 }
 
-function StackCard({ workspace, stack, run, now, index }: { workspace: WorkspaceDetail; stack: StackDef; run?: RunStatus; now: number; index: number }) {
+export function StackCard({ workspace, stack, run, now, index }: { workspace: WorkspaceDetail; stack: StackDef; run?: RunStatus; now: number; index: number }) {
   const start = useStartStack();
   const stop = useStopStack();
   const restart = useRestartService();
@@ -239,7 +227,18 @@ function StackCard({ workspace, stack, run, now, index }: { workspace: Workspace
         >
           <FileText size={16} aria-hidden />
         </button>
-        {!sample && (
+        {!sample && stack.file === "project.yaml" && (
+          <Link
+            to={`/workspaces/${encodeURIComponent(workspace.id)}/edit`}
+            viewTransition
+            title="Written in project.yaml: edit it there"
+            aria-label={`Edit ${stack.name} in project.yaml`}
+            className={`${quietButton} !h-9 !px-2.5`}
+          >
+            <Pencil size={16} aria-hidden />
+          </Link>
+        )}
+        {!sample && stack.file !== "project.yaml" && (
           <>
             <button
               type="button"
@@ -342,117 +341,5 @@ function StackCard({ workspace, stack, run, now, index }: { workspace: Workspace
         />
       )}
     </section>
-  );
-}
-
-export function StacksPage() {
-  const item = navByPath("/stacks");
-  const [params, setParams] = useSearchParams();
-  const workspaces = useWorkspaces();
-  const [adding, setAdding] = useState(false);
-
-  // Default to the first workspace that has no errors and can run: the user's own ones first.
-  const list = workspaces.data ?? [];
-  const fallback = (list.find((w) => w.errors === 0 && w.source === "local") ?? list.find((w) => w.errors === 0) ?? list[0])?.id;
-  const id = params.get("workspace") ?? fallback;
-
-  const detail = useWorkspace(id);
-  const runs = useRuns();
-  const mine = (runs.data ?? []).filter((r) => r.workspace === id);
-  const now = useNow(mine.length > 0);
-
-  if (workspaces.isSuccess && list.length === 0) {
-    return (
-      <>
-        <PageHeader title={item.label} group={item.group} />
-        <EmptyState
-          icon={Layers}
-          variant="stacks"
-          empty={{
-            headline: "Add a workspace first",
-            text: "A stack belongs to a workspace. Add one, then start its stacks from here.",
-            kicker: "00 $ Stacks · no workspace",
-            cta: { label: "Add workspace", to: "/workspaces" },
-          }}
-        />
-      </>
-    );
-  }
-
-  const stacks = detail.data?.stacks ?? [];
-
-  return (
-    <>
-      <PageHeader title={item.label} group={item.group} />
-
-      <div className="enter mt-4 flex flex-wrap items-center gap-3" style={stagger(1)}>
-        <label className="sr-only" htmlFor="stacks-workspace">
-          Workspace
-        </label>
-        <select
-          id="stacks-workspace"
-          className={select}
-          value={id ?? ""}
-          onChange={(e) => setParams({ workspace: e.target.value }, { replace: true })}
-          disabled={list.length === 0}
-        >
-          {list.map((w) => (
-            <option key={w.id} value={w.id}>
-              {w.name}
-              {w.source === "example" ? " (sample)" : ""}
-            </option>
-          ))}
-        </select>
-        <span className="text-[13px] text-ink-3">{detail.data ? `${stacks.length} stack${stacks.length === 1 ? "" : "s"}` : ""}</span>
-        {detail.data && (
-          <button
-            type="button"
-            onClick={() => setAdding(true)}
-            disabled={detail.data.source === "example"}
-            title={detail.data.source === "example" ? "Sample workspaces can’t be changed. Add your own workspace to add stacks." : "Add a stack to this workspace"}
-            className={`${startButton} ms-auto`}
-          >
-            <Plus size={16} aria-hidden />
-            Add stack
-          </button>
-        )}
-      </div>
-
-      {detail.isPending && id && (
-        <div role="status" aria-label="Loading stacks…" className="mt-4 flex flex-col gap-3">
-          {[0, 1].map((i) => (
-            <div key={i} className="skeleton h-28 w-full" />
-          ))}
-        </div>
-      )}
-      {detail.isError && <p className="mt-4 text-ink-3">Could not load this workspace.</p>}
-
-      {detail.data && stacks.length === 0 && (
-        <EmptyState
-          icon={Layers}
-          variant="stacks"
-          empty={{
-            headline: "No stacks yet",
-            text: "A stack is a group of services and containers that start together, written as a file in the workspace’s stacks folder. Add one and it will show up here.",
-            kicker: "00 $ Stacks · none yet",
-            cta: detail.data.source === "example" ? undefined : { label: "New stack" },
-            command: "devdeck schema stack",
-          }}
-          onCta={() => setAdding(true)}
-        />
-      )}
-
-      {detail.data && stacks.length > 0 && (
-        <div className="mt-4 flex flex-col gap-4">
-          {stacks.map((s, i) => (
-            <StackCard key={s.name} workspace={detail.data} stack={s} run={mine.find((r) => r.stack === s.name)} now={now} index={i} />
-          ))}
-        </div>
-      )}
-
-      {adding && detail.data && (
-        <StackEditor workspace={detail.data.id} template={stackTemplate(detail.data.workspace?.repos?.[0]?.id)} onClose={() => setAdding(false)} />
-      )}
-    </>
   );
 }

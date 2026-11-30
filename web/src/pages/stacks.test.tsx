@@ -155,17 +155,20 @@ afterEach(() => {
 
 const posted = (suffix: string) => calls.some((c) => c.method === "POST" && c.url.endsWith(suffix));
 
-describe("stacks page", () => {
-  it("asks for a workspace first when there is none", async () => {
-    mockServer({ workspaces: [] });
-    renderAt("/stacks");
-    expect(await screen.findByRole("heading", { name: "Add a workspace first" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: /Add workspace/ }).getAttribute("href")).toBe("/workspaces");
+const RUN = "/workspaces/demo?tab=run";
+const stackCard = async () => within(await screen.findByRole("region", { name: "Stack full" }));
+
+describe("a project's Run tab", () => {
+  it("sends the old Stacks address to the project's Run tab", async () => {
+    mockServer();
+    renderAt("/stacks?workspace=demo");
+    expect(await screen.findByRole("region", { name: "Stack full" })).toBeTruthy();
+    expect(screen.getByRole("tab", { name: /Run/ }).getAttribute("aria-selected")).toBe("true");
   });
 
   it("shows each stack with its start order, before anything runs", async () => {
     mockServer();
-    renderAt("/stacks");
+    renderAt(RUN);
 
     const card = within(await screen.findByRole("region", { name: "Stack full" }));
     expect(card.getByText("The database, the API and the web app.")).toBeTruthy();
@@ -181,8 +184,8 @@ describe("stacks page", () => {
 
   it("starts a stack and shows its services at once", async () => {
     mockServer();
-    renderAt("/stacks");
-    fireEvent.click(await screen.findByRole("button", { name: /Start/ }));
+    renderAt(RUN);
+    fireEvent.click((await stackCard()).getByRole("button", { name: /Start/ }));
 
     const card = within(await screen.findByRole("region", { name: "Stack full" }));
     const table = within(await card.findByRole("table"));
@@ -195,8 +198,8 @@ describe("stacks page", () => {
 
   it("explains why the machine isn't ready, with what to run", async () => {
     mockServer({ startAnswer: () => Response.json(refusal, { status: 422 }) });
-    renderAt("/stacks");
-    fireEvent.click(await screen.findByRole("button", { name: /Start/ }));
+    renderAt(RUN);
+    fireEvent.click((await stackCard()).getByRole("button", { name: /Start/ }));
 
     const alert = within(await screen.findByRole("alert"));
     expect(alert.getByText(refusal.message)).toBeTruthy();
@@ -205,20 +208,20 @@ describe("stacks page", () => {
     expect(alert.queryByText("Git 2.30 or newer")).toBeNull(); // only what failed
     expect(alert.getByRole("link", { name: /Open Doctor/ }).getAttribute("href")).toBe("/doctor?workspace=demo&stack=full");
     // still startable once it is fixed
-    expect((screen.getByRole("button", { name: /Start/ }) as HTMLButtonElement).disabled).toBe(false);
+    expect((within(screen.getByRole("region", { name: "Stack full" })).getByRole("button", { name: /Start/ }) as HTMLButtonElement).disabled).toBe(false);
   });
 
   it("shows a plain message for any other refusal", async () => {
     mockServer({ startAnswer: () => Response.json({ message: "that stack is already running" }, { status: 409 }) });
-    renderAt("/stacks");
-    fireEvent.click(await screen.findByRole("button", { name: /Start/ }));
+    renderAt(RUN);
+    fireEvent.click((await stackCard()).getByRole("button", { name: /Start/ }));
     expect((await screen.findByRole("alert")).textContent).toContain("that stack is already running");
   });
 
   it("does not offer to start a sample workspace", async () => {
     mockServer({ workspaces: [summary("sample", "example")] });
-    renderAt("/stacks");
-    const start = (await screen.findByRole("button", { name: /Start/ })) as HTMLButtonElement;
+    renderAt("/workspaces/sample?tab=run");
+    const start = (await (await stackCard()).findByRole("button", { name: /Start/ })) as HTMLButtonElement;
     expect(start.disabled).toBe(true);
     expect(start.title).toMatch(/Sample workspaces can.t be started/);
   });
@@ -233,7 +236,7 @@ describe("stacks page", () => {
         ]),
       ],
     });
-    renderAt("/stacks");
+    renderAt(RUN);
 
     const table = within(await screen.findByRole("table"));
     expect(table.getByText("Failed")).toBeTruthy();
@@ -249,15 +252,15 @@ describe("stacks page", () => {
 
   it("stops a running stack", async () => {
     mockServer({ runs: [runningRun()] });
-    renderAt("/stacks");
+    renderAt(RUN);
 
     expect(await screen.findByText(/^Up 2m/)).toBeTruthy();
     const table = within(await screen.findByRole("table"));
     expect(table.getAllByText(/^1m \d+s$/).length).toBeGreaterThan(0); // up for, from ready_at
-    fireEvent.click(screen.getByRole("button", { name: "Stop" }));
+    fireEvent.click(within(screen.getByRole("region", { name: "Stack full" })).getByRole("button", { name: "Stop" }));
 
     await waitFor(() => expect(posted("/workspaces/demo/stacks/full/stop")).toBe(true));
-    expect(await screen.findByRole("button", { name: /Start/ })).toBeTruthy();
+    expect(await (await stackCard()).findByRole("button", { name: /Start/ })).toBeTruthy();
     expect(screen.queryByRole("table")).toBeNull();
   });
 
@@ -265,14 +268,14 @@ describe("stacks page", () => {
     mockServer();
     const fake = new FakeSocket();
     const socket = new TopicSocket({ url: "wss://test/ws", create: () => fake });
-    renderAt("/stacks", socket);
-    await screen.findByRole("button", { name: /Start/ });
+    renderAt(RUN, socket);
+    await (await stackCard()).findByRole("button", { name: /Start/ });
 
     // the supervisor says the stack is starting, then that it is running
     act(() => fake.push("stacks.demo.full", run("starting", [svc("compose", "ready", { ready_at: readyAt }), svc("api", "starting", { port: 8080 }), svc("web", "waiting", { port: 5173 })])));
     const table = within(await screen.findByRole("table"));
     expect(table.getByText("Starting")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Stop" })).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "Stack full" })).getByRole("button", { name: "Stop" })).toBeTruthy();
 
     act(() => fake.push("stacks.demo.full", runningRun()));
     await waitFor(() => expect(within(screen.getByRole("table")).queryByText("Starting")).toBeNull());
@@ -282,37 +285,32 @@ describe("stacks page", () => {
 
     // and that it has stopped: the card goes back to a Start button
     act(() => fake.push("stacks.demo.full", { ...runningRun(), state: "stopped" }));
-    expect(await screen.findByRole("button", { name: /Start/ })).toBeTruthy();
+    expect(await (await stackCard()).findByRole("button", { name: /Start/ })).toBeTruthy();
     expect(screen.queryByRole("table")).toBeNull();
   });
 });
 
 describe("overview page", () => {
-  it("points to the stacks when something can be started", async () => {
-    mockServer();
+  it("says nothing about stacks while none runs", async () => {
+    mockServer({ runs: [run("stopped", [])] });
     renderAt("/overview");
-    expect((await screen.findByRole("link", { name: /Open stacks/ })).getAttribute("href")).toBe("/stacks");
+    expect(await screen.findByRole("heading", { level: 1, name: "Overview" })).toBeTruthy();
+    await waitFor(() => expect(calls.some((c) => c.url === "/api/v1/runs")).toBe(true));
+    expect(screen.queryByRole("region", { name: "Running stacks" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Stop all/ })).toBeNull();
   });
 
-  it("points to Workspaces when there is none", async () => {
-    mockServer({ workspaces: [] });
+  it("shows one line while stacks run, and Stop all asks before it stops them", async () => {
+    mockServer({ runs: [run("degraded", [svc("api", "ready", { port: 8080 }), svc("web", "failed", { last_error: "boom" })])] });
     renderAt("/overview");
-    expect((await screen.findByRole("link", { name: /Open workspaces/ })).getAttribute("href")).toBe("/workspaces");
-  });
-
-  it("shows what is running, with problems first and their one action", async () => {
-    mockServer({
-      runs: [
-        run("degraded", [
-          svc("compose", "ready", { ready_at: readyAt }),
-          svc("api", "ready", { port: 8080, ready_at: readyAt }),
-          svc("web", "failed", { port: 5173, last_error: "It exited with code 1: boom" }),
-        ]),
-      ],
-    });
-    renderAt("/overview");
-    expect(await screen.findByRole("button", { name: /Restart web/ })).toBeTruthy();
-    expect(screen.getAllByText(/exited with code 1: boom/).length).toBeGreaterThan(0);
+    const strip = within(await screen.findByRole("region", { name: "Running stacks" }));
+    expect(strip.getByText(/1 stack running/).textContent).toBe("1 stack running · 1 problem");
+    expect(strip.getByRole("link", { name: /Open projects/ }).getAttribute("href")).toBe("/workspaces");
+    const stops = () => calls.filter((c) => c.url.endsWith("/stacks/full/stop")).length;
+    const before = stops();
+    fireEvent.click(strip.getByRole("button", { name: "Stop all" }));
+    expect(stops()).toBe(before);
+    fireEvent.click(strip.getByRole("button", { name: "Confirm stop all?" }));
+    await waitFor(() => expect(stops()).toBe(before + 1));
   });
 });
-

@@ -4,7 +4,7 @@
 
 ## 1. Goal
 
-Make the **Neon** style (Settings → Appearance → Style) look like the approved mockups on every page: a near-black page with a faint dot grid, big tight heavy headlines, every label in uppercase mono written like a terminal (`01 $ UP  STACKS ─── TOTAL_STACKS: 04`), one accent from the theme, one gradient word per screen, no borders, no rounded corners, no shadows except glow on focus and hover, panels set apart by a lighter shade, diamonds as markers. Calm and dense: a tool opened every day.
+Make the **Neon** style (Settings → Appearance → Style) look like the approved mockups on every page: a near-black page with a faint dot grid, big tight heavy headlines, every label in uppercase mono written like a terminal (`01 $ UP  STACKS ─── TOTAL_STACKS: 04`), one accent from the theme, one gradient word per screen, no borders, no rounded corners, no shadows except glow on focus and hover, panels set apart by a lighter shade, small round dots as markers (no diamonds, [2026-11-29](../2026-11-29-no-diamonds/plan.md)). Calm and dense: a tool opened every day.
 
 **Flat (Paper) stays exactly as it is**, pixel for pixel.
 
@@ -18,16 +18,16 @@ Make the **Neon** style (Settings → Appearance → Style) look like the approv
 
 ## 3. Decisions
 
-1. **This is the Neon style, refined** (the brief's default), not a third style. The first Neon slice (Inter/JetBrains Mono, `//` labels, active diamond, dot grid, glass menus, mono buttons) is the base; this plan changes some of it (decisions 6 and 7).
+1. **This is the Neon style, refined** (the brief's default), not a third style. The first Neon slice (Inter/JetBrains Mono, `//` labels, the active page's mark, dot grid, glass menus, mono buttons) is the base; this plan changes some of it (decisions 6 and 7).
 2. **Tokens under Neon** (all from theme tokens): every radius `0` except status dots; no hairlines on panels, header, sidebar or rows (outline buttons and tags keep a 1px border); `--neon-panel` = the theme's cards colour, which must stay visibly lighter than the page; `--neon-gradient` from primary through a mix to critical, used on **one word per screen**; `--neon-grid` 5–6% ink on a 24px grid; a second accent (the theme's `--link`) only for *live / connected*; **no orange**: under Neon `--serious` (restarting) uses the warning colour, so green, yellow and red only mean status; label text is the muted ink, at least 4.5:1 on the page (checked with `theme/checks.ts`).
 3. **A built-in "Neon" theme, neutral** (near-black, one cool accent, tuned status colours), so the style looks right without importing anything. It is a third built-in base next to Paper and Paper Dark, which means the theme validation (`theme/validate.ts`, and `builtInThemes` in `internal/api/themes.go`) learns the new base. The owner's purple stays in their imported theme.
 4. **Type scale under Neon:** greeting 40px/900/-0.04em; section display heading 48px/900/-0.045em; card title 24px/900; body 14–18px/500; mono labels 11–12px uppercase, letter-spacing 0.15–0.25em.
-5. **Shared pieces, built once** in `web/src/design/`, each with a Vitest test: `SectionHeader` (boxed index, `$ VERB`, `NAME`, a short primary line, `COUNT: 04`; optional display heading with the gradient on its last word), `Panel` (shade, no border, 20–24px padding, a header row with a mono label left and a link right), `StatusStrip` (`KEY:: VALUE` pairs, value coloured by meaning), `StageRail` (five diamonds joined by a line, done / to do / warning, labels under it), `Tag` (tiny mono label, 1px border in its status colour). In Flat they render in today's Paper idiom (plain heading, plain list), so Flat doesn't change.
+5. **Shared pieces, built once** in `web/src/design/`, each with a Vitest test: `SectionHeader` (boxed index, `$ VERB`, `NAME`, a short primary line, `COUNT: 04`; optional display heading with the gradient on its last word), `Panel` (shade, no border, 20–24px padding, a header row with a mono label left and a link right), `StatusStrip` (`KEY:: VALUE` pairs, value coloured by meaning), `StageRail` (five round marks joined by a line, done / to do / warning, labels under it), `Tag` (tiny mono label, 1px border in its status colour). In Flat they render in today's Paper idiom (plain heading, plain list), so Flat doesn't change.
 6. **Buttons under Neon:** primary is **solid ink on the page colour** (white on dark), dark text, mono uppercase, 48px tall, square; secondary is transparent with a 1px 25% ink border; quiet controls (workspace switcher, `Ctrl K`, segmented toggles) are a 7% ink fill, no border; a pressed segment is solid ink. This replaces the first slice's "primary-coloured button with glow on hover": the accent stays for marks and words, not the main button.
-7. **Navigation under Neon:** the app's **real groups stay** (Workspace, Code, Run locally, Run remotely, Data, Pipelines, Explore, Platform); only their look follows the mockup (`// NAME` mono headers, a 7px hollow diamond per item, filled primary with glow when active, a 6% ink fill on the active row, the wordmark as `dd.` with the dot in primary). The mockup's own group names were drawn for the picture; renaming the nav is a separate decision (open question 2).
+7. **Navigation under Neon:** the app's **real groups stay** (Workspace, Code, Run locally, Run remotely, Data, Pipelines, Explore, Platform); only their look follows the mockup (`// NAME` mono headers, no mark per item and a short primary bar on the active one (it glows with Effects Full), a 6% ink fill on the active row, the wordmark as `dd.` with the dot in primary). The mockup's own group names were drawn for the picture; renaming the nav is a separate decision (open question 2).
 8. **An Effects setting arrives with the orb** (the neon-look plan's planned *Off / Reduced / Full*). Its **default follows the style**: Flat → Off, Neon → Full; the owner can lower it. Reduce motion still wins over everything. This changes the neon-look plan's "Off by default", in the same PR.
 9. **The orb is the one WebGL exception.** It breaks the neon-look plan's decision 6 ("no WebGL") and the main plan's "3D deferred, no 3D on Home". It is allowed because it only appears on **empty** pages (never on Home with data), only under Neon with Effects above Off, as a **lazy chunk** (`three` is never in the main bundle), with a still frame under Reduce motion, a stopped loop when the window is hidden, and the existing `EmptyArt` as the fallback (Flat, Effects Off, no WebGL). Both plans are updated in the PR that adds it. Plain three.js, not react-three-fiber: one small scene doesn't need it.
-10. **The orb reads its colours from the theme at run time** (`getComputedStyle` on `:root`, again when the theme changes), never hard-coded. One renderer per page, `devicePixelRatio` at most 2, 30–60 fps, everything disposed on unmount; decorative (`aria-hidden`), with the real message in text.
+10. **The orb reads its colours from the theme at run time** (`getComputedStyle` on `:root`, again when the theme changes), never hard-coded. One WebGL renderer per page (Home's dot lens is a 2D canvas), `devicePixelRatio` at most 2 (1.5 for Home's large orb), 30–60 fps, everything disposed on unmount; decorative (`aria-hidden`), with the real message in text.
 11. **Three kinds of empty**, treated differently: *never set up* (full empty state: orb, mono line, headline, one action, one command), *set up but idle* (one quiet mono line and a small action, no orb), *no results* (`0 results for "x"` and *Clear filter*, no orb, no motion).
 12. **Greeting on Home:** "Good evening, <name>." uses a name from **Settings → General → Your name**; empty means "Good evening." with no name. Never hard-coded, never read from a repo. (Open question 3.) This is a Neon-only line: the design system's "no greetings" (P7) stays the rule for Flat.
 13. **Checking Flat is unchanged:** before-and-after screenshots of Home and Stacks in the browser pane at the same size, kept in `tmp/` (not committed), compared by eye and by a pixel diff where possible. There is no screenshot test runner in the repo; adding Playwright is not part of this plan.
@@ -89,6 +89,8 @@ The owner: "match the mockup and start; the theme will be Neon; we can customise
 
 ## 8a. Home as a launcher (decided 2026-11-22)
 
+**Changed 2026-11-29:** Overview now shows the computer (CPU, memory, disk, Docker) with one line about running stacks; the dashboard below is gone. See [the machine-overview plan](../2026-11-29-machine-overview/plan.md).
+
 After P4 the owner chose to make Neon's Home a **fixed launcher**: the same every time, a place to go somewhere from, not a dashboard whose content changes. Their answers:
 
 - **Neon only.** Flat's Home stays as it is.
@@ -111,6 +113,8 @@ The hero empty state of P4 ("Your workspace is ready to connect") moves to the *
 | P3d | Neon Home as the launcher: header with name (the *Your name* setting), the orb with live state, the page-search bar, the launch grid; the hero empty state moves to Workspaces | Home looks the same with and without stacks; typing a page name and Enter opens it; every nav page is reachable from the grid |
 
 ## 8b. Launch intro, loading states, orb carried across (designed 2026-11-22)
+
+**Changed 2026-11-29:** starting on Home, the intro's orb forms in the centre and then moves left into its place while the page fades in ([the split-index plan](../2026-11-28-home-split-index/plan.md), H2). The times below are for starting anywhere else.
 
 The owner's design canvas has three more screens: the **launch intro** that ends in the launcher Home with the **one orb** (`Intro`, `IntroToHome`, `IntroStoryboard`), the **loading states** (`LoadingStates`), and **Home → Workspaces with the orb carried across** (`OrbTransition`). They build on P3d, so they come after it. The design's hex colours (brand teal, theme purple) map to theme tokens (`accent`, `accent-2`, `warn`, `critical`), read at run time as `orb/model.ts` already does, so every theme reaches them.
 
@@ -145,7 +149,7 @@ Rules for when it plays and how it degrades:
 
 **Orb carried across (P9c).**
 - With no workspace yet, Home's orb line reads `Idle · Set up a workspace` and opens Workspaces (the launcher has no separate Configure button). Any other way there (a tile, Where to?, `G W`) carries the orb too.
-- The orb travels to the Workspaces hero (`No workspace yet`, `+ Add workspace`, `← Home`) while the two pages slide across each other in about 0.9s. The nav diamond moves with them.
+- The orb travels to the Workspaces hero (`No workspace yet`, `+ Add workspace`, `← Home`) while the two pages slide across each other in about 0.9s. The sidebar's current-page bar moves with them.
 - **How:** one View Transition with `view-transition-name: orb` on both slots, so no second WebGL scene is needed.
 - **Later:** the design's morph into three small orbs, which is shader work, waits for the P5a mini-orb variants.
 - With Reduce motion, it is a plain page change.
@@ -158,13 +162,15 @@ Rules for when it plays and how it degrades:
 
 ## 8c. Home without a sidebar: the orb launcher (designed 2026-11-22)
 
+**Replaced 2026-11-29** by the split layout in [the split-index plan](../2026-11-28-home-split-index/plan.md): the pages are a numbered list beside a large orb, not an arc around it. Home still has no sidebar, and Ctrl K and the flight of a picked page into the sidebar stay. The rest of this section describes the old layout.
+
 The design canvas's `OrbLauncher` board. It replaces §8a's tiles and the always-open "Where to?" box.
 
 - **Layout:** Neon's Home has no sidebar and no top bar.
   - The page has `dd.` and the workspace kicker top left, and a `Ctrl K` chip top right.
   - Below them come the greeting and one line on what devdeck is for.
   - The orb sits in the middle, with its state line under it.
-  - Every built sidebar page sits around the orb on an arc, with a few words on what it is for and a diamond in its group's colour: Work cyan (`--link`), Run the accent, System the gradient's middle.
+  - Every built sidebar page sits around the orb on an arc, with a few words on what it is for and a round dot in its group's colour: Work cyan (`--link`), Run the accent, System the gradient's middle.
   - A legend of the groups runs along the bottom.
 - **Search:** `Ctrl K` (or the chip) opens the page search; Escape closes it. The full palette is still hub milestone H2.
 - **Picking a page:** the page's name flies into its sidebar row as the sidebar slides in from the left, using one view-transition name for that change only.

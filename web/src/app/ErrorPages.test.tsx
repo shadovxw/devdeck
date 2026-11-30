@@ -63,7 +63,7 @@ describe("error pages", () => {
     expect(await screen.findByRole("heading", { name: "Something went wrong" })).toBeTruthy();
     // the sidebar and its links are still on screen
     const nav = screen.getByRole("navigation", { name: "Pages" });
-    expect(within(nav).getByRole("link", { name: "Stacks" })).toBeTruthy();
+    expect(within(nav).getByRole("link", { name: "Projects" })).toBeTruthy();
     // the way out and the way to retry
     expect(screen.getByRole("button", { name: "Reload page" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Go to Home" }).getAttribute("href")).toBe("/");

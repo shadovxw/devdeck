@@ -3,24 +3,6 @@ import type { OrbState } from "../../design/orb/model";
 import { isProblem } from "../../lib/runs";
 import type { RunStatus } from "../../lib/types";
 
-/** One tile of the launch grid: a mono label and the pages it opens. */
-export type LaunchTile = { label: string; pages: NavItem[] };
-
-/**
- * The launch grid (dev-plans/2026-11-21-portfolio-look §8a): one tile per sidebar group with a
- * built page, in the sidebar's order, built from nav.ts so a new page shows up by itself. Home's
- * own group becomes "Overview", without Home itself. Sub-pages are left out: they are tabs of
- * the page that lists them.
- */
-export function launchTiles(groups = NAV): LaunchTile[] {
-  return groups
-    .map((g) => ({
-      label: g.name === HOME_GROUP ? "Overview" : g.name,
-      pages: g.items.filter((i) => i.built && i.path !== "/"),
-    }))
-    .filter((t) => t.pages.length > 0);
-}
-
 /** How well a page matches what was typed: lower is better, undefined is no match. */
 function rank(item: NavItem, q: string): number | undefined {
   const label = item.label.toLowerCase();
@@ -64,39 +46,32 @@ export function orbStatus(runs: RunStatus[] | undefined): { state: OrbState; tex
   return { state: "idle", text: `Idle · ${plural(runs.length, "stack", "stacks")} running` };
 }
 
-/** The colour family of a group on the orb launcher: Work cyan, Run the accent, System the gradient's middle. */
+/** The colour family of a group on Home's menu: Work the link colour, Run the accent, System the gradient's middle. */
 export type LaunchTone = "work" | "run" | "system" | "data" | "automate";
 
 const TONES: Record<string, LaunchTone> = { devdeck: "run", Work: "work", Run: "run", Data: "data", Automate: "automate", System: "system" };
 
-/** One page on the orb launcher: where it sits on the ellipse (cos, sin of its angle) and which side it reads from. */
-export type OrbitNode = { item: NavItem; tone: LaunchTone; cos: number; sin: number; side: "left" | "right" | "center" };
+/** One page on Home's menu: its number, and the built pages of its family, offered while it is selected. */
+export type MenuEntry = { item: NavItem; index: number; subs: NavItem[] };
 
-/** The arc the pages sit on, clockwise from the upper right (the design's -45° to 225°): the bottom stays free for the orb's line. */
-export const ARC = { from: -45, to: 225 } as const;
+/** A group of the menu. Overview's has no name: it sits above the groups, with no heading. */
+export type MenuGroup = { name?: string; blurb?: string; tone: LaunchTone; entries: MenuEntry[] };
 
 /**
- * The orb launcher's pages (the "Home without sidebar" design): every built sidebar page but
- * Home, in the sidebar's order, spread evenly over the arc. Pages right of the orb read from
- * their left edge, pages left of it from their right edge, the rest are centred.
+ * Home's menu (dev-plans/2026-11-28-home-split-index): every built sidebar page but Home, in the
+ * sidebar's order and groups, numbered from the top. Built from nav.ts, so a new page shows up by
+ * itself.
  */
-export function orbitNodes(groups = NAV): OrbitNode[] {
-  const pages = launchTiles(groups).flatMap((t) => t.pages);
-  const step = pages.length > 1 ? (ARC.to - ARC.from) / (pages.length - 1) : 0;
-  return pages.map((item, i) => {
-    const a = ((ARC.from + step * i) * Math.PI) / 180;
-    // Pages near the bottom spread sideways, so the three there don't crowd each other.
-    const spread = 1 + 0.6 * Math.max(0, Math.sin(a)) ** 2;
-    const cos = Math.round(Math.cos(a) * spread * 1e4) / 1e4;
-    const sin = Math.round(Math.sin(a) * 1e4) / 1e4;
-    const side = cos > 0.2 ? "right" : cos < -0.2 ? "left" : "center";
-    return { item, tone: TONES[item.group] ?? "run", cos, sin, side };
-  });
-}
-
-/** The legend under the launcher: each group with pages on it, its tone and blurb (Home's own group is left out). */
-export function launchLegend(groups = NAV): { name: string; tone: LaunchTone; blurb: string }[] {
+export function menuGroups(groups = NAV): MenuGroup[] {
+  let index = 0;
   return groups
-    .filter((g) => g.name !== HOME_GROUP && g.blurb && g.items.some((i) => i.built))
-    .map((g) => ({ name: g.name, tone: TONES[g.name] ?? "run", blurb: g.blurb! }));
+    .map((g) => ({
+      name: g.name === HOME_GROUP ? undefined : g.name,
+      blurb: g.name === HOME_GROUP ? undefined : g.blurb,
+      tone: TONES[g.name] ?? ("run" as const),
+      entries: g.items
+        .filter((i) => i.built && i.path !== "/")
+        .map((item) => ({ item, index: index++, subs: (item.children ?? []).filter((c) => c.built) })),
+    }))
+    .filter((g) => g.entries.length > 0);
 }

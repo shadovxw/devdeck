@@ -1,55 +1,211 @@
-import { navByPath } from "../app/nav";
-import { PageHeader } from "../design/PageHeader";
-import { useRestartService, useRuns, useWorkspaces } from "../lib/queries";
-import { isProblem } from "../lib/runs";
-import { useSocketStatus } from "../lib/socket";
-import { useNow } from "../lib/use-now";
-import { NeonEmptyOverview } from "./home/NeonEmptyOverview";
-import { NeonHome } from "./home/NeonHome";
+import { Boxes } from "lucide-react";
+import { lazy, Suspense, type ReactNode } from "react";
+import { Link } from "react-router";
 
-/** Overview: the stacks dashboard, what runs now and what needs a look (dev-plans/2026-11-21-portfolio-look §8a). */
+import { navByPath } from "../app/nav";
+import { quietButton } from "../design/buttons";
+import { PageHeader } from "../design/PageHeader";
+import { Panel } from "../design/Panel";
+import { stagger } from "../lib/motion";
+import { useRuns } from "../lib/queries";
+import { isProblem } from "../lib/runs";
+import { dockerBytes, gigabytes, percentOf, useDockerUsage, useMachineUsage, type DockerUsage, type Space } from "../lib/system";
+import type { RunStatus } from "../lib/types";
+import { StopAll } from "./home/StopAll";
+
+const charts = () => import("./overview/charts");
+const Trend = lazy(() => charts().then((m) => ({ default: m.Trend })));
+const Donut = lazy(() => charts().then((m) => ({ default: m.Donut })));
+const MemoryBars = lazy(() => charts().then((m) => ({ default: m.MemoryBars })));
+
+/** Holds a graph's place while its code loads. */
+const Graph = ({ className, children }: Readonly<{ className: string; children: ReactNode }>) => (
+  <Suspense fallback={<div className={`skeleton ${className}`} />}>{children}</Suspense>
+);
+
+const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
+
+/** The one line about stacks, only while some run: how many, Stop all, and the way to Projects. */
+function RunningStrip({ runs }: Readonly<{ runs: RunStatus[] }>) {
+  const problems = runs.flatMap((r) => r.services.filter(isProblem)).length;
+  return (
+    <section aria-label="Running stacks" data-ui="running-strip" className="enter flex flex-wrap items-center gap-x-4 gap-y-2" style={stagger(1)}>
+      <p data-ui="quiet-line" className="m-0">
+        {plural(runs.length, "stack")} running
+        {problems > 0 && <span data-tone="bad"> · {plural(problems, "problem")}</span>}
+      </p>
+      <span className="flex-1" />
+      <StopAll runs={runs} />
+      <Link to="/workspaces" viewTransition className={quietButton}>
+        <Boxes aria-hidden className="size-4" />
+        Open projects
+      </Link>
+    </section>
+  );
+}
+
+function DiskRing({ name, space }: Readonly<{ name: string; space: Space }>) {
+  return (
+    <li className="flex min-w-0 items-center gap-4">
+      <Graph className="size-28 shrink-0 rounded-full">
+        <Donut label={name} percent={percentOf(space)} />
+      </Graph>
+      <div data-ui="usage-facts" className="flex min-w-0 flex-col gap-1">
+        <span className="truncate text-ink" title={name}>
+          {name}
+        </span>
+        <span>
+          {gigabytes(space.used)} of {gigabytes(space.total)}
+        </span>
+        <span>{gigabytes(space.total - space.used)} free</span>
+      </div>
+    </li>
+  );
+}
+
+const Failed = ({ what }: Readonly<{ what: string }>) => (
+  <p role="alert" className="m-0 text-[13px] text-ink-2">
+    {what} couldn’t be read. Trying again.
+  </p>
+);
+
+function Machine() {
+  const usage = useMachineUsage();
+  const m = usage.data;
+  if (!m) {
+    return usage.isError ? <Failed what="This computer’s usage" /> : <div role="status" aria-label="Loading…" className="skeleton h-40 w-full" />;
+  }
+  const cpu = Math.round(m.cpu_percent);
+  const now = m.history[m.history.length - 1].at;
+  return (
+    <div className="enter grid items-start gap-4 lg:grid-cols-2" style={stagger(2)}>
+      <Panel title="CPU">
+        <p data-ui="usage-big" className="m-0">
+          {cpu}%
+        </p>
+        <p data-ui="usage-facts" className="mb-3 mt-1">
+          {plural(m.cpu_threads, "thread")}
+        </p>
+        <Graph className="h-36 w-full">
+          <Trend label="CPU" points={m.history.map((h) => ({ ago: Math.round((h.at - now) / 1000), value: h.cpu }))} />
+        </Graph>
+      </Panel>
+      <Panel title="Memory">
+        <p data-ui="usage-big" className="m-0">
+          {percentOf(m.memory)}%
+        </p>
+        <p data-ui="usage-facts" className="mb-3 mt-1">
+          {gigabytes(m.memory.used)} of {gigabytes(m.memory.total)} RAM
+        </p>
+        <Graph className="h-36 w-full">
+          <Trend label="Memory" points={m.history.map((h) => ({ ago: Math.round((h.at - now) / 1000), value: h.memory }))} />
+        </Graph>
+      </Panel>
+      <Panel title="Disk space" className="lg:col-span-2">
+        <ul data-ui="disk-grid" className="m-0 grid list-none gap-6 p-0">
+          {m.disks.map((d) => (
+            <DiskRing key={d.mount} name={d.mount} space={d} />
+          ))}
+        </ul>
+      </Panel>
+    </div>
+  );
+}
+
+function Table({ label, head, rows }: Readonly<{ label: string; head: string[]; rows: string[][] }>) {
+  return (
+    <div className="min-w-0 overflow-x-auto">
+      <table data-ui="usage-table" aria-label={label} className="w-full border-collapse">
+        <thead>
+          <tr>
+            {head.map((h) => (
+              <th key={h} scope="col">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((cells) => (
+            <tr key={cells[0]}>
+              {cells.map((c, i) => (
+                <td key={head[i]}>{c}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function DockerBody({ d }: Readonly<{ d: DockerUsage }>) {
+  if (d.state !== "on") {
+    return (
+      <p data-ui="usage-facts" className="m-0">
+        {d.state === "missing" ? "Docker isn’t installed" : "Docker isn’t running"}
+      </p>
+    );
+  }
+  return (
+    <div className="flex flex-col gap-6">
+      {d.vm_bytes ? (
+        <p data-ui="usage-facts" className="m-0" title="The memory of the WSL virtual machine Docker Desktop runs in. It also holds any other WSL distribution.">
+          Memory in all (WSL) <strong className="font-medium text-ink">{gigabytes(d.vm_bytes)}</strong>
+        </p>
+      ) : null}
+      <div className="grid items-start gap-8 lg:grid-cols-2">
+        {d.containers.length > 0 ? (
+          <div className="min-w-0">
+            <Graph className="h-24 w-full">
+              <MemoryBars rows={d.containers.map((c) => ({ name: c.name, bytes: dockerBytes(c.memory), text: `${c.memory} · CPU ${c.cpu}` })).sort((a, b) => b.bytes - a.bytes)} />
+            </Graph>
+            {/* The same numbers as a table, for screen readers. */}
+            <div className="sr-only">
+              <Table label="Memory by container" head={["Container", "Memory", "CPU"]} rows={d.containers.map((c) => [c.name, c.memory, c.cpu])} />
+            </div>
+          </div>
+        ) : (
+          <p data-ui="usage-facts" className="m-0">
+            No containers running
+          </p>
+        )}
+        {d.disk_error ? (
+          <p role="alert" className="m-0 text-[13px] text-ink-2">
+            {d.disk_error}
+          </p>
+        ) : (
+          <Table label="Docker disk space" head={["On disk", "Count", "Size", "Can free"]} rows={d.disk.map((u) => [u.type, u.count, u.size, u.reclaimable])} />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Docker() {
+  const docker = useDockerUsage();
+  let body = <div role="status" aria-label="Asking Docker…" className="skeleton h-20 w-full" />;
+  if (docker.data) body = <DockerBody d={docker.data} />;
+  else if (docker.isError) body = <Failed what="Docker’s usage" />;
+  return (
+    <div className="enter" style={stagger(3)}>
+      <Panel title="Docker">{body}</Panel>
+    </div>
+  );
+}
+
+/** Overview: what this computer is using now (dev-plans/2026-11-29-machine-overview). */
 export function OverviewPage() {
   const item = navByPath("/overview");
-  const runs = useRuns();
-  const workspaces = useWorkspaces();
-  const restart = useRestartService();
-  const list = runs.data ?? [];
-  const now = useNow(list.length > 0);
-  const socket = useSocketStatus();
-
-  if (runs.isPending) {
-    return (
-      <>
-        <PageHeader title={item.label} group={item.group} />
-        <div role="status" aria-label="Loading…" className="mt-4 flex flex-col gap-3">
-          <div className="skeleton h-20 w-full" />
-          <div className="skeleton h-40 w-full" />
-        </div>
-      </>
-    );
-  }
-
-  if (list.length === 0) {
-    return (
-      <>
-        <PageHeader title={item.label} group={item.group} />
-        <NeonEmptyOverview hasWorkspace={(workspaces.data?.length ?? 0) > 0} />
-      </>
-    );
-  }
-
-  const failed = list.flatMap((run) => run.services.filter(isProblem).map((service) => ({ run, service })));
+  const runs = (useRuns().data ?? []).filter((r) => r.state !== "stopped");
   return (
-    <NeonHome
-      runs={list}
-      now={now}
-      live={socket === "open"}
-      restarting={restart.isPending ? restart.variables?.service : undefined}
-      onRestart={(run, service) => restart.mutate({ workspace: run.workspace, stack: run.stack, service })}
-      onRestartFailed={() => {
-        for (const { run, service } of failed) restart.mutate({ workspace: run.workspace, stack: run.stack, service: service.id });
-      }}
-      restartBusy={restart.isPending}
-    />
+    <>
+      <PageHeader title={item.label} group={item.group} />
+      <div className="mt-6 flex flex-col gap-4">
+        {runs.length > 0 && <RunningStrip runs={runs} />}
+        <Machine />
+        <Docker />
+      </div>
+    </>
   );
 }

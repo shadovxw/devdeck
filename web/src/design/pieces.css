@@ -2,7 +2,7 @@
    need, then their look (dev-plans/2026-11-21-portfolio-look, decision 5).
    Colours come from theme tokens only. */
 
-/* --- StageRail, base: small squares, filled in ink when done (drawn as diamonds below) --- */
+/* --- StageRail, base: small squares, filled in ink when done (drawn round below) --- */
 [data-ui="stage-mark"] {
   flex: none;
   width: 8px;
@@ -152,12 +152,12 @@
   color: var(--critical);
 }
 
-/* StageRail: diamonds, filled in the accent when done (the warning colour when stuck). */
+/* StageRail: round marks, filled in the accent when done (the warning colour when stuck). */
 :root [data-ui="stage-mark"] {
   width: 10px;
   height: 10px;
   box-shadow: inset 0 0 0 1px var(--neon-line-soft);
-  transform: rotate(45deg);
+  border-radius: 50%;
 }
 
 :root [data-ui="stage-rail"] li[data-state="done"] [data-ui="stage-mark"] {
@@ -201,7 +201,7 @@
 [data-ui="tag"][data-tone="primary"] { --tag: var(--primary); }
 [data-ui="tag"]:is([data-tone="ink"], [data-tone="ink-2"], [data-tone="ink-3"]) { --tag: var(--ink-2); }
 
-/* --- Home (pages/home/NeonHome.tsx) -------------------------------------------------- */
+/* --- Home's greeting (pages/home/Launcher.tsx) --------------------------------------- */
 :root [data-ui="kicker"] {
   font-family: var(--font-code);
   font-size: 12px;
@@ -223,71 +223,67 @@
   color: var(--primary);
 }
 
-:root [data-ui="greeting-summary"] {
-  font-size: 18px;
-  font-weight: 500;
-  color: var(--ink-3);
-}
-
-:root [data-ui="strip-box"] {
+/* --- Overview, this computer (pages/OverviewPage.tsx) --------------------------------- */
+:root [data-ui="running-strip"] {
   padding: 12px 16px;
   background: var(--neon-panel);
 }
 
-:root [data-ui="card-grid"] {
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+:root [data-ui="running-strip"] [data-tone="bad"] {
+  color: var(--critical);
 }
 
-:root [data-ui="stack-card"] {
-  padding: 20px;
-  background: var(--neon-panel);
-}
-
-:root [data-ui="card-label"] {
-  font-family: var(--font-code);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-}
-
-:root [data-ui="card-state"] {
-  flex: none;
-  font-family: var(--font-code);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-:root [data-ui="card-title"] {
-  font-size: 24px;
-  line-height: 1.1;
+:root [data-ui="usage-big"] {
+  font-size: 40px;
+  line-height: 1;
   font-weight: 900;
   letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
 }
 
-:root [data-ui="card-title"] a:hover {
-  color: var(--primary);
-}
-
-:root [data-ui="card-facts"] {
+:root :is([data-ui="usage-facts"], [data-ui="usage-table"]) {
   font-family: var(--font-code);
   font-size: 12px;
-}
-
-:root [data-ui="card-facts"] > div {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-:root [data-ui="card-facts"] dt {
-  text-transform: uppercase;
   color: var(--ink-3);
 }
 
-:root [data-ui="card-facts"] dd {
-  margin: 0;
+:root [data-ui="donut"] > span {
+  font-family: var(--font-code);
+  font-size: 15px;
+  color: var(--ink);
+}
+
+:root [data-ui="donut"][data-tone="bad"] > span {
+  color: var(--critical);
+}
+
+:root [data-ui="disk-grid"] {
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+:root [data-ui="panel"] [data-slot="chart"] {
+  font-family: var(--font-code);
+}
+
+:root [data-ui="usage-table"] :is(th, td) {
+  padding: 6px 0 6px 16px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+:root [data-ui="usage-table"] :is(th, td):first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+:root [data-ui="usage-table"] th {
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+:root [data-ui="usage-table"] td {
   color: var(--ink);
 }
 
@@ -338,14 +334,14 @@
   gap: 8px;
 }
 
-:root [data-ui="orb-diamond"] {
-  width: 7px;
-  height: 7px;
-  transform: rotate(45deg);
+:root [data-ui="orb-mark"] {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
   background: var(--primary);
 }
 
-:root[data-effects="full"] [data-ui="orb-diamond"] {
+:root[data-effects="full"] [data-ui="orb-mark"] {
   box-shadow: 0 0 10px var(--primary);
 }
 
@@ -424,7 +420,7 @@
   color: var(--warning);
 }
 
-:root [data-ui="orb-state"][data-state="warn"] [data-ui="orb-diamond"] {
+:root [data-ui="orb-state"][data-state="warn"] [data-ui="orb-mark"] {
   background: var(--warning);
 }
 
@@ -622,6 +618,38 @@
   opacity: 0;
 }
 
+/* Home waits for the intro too: while the orb is on its way nothing of the page shows or takes a
+   click, and as it arrives on the left (data-arrive) the parts fade in one after another. The last
+   one is done before the intro ends (design/intro/timeline.ts, HOME). */
+:root[data-intro]:not([data-arrive]) [data-intro-part],
+:root[data-intro]:not([data-arrive]) [data-intro-part] * {
+  opacity: 0;
+  pointer-events: none;
+}
+
+:root[data-arrive] [data-intro-part] {
+  animation: intro-arrive 500ms var(--ease-out) both;
+  animation-delay: calc(var(--part, 0) * 90ms);
+}
+
+:root[data-arrive] [data-intro-part="fade"] {
+  animation-name: intro-fade;
+}
+
+/* `translate`, not `transform`, which some of these parts are placed with. */
+@keyframes intro-arrive {
+  from {
+    opacity: 0;
+    translate: 28px 0;
+  }
+}
+
+@keyframes intro-fade {
+  from {
+    opacity: 0;
+  }
+}
+
 /* --- The orb carried across (P9c) -------------------------------------------------------
    Home's orb and Workspaces' mini orb (three orbs, one lit) share one view-transition name, so
    going from one to the other shrinks the big orb into the mini one while the pages cross-fade.
@@ -653,7 +681,7 @@
   }
 }
 
-/* --- Home without a sidebar: the orb launcher (pages/home/Launcher.tsx, §8c) -------------
+/* --- Home without a sidebar (pages/home/Launcher.tsx) ------------------------------------
    On Home, data-home-bare (app/Shell.tsx) parks the sidebar off-screen and gives the
    page the full width. Leaving Home slides the sidebar back in. */
 [data-slot="sidebar-container"] {
@@ -685,28 +713,56 @@
   background: transparent;
 }
 
-/* Everything scales with the window (the smaller of its width and height for the orb), so the
-   composition fills a 1920×1080 screen as well as a laptop's. */
+/* Home is the page's own dot grid, with the orb large on the left and the pages as a numbered list
+   beside it (dev-plans/2026-11-28-home-split-index).
+
+   The two sides are one block: the orb's side, --list wide, and the menu's, --col wide. Both grow
+   with the window up to a limit (and the orb's no wider than the window is tall, so a very wide
+   screen doesn't pull the two apart); what is left over is split evenly, --inset on each side.
+
+   --orb is the side of the orb's square canvas. The ball in it, with its breathing, is 0.694 of
+   that across and starts 0.153 in from the canvas's left edge. The canvas is placed so the whole
+   ball stands 24px into the block, and is small enough to end 32px before the list, which starts
+   --list into it. In a low window it also leaves room under the header. */
 [data-ui="launcher"] {
-  --cy: 52%;
-  --orb: clamp(340px, 46vmin, 540px);
-  --rx: clamp(260px, 31vw, 600px);
-  --ry: clamp(200px, 32vmin, 330px);
+  --list: min(46vw, 100svh, 1100px);
+  --col: clamp(700px, 38vw, 900px);
+  --inset: max(0px, (100% - var(--list) - var(--col)) / 2);
+  --label: clamp(104px, 6.4vw, 136px);
+  --orb: min(104svh, calc((var(--list) - 56px) / 0.694), calc((100svh - 224px) / 0.694));
   position: relative;
-  min-height: max(760px, 100svh);
+  min-height: max(560px, 100svh);
   overflow: hidden;
-  background-image: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--ink) 5%, transparent) 1px, transparent 0);
+  background-image: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--ink) 6%, transparent) 1px, transparent 0);
   background-size: 24px 24px;
+}
+
+/* The lens draws the grid itself. */
+[data-ui="launcher"]:has(> [data-ui="dot-lens"]) {
+  background-image: none;
+}
+
+[data-ui="dot-lens"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 [data-ui="launcher-head"] {
   position: absolute;
   z-index: 20;
-  top: 36px;
-  inset-inline: 48px;
+  top: 32px;
+  inset-inline: 40px;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
+  pointer-events: none;
+}
+
+[data-ui="launcher-head"] > * {
+  pointer-events: auto;
 }
 
 [data-ui="launcher-mark"] {
@@ -718,7 +774,7 @@
 }
 
 [data-ui="launcher-mark"] > span {
-  color: var(--link);
+  color: var(--primary);
 }
 
 [data-ui="launcher-search"] {
@@ -727,6 +783,7 @@
   padding: 0 14px;
   white-space: nowrap;
   border: 0;
+  border-radius: 4px;
   cursor: pointer;
   font-family: var(--font-code);
   font-size: 12px;
@@ -749,152 +806,346 @@
   padding-inline: 16px;
 }
 
-[data-ui="launcher-intro"] {
+[data-ui="launcher-orb"] {
   position: absolute;
-  top: 112px;
-  inset-inline: 16px;
+  top: calc(50% - var(--orb) / 2);
+  left: calc(var(--inset) + 24px - var(--orb) * 0.153);
+  width: var(--orb);
+  height: var(--orb);
+}
+
+/* With no orb (Effects off, or no WebGL) the plain art stands whole beside the list. */
+[data-ui="launcher-orb"]:not(:has([data-ui="orb"])) {
+  display: flex;
+  align-items: center;
+  left: calc(var(--inset) + 24px);
+  width: calc(var(--list) - 48px);
+}
+
+[data-ui="launcher"] > [data-ui="orb-state"] {
+  position: absolute;
+  z-index: 2;
+  bottom: 36px;
+  left: 40px;
+}
+
+[data-ui="launcher-column"] {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  text-align: center;
+  justify-content: center;
+  min-height: max(560px, 100svh);
+  max-width: var(--col);
+  margin-left: calc(var(--inset) + var(--list));
+  padding: 88px 40px 56px 0;
 }
 
 [data-ui="launcher-about"] {
-  max-width: 620px;
-  font-size: 16px;
+  margin-top: 12px;
+  margin-bottom: clamp(14px, 3vh, 32px);
+  font-size: clamp(15px, min(0.9vw, 1.6svh), 19px);
   line-height: 1.5;
   color: var(--ink-3);
 }
 
-[data-ui="launcher-about"] > span {
-  color: var(--ink-2);
+/* --- Home's menu (pages/home/LaunchMenu.tsx) --------------------------------------------- */
+[data-ui="launch-menu"] {
+  position: relative;
 }
 
-[data-ui="launcher-orb"] {
-  position: absolute;
-  left: 50%;
-  top: var(--cy);
-  transform: translate(-50%, -50%);
+[data-ui="menu-list"] {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-/* Just under the orb, inside the ring, clear of the bottom destinations. */
-[data-ui="launcher"] > [data-ui="orb-state"] {
-  position: absolute;
-  top: calc(var(--cy) + var(--orb) * 0.36);
-  left: 0;
-  right: 0;
-  width: max-content;
-  margin-inline: auto;
+[data-ui="menu-group"] {
+  display: grid;
+  grid-template-columns: var(--label) 1fr;
+  margin-top: clamp(8px, 1.8vh, 20px);
 }
 
-[data-ui="orbit-node"] {
-  --tone: var(--primary);
-  position: absolute;
-  width: 210px;
-  top: calc(var(--cy) + var(--sin) * var(--ry) - 24px);
+[data-ui="menu-lead"] {
+  margin-left: var(--label);
 }
 
-[data-ui="orbit-node"][data-side="right"] {
-  left: calc(50% + var(--cos) * var(--rx));
-}
-
-[data-ui="orbit-node"][data-side="left"] {
-  right: calc(50% - var(--cos) * var(--rx));
-  text-align: right;
-}
-
-[data-ui="orbit-node"][data-side="center"] {
-  left: calc(50% + var(--cos) * var(--rx) - 105px);
-  text-align: center;
-}
-
-:is([data-ui="orbit-node"], [data-ui="launch-legend"] > li)[data-tone="work"] { --tone: var(--link); }
-:is([data-ui="orbit-node"], [data-ui="launch-legend"] > li)[data-tone="run"] { --tone: var(--primary); }
-:is([data-ui="orbit-node"], [data-ui="launch-legend"] > li)[data-tone="system"] { --tone: color-mix(in srgb, var(--primary) 40%, var(--critical)); }
-:is([data-ui="orbit-node"], [data-ui="launch-legend"] > li)[data-tone="data"] { --tone: var(--good); }
-:is([data-ui="orbit-node"], [data-ui="launch-legend"] > li)[data-tone="automate"] { --tone: var(--warning); }
-
-[data-ui="orbit-link"] {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-height: 48px;
-  padding: 6px 8px;
-  color: var(--ink);
-}
-
-[data-side="left"] > [data-ui="orbit-link"] { align-items: flex-end; }
-[data-side="center"] > [data-ui="orbit-link"] { align-items: center; }
-
-[data-ui="orbit-name"] {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: clamp(15px, 1.2vw, 19px);
-  font-weight: 600;
-  transition: color var(--dur-quick) var(--ease-out);
-}
-
-[data-ui="orbit-diamond"] {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  transform: rotate(45deg);
-  border: 1px solid var(--tone);
-  transition: background var(--dur-quick) var(--ease-out);
-}
-
-[data-ui="orbit-link"]:is(:hover, :focus-visible) [data-ui="orbit-name"] {
-  color: var(--tone);
-}
-
-[data-ui="orbit-link"]:is(:hover, :focus-visible) [data-ui="orbit-diamond"] {
-  background: var(--tone);
-}
-
-:root[data-effects="full"] [data-ui="orbit-link"]:is(:hover, :focus-visible) [data-ui="orbit-diamond"] {
-  box-shadow: 0 0 12px var(--tone);
-}
-
-/* What explains each place: a step larger and lighter than other mono labels, so it reads. */
-[data-ui="orbit-hint"] {
+/* The two-line label sits level with its first row, so the bar passes behind it evenly. */
+:root main [data-ui="menu-label"] {
+  align-self: start;
+  margin: 0;
+  padding: 3px 0 0 8px;
   font-family: var(--font-code);
-  font-size: clamp(12px, 0.85vw, 13px);
-  letter-spacing: 0.04em;
-  color: color-mix(in srgb, var(--ink-3) 70%, var(--ink-2));
-}
-
-[data-ui="launch-legend"] {
-  position: absolute;
-  bottom: 44px;
-  left: 0;
-  right: 0;
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 10px 28px;
-  font-family: var(--font-code);
-  font-size: 12px;
-  letter-spacing: 0.16em;
+  font-size: clamp(11px, min(0.58vw, 1.05svh), 13px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--ink-3);
 }
 
-/* A diamond, like the destinations' markers. */
-[data-ui="legend-dot"] {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  margin-inline-end: 10px;
-  transform: rotate(45deg) translateY(-1px);
-  background: var(--tone);
+[data-ui="menu-label"] small {
+  display: block;
+  margin-top: 1px;
+  font-size: 0.91em;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: none;
 }
 
-[data-ui="legend-blurb"] {
-  margin-inline-start: 10px;
-  text-transform: none;
-  letter-spacing: 0.06em;
+:is([data-ui="menu-group"], [data-ui="menu-lead"], [data-ui="menu-bar"]) { --tone: var(--primary); }
+:is([data-ui="menu-group"], [data-ui="menu-bar"])[data-tone="work"] { --tone: var(--link); }
+:is([data-ui="menu-group"], [data-ui="menu-bar"])[data-tone="system"] { --tone: color-mix(in srgb, var(--primary) 40%, var(--critical)); }
+:is([data-ui="menu-group"], [data-ui="menu-bar"])[data-tone="data"] { --tone: var(--good); }
+:is([data-ui="menu-group"], [data-ui="menu-bar"])[data-tone="automate"] { --tone: var(--warning); }
+
+/* A rail joins each group's pages. */
+[data-ui="menu-group"] > [data-ui="menu-list"] {
+  position: relative;
+}
+
+[data-ui="menu-group"] > [data-ui="menu-list"]::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 16px;
+  width: 1px;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--tone) 55%, transparent) 18%, color-mix(in srgb, var(--tone) 55%, transparent) 82%, transparent);
+}
+
+[data-ui="menu-item"] {
+  position: relative;
+}
+
+[data-ui="menu-link"] {
+  position: relative;
+  display: grid;
+  grid-template-columns: 9px 24px auto 1fr;
+  align-items: baseline;
+  gap: 14px;
+  padding: clamp(4px, 0.85vh, 9px) 68px clamp(4px, 0.85vh, 9px) 12px;
+  border-radius: 4px;
+  color: var(--ink);
+}
+
+[data-ui="menu-link"]:focus-visible {
+  outline: 1px solid color-mix(in srgb, var(--primary) 70%, transparent);
+  outline-offset: -1px;
+}
+
+/* The selected page's mark: a short bright stretch of the rail. */
+[data-ui="menu-mark"] {
+  align-self: center;
+  justify-self: center;
+  width: 3px;
+  height: 0;
+  border-radius: 3px;
+  background: var(--tone);
+  transition: height var(--dur-move) var(--ease-out);
+}
+
+[data-ui="menu-item"][data-active] [data-ui="menu-mark"] {
+  height: 22px;
+}
+
+:root[data-effects="full"] [data-ui="menu-item"][data-active] [data-ui="menu-mark"] {
+  box-shadow: 0 0 10px var(--tone);
+}
+
+[data-ui="menu-num"] {
+  font-family: var(--font-code);
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+[data-ui="menu-name"] {
+  justify-self: start;
+  /* 24px on a laptop; more only where the window is both wider and taller. */
+  font-size: min(32px, max(clamp(18px, 1.7vw, 24px), min(1.5vw, 2.6svh)));
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  transform-origin: left center;
+  transition:
+    transform var(--dur-move) var(--ease-out),
+    opacity var(--dur-quick) var(--ease-out);
+}
+
+[data-ui="menu-hint"] {
+  justify-self: end;
+  font-family: var(--font-code);
+  font-size: clamp(12px, min(0.7vw, 1.25svh), 15px);
+  text-align: right;
+  color: var(--ink-3);
+  transition: opacity var(--dur-quick) var(--ease-out);
+}
+
+/* While you are choosing, the other names step back. The small text stays as it is, so it keeps its contrast. */
+[data-ui="launch-menu"][data-engaged] [data-ui="menu-item"]:not([data-active]) [data-ui="menu-name"] {
+  opacity: 0.62;
+}
+
+/* The selected name grows and takes the gradient: the page's one gradient word. */
+[data-ui="menu-item"][data-active] [data-ui="menu-name"] {
+  transform: scale(1.3);
+  background: var(--neon-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+[data-ui="menu-item"][data-active] [data-ui="menu-num"] {
+  font-weight: 700;
+  color: var(--tone);
+}
+
+[data-ui="menu-item"][data-active] [data-ui="menu-hint"] {
+  color: var(--ink-2);
+}
+
+/* A page with sub-pages grows less, to leave their buttons room. */
+[data-ui="menu-item"][data-active][data-subs] [data-ui="menu-name"] {
+  transform: scale(1.15);
+}
+
+[data-ui="menu-item"][data-active][data-subs] [data-ui="menu-hint"] {
+  opacity: 0;
+}
+
+/* The selected page's sub-pages and shortcut, on the right of its row. */
+[data-ui="menu-extra"] {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  visibility: hidden;
+  opacity: 0;
+  transform: translate(10px, -50%);
+  transition:
+    opacity var(--dur-quick) var(--ease-out),
+    transform var(--dur-move) var(--ease-out),
+    visibility var(--dur-quick);
+}
+
+[data-ui="menu-item"][data-active] [data-ui="menu-extra"] {
+  visibility: visible;
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+[data-ui="menu-sub"] {
+  padding: 3px 6px;
+  border-radius: 3px;
+  font-family: var(--font-code);
+  font-size: 10px;
+  white-space: nowrap;
+  color: var(--ink-2);
+  background: var(--fill);
+}
+
+[data-ui="menu-sub"]:is(:hover, :focus-visible) {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--primary) 24%, transparent);
+}
+
+[data-ui="menu-keys"] {
+  display: flex;
+  gap: 3px;
+  margin-left: 4px;
+}
+
+:is([data-ui="menu-keys"], [data-ui="menu-help"]) kbd {
+  display: inline-block;
+  min-width: 20px;
+  padding: 2px 5px;
+  border-radius: 3px;
+  font-family: var(--font-code);
+  font-size: 10px;
+  text-align: center;
+  color: var(--ink-2);
+  background: var(--fill);
+}
+
+[data-ui="menu-help"] {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: clamp(10px, 2vh, 22px) 0 0 var(--label);
+  padding-left: 12px;
+  font-family: var(--font-code);
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+[data-ui="menu-help"] kbd:nth-of-type(n + 3) {
+  margin-left: 6px;
+}
+
+/* One bar slides to the selected page, and the thread from the orb ends where it starts. */
+[data-ui="menu-bar"] {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  border-radius: 4px;
+  pointer-events: none;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--tone) 22%, transparent), color-mix(in srgb, var(--tone) 7%, transparent) 60%, transparent);
+  transition:
+    transform var(--dur-move) var(--ease-out),
+    height var(--dur-move) var(--ease-out);
+}
+
+[data-ui="menu-thread"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  fill: none;
+}
+
+/* No orb (Effects off, or no WebGL): nothing for a thread to come from. */
+[data-ui="launcher"]:not(:has([data-ui="orb"])) [data-ui="menu-thread"] {
+  display: none;
+}
+
+[data-ui="menu-thread"] path {
+  transition: d var(--dur-move) var(--ease-out);
+}
+
+[data-ui="menu-thread"] [data-part="line"] {
+  stroke: color-mix(in srgb, var(--primary) 45%, transparent);
+  stroke-width: 1;
+}
+
+/* A light travels along the thread, with Effects Full only. */
+[data-ui="menu-thread"] [data-part="light"] {
+  display: none;
+  stroke: var(--primary);
+  stroke-width: 2;
+  stroke-dasharray: 7 93;
+}
+
+:root[data-effects="full"]:not([data-motion="reduced"]) [data-ui="menu-thread"] [data-part="light"] {
+  display: inline;
+  animation: thread-light 1.8s linear infinite;
+}
+
+:root[data-effects="full"] [data-ui="menu-thread"] {
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--primary) 60%, transparent));
+}
+
+@keyframes thread-light {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-effects] [data-ui="menu-thread"] [data-part="light"] {
+    display: none;
+  }
 }
 
 /* Picking a page: its name flies into its sidebar row (one shared name, for that change only). */
@@ -907,54 +1158,81 @@
   animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-/* Narrow windows: the same parts in one column, the pages in a grid. */
-@media (max-width: 899px), (max-height: 699px) {
+/* Short windows (a laptop at 125% scale): tighter rows, so the whole list fits. */
+@media (min-width: 900px) and (max-height: 780px) {
+  [data-ui="launcher-column"] { padding-block: 16px; }
+  [data-ui="launcher-intro"] [data-ui="greeting"] { font-size: 36px; }
+  [data-ui="launcher-about"] { margin-top: 8px; margin-bottom: 10px; }
+  [data-ui="menu-name"] { font-size: 17px; }
+  [data-ui="menu-link"] { padding-block: 3px; }
+  [data-ui="menu-group"] { margin-top: 8px; }
+  :root main [data-ui="menu-label"] { padding-top: 5px; }
+  [data-ui="menu-label"] small { margin-top: 2px; }
+  [data-ui="menu-item"][data-active] [data-ui="menu-name"] { transform: scale(1.2); }
+  [data-ui="menu-help"] { margin-top: 8px; }
+}
+
+/* Narrower windows: more room for the menu, so a page's sub-pages never cover its name. */
+@media (min-width: 900px) and (max-width: 1280px) {
+  [data-ui="launcher"] { --list: 40vw; --label: 88px; }
+  [data-ui="launcher-column"] { padding-right: 24px; }
+  :root main [data-ui="menu-label"] { padding-left: 2px; }
+  [data-ui="menu-label"] small { font-size: 9.5px; letter-spacing: 0; white-space: nowrap; }
+  [data-ui="menu-link"] { gap: 10px; padding-right: 60px; }
+  [data-ui="menu-item"][data-active] [data-ui="menu-name"] { transform: scale(1.15); }
+  [data-ui="menu-extra"] { right: 6px; gap: 4px; }
+  [data-ui="menu-sub"] { padding: 3px 4px; }
+  [data-ui="menu-keys"] { margin-left: 2px; }
+}
+
+/* The narrowest split: no room for a shortcut beside sub-page buttons (the link keeps it in its tooltip). */
+@media (min-width: 900px) and (max-width: 1023px) {
+  [data-ui="menu-item"][data-subs] [data-ui="menu-keys"] { display: none; }
+}
+
+/* Narrow or very low windows: one column. Nothing to hover with, so no bar or thread, and a
+   page's sub-pages sit under it. */
+@media (max-width: 899px), (max-height: 559px) {
   [data-ui="launcher"] {
     --orb: min(320px, 80vw);
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 20px;
-    min-height: auto;
+    gap: 16px;
+    min-height: 100svh;
     padding: 24px 16px 40px;
   }
 
-  [data-ui="launcher"] > *,
-  [data-ui="launcher"] > [data-ui="orb-state"],
   [data-ui="launcher-head"],
-  [data-ui="launcher-intro"],
   [data-ui="launcher-orb"],
-  [data-ui="launch-legend"] {
+  [data-ui="launcher"] > [data-ui="orb-state"] {
     position: static;
-    transform: none;
     inset: auto;
   }
 
-  [data-ui="launcher-head"] {
-    align-self: stretch;
-  }
-
-  [data-ui="orbit"] > ul {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
-    gap: 4px 12px;
-    width: min(640px, 100%);
-  }
-
-  [data-ui="orbit-node"],
-  [data-ui="orbit-node"][data-side] {
+  [data-ui="launcher-head"] { align-self: stretch; }
+  [data-ui="launcher-orb"]:not(:has([data-ui="orb"])) { width: var(--orb); height: auto; }
+  [data-ui="launcher-column"] { position: relative; width: min(640px, 100%); max-width: none; min-height: 0; margin: 0; padding: 0; }
+  [data-ui="menu-group"] { grid-template-columns: 1fr; }
+  :root main [data-ui="menu-label"] { padding: 0 12px 4px; }
+  [data-ui="menu-lead"] { margin-left: 0; }
+  :is([data-ui="menu-bar"], [data-ui="menu-thread"], [data-ui="menu-help"], [data-ui="menu-keys"]) { display: none; }
+  [data-ui="menu-link"] { padding-right: 12px; }
+  [data-ui="menu-hint"] { display: none; }
+  [data-ui="menu-item"][data-active] [data-ui="menu-name"],
+  [data-ui="menu-item"][data-active][data-subs] [data-ui="menu-name"] { transform: none; }
+  [data-ui="launch-menu"][data-engaged] [data-ui="menu-item"]:not([data-active]) [data-ui="menu-name"] { opacity: 1; }
+  [data-ui="menu-extra"],
+  [data-ui="menu-item"][data-active] [data-ui="menu-extra"] {
     position: static;
-    width: auto;
-    text-align: left;
+    flex-wrap: wrap;
+    padding: 0 12px 6px 59px;
+    visibility: visible;
+    opacity: 1;
+    transform: none;
   }
-
-  [data-ui="orbit-node"] > [data-ui="orbit-link"] {
-    align-items: flex-start;
-  }
-
-  [data-ui="where-to-layer"] {
-    top: 80px;
-  }
+  [data-ui="menu-item"]:not([data-subs]) [data-ui="menu-extra"] { display: none; }
+  [data-ui="where-to-layer"] { top: 80px; }
 }
 
 /* --- Empty pages: the mini-orb pattern and the quieter kinds (design/EmptyState.tsx, §8d) --- */
@@ -1011,22 +1289,31 @@
 }
 
 /* The one heading on Home grows with the window. */
-[data-ui="launcher-intro"] [data-ui="greeting"] {
-  font-size: clamp(36px, 3.2vw, 52px);
+@media (min-height: 781px), (max-width: 899px) {
+  [data-ui="launcher-intro"] [data-ui="greeting"] {
+    font-size: clamp(36px, min(3.6vw, 6.6svh), 72px);
+  }
 }
 
-/* --- Project cards (pages/workspaces/WorkspaceCards.tsx; dev-plans/2026-11-22-projects §4.1) ---
-   From the design's Projects board: a thin gradient frame with two cut corners, a mono line, the
-   state as a chip. All colours are theme tokens; glow and scanlines only with Effects Full. */
+/* --- Project cards (pages/workspaces/WorkspaceCards.tsx; dev-plans/2026-11-28-project-posters) ---
+   A poster in the design's frame: a thin gradient edge with two cut corners, the picture (or the
+   project's initials) filling it, a mono line and the state above, the name and shape below. All
+   colours are theme tokens; glow only with Effects Full. */
 [data-ui="project-card"] {
-  --cut: 16px;
+  --cut: 20px;
+  /* The page's own colour with a faint tint of the accent: in a dark theme the picture fades into a near
+     black like the page's, and in a light one the card is not lost on a white page. Solid: --fill is a
+     see-through tint, so the frame would show through it and the fades would fade nothing. */
+  --poster-surface: color-mix(in srgb, var(--primary) 4%, var(--bg));
   position: relative;
   padding: 1px;
   border: 0;
   cursor: pointer;
   color: inherit;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--link) 55%, transparent), color-mix(in srgb, var(--critical) 25%, transparent) 45%, color-mix(in srgb, var(--ink) 6%, transparent));
-  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+  /* The accent, bright at two corners. Solid too: cards lie over each other, and a see-through edge would not part them. */
+  background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 30%, var(--bg)) 35%, color-mix(in srgb, var(--primary) 20%, var(--bg)) 60%, color-mix(in srgb, var(--primary) 60%, var(--bg)));
+  /* Cut at the top left, which a covered card in the fan still shows, and at the bottom right. */
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
   transition: transform var(--dur-move) var(--ease-out), filter var(--dur-move) var(--ease-out);
 }
 
@@ -1035,23 +1322,60 @@
 }
 
 :root[data-effects="full"] [data-ui="project-card"]:is(:hover, :focus-visible) {
-  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--link) 28%, transparent));
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--primary) 40%, transparent));
 }
 
 [data-ui="project-card-in"] {
   position: relative;
   height: 100%;
   box-sizing: border-box;
-  background: var(--neon-panel);
+  background: var(--poster-surface);
   clip-path: inherit;
 }
 
-:root[data-effects="full"] [data-ui="project-card-in"]::after {
-  content: "";
+[data-ui="project-art"] {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   pointer-events: none;
-  background: repeating-linear-gradient(0deg, color-mix(in srgb, var(--ink) 2.5%, transparent) 0 1px, transparent 1px 3px);
+}
+
+/* No picture: the initials, large, on the dot grid. */
+[data-ui="project-art"][data-fallback] {
+  display: grid;
+  place-items: center;
+  container-type: inline-size;
+  background-image: radial-gradient(color-mix(in srgb, var(--ink) 14%, transparent) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
+[data-ui="project-initials"] {
+  font-size: 34cqw;
+  line-height: 1;
+  font-weight: 900;
+  letter-spacing: -0.08em;
+  color: var(--ink);
+}
+
+[data-ui="project-initials"] i {
+  font-style: normal;
+  color: var(--primary);
+}
+
+[data-ui="project-top"],
+[data-ui="project-foot"] {
+  position: relative;
+}
+
+/* Over a picture, a fade from the card's own colour keeps the words readable on any image. */
+img[data-ui="project-art"] ~ [data-ui="project-top"] {
+  background: linear-gradient(to bottom, var(--poster-surface), color-mix(in srgb, var(--poster-surface) 90%, transparent) 55%, transparent);
+}
+
+img[data-ui="project-art"] ~ [data-ui="project-foot"] {
+  background: linear-gradient(to top, var(--poster-surface), color-mix(in srgb, var(--poster-surface) 92%, transparent) 62%, transparent);
 }
 
 [data-ui="project-kicker"] {
@@ -1074,16 +1398,33 @@
 [data-ui="project-state"][data-tone="warning"] { --tone: var(--warning); }
 [data-ui="project-state"][data-tone="critical"] { --tone: var(--critical); }
 
-[data-ui="project-diamond"] {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  transform: rotate(45deg);
-  border: 1px solid var(--link);
+/* On a card the state sits on its own backing, so it reads on a pale picture. Pulled back by its padding, to stay
+   in line with the number above it. No blur: nothing on a moving card is filtered. */
+[data-ui="project-card"] [data-ui="project-state"] {
+  margin-inline-start: -6px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  /* The card's own colour, solid, so how well the words read never depends on the picture. */
+  background: var(--poster-surface);
 }
 
-[data-ui="project-card"]:is(:hover, :focus-visible) [data-ui="project-diamond"] {
-  background: var(--link);
+/* The dot beside a name says the project's state, in the colour of the words above; stopped is a ring. */
+[data-ui="project-mark"] {
+  --tone: var(--ink-3);
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+
+[data-ui="project-mark"][data-tone="good"] { --tone: var(--good); }
+[data-ui="project-mark"][data-tone="warning"] { --tone: var(--warning); }
+[data-ui="project-mark"][data-tone="critical"] { --tone: var(--critical); }
+
+[data-ui="project-mark"][data-tone="quiet"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--tone);
 }
 
 [data-ui="project-name"] {
@@ -1111,23 +1452,600 @@
   color: var(--ink-2);
 }
 
-[data-ui="project-add"] {
-  border: 1px dashed color-mix(in srgb, var(--link) 40%, transparent);
-  color: var(--link);
-  background: transparent;
+/* --- The card fan (design/fan/CardFan.tsx; dev-plans/2026-11-28-project-posters §4) ------------
+   Each card has a place that stays put and a pose inside it that tilts, moves aside and scales (springs,
+   from CardFan). A card is drawn at its expanded size and scaled down at rest. Only transforms and
+   opacity change as it opens, so nothing is laid out again and the motion stays smooth: a sheet with the
+   dossier slides up over the lower part of the picture. */
+[data-ui="fan-card"] [data-ui="project-card"]:hover {
+  transform: none;
+}
+
+[data-ui="fan-pose"] {
+  position: relative;
+}
+
+/* In the fan the pointer is read by the hit areas over it (CardFan), never by the cards. */
+[data-ui="fan"][data-layout="fan"] [data-ui="fan-card"] {
+  pointer-events: none;
+}
+
+[data-ui="fan"][data-layout="strip"] [data-ui="fan-card"] {
   cursor: pointer;
-  transition: background var(--dur-quick) var(--ease-out), border-color var(--dur-quick) var(--ease-out);
 }
 
-[data-ui="project-add"]:hover {
-  border-color: var(--link);
-  background: color-mix(in srgb, var(--link) 6%, transparent);
+/* A card that closes comes down through the stack instead of dropping under its neighbour at once. The one
+   that opens jumps straight to the top. */
+[data-ui="fan"][data-layout="fan"] [data-ui="fan-card"] {
+  transition: z-index var(--dur-move) linear;
 }
 
-[data-ui="project-add-label"] {
-  font-family: var(--font-code);
+[data-ui="fan"][data-layout="fan"] [data-ui="fan-card"][data-expanded] {
+  transition: none;
+}
+
+/* The cards bounce in, with Effects Full. */
+[data-ui="fan"][data-motion="full"] [data-ui="fan-card"] {
+  animation: fan-in var(--dur-bounce) var(--ease-bounce) backwards;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+@keyframes fan-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* The glow is its own layer that only fades: a filter on a moving card would be painted again every frame. */
+:root[data-effects="full"] [data-ui="fan-pose"]::before {
+  content: "";
+  position: absolute;
+  inset: -9%;
+  box-shadow: 0 0 30px color-mix(in srgb, var(--primary) 45%, transparent);
+  opacity: 0;
+  transition: opacity var(--dur-move) var(--ease-out);
+}
+
+:root[data-effects="full"] [data-ui="fan-card"][data-expanded] [data-ui="fan-pose"]::before {
+  opacity: 1;
+}
+
+:root[data-effects="full"] [data-ui="fan"] [data-ui="project-card"] {
+  filter: none;
+}
+
+/* Sizes inside the fan are the expanded card's; at rest the pose scales them down. */
+[data-ui="fan"][data-layout="fan"] [data-ui="project-name"] {
+  font-size: 22px;
+}
+
+[data-ui="fan"][data-layout="fan"] :is([data-ui="project-kicker"], [data-ui="project-state"]) {
+  font-size: 12.5px;
+}
+
+[data-ui="fan"][data-layout="fan"] [data-ui="project-shape"] {
   font-size: 13px;
+}
+
+[data-ui="fan"][data-layout="strip"] [data-ui="project-name"] {
+  font-size: 20px;
+}
+
+/* A covered card keeps its words in the part that shows; opened, its top has the whole width again. */
+[data-ui="fan-card"][data-covered]:not([data-expanded]) [data-ui="project-top"] > *,
+[data-ui="fan-card"][data-covered] [data-ui="project-foot"] > * {
+  max-width: calc(var(--strip) - 3.25rem);
+}
+
+/* Number over state, both on the side that always shows. */
+[data-ui="fan"] [data-ui="project-top"] {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+
+[data-ui="fan"] [data-ui="project-top"] > * {
+  max-width: 100%;
+}
+
+/* Opening: the name and shape at the foot give way to the sheet, which has the name higher up. */
+[data-ui="project-foot"] {
+  transition: opacity var(--dur-quick) var(--ease-out);
+}
+
+[data-ui="fan-card"][data-expanded] [data-ui="project-foot"] {
+  opacity: 0;
+}
+
+/* Closed, the sheet waits a little lower, unseen. */
+[data-ui="project-sheet"] {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 3rem 1.25rem 1.25rem;
+  background: linear-gradient(to top, var(--poster-surface) calc(100% - 3rem), transparent);
+  opacity: 0;
+  transform: translateY(28%);
+  transition:
+    transform var(--dur-move) var(--ease-out),
+    opacity var(--dur-move) var(--ease-out);
+}
+
+[data-ui="fan-card"][data-expanded] [data-ui="project-sheet"] {
+  opacity: 1;
+  transform: none;
+}
+
+[data-ui="project-dossier"] {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Initials move up, smaller, out of the sheet's way. */
+[data-ui="project-initials"] {
+  transition: transform var(--dur-move) var(--ease-out);
+}
+
+[data-ui="fan-card"][data-expanded] [data-ui="project-initials"] {
+  transform: translateY(-27cqh) scale(0.65);
+}
+
+[data-ui="fan"][data-motion="still"] :is([data-ui="project-sheet"], [data-ui="project-foot"], [data-ui="project-initials"], [data-ui="fan-card"], [data-ui="fan-pose"]::before) {
+  transition: none;
+}
+
+[data-ui="project-card-in"] {
+  container: poster / size;
+}
+
+@container poster (max-height: 330px) {
+  [data-ui="project-about"] {
+    display: none;
+  }
+}
+
+[data-ui="project-about"] {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+/* A type, its count, and its share of the repos as a line under them. */
+[data-ui="project-type"] {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  row-gap: 3px;
+  font-family: var(--font-code);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+[data-ui="project-type"] i {
+  grid-column: 1 / -1;
+  height: 3px;
+}
+
+[data-ui="project-total"] {
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+[data-ui="project-total-label"] {
+  font-family: var(--font-code);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+/* --- The project page (pages/ProjectPage.tsx, project/ProjectHeader.tsx; projects plan §4.3) --- */
+[data-ui="project-head"] {
+  --cut: 16px;
+  padding: 1px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--link) 55%, transparent), color-mix(in srgb, var(--critical) 25%, transparent) 45%, color-mix(in srgb, var(--ink) 6%, transparent));
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+}
+
+[data-ui="project-head-in"] {
+  position: relative;
+  background: var(--neon-panel);
+  clip-path: inherit;
+}
+
+:root[data-effects="full"] [data-ui="project-head-in"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, color-mix(in srgb, var(--ink) 2.5%, transparent) 0 1px, transparent 1px 3px);
+}
+
+[data-ui="project-head-in"] > * {
+  position: relative;
+  z-index: 1;
+}
+
+[data-ui="project-title"] {
+  font-size: clamp(30px, 2.6vw, 40px);
+  line-height: 1;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+
+[data-ui="project-title"] > span {
+  color: var(--primary);
+}
+
+[data-ui="project-head"] [data-ui="project-state"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+[data-ui="project-live"] {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--good);
+}
+
+:root[data-effects="full"]:not([data-motion="reduced"]) [data-ui="project-live"] {
+  animation: project-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes project-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+[data-ui="project-mode-label"] {
+  font-family: var(--font-code);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+/* The sections: mono, upper case, a gradient line under the open one. */
+.project-tabs {
+  flex-wrap: wrap;
+  gap: 8px 28px;
+}
+
+.project-tabs [role="tab"] {
+  font-family: var(--font-code);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.project-tabs [role="tab"][aria-selected="true"] {
+  box-shadow: none;
+  border-image: linear-gradient(90deg, var(--link), var(--critical)) 1;
+  border-bottom: 2px solid;
+}
+
+/* --- Scripts (pages/project/ProjectScripts.tsx; projects plan §4.4, §7) ------------------- */
+[data-ui="script-card"] {
+  --cut: 10px;
+  background: var(--neon-panel);
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+}
+
+[data-ui="script-name"] {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+:is([data-ui="script-source"], [data-ui="run-command"], [data-ui="scripts-found"]) {
+  font-family: var(--font-code);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+[data-ui="scripts-found"] {
+  font-size: 11px;
+  font-weight: 400;
+}
+
+[data-ui="script-steps"] {
+  font-family: var(--font-code);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+[data-ui="script-last"] {
+  --tone: var(--ink-3);
+  font-family: var(--font-code);
+  font-size: 11px;
+  color: var(--tone);
+}
+
+[data-ui="script-last"][data-state="ok"] { --tone: var(--good); }
+[data-ui="script-last"][data-state="failed"] { --tone: var(--critical); }
+
+[data-ui="run-chain"] {
+  font-family: var(--font-code);
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+[data-ui="run-step"] {
+  padding: 2px 8px;
+  color: var(--ink);
+  background: var(--fill);
+}
+
+[data-ui="run-where"] {
+  margin-inline-start: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 10px;
+}
+
+[data-ui="run-ask"] {
+  background: color-mix(in srgb, var(--warning) 10%, var(--neon-panel));
+  box-shadow: inset 2px 0 0 var(--warning);
+}
+
+[data-ui="run-row"] {
+  background: var(--neon-panel);
+}
+
+:is([data-ui="run-state"], [data-ui="run-dot"]) {
+  --tone: var(--ink-3);
+}
+
+:is([data-ui="run-state"], [data-ui="run-dot"])[data-state="running"] { --tone: var(--link); }
+:is([data-ui="run-state"], [data-ui="run-dot"])[data-state="ok"] { --tone: var(--good); }
+:is([data-ui="run-state"], [data-ui="run-dot"])[data-state="skipped"] { --tone: var(--warning); }
+:is([data-ui="run-state"], [data-ui="run-dot"])[data-state="failed"] { --tone: var(--critical); }
+
+[data-ui="run-state"] {
+  font-family: var(--font-code);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tone);
+}
+
+[data-ui="run-dot"] {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid var(--tone);
+}
+
+[data-ui="run-dot"]:is([data-state="ok"], [data-state="failed"], [data-state="running"]) {
+  background: var(--tone);
+}
+
+[data-ui="run-output"] {
+  margin: 0 0 0 15px;
+  max-height: 10rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-family: var(--font-code);
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+
+[data-ui="run-summary"] {
+  font-family: var(--font-code);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--ink-2);
+}
+
+/* --- New project (pages/workspaces/NewProject.tsx; projects plan §4.2) --------------------- */
+[data-ui="new-step"] {
+  --cut: 12px;
+  background: var(--neon-panel);
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+}
+
+[data-ui="new-step-title"] {
+  font-family: var(--font-code);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--link);
+}
+
+[data-ui="new-scanned"] {
+  font-family: var(--font-code);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--good);
+}
+
+[data-ui="new-repo"]:hover {
+  background: var(--fill);
+}
+
+[data-ui="new-repo"] input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--link);
+}
+
+[data-ui="new-repo-type"] {
+  padding: 1px 6px;
+  font-family: var(--font-code);
+  font-size: 11px;
+  color: var(--ink-2);
+  background: var(--fill);
+}
+
+[data-ui="new-file"] {
+  background: var(--bg);
+}
+
+/* --- Databases (pages/project/ProjectDatabases.tsx; projects plan §6) ---------------------- */
+[data-ui="db-card"] {
+  --cut: 12px;
+  background: var(--neon-panel);
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+}
+
+[data-ui="db-name"] {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+[data-ui="db-status"] {
+  --tone: var(--ink-3);
+  font-family: var(--font-code);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--tone);
+}
+
+[data-ui="db-status"]::before {
+  content: "● ";
+}
+
+[data-ui="db-status"][data-state="up"] { --tone: var(--good); }
+[data-ui="db-status"][data-state="down"] { --tone: var(--critical); }
+
+[data-ui="db-facts"] {
+  font-family: var(--font-code);
+  font-size: 12px;
+}
+
+[data-ui="db-facts"] dt {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  align-self: center;
+}
+
+[data-ui="db-facts"] dd {
+  margin: 0;
+  min-width: 0;
+  color: var(--ink);
+}
+
+[data-ui="db-warnings"] {
+  background: color-mix(in srgb, var(--warning) 10%, var(--neon-panel));
+  box-shadow: inset 2px 0 0 var(--warning);
+}
+
+/* --- VS Code workspace (pages/project/ProjectVSCode.tsx; projects plan PJ7) ---------------- */
+[data-ui="vscode-panel"] {
+  background: var(--neon-panel);
+}
+
+[data-ui="vscode-state"][data-state="changed"] { color: var(--warning); }
+[data-ui="vscode-state"][data-state="same"] { color: var(--good); }
+
+[data-ui="vscode-preview"] {
+  background: var(--inset);
+}
+
+/* --- Overview canvas (pages/project/ProjectOverview.tsx; projects plan PJ8) ---------------- */
+[data-ui="flow-canvas"] {
+  background: var(--neon-panel);
+  --xy-background-pattern-dots-color-default: color-mix(in srgb, var(--ink) 18%, transparent);
+  --xy-edge-stroke-default: var(--ink-3);
+  --xy-edge-stroke-width-default: 1.4;
+  --xy-controls-button-background-color-default: var(--fill);
+  --xy-controls-button-background-color-hover-default: color-mix(in srgb, var(--ink) 14%, transparent);
+  --xy-controls-button-color-default: var(--ink);
+  --xy-controls-button-border-color-default: transparent;
+  --xy-controls-box-shadow-default: none;
+}
+
+[data-ui="flow-canvas"] .react-flow__node {
+  cursor: pointer;
+}
+
+[data-ui="flow-node"] {
+  --cut: 9px;
+  --tone: var(--ink-3);
+  --kind: var(--ink-3);
+  width: 196px;
+  height: 58px;
+  background: var(--bg);
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+  box-shadow: inset 2px 0 0 var(--kind);
+}
+
+[data-ui="flow-node"][data-kind="service"],
+[data-ui="flow-node"][data-kind="compose"] { --kind: var(--accent); }
+[data-ui="flow-node"][data-kind="database"] { --kind: var(--warning); }
+
+[data-ui="flow-node"][data-tone="good"] { --tone: var(--good); }
+[data-ui="flow-node"][data-tone="busy"] { --tone: var(--warning); }
+[data-ui="flow-node"][data-tone="bad"] { --tone: var(--critical); }
+[data-ui="flow-node"][data-tone="none"] { --tone: transparent; }
+
+[data-ui="flow-icon"] { color: var(--kind); }
+
+[data-ui="flow-kind"] {
+  font-family: var(--font-code);
+  font-size: 9.5px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--ink);
+  color: var(--ink-3);
+}
+
+[data-ui="flow-dot"] {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+
+[data-ui="flow-node"] .react-flow__handle {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.flow-edge-after .react-flow__edge-path { stroke: var(--accent); }
+.flow-edge-uses .react-flow__edge-path { stroke: var(--warning); stroke-dasharray: 5 4; }
+
+[data-ui="flow-legend"] li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-code);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+[data-ui="flow-legend"] li::before {
+  content: "";
+  width: 18px;
+  border-top: 1.5px solid var(--ink-3);
+}
+
+[data-ui="flow-legend"] li[data-kind="after"]::before { border-top-color: var(--accent); }
+[data-ui="flow-legend"] li[data-kind="uses"]::before { border-top: 1.5px dashed var(--warning); }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-ui="flow-canvas"] .react-flow__edge.animated path { animation: none; }
 }

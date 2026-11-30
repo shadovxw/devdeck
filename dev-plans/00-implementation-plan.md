@@ -299,10 +299,10 @@ Rules: motion always **explains change** (where something came from or went). Li
 - Window hidden or minimised: **rendering paused** (0 GPU work).
 - Animations at 60 fps on this laptop; long lists virtualized; log stream batched per animation frame.
 - **Performance mode** toggle: 3D off, 2D motion kept. **Reduced motion**: respects the OS setting.
-- devdeck shows its **own** CPU/RAM on the Resources page, so we see when the UI is the problem.
+- devdeck shows its **own** CPU/RAM on the Overview page (not built yet), so we see when the UI is the problem.
 
 ### 7.6 Charts rules
-Follow the dataviz rules: one y-axis per chart, a single hue for magnitude, status colours only with icon + label, hover tooltips on every chart, and a table view for every chart. ECharts theme generated from the design tokens; light/dark validated.
+Follow the dataviz rules: one y-axis per chart, a single hue for magnitude, status colours only with icon + label, hover tooltips on every chart, and a table view for every chart. ECharts theme generated from the design tokens; light/dark validated. (Since 2026-11-29 Overview uses shadcn charts (Recharts) in theme tokens; its CPU and memory graphs show the current value as text, with no table view.)
 
 ---
 
@@ -466,6 +466,8 @@ Each phase ends with a **demo checkpoint** and a short `dev-plans/NN-<phase>.md`
 ---
 
 ### Phase 5: Resources and notifications (L)
+> Built early (2026-11-29): the machine part of 5.1.1, Docker's containers and VM memory, and the Docker part of 5.2.1, shown on Overview. There is no separate Resources page. See [the machine-overview plan](2026-11-29-machine-overview/plan.md).
+
 - **5.1 Sampling**
   - 5.1.1 Machine CPU/RAM/disk via gopsutil (5 s)
   - 5.1.2 Per-service process trees (Job Object PIDs) + Docker stats API for containers

@@ -58,7 +58,7 @@ function mockServer(services: RunStatus["services"], fail?: string) {
 }
 
 function renderStacks() {
-  const router = createMemoryRouter(routes, { initialEntries: ["/stacks"] });
+  const router = createMemoryRouter(routes, { initialEntries: ["/workspaces/demo?tab=run"] });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
@@ -99,7 +99,7 @@ describe("stopping and starting one service from its row", () => {
     renderStacks();
     const t = await table();
 
-    expect(t.getByRole("link", { name: "Logs of api" }).getAttribute("href")).toBe("/logs?workspace=demo&stack=full&service=api");
+    expect(t.getByRole("link", { name: "Logs of api" }).getAttribute("href")).toBe("/workspaces/demo?tab=logs&stack=full&service=api");
     expect(t.queryByRole("link", { name: "Logs of vault" })).toBeNull();
   });
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { ImageRow } from "./docker";
-import { buildCommand, filterImages, formatBytes, imageKey, noImageFilter, sortImages, summarize } from "./images";
+import { buildCommand, filterImages, formatBytes, imageKey, noImageFilter, sortImages } from "./images";
 
 const row = (over: Partial<ImageRow> = {}): ImageRow => ({
   workspace: "demo",
@@ -65,10 +65,6 @@ describe("filter, sort and summary", () => {
 
   it("puts the images with the most commits since their last build first", () => {
     expect(sortImages(rows).map((r) => r.image)).toEqual(["docs", "auth", "billing", "catalog"]);
-  });
-
-  it("counts what is up to date and what is ahead", () => {
-    expect(summarize(rows)).toEqual({ total: 4, upToDate: 1, ahead: 2, workspaces: 1 });
   });
 
   it("keys an image by workspace, repo and image", () => {

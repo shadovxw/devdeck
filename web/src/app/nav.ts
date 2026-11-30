@@ -7,7 +7,6 @@ import {
   Database,
   FileCode,
   FolderGit2,
-  Gauge,
   GitBranch,
   GitFork,
   HardDrive,
@@ -15,14 +14,11 @@ import {
   House,
   LayoutDashboard,
   KeyRound,
-  Layers,
   Lock,
-  Package,
   Play,
   Plus,
   Puzzle,
   Route,
-  ScrollText,
   Server,
   Settings,
   ShieldAlert,
@@ -109,12 +105,11 @@ const GROUPS: GroupDef[] = [
       {
         path: "/overview",
         label: "Overview",
-        hint: "everything at a glance",
+        hint: "this computer at a glance",
         icon: LayoutDashboard,
         empty: {
-          headline: "Nothing is running",
-          text: "Start a stack and what runs, what needs a look and how long it has been up show here.",
-          cta: { label: "Open stacks", icon: Layers, to: "/stacks" },
+          headline: "No readings yet",
+          text: "CPU, memory, disk space and what Docker takes on this computer.",
         },
       },
     ],
@@ -167,50 +162,6 @@ const GROUPS: GroupDef[] = [
     name: "Run",
     blurb: "what's running",
     items: [
-      {
-        path: "/stacks",
-        label: "Stacks",
-        hint: "start services together",
-        icon: Layers,
-        empty: {
-          headline: "No stack defined yet",
-          text: "A stack starts your databases, services and web apps in the right order with one click.",
-          cta: { label: "Create stack" },
-        },
-      },
-      {
-        path: "/logs",
-        label: "Logs",
-        icon: ScrollText,
-        empty: {
-          headline: "No logs to show",
-          text: "Start a stack and every service’s logs appear here, filterable by level, field or regex.",
-        },
-      },
-      {
-        path: "/resources",
-        label: "Resources",
-        icon: Gauge,
-        phase: "Phase 5",
-        empty: {
-          headline: "Nothing running yet",
-          text: "CPU, memory and disk per service show up once a stack is running.",
-          kicker: "00 $ Resources · flat line",
-          command: "devdeck up <stack>",
-          cta: { label: "Start a stack", to: "/stacks" },
-          orb: "resources",
-        },
-      },
-      {
-        path: "/images",
-        label: "Images and tags",
-        icon: Package,
-        empty: {
-          headline: "No images yet",
-          text: "Build and push Docker images by typing a tag.",
-          cta: { label: "Open workspaces", to: "/workspaces" },
-        },
-      },
       {
         path: "/hosts",
         label: "Remote hosts",
@@ -455,7 +406,6 @@ const GROUPS: GroupDef[] = [
 // them show as tabs under the page title (design/PageHeader). Every one is still its own route.
 // A family stays inside one group.
 const FAMILIES: Record<string, string[]> = {
-  "/stacks": ["/logs", "/resources", "/images"],
   "/databases": ["/migrations", "/sql", "/scripts"],
   "/flows": ["/runs", "/flow-trace"],
   "/doctor": ["/findings"],

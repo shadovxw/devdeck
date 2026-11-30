@@ -117,7 +117,7 @@ class FakeSocket implements WebSocketLike {
 function renderLogs(workspace?: string) {
   const fake = new FakeSocket();
   const socket = new TopicSocket({ url: "wss://test/ws", create: () => fake });
-  const router = createMemoryRouter(routes, { initialEntries: [workspace ? `/stacks?workspace=${workspace}` : "/stacks"] });
+  const router = createMemoryRouter(routes, { initialEntries: [`/workspaces/${workspace ?? "demo"}?tab=run`] });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <SocketProvider socket={socket}>

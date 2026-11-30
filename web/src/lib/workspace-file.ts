@@ -4,7 +4,11 @@ import { api, ApiError } from "./api";
 import type { Validation, WorkspaceSummary } from "./types";
 
 /** workspace.yaml as the editor reads it: the text, which version it is (a hash), and where it lives. */
-export type WorkspaceFile = { yaml: string; hash: string; path: string };
+/** kind is the schema the text follows: workspace.yaml, or project.yaml (version 2, PJ9). */
+export type WorkspaceFile = { yaml: string; hash: string; path: string; kind?: "workspace" | "project" };
+
+/** The name of a project's own file, from the kind the server sends. */
+export const fileNameOf = (kind: WorkspaceFile["kind"]) => (kind === "project" ? "project.yaml" : "workspace.yaml");
 
 /** What a save answers: the workspace, and the hash of the file as it was written. */
 export type SavedWorkspace = WorkspaceSummary & { hash: string };
@@ -57,11 +61,17 @@ export function useSaveWorkspaceFile(id: string) {
   return useMutation({
     mutationFn: ({ yaml, baseHash }: { yaml: string; baseHash: string }) =>
       api.put<SavedWorkspace>(`/workspaces/${encodeURIComponent(id)}`, { yaml, base_hash: baseHash }),
-    onSuccess: () =>
-      Promise.all([
+    onSuccess: (out, { yaml }) => {
+      // The file queries aren't refetched (below), so they are given what was written: the next save starts
+      // from this hash, and the poll doesn't report our own write as a change on disk.
+      for (const kind of ["file", "disk"]) {
+        qc.setQueryData<WorkspaceFile>(["workspaces", kind, id], (old) => old && { ...old, yaml, hash: out.hash });
+      }
+      return Promise.all([
         qc.invalidateQueries({ queryKey: ["workspaces"], predicate: (q) => q.queryKey[1] !== "file" && q.queryKey[1] !== "disk" }),
         qc.invalidateQueries({ queryKey: ["git", "repos"] }),
-      ]),
+      ]);
+    },
   });
 }
 
@@ -75,11 +85,11 @@ export function useGitInit(workspace: string) {
   });
 }
 
-/** The JSON Schema of workspace.yaml, the one the server checks with. It gives the editor its suggestions. */
-export function useWorkspaceSchema() {
+/** The JSON Schema of workspace.yaml or project.yaml, the one the server checks with. It gives the editor its suggestions. */
+export function useWorkspaceSchema(kind: WorkspaceFile["kind"] = "workspace") {
   return useQuery({
-    queryKey: ["schema", "workspace"],
-    queryFn: ({ signal }) => api.get<Record<string, unknown>>("/schema/workspace", signal),
+    queryKey: ["schema", kind],
+    queryFn: ({ signal }) => api.get<Record<string, unknown>>(`/schema/${kind}`, signal),
     staleTime: Infinity,
   });
 }

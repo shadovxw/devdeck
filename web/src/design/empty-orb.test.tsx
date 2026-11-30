@@ -65,13 +65,13 @@ describe("the empty-state kinds", () => {
     useUi.setState({ effects: null });
     const { container } = render(
       <MemoryRouter>
-        <EmptyState icon={Layers} variant="stacks" empty={{ headline: "No stacks yet", text: "Why", kicker: "00 $ Stacks · none yet", command: "devdeck schema stack", cta: { label: "New stack", to: "/stacks" } }} />
+        <EmptyState icon={Layers} variant="stacks" empty={{ headline: "No stacks yet", text: "Why", kicker: "00 $ Stacks · none yet", command: "devdeck schema stack", cta: { label: "New stack", to: "/workspaces" } }} />
       </MemoryRouter>,
     );
     expect(screen.getByRole("heading", { name: "No stacks yet" })).toBeTruthy();
     expect(screen.getByText("00 $ Stacks · none yet")).toBeTruthy();
     expect(screen.getByText("$ devdeck schema stack")).toBeTruthy();
-    expect(screen.getByRole("link", { name: /New stack/ }).getAttribute("href")).toBe("/stacks");
+    expect(screen.getByRole("link", { name: /New stack/ }).getAttribute("href")).toBe("/workspaces");
     // the test browser has no WebGL: the plain art stands in for the orb
     expect(container.querySelector('[data-ui="mini-orb"]')).toBeNull();
   });

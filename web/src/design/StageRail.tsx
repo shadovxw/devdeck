@@ -10,7 +10,7 @@ type Props = {
 };
 
 /**
- * Progress through a fixed list of stages: diamonds joined by a line, labels under them, filled
+ * Progress through a fixed list of stages: round marks joined by a line, labels under them, filled
  * in the accent when done (design/pieces.css). The list itself says how far it got, for screen readers.
  */
 export function StageRail({ stages, done, warn = false, compact = false }: Readonly<Props>) {

@@ -239,7 +239,7 @@ func buildSecrets(ctx context.Context, svc *dockerx.Service, git *gitx.Service, 
 	return out, nil
 }
 
-// imageSecretRow is a build secret as the Images page shows it: where it comes from, and
+// imageSecretRow is a build secret as the Images tab shows it: where it comes from, and
 // what, if anything, stops it being found. Never a value.
 type imageSecretRow struct {
 	ID      string `json:"id"`
@@ -248,7 +248,7 @@ type imageSecretRow struct {
 	Problem string `json:"problem,omitempty"`
 }
 
-// imageRow is one image on the Images page.
+// imageRow is one image on the Images tab.
 type imageRow struct {
 	Workspace     string           `json:"workspace"`
 	WorkspaceName string           `json:"workspace_name"`
@@ -328,8 +328,9 @@ func registerImages(g *echo.Group, svc *dockerx.Service, m *workspace.Manager, g
 		}
 		return c.JSON(http.StatusOK, list)
 	})
+	// DELETE /images/builds?workspace=<id> clears that workspace's history; without it, all of it.
 	ig.DELETE("/builds", func(c echo.Context) error {
-		if err := svc.History.Clear(); err != nil {
+		if err := svc.History.Clear(c.QueryParam("workspace")); err != nil {
 			return dockerFail(c, err, "the build history couldn't be cleared")
 		}
 		return c.NoContent(http.StatusNoContent)

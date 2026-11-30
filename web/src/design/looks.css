@@ -137,10 +137,12 @@ html:root {
   display: none;
 }
 
-/* Rows: 36px, 14px text, a diamond instead of the icon (icons stay when folded to icons). */
+/* Rows: 36px, 14px text, no icon (icons stay when folded to icons). The rows and the group
+   labels start a little in, leaving room for the current page's bar. */
 :root [data-slot="sidebar"][data-state="expanded"] :not([data-ui="icon-row"], [data-ui="switcher"]) > li > :is([data-sidebar="menu-button"], [data-sidebar="menu-sub-button"]) {
   height: 36px;
   gap: 12px;
+  padding-inline-start: 14px;
   font-size: 14px;
   font-weight: 500;
   color: var(--sidebar-foreground);
@@ -150,33 +152,31 @@ html:root {
   display: none;
 }
 
-:root [data-slot="sidebar"][data-state="expanded"] :not([data-ui="icon-row"], [data-ui="switcher"]) > li > :is([data-sidebar="menu-button"], [data-sidebar="menu-sub-button"])::before {
-  content: "";
-  flex: none;
-  width: 7px;
-  height: 7px;
-  margin-inline: 2px;
-  border: 1px solid var(--neon-line-soft);
-  transform: rotate(45deg);
+:root [data-slot="sidebar"][data-state="expanded"] [data-ui="nav-group"] {
+  padding-inline-start: 14px;
 }
 
 :root [data-slot="sidebar"] :is([data-sidebar="menu-button"], [data-sidebar="menu-sub-button"])[data-active="true"] {
   color: var(--ink);
 }
 
-/* The current page's filled diamond rides on the active highlight (AppSidebar's ActivePill), which
-   is one shared element that slides from row to row, so the diamond slides with it. It sits exactly
-   over the row's hollow diamond: the row's 8px padding plus the hollow one's 2px margin. */
+/* The current page's bar rides on the active highlight (AppSidebar's ActivePill), which is one
+   shared element that slides from row to row, so the bar slides with it. It glows only with
+   Effects on Full. */
 :root [data-slot="sidebar"][data-state="expanded"] :not([data-ui="icon-row"], [data-ui="switcher"]) > li [data-ui="nav-pill"]::before {
   content: "";
   position: absolute;
-  inset-inline-start: 10px;
+  inset-inline-start: 0;
   top: 50%;
-  width: 7px;
-  height: 7px;
+  width: 3px;
+  height: 18px;
+  border-radius: 3px;
   background: var(--primary);
+  transform: translateY(-50%);
+}
+
+:root[data-effects="full"] [data-slot="sidebar"][data-state="expanded"] :not([data-ui="icon-row"], [data-ui="switcher"]) > li [data-ui="nav-pill"]::before {
   box-shadow: var(--neon-glow);
-  transform: translateY(-50%) rotate(45deg);
 }
 
 /* --- Buttons ---------------------------------------------------------------------- */

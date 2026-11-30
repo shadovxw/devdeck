@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Logo } from "../Logo";
 import { orbRadiusPx, readOrbColors } from "../orb/model";
 import type { IntroScene, IntroTargets } from "./scene";
-import { advance, AT, clamp01, FLAT, introAt, outCubic, skipTo, WORD, type IntroMode } from "./timeline";
+import { advance, AT, clamp01, FLAT, HOME, introAt, orbAlong, outCubic, skipTo, timesFor, WORD, type IntroMode } from "./timeline";
 
 type Props = {
   mode: Exclude<IntroMode, "none">;
@@ -51,8 +51,9 @@ function markColors() {
 /**
  * The launch intro (dev-plans/2026-11-21-portfolio-look §8b, P9b): plays once on a cold start
  * while the server connects, then hands off to the app. In 3D the D assembles, "devdeck" rises
- * beside it, the mark flies into the sidebar and the particles stream into Home's orb, which
- * takes over. "fade" (reduce motion, reduced effects) is a short fade of the flat lockup; "svg"
+ * beside it, the mark flies to its corner and the particles stream into an orb, which Home's own
+ * takes over. Starting on Home, that orb forms in the centre and moves left into its place while
+ * the page fades in (data-arrive on <html>; pieces.css). "fade" (reduce motion, reduced effects) is a short fade of the flat lockup; "svg"
  * (no WebGL) is the flat lockup with the same letter reveal. Any key or click skips it.
  */
 export function Intro({ mode, ready, offline, onApp, onDone }: Readonly<Props>) {
@@ -80,23 +81,32 @@ export function Intro({ mode, ready, offline, onApp, onDone }: Readonly<Props>) 
     let leaveAt: number | null = null;
     let scene: IntroScene | null = null;
     const root = document.documentElement;
+    // Where the app starts decides the film's end: on Home the orb has a journey to make.
+    const toHome = window.location.pathname === "/";
+    const times = timesFor(toHome);
     if (mode === "3d") root.dataset.intro = "";
+    let landed = false;
+    const clear = () => {
+      delete root.dataset.intro;
+      delete root.dataset.arrive;
+    };
 
     const skip = () => {
-      t = skipTo(t, live.current.ready);
+      t = skipTo(t, live.current.ready, times.land);
       if (mode !== "3d" && live.current.ready) leaveAt ??= t;
     };
     const finish = () => {
       if (gone) return;
       gone = true;
-      delete root.dataset.intro;
+      clear();
       live.current.onDone();
     };
 
     const frame3d = () => {
-      const f = introAt(t);
+      const f = introAt(t, toHome);
       const s = Math.max(0.55, window.innerHeight / DESIGN_HEIGHT);
       const targets = measure();
+      if (toHome) targets.orb = orbAlong(f.travel, targets.orb, { width: window.innerWidth, height: window.innerHeight });
       scene?.draw(f, t, targets);
       if (canvas.current) canvas.current.style.opacity = String(f.canvas);
       if (backdrop.current) backdrop.current.style.opacity = String(f.backdrop);
@@ -122,8 +132,13 @@ export function Intro({ mode, ready, offline, onApp, onDone }: Readonly<Props>) 
         tagline.current.style.transform = `translateX(${-150 * s}px)`;
         tagline.current.style.top = `calc(50% + ${92 * s}px)`;
       }
-      if (t >= 3.9) delete root.dataset.intro; // the real orb fades in as the canvas fades out
-      return t >= AT.end;
+      // Home's parts fade in as the orb arrives; the app must be mounted (a skip can get here first).
+      if (toHome && appShown && t >= HOME.reveal) root.dataset.arrive = "";
+      if (t >= times.land && !landed) {
+        landed = true;
+        delete root.dataset.intro; // the real orb fades in as the canvas fades out
+      }
+      return t >= times.end;
     };
 
     const frameFlat = () => {
@@ -195,7 +210,7 @@ export function Intro({ mode, ready, offline, onApp, onDone }: Readonly<Props>) 
       cancelAnimationFrame(raf);
       window.removeEventListener("keydown", skip);
       window.removeEventListener("pointerdown", skip);
-      delete root.dataset.intro;
+      clear();
       scene?.dispose();
     };
   }, [mode]);

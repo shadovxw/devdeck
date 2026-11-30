@@ -137,6 +137,8 @@ devdeck's engine is for the dev loop on this machine. For outside services it co
 
 ### 4.10 Phone and tablet companion
 
+> **2026-11-29:** the first version has its own plan, [`2026-11-29-mobile-companion/`](../2026-11-29-mobile-companion/plan.md). Where they differ, that plan wins. It proposes answers to open questions 7 and 8 (§7) and no longer waits for pipelines (H10).
+
 A phone or tablet beside the PC becomes devdeck's remote: status at a glance, a deck of buttons, and approvals. Added 2026-11-21 after looking at WinDock (an MIT-licensed app that turns an Android phone into a dock for a PC).
 
 - **Any number of devices** pair with the same devdeck, each in its own way:

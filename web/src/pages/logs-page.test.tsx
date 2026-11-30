@@ -164,10 +164,10 @@ class FakeSocket implements WebSocketLike {
 
 const batch = (from: number, entries: LogEntry[]) => ({ workspace: "demo", stack: "full", from_seq: from, to_seq: from + entries.length - 1, entries });
 
-function renderLogs(search = "") {
+function renderLogs(search = "", id = "demo") {
   const fake = new FakeSocket();
   const socket = new TopicSocket({ url: "wss://test/ws", create: () => fake });
-  const router = createMemoryRouter(routes, { initialEntries: [`/logs${search}`] });
+  const router = createMemoryRouter(routes, { initialEntries: [`/workspaces/${id}?tab=logs${search.replace("?", "&")}`] });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <SocketProvider socket={socket}>
@@ -191,7 +191,7 @@ const list = () => screen.findByRole("listbox", { name: "Logs of full" });
 const options = (box: HTMLElement) => within(box).queryAllByRole("option");
 const messages = (box: HTMLElement) => options(box).map((o) => o.textContent ?? "");
 
-describe("the Logs page", () => {
+describe("a project's Logs tab", () => {
   it("shows the stored lines with their level, the histogram and the errors", async () => {
     mockServer();
     renderLogs();
@@ -736,7 +736,7 @@ describe("the Logs page", () => {
 
   it("can't save filters or clear in a sample workspace", async () => {
     mockServer({ sample: true });
-    renderLogs();
+    renderLogs("", "sample");
     await waitFor(async () => expect(options(await list())).toHaveLength(3));
     expect((screen.getByRole("button", { name: "Save filter" }) as HTMLButtonElement).disabled).toBe(true);
     expect((screen.getByRole("button", { name: "Clear" }) as HTMLButtonElement).disabled).toBe(true);
@@ -782,8 +782,8 @@ describe("the page's address", () => {
     const p = new URLSearchParams("service=api&service=vault%2Fopenbao&level=error&level=loud&field=a%3D1&q=x%7Cy&since=15m&until=2026-10-21T10%3A00%3A00Z&group=abc&junk=1");
     const q = queryOfParams(p);
     expect(q).toEqual({ services: ["api", "vault/openbao"], levels: ["error"], regex: "x|y", fields: ["a=1"], since: "15m", until: "2026-10-21T10:00:00Z", group: "abc" });
-    const back = paramsOfQuery({ workspace: "demo", stack: "full" }, q);
-    expect(back.get("workspace")).toBe("demo");
+    const back = paramsOfQuery({ tab: "logs", stack: "full" }, q);
+    expect(back.get("tab")).toBe("logs");
     expect(back.get("stack")).toBe("full");
     expect(queryOfParams(back)).toEqual(q);
     expect(paramsOfQuery({}, {}).toString()).toBe("");

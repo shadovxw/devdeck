@@ -1,14 +1,12 @@
-import { Container, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 
-import { navByPath } from "../app/nav";
-import { EmptyState } from "../design/EmptyState";
-import { PageHeader } from "../design/PageHeader";
+import { QuietEmpty } from "../design/EmptyState";
 import { pill } from "../design/pills";
 import { useAllImageTags, useBuildJobs, useBuilds, useImages, type ImageRow, type ImageTags } from "../lib/docker";
 import { useHosts } from "../lib/hosts";
-import { filterImages, imageKey, noImageFilter, sortImages, summarize, tagPattern, type ImageFilter } from "../lib/images";
+import { filterImages, imageKey, noImageFilter, sortImages, tagPattern, type ImageFilter } from "../lib/images";
 import { useNow } from "../lib/use-now";
 import { BatchBar, BuildDock } from "./images/BuildDock";
 import { History } from "./images/History";
@@ -21,19 +19,11 @@ const chips: Array<{ chip: ImageFilter["chip"]; label: string }> = [
   { chip: "never", label: "Never built here" },
 ];
 
-function SummaryCard({ label, value, note }: Readonly<{ label: string; value: number; note: string }>) {
-  return (
-    <div className="flex flex-col gap-1 bg-inset p-4">
-      <span className="text-[12px] text-ink-3">{label}</span>
-      <b className="text-[22px] font-bold leading-none tabular-nums text-ink">{value}</b>
-      <span className="text-[12px] text-ink-3">{note}</span>
-    </div>
-  );
-}
-
-/** Build and push Docker images: see where each stands, type a tag, and devdeck builds it on this PC and pushes it with the right account. */
-export function ImagesPage() {
-  const item = navByPath("/images");
+/**
+ * A project's Images tab: see where each Docker image stands, type a tag, and devdeck builds it
+ * on this PC and pushes it with the right account.
+ */
+export function ImagesView({ workspace }: Readonly<{ workspace: string }>) {
   const images = useImages();
   const builds = useBuilds();
   const hubTags = useAllImageTags();
@@ -48,10 +38,9 @@ export function ImagesPage() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [batchAsking, setBatchAsking] = useState(false);
 
-  const all = useMemo(() => images.data ?? [], [images.data]);
+  const all = useMemo(() => (images.data ?? []).filter((r) => r.workspace === workspace), [images.data, workspace]);
+  const history = (builds.data ?? []).filter((b) => b.workspace === workspace);
   const rows = useMemo(() => sortImages(filterImages(all, filter)), [all, filter]);
-  const summary = summarize(all);
-  const running = jobs.filter((j) => j.state === "running" || j.state === "queued").length;
   const hasHosts = (hosts.data?.length ?? 0) > 0;
 
   const tagOf = (r: ImageRow) => typed[imageKey(r)] ?? "";
@@ -81,16 +70,12 @@ export function ImagesPage() {
 
   return (
     <>
-      <PageHeader
-        title={item.label}
-        group={item.group}
-        description="Builds on this PC from the commit checked out, then pushes to Docker Hub. Type a tag and confirm."
-        actions={
-          <Link to="/connections/docker" className={pill}>
-            Docker Hub accounts
-          </Link>
-        }
-      />
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <p className="m-0 text-[13px] text-ink-3">Builds on this PC from the commit checked out, then pushes to Docker Hub.</p>
+        <Link to="/connections/docker" className={pill}>
+          Docker Hub accounts
+        </Link>
+      </div>
 
       {images.isPending && (
         <output aria-label="Loading images…" className="mt-4 grid gap-3">
@@ -104,26 +89,10 @@ export function ImagesPage() {
           The images couldn’t be read: {images.error.message}
         </p>
       )}
-      {images.data && all.length === 0 && (
-        <EmptyState
-          icon={Container}
-          empty={{
-            headline: "No images yet",
-            text: "Add images: to a repository in your workspace file, with the Docker Hub repository each one is pushed to.",
-            cta: { label: "Open workspaces", to: "/workspaces" },
-          }}
-        />
-      )}
+      {images.data && all.length === 0 && <QuietEmpty line="No images yet · add images: to a repository in this project's file" />}
 
       {all.length > 0 && (
         <>
-          <section aria-label="Summary" className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <SummaryCard label="Images" value={summary.total} note={`in ${summary.workspaces} ${summary.workspaces === 1 ? "workspace" : "workspaces"}`} />
-            <SummaryCard label="Up to date" value={summary.upToDate} note="last build is the current commit" />
-            <SummaryCard label="Changed since last build" value={summary.ahead} note="commits on top of what was built" />
-            <SummaryCard label="Building now" value={running} note={running === 0 ? "nothing queued" : "running or waiting"} />
-          </section>
-
           <div className="mt-5 flex flex-wrap items-center gap-2">
             <label className="relative">
               <Search size={14} aria-hidden className="pointer-events-none absolute start-2.5 top-1/2 -translate-y-1/2 text-ink-3" />
@@ -231,7 +200,7 @@ export function ImagesPage() {
         </div>
       )}
 
-      <History builds={builds.data ?? []} />
+      <History builds={history} workspace={workspace} />
     </>
   );
 }
