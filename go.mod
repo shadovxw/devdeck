@@ -4,7 +4,7 @@ go 1.26.11
 
 require (
 	github.com/coder/websocket v1.8.15
-	github.com/labstack/echo/v4 v4.16.1
+	github.com/labstack/echo/v4 v4.16.3
 	github.com/ncruces/zenity v0.10.15
 	github.com/rs/zerolog v1.35.1
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
