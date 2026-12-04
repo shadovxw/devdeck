@@ -1,6 +1,6 @@
 import "@xyflow/react/dist/base.css";
 
-import { Background, BackgroundVariant, Controls, Handle, MarkerType, Position, ReactFlow, type Edge, type Node, type NodeProps } from "@xyflow/react";
+import { Background, BackgroundVariant, Controls, Handle, MarkerType, Panel, Position, ReactFlow, type Edge, type Node, type NodeProps } from "@xyflow/react";
 import { Box, Database, FolderGit2, Layers } from "lucide-react";
 import { useState } from "react";
 
@@ -82,9 +82,9 @@ export function ProjectOverview({ project, runs, onOpen }: Readonly<{ project: W
   ];
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-        {modes.length > 1 && (
+    <div className="flex min-h-0 flex-1 flex-col gap-4">
+      {modes.length > 1 && (
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <label data-ui="project-mode" className="flex items-center gap-2">
             <span data-ui="project-mode-label">Showing</span>
             <select value={mode} onChange={(e) => setPicked(e.target.value)} aria-label="Run mode on the canvas" className="h-[30px] min-w-28 bg-fill px-2 text-[13px] text-ink outline-none">
@@ -95,15 +95,10 @@ export function ProjectOverview({ project, runs, onOpen }: Readonly<{ project: W
               ))}
             </select>
           </label>
-        )}
-        <ul aria-label="Legend" data-ui="flow-legend" className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0">
-          <li data-kind="code">built from</li>
-          <li data-kind="after">starts after</li>
-          <li data-kind="uses">uses</li>
-        </ul>
-      </div>
+        </div>
+      )}
 
-      <div data-ui="flow-canvas" className="h-[460px] w-full">
+      <div data-ui="flow-canvas" className="min-h-[460px] w-full flex-1">
         {graph.nodes.length === 0 ? (
           <p className="m-0 p-6 text-[14px] text-ink-3">Nothing to draw yet: add repos or a run mode to the project&apos;s file.</p>
         ) : (
@@ -125,6 +120,13 @@ export function ProjectOverview({ project, runs, onOpen }: Readonly<{ project: W
           >
             <Background variant={BackgroundVariant.Dots} gap={18} size={1} />
             <Controls showInteractive={false} position="bottom-right" />
+            <Panel position="top-right">
+              <ul aria-label="Legend" data-ui="flow-legend" className="m-0 flex list-none flex-nowrap gap-x-3 p-0">
+                <li data-kind="code">built from</li>
+                <li data-kind="after">starts after</li>
+                <li data-kind="uses">uses</li>
+              </ul>
+            </Panel>
           </ReactFlow>
         )}
       </div>

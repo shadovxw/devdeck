@@ -244,7 +244,7 @@ describe("workspaces page", () => {
     mockServer({ list: [demo] });
     renderAt("/workspaces/demo");
     const details = within(await screen.findByRole("region", { name: "Details of demo" }));
-    expect(details.getByRole("tab", { name: /Overview/ }).getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByRole("tab", { name: /Overview/ }).getAttribute("aria-selected")).toBe("true");
     expect(await details.findByLabelText("Canvas of demo")).toBeTruthy();
     const legend = within(details.getByRole("list", { name: "Legend" }));
     expect(legend.getByText("starts after")).toBeTruthy();
@@ -313,7 +313,7 @@ describe("workspaces page", () => {
     mockServer({ list: [demo] });
     renderAt("/workspaces/demo");
     const details = within(await screen.findByRole("region", { name: "Details of demo" }));
-    fireEvent.click(await details.findByRole("tab", { name: /Problems/ }));
+    fireEvent.click(await screen.findByRole("tab", { name: /Problems/ }));
 
     const panel = within(details.getByRole("tabpanel"));
     expect(panel.getByText("stacks/full.yaml")).toBeTruthy();
@@ -332,29 +332,23 @@ describe("workspaces page", () => {
     mockServer({ list: [demo] });
     const router = renderAt("/workspaces/demo");
     const details = within(await screen.findByRole("region", { name: "Details of demo" }));
-    fireEvent.click(await details.findByRole("tab", { name: /Run/ }));
+    fireEvent.click(await screen.findByRole("tab", { name: /Run/ }));
     expect(router.state.location.search).toBe("?tab=run");
     expect(await details.findByRole("button", { name: /Start/ })).toBeTruthy(); // the stack's own start, in its card
 
     // Logs: the stream of a stack right here.
-    fireEvent.click(details.getByRole("tab", { name: /Logs/ }));
+    fireEvent.click(screen.getByRole("tab", { name: /Logs/ }));
     expect((details.getByLabelText("Stack") as HTMLSelectElement).value).toBe("full");
     expect(router.state.location.search).toBe("?tab=logs");
     expect(details.queryByRole("heading", { level: 1 })).toBeNull(); // no second page title
   });
 
-  it("the header: the name, its state, the run mode, Start, VS Code and Edit file", async () => {
+  it("shows no title card or buttons at the top: the name is in the breadcrumb", async () => {
     mockServer({ list: [demo] });
     renderAt("/workspaces/demo");
-    const head = within((await screen.findByRole("heading", { level: 1, name: /demo/ })).closest("header") as HTMLElement);
-    expect(head.getByText("2 problems")).toBeTruthy();
-    expect((head.getByRole("combobox", { name: "Run mode" }) as HTMLSelectElement).value).toBe("full");
-    expect(head.getByRole("link", { name: /Open in VS Code/ }).getAttribute("href")).toBe("vscode://file/home/me/code");
-    expect(head.getByRole("link", { name: /Edit file/ }).getAttribute("href")).toBe("/workspaces/demo/edit");
+    const title = await screen.findByRole("heading", { level: 1, name: /demo/ });
+    expect(title.className).toContain("sr-only");
     expect(screen.getByRole("navigation", { name: "Breadcrumb" }).textContent).toBe("Work/Projects/demo");
-
-    fireEvent.click(head.getByRole("button", { name: /^Start/ }));
-    await waitFor(() => expect(posted).toContainEqual({ url: "/api/v1/workspaces/demo/stacks/full/start", body: undefined }));
   });
 
   it("opening a project makes it the current one: the old Stacks address and the sidebar's switcher follow it", async () => {
@@ -409,29 +403,9 @@ describe("workspaces page", () => {
     expect(await screen.findByRole("heading", { name: "No database found" })).toBeTruthy();
   });
 
-  it("the header says when the project runs, and offers Stop", async () => {
-    mockServer({ list: [demo], runs: [{ workspace: "demo", stack: "full", state: "running", started_at: "", services: [{ id: "api", kind: "process", state: "ready", restarts: 0 }] }] });
-    renderAt("/workspaces/demo");
-    const head = within((await screen.findByRole("heading", { level: 1, name: /demo/ })).closest("header") as HTMLElement);
-    expect(await head.findByText("Running 1/1")).toBeTruthy();
-    expect(head.getByRole("button", { name: /Stop/ })).toBeTruthy();
-  });
-
-  it("has an Edit file button for the user's own projects only", async () => {
-    mockServer({ list: [demo, sample] });
-    renderAt("/workspaces/demo");
-    expect((await screen.findByRole("link", { name: /Edit file/ })).getAttribute("href")).toBe("/workspaces/demo/edit");
-    cleanup();
-
-    renderAt("/workspaces/acme-shop");
-    await screen.findByRole("region", { name: "Details of acme-shop" });
-    expect(screen.queryByRole("link", { name: /Edit file/ })).toBeNull();
-    expect((screen.queryByRole("button", { name: /^Start/ }) as HTMLButtonElement | null)?.disabled ?? true).toBe(true); // an example: no start
-  });
-
   async function openSettings(id = "demo") {
     const details = within(await screen.findByRole("region", { name: `Details of ${id}` }));
-    fireEvent.click(await details.findByRole("tab", { name: "Settings" }));
+    fireEvent.click(await screen.findByRole("tab", { name: "Settings" }));
     return details;
   }
 

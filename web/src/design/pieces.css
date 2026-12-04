@@ -1648,92 +1648,17 @@ img[data-ui="project-art"] ~ [data-ui="project-foot"] {
 }
 
 /* --- The project page (pages/ProjectPage.tsx, project/ProjectHeader.tsx; projects plan §4.3) --- */
-[data-ui="project-head"] {
-  --cut: 16px;
-  padding: 1px;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--link) 55%, transparent), color-mix(in srgb, var(--critical) 25%, transparent) 45%, color-mix(in srgb, var(--ink) 6%, transparent));
-  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
-}
-
-[data-ui="project-head-in"] {
-  position: relative;
-  background: var(--neon-panel);
-  clip-path: inherit;
-}
-
-:root[data-effects="full"] [data-ui="project-head-in"]::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: repeating-linear-gradient(0deg, color-mix(in srgb, var(--ink) 2.5%, transparent) 0 1px, transparent 1px 3px);
-}
-
-[data-ui="project-head-in"] > * {
-  position: relative;
-  z-index: 1;
-}
-
-[data-ui="project-title"] {
-  font-size: clamp(30px, 2.6vw, 40px);
-  line-height: 1;
-  font-weight: 900;
-  letter-spacing: -0.04em;
-  color: var(--ink);
-}
-
-[data-ui="project-title"] > span {
+/* The project's section switcher in the top bar: the theme's accent lights the icon under the pointer; the glow only with Effects on. */
+[data-ui="dock"] [role="tab"]:is(:hover, :focus-visible) {
   color: var(--primary);
 }
 
-[data-ui="project-head"] [data-ui="project-state"] {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+:root[data-effects="full"] [data-ui="dock"] [role="tab"]:is(:hover, :focus-visible) > span:first-child {
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--primary) 80%, transparent)) drop-shadow(0 0 14px color-mix(in srgb, var(--primary) 45%, transparent));
 }
 
-[data-ui="project-live"] {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--good);
-}
-
-:root[data-effects="full"]:not([data-motion="reduced"]) [data-ui="project-live"] {
-  animation: project-pulse 1.6s ease-in-out infinite;
-}
-
-@keyframes project-pulse {
-  50% {
-    opacity: 0.35;
-  }
-}
-
-[data-ui="project-mode-label"] {
-  font-family: var(--font-code);
-  font-size: 10px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-}
-
-/* The sections: mono, upper case, a gradient line under the open one. */
-.project-tabs {
-  flex-wrap: wrap;
-  gap: 8px 28px;
-}
-
-.project-tabs [role="tab"] {
-  font-family: var(--font-code);
-  font-size: 12px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
-.project-tabs [role="tab"][aria-selected="true"] {
-  box-shadow: none;
-  border-image: linear-gradient(90deg, var(--link), var(--critical)) 1;
-  border-bottom: 2px solid;
+:root[data-effects="full"] [data-ui="dock"] [role="tab"][aria-selected="true"] > span[aria-hidden] {
+  box-shadow: 0 0 8px color-mix(in srgb, var(--primary) 70%, transparent);
 }
 
 /* --- Scripts (pages/project/ProjectScripts.tsx; projects plan §4.4, §7) ------------------- */
@@ -1966,7 +1891,9 @@ img[data-ui="project-art"] ~ [data-ui="project-foot"] {
 
 /* --- Overview canvas (pages/project/ProjectOverview.tsx; projects plan PJ8) ---------------- */
 [data-ui="flow-canvas"] {
-  background: var(--neon-panel);
+  background: var(--bg);
+  --xy-background-color: var(--bg);
+  --xy-background-color-default: var(--bg);
   --xy-background-pattern-dots-color-default: color-mix(in srgb, var(--ink) 18%, transparent);
   --xy-edge-stroke-default: var(--ink-3);
   --xy-edge-stroke-width-default: 1.4;
@@ -1987,7 +1914,7 @@ img[data-ui="project-art"] ~ [data-ui="project-foot"] {
   --kind: var(--ink-3);
   width: 196px;
   height: 58px;
-  background: var(--bg);
+  background: var(--neon-panel);
   clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
   box-shadow: inset 2px 0 0 var(--kind);
 }
@@ -2029,17 +1956,17 @@ img[data-ui="project-art"] ~ [data-ui="project-foot"] {
 [data-ui="flow-legend"] li {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   font-family: var(--font-code);
-  font-size: 10.5px;
-  letter-spacing: 0.14em;
+  font-size: 9px;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ink-3);
 }
 
 [data-ui="flow-legend"] li::before {
   content: "";
-  width: 18px;
+  width: 12px;
   border-top: 1.5px solid var(--ink-3);
 }
 

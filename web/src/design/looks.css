@@ -106,6 +106,15 @@ html:root {
   color: var(--primary);
 }
 
+/* The page you are on: the title, in the heavy sans, so it stands out from the mono path. */
+:root [data-ui="crumbs"] > :last-child {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+
 /* --- Sidebar ---------------------------------------------------------------------- */
 /* Group labels: "// OVERVIEW", muted, wide. */
 :root [data-ui="nav-group"] {

@@ -1,10 +1,11 @@
+import { Code2, Container, Database, LayoutDashboard, Play, ScrollText, Settings as SettingsIcon, SquareTerminal, TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 
-import { InTopBar } from "../app/crumb-slot";
+import { InTopBar, InTopBarEnd } from "../app/crumb-slot";
 import { navByPath } from "../app/nav";
+import { FloatingDock } from "@/components/ui/floating-dock";
 import { QuietEmpty } from "../design/EmptyState";
-import { Tabs } from "../design/Tabs";
 import { useCurrentProject } from "../lib/current-project";
 import { useGitRepos } from "../lib/git";
 import { stagger } from "../lib/motion";
@@ -71,7 +72,7 @@ export function ProjectPage() {
   const [imagesFor, setImagesFor] = useState<string>();
   if (tab === "images" && imagesFor !== id) setImagesFor(id);
 
-  if (project.isPending) return <output aria-label="Loading project…" className="skeleton mt-10 block h-40 w-full" />;
+  if (project.isPending) return <output aria-label="Loading project…" className="skeleton block min-h-[460px] w-full flex-1" />;
   if (project.isError || !project.data) {
     return (
       <>
@@ -84,27 +85,30 @@ export function ProjectPage() {
   const d = project.data;
   const own = d.source === "local";
   const repos = d.workspace?.repos ?? [];
+  const icon = { size: 18, "aria-hidden": true } as const;
   const items = [
-    { value: "overview" as const, label: "Overview" },
-    { value: "code" as const, label: "Code", count: repos.length },
-    { value: "run" as const, label: "Run", count: d.stacks.length },
-    { value: "databases" as const, label: "Databases" },
-    { value: "logs" as const, label: "Logs" },
-    { value: "images" as const, label: "Images" },
-    { value: "scripts" as const, label: "Scripts" },
-    { value: "problems" as const, label: "Problems", count: d.issues.length },
-    { value: "settings" as const, label: "Settings" },
+    { value: "overview" as const, label: "Overview", icon: <LayoutDashboard {...icon} /> },
+    { value: "code" as const, label: "Code", icon: <Code2 {...icon} />, count: repos.length },
+    { value: "run" as const, label: "Run", icon: <Play {...icon} />, count: d.stacks.length },
+    { value: "databases" as const, label: "Databases", icon: <Database {...icon} /> },
+    { value: "logs" as const, label: "Logs", icon: <ScrollText {...icon} /> },
+    { value: "images" as const, label: "Images", icon: <Container {...icon} /> },
+    { value: "scripts" as const, label: "Scripts", icon: <SquareTerminal {...icon} /> },
+    { value: "problems" as const, label: "Problems", icon: <TriangleAlert {...icon} />, count: d.issues.length },
+    { value: "settings" as const, label: "Settings", icon: <SettingsIcon {...icon} /> },
   ];
 
   return (
-    <div data-ui="project-page" className="flex flex-col gap-6">
+    <div data-ui="project-page" className="flex min-h-0 flex-1 flex-col gap-6">
       <Crumbs name={d.name} />
-      <ProjectHeader project={d} runs={runs.data ?? []} />
+      <ProjectHeader project={d} />
 
-      <section aria-label={`Details of ${d.name}`} className="enter flex flex-col gap-5" style={stagger(1)}>
-        <Tabs label="Project sections" value={tab} onChange={(t) => setParams(t === "overview" ? {} : { tab: t }, { replace: true })} items={items} className="project-tabs" />
+      <section aria-label={`Details of ${d.name}`} className="enter flex min-h-0 flex-1 flex-col gap-5" style={stagger(1)}>
+        <InTopBarEnd>
+          <FloatingDock label="Project sections" value={tab} onChange={(t) => setParams(t === "overview" ? {} : { tab: t }, { replace: true })} items={items} />
+        </InTopBarEnd>
 
-        <div role="tabpanel" aria-label={tab}>
+        <div role="tabpanel" aria-label={tab} className="flex min-h-0 flex-1 flex-col">
           {tab === "overview" && <ProjectOverview project={d} runs={runs.data ?? []} onOpen={(t) => setParams({ tab: t }, { replace: true })} />}
 
           {tab === "code" && (
