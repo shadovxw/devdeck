@@ -34,9 +34,23 @@ export function gitLabel(g: GitRepo | undefined): GitLabel {
   return away ? { text: away, tone: "plain" } : { text: "clean", tone: "clean" };
 }
 
-export type RepoFilter = { text: string; types: string[]; changed: boolean; behind: boolean };
+export type RepoFilter = { text: string; types: string[]; changed: boolean; behind: boolean; nonDev: boolean };
 
-export const noFilter: RepoFilter = { text: "", types: [], changed: false, behind: false };
+export const noFilter: RepoFilter = { text: "", types: [], changed: false, behind: false, nonDev: false };
+
+/** The branch repos are expected to be on. For now the same for every workspace. */
+export const BASE_BRANCH = "dev";
+
+/** A repo that is a git repository on some branch other than the base branch. Repos without git are not. */
+export function isNonDev(r: RepoRow, base = BASE_BRANCH): boolean {
+  const branch = r.git?.work?.branch;
+  return Boolean(branch) && branch !== base;
+}
+
+/** True when the search text or any toggle narrows the list. */
+export function filterActive(f: RepoFilter): boolean {
+  return f.text.trim() !== "" || f.types.length > 0 || f.changed || f.behind || f.nonDev;
+}
 
 /** The rows that pass the filter: text in the id or folder, one of the chosen types, and the toggles. */
 export function filterRows(rows: RepoRow[], f: RepoFilter): RepoRow[] {
@@ -46,6 +60,7 @@ export function filterRows(rows: RepoRow[], f: RepoFilter): RepoRow[] {
     if (f.types.length > 0 && !f.types.includes(r.type)) return false;
     if (f.changed && (r.git?.work?.changed ?? 0) <= 0) return false;
     if (f.behind && (r.git?.work?.behind ?? 0) <= 0) return false;
+    if (f.nonDev && !isNonDev(r)) return false;
     return true;
   });
 }

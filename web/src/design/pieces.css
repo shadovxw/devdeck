@@ -1877,6 +1877,173 @@ img[data-ui="project-art"] ~ [data-ui="project-foot"] {
   box-shadow: inset 2px 0 0 var(--warning);
 }
 
+/* --- Repos of a project (pages/workspaces/RepoTable.tsx): each row is its own panel ------------- */
+[data-ui="repo-table"] {
+  border-collapse: separate;
+  border-spacing: 0 6px;
+}
+
+[data-ui="repo-row"] > td {
+  background: var(--neon-panel);
+  padding-block: 12px;
+  transition: background-color 0.2s, box-shadow 0.2s;
+}
+
+[data-ui="repo-row"] > td:first-child {
+  border-radius: 4px 0 0 4px;
+}
+
+[data-ui="repo-row"] > td:last-child {
+  border-radius: 0 4px 4px 0;
+}
+
+[data-ui="repo-row"]:hover > td {
+  background: color-mix(in srgb, var(--neon-panel) 88%, var(--primary));
+}
+
+:root[data-effects="full"] [data-ui="repo-row"]:hover > td {
+  box-shadow: inset 0 0 18px color-mix(in srgb, var(--primary) 12%, transparent);
+}
+
+[data-ui="repo-type"] {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+  color: var(--primary);
+}
+
+/* The git column: clean is quiet, changes are amber, ahead / behind take the accent. */
+[data-ui="repo-git"] { color: var(--ink-3); }
+[data-ui="repo-git"][data-tone="dirty"] { color: var(--warning); font-weight: 500; }
+[data-ui="repo-git"][data-tone="plain"] { color: var(--primary); }
+
+/* The search and filter chips above the repos. */
+[data-ui="repo-search"] {
+  height: 34px;
+  width: 17.5rem;
+  padding-inline: 2rem 0.5rem;
+  border-radius: 4px;
+  background: var(--inset);
+  color: var(--ink);
+  caret-color: var(--primary);
+  font-family: var(--font-code);
+  font-size: 12.5px;
+  letter-spacing: 0.03em;
+  outline: none;
+  transition: box-shadow 0.15s;
+}
+
+[data-ui="repo-search"]::placeholder {
+  color: var(--ink-3);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+[data-ui="repo-search"]:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 55%, transparent);
+}
+
+[data-ui="repo-search-icon"] { color: var(--primary); opacity: 0.7; }
+
+[data-ui="repo-count"] {
+  font-family: var(--font-code);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+[data-ui="repo-divider"] {
+  width: 1px;
+  height: 18px;
+  background: var(--line-strong);
+}
+
+[data-ui="repo-chip"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding-inline: 10px;
+  border-radius: 3px;
+  background: var(--fill);
+  color: var(--ink-2);
+  font-family: var(--font-code);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+[data-ui="repo-chip"]:hover {
+  background: var(--fill-hover);
+  color: var(--ink);
+}
+
+[data-ui="repo-chip-count"] {
+  padding: 1px 5px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+  color: var(--primary);
+  opacity: 0.8;
+}
+
+[data-ui="repo-chip"][aria-pressed="true"] {
+  background: color-mix(in srgb, var(--primary) 16%, transparent);
+  color: var(--ink);
+}
+
+[data-ui="repo-chip"][aria-pressed="true"] [data-ui="repo-chip-count"] {
+  opacity: 1;
+  background: color-mix(in srgb, var(--primary) 24%, transparent);
+}
+
+:root[data-effects="full"] [data-ui="repo-chip"][aria-pressed="true"] {
+  box-shadow: 0 0 14px -3px color-mix(in srgb, var(--primary) 55%, transparent);
+}
+
+[data-ui="repo-clear"] {
+  height: 30px;
+  padding-inline: 8px;
+  color: var(--ink-3);
+  font-family: var(--font-code);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+[data-ui="repo-clear"]:hover { color: var(--ink); }
+
+/* Open in VS Code: a visible button on every row. */
+[data-ui="repo-vscode"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+  color: var(--primary);
+  font-family: var(--font-code);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+[data-ui="repo-vscode"]:hover {
+  background: color-mix(in srgb, var(--primary) 18%, transparent);
+  color: var(--ink);
+}
+
+:root[data-effects="full"] [data-ui="repo-vscode"]:hover {
+  box-shadow: 0 0 14px -2px color-mix(in srgb, var(--primary) 60%, transparent);
+}
+
 /* --- VS Code workspace (pages/project/ProjectVSCode.tsx; projects plan PJ7) ---------------- */
 [data-ui="vscode-panel"] {
   background: var(--neon-panel);

@@ -15,7 +15,6 @@ import { ProjectLogs } from "./project/ProjectLogs";
 import { ProjectOverview } from "./project/ProjectOverview";
 import { ProjectRun } from "./project/ProjectRun";
 import { ProjectScripts } from "./project/ProjectScripts";
-import { ProjectVSCode } from "./project/ProjectVSCode";
 import { ImagesView } from "./ImagesPage";
 import { RepoTable } from "./workspaces/RepoTable";
 import { Problems, Settings } from "./workspaces/WorkspaceDetail";
@@ -97,12 +96,7 @@ export function ProjectPage() {
         <div role="tabpanel" aria-label={tab} className="flex min-h-0 flex-1 flex-col">
           {tab === "overview" && <ProjectOverview project={d} runs={runs.data ?? []} onOpen={(t) => setParams({ tab: t }, { replace: true })} />}
 
-          {tab === "code" && (
-            <div className="flex flex-col gap-4">
-              <ProjectVSCode workspace={id} example={!own} />
-              <RepoTable workspace={id} repos={repos} root={d.root_path} git={(git.data ?? []).filter((g) => g.workspace === id)} />
-            </div>
-          )}
+          {tab === "code" && <RepoTable workspace={id} repos={repos} root={d.root_path} git={(git.data ?? []).filter((g) => g.workspace === id)} />}
 
           {tab === "run" && <ProjectRun project={d} runs={runs.data ?? []} />}
 
