@@ -30,7 +30,7 @@ function TopBar({ bare, setCrumbs, setDock }: Readonly<{ bare: boolean; setCrumb
       {/* The page's breadcrumb lands here (app/crumb-slot.tsx). */}
       <div ref={setCrumbs} className="min-w-0 flex-1 truncate" />
       {/* A page's section switcher lands here, at the right (app/crumb-slot.tsx). */}
-      <div ref={setDock} className="shrink-0" />
+      <div ref={setDock} className="flex shrink-0 items-center gap-2" />
       <WindowControls />
     </header>
   );

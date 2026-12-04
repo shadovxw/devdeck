@@ -1,10 +1,8 @@
-import { Code2, Container, Database, LayoutDashboard, Play, ScrollText, Settings as SettingsIcon, SquareTerminal, TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 
 import { InTopBar, InTopBarEnd } from "../app/crumb-slot";
 import { navByPath } from "../app/nav";
-import { FloatingDock } from "@/components/ui/floating-dock";
 import { QuietEmpty } from "../design/EmptyState";
 import { useCurrentProject } from "../lib/current-project";
 import { useGitRepos } from "../lib/git";
@@ -12,6 +10,7 @@ import { stagger } from "../lib/motion";
 import { useRuns, useWorkspace } from "../lib/queries";
 import { ProjectDatabases } from "./project/ProjectDatabases";
 import { ProjectHeader } from "./project/ProjectHeader";
+import { ProjectDock } from "./project/ProjectDock";
 import { ProjectLogs } from "./project/ProjectLogs";
 import { ProjectOverview } from "./project/ProjectOverview";
 import { ProjectRun } from "./project/ProjectRun";
@@ -85,19 +84,6 @@ export function ProjectPage() {
   const d = project.data;
   const own = d.source === "local";
   const repos = d.workspace?.repos ?? [];
-  const icon = { size: 18, "aria-hidden": true } as const;
-  const items = [
-    { value: "overview" as const, label: "Overview", icon: <LayoutDashboard {...icon} /> },
-    { value: "code" as const, label: "Code", icon: <Code2 {...icon} />, count: repos.length },
-    { value: "run" as const, label: "Run", icon: <Play {...icon} />, count: d.stacks.length },
-    { value: "databases" as const, label: "Databases", icon: <Database {...icon} /> },
-    { value: "logs" as const, label: "Logs", icon: <ScrollText {...icon} /> },
-    { value: "images" as const, label: "Images", icon: <Container {...icon} /> },
-    { value: "scripts" as const, label: "Scripts", icon: <SquareTerminal {...icon} /> },
-    { value: "problems" as const, label: "Problems", icon: <TriangleAlert {...icon} />, count: d.issues.length },
-    { value: "settings" as const, label: "Settings", icon: <SettingsIcon {...icon} /> },
-  ];
-
   return (
     <div data-ui="project-page" className="flex min-h-0 flex-1 flex-col gap-6">
       <Crumbs name={d.name} />
@@ -105,7 +91,7 @@ export function ProjectPage() {
 
       <section aria-label={`Details of ${d.name}`} className="enter flex min-h-0 flex-1 flex-col gap-5" style={stagger(1)}>
         <InTopBarEnd>
-          <FloatingDock label="Project sections" value={tab} onChange={(t) => setParams(t === "overview" ? {} : { tab: t }, { replace: true })} items={items} />
+          <ProjectDock project={d} runs={runs.data ?? []} tab={tab} onChange={(t) => setParams(t === "overview" ? {} : { tab: t }, { replace: true })} />
         </InTopBarEnd>
 
         <div role="tabpanel" aria-label={tab} className="flex min-h-0 flex-1 flex-col">

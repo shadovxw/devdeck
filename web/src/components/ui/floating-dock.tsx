@@ -12,6 +12,13 @@ export type DockItem<T extends string> = {
   icon: ReactNode;
   /** A number shown after the label on hover: "Code · 20". */
   count?: number;
+  /** Makes it a plain button that does this, not a tab: it is never selected and does not change the value. */
+  onPress?: () => void;
+  /** Lights a button in the "good" colour (something is running). */
+  lit?: boolean;
+  disabled?: boolean;
+  /** Why it is disabled, shown as its title. */
+  hint?: string;
 };
 
 // Sizes in px: an icon swells from BASE to PEAK as the pointer comes near (within REACH).
@@ -45,11 +52,12 @@ export function FloatingDock<T extends string>({ label, items, value, onChange, 
     const keys = ["ArrowRight", "ArrowLeft", "Home", "End"];
     if (!keys.includes(e.key)) return;
     e.preventDefault();
-    const at = items.findIndex((i) => i.value === value);
-    let next = (at + (e.key === "ArrowRight" ? 1 : items.length - 1)) % items.length;
+    const tabs = items.filter((i) => !i.onPress);
+    const at = tabs.findIndex((i) => i.value === value);
+    let next = (at + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length;
     if (e.key === "Home") next = 0;
-    if (e.key === "End") next = items.length - 1;
-    onChange(items[next].value);
+    if (e.key === "End") next = tabs.length - 1;
+    onChange(tabs[next].value);
     list.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
   }
 
@@ -91,22 +99,24 @@ function DockIcon<T extends string>({ item, selected, mouseX, still, onSelect }:
     <motion.button
       ref={ref}
       type="button"
-      role="tab"
-      aria-selected={selected}
+      role={item.onPress ? "button" : "tab"}
+      aria-selected={item.onPress ? undefined : selected}
       aria-label={item.label}
-      tabIndex={selected ? 0 : -1}
-      onClick={onSelect}
+      title={item.hint}
+      disabled={item.disabled}
+      tabIndex={item.onPress || selected ? 0 : -1}
+      onClick={item.onPress ?? onSelect}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onFocus={() => setHovered(true)}
       onBlur={() => setHovered(false)}
       style={still ? { width: BASE, height: BASE } : { width: size, height: size }}
-      className={cn("relative flex shrink-0 items-center justify-center rounded-[6px] transition-colors", selected ? "text-ink" : "text-ink-3", "hover:text-primary focus-visible:text-primary focus-visible:outline-none")}
+      className={cn("relative flex shrink-0 items-center justify-center rounded-[6px] transition-colors", item.lit ? "text-good" : selected ? "text-ink" : "text-ink-3", "hover:text-primary focus-visible:text-primary focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45")}
     >
       <motion.span style={still ? { width: 16, height: 16 } : { width: iconSize, height: iconSize }} className="flex items-center justify-center [&>svg]:size-full">
         {item.icon}
       </motion.span>
-      {selected && <span aria-hidden className="absolute -bottom-1.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-primary" />}
+      {selected && !item.onPress && <span aria-hidden className="absolute -bottom-1.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-primary" />}
       <AnimatePresence>
         {hovered && (
           <motion.span

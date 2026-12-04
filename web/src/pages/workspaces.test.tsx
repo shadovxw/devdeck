@@ -330,10 +330,8 @@ describe("workspaces page", () => {
 
   it("runs: each run mode with its services, and its logs in the tab; the tab is in the address", async () => {
     mockServer({ list: [demo] });
-    const router = renderAt("/workspaces/demo");
+    const router = renderAt("/workspaces/demo?tab=run");
     const details = within(await screen.findByRole("region", { name: "Details of demo" }));
-    fireEvent.click(await screen.findByRole("tab", { name: /Run/ }));
-    expect(router.state.location.search).toBe("?tab=run");
     expect(await details.findByRole("button", { name: /Start/ })).toBeTruthy(); // the stack's own start, in its card
 
     // Logs: the stream of a stack right here.
@@ -349,6 +347,21 @@ describe("workspaces page", () => {
     const title = await screen.findByRole("heading", { level: 1, name: /demo/ });
     expect(title.className).toContain("sr-only");
     expect(screen.getByRole("navigation", { name: "Breadcrumb" }).textContent).toBe("Work/Projects/demo");
+  });
+
+  it("the play icon in the top bar starts the stack, and is a stop icon once it runs", async () => {
+    mockServer({ list: [demo] });
+    renderAt("/workspaces/demo");
+    fireEvent.click(await screen.findByRole("button", { name: "Run" }));
+    await waitFor(() => expect(posted).toContainEqual({ url: "/api/v1/workspaces/demo/stacks/full/start", body: undefined }));
+  });
+
+  it("the top bar shows stop, not play, while the stack runs; the play icon is not a tab", async () => {
+    mockServer({ list: [demo], runs: [{ workspace: "demo", stack: "full", state: "running", started_at: "", services: [{ id: "api", kind: "process", state: "ready", restarts: 0 }] }] });
+    renderAt("/workspaces/demo");
+    expect(await screen.findByRole("button", { name: /Stop/ })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Run" })).toBeNull();
+    expect(screen.queryByRole("tab", { name: "Run" })).toBeNull();
   });
 
   it("opening a project makes it the current one: the old Stacks address and the sidebar's switcher follow it", async () => {

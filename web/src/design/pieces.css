@@ -1891,12 +1891,13 @@ img[data-ui="project-art"] ~ [data-ui="project-foot"] {
 
 /* --- Overview canvas (pages/project/ProjectOverview.tsx; projects plan PJ8) ---------------- */
 [data-ui="flow-canvas"] {
-  background: var(--bg);
-  --xy-background-color: var(--bg);
-  --xy-background-color-default: var(--bg);
-  --xy-background-pattern-dots-color-default: color-mix(in srgb, var(--ink) 18%, transparent);
-  --xy-edge-stroke-default: var(--ink-3);
-  --xy-edge-stroke-width-default: 1.4;
+  /* The one accent of the HUD look. Everything else here is mixed from the theme's tokens. */
+  --hud: #7fe3ff;
+  background: radial-gradient(ellipse 80% 60% at 50% 45%, color-mix(in srgb, var(--hud) 5%, transparent), transparent 70%), var(--bg);
+  --xy-background-color: transparent;
+  --xy-background-color-default: transparent;
+  --xy-edge-stroke-default: color-mix(in srgb, var(--hud) 35%, transparent);
+  --xy-edge-stroke-width-default: 1.25;
   --xy-controls-button-background-color-default: var(--fill);
   --xy-controls-button-background-color-hover-default: color-mix(in srgb, var(--ink) 14%, transparent);
   --xy-controls-button-color-default: var(--ink);
@@ -1908,27 +1909,102 @@ img[data-ui="project-art"] ~ [data-ui="project-foot"] {
   cursor: pointer;
 }
 
+/* A node: a glass panel with a hairline border, a lit top edge and corner brackets (HUD look). */
 [data-ui="flow-node"] {
-  --cut: 9px;
   --tone: var(--ink-3);
   --kind: var(--ink-3);
-  width: 196px;
+  position: relative;
+  width: 210px;
   height: 58px;
-  background: var(--neon-panel);
-  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
-  box-shadow: inset 2px 0 0 var(--kind);
+  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--hud) 14%, transparent);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--surface-float) 88%, transparent), color-mix(in srgb, var(--bg) 92%, transparent)),
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--hud) 2.5%, transparent) 0 1px, transparent 1px 3px);
+  backdrop-filter: blur(6px);
 }
 
-[data-ui="flow-node"][data-kind="service"],
-[data-ui="flow-node"][data-kind="compose"] { --kind: var(--accent); }
-[data-ui="flow-node"][data-kind="database"] { --kind: var(--warning); }
+/* the lit top edge */
+[data-ui="flow-node"]::before {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--hud) 90%, transparent), transparent);
+}
+
+/* corner brackets */
+[data-ui="flow-node"]::after {
+  --c: var(--hud);
+  content: "";
+  position: absolute;
+  inset: -3px;
+  pointer-events: none;
+  opacity: 0.55;
+  background:
+    linear-gradient(var(--c), var(--c)) top left / 8px 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) top left / 1px 8px no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / 8px 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / 1px 8px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / 8px 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / 1px 8px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / 8px 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / 1px 8px no-repeat;
+  transition: opacity 0.2s, inset 0.2s;
+}
+
+.react-flow__node:hover [data-ui="flow-node"],
+.react-flow__node.selected [data-ui="flow-node"] {
+  border-color: color-mix(in srgb, var(--hud) 40%, transparent);
+}
+
+.react-flow__node:hover [data-ui="flow-node"]::after,
+.react-flow__node.selected [data-ui="flow-node"]::after {
+  opacity: 1;
+}
+
+.react-flow__node:hover [data-ui="flow-node"]::after {
+  inset: -5px;
+}
+
+/* Glow only with Effects on. */
+:root[data-effects="full"] [data-ui="flow-node"] {
+  box-shadow: inset 0 0 20px color-mix(in srgb, var(--hud) 4%, transparent), 0 10px 30px -14px #000;
+}
+
+:root[data-effects="full"] [data-ui="flow-node"]::before {
+  box-shadow: 0 0 8px color-mix(in srgb, var(--hud) 60%, transparent);
+}
+
+:root[data-effects="full"] .react-flow__node:hover [data-ui="flow-node"] {
+  box-shadow: inset 0 0 24px color-mix(in srgb, var(--hud) 8%, transparent), 0 0 28px -8px color-mix(in srgb, var(--hud) 40%, transparent);
+}
+
+:root[data-effects="full"] .react-flow__node.selected [data-ui="flow-node"] {
+  box-shadow: inset 0 0 24px color-mix(in srgb, var(--hud) 10%, transparent), 0 0 0 1px color-mix(in srgb, var(--hud) 25%, transparent), 0 0 32px -6px color-mix(in srgb, var(--hud) 50%, transparent);
+}
+
+[data-ui="flow-node"][data-kind="service"] { --kind: var(--accent); }
 
 [data-ui="flow-node"][data-tone="good"] { --tone: var(--good); }
 [data-ui="flow-node"][data-tone="busy"] { --tone: var(--warning); }
 [data-ui="flow-node"][data-tone="bad"] { --tone: var(--critical); }
 [data-ui="flow-node"][data-tone="none"] { --tone: transparent; }
 
-[data-ui="flow-icon"] { color: var(--kind); }
+[data-ui="flow-icon"] {
+  box-sizing: content-box;
+  padding: 6px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--hud) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--hud) 20%, transparent);
+  color: var(--hud);
+}
+
+:root[data-effects="full"] [data-ui="flow-icon"] {
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--hud) 50%, transparent));
+}
 
 [data-ui="flow-kind"] {
   font-family: var(--font-code);
@@ -1950,8 +2026,10 @@ img[data-ui="project-art"] ~ [data-ui="project-foot"] {
   pointer-events: none;
 }
 
-.flow-edge-after .react-flow__edge-path { stroke: var(--accent); }
-.flow-edge-uses .react-flow__edge-path { stroke: var(--warning); stroke-dasharray: 5 4; }
+.flow-edge-after .react-flow__edge-path { stroke: color-mix(in srgb, var(--hud) 35%, transparent); stroke-width: 1.25; }
+/* Once everything a line leaves from is ready, the line turns green (as in the start order of a stack). */
+.flow-edge-after.flow-edge-on .react-flow__edge-path { stroke: var(--good); transition: stroke var(--dur-move, 300ms) var(--ease-out, ease-out); }
+:root[data-effects="full"] .flow-edge-after.flow-edge-on .react-flow__edge-path { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--good) 70%, transparent)); }
 
 [data-ui="flow-legend"] li {
   display: inline-flex;
@@ -1971,7 +2049,6 @@ img[data-ui="project-art"] ~ [data-ui="project-foot"] {
 }
 
 [data-ui="flow-legend"] li[data-kind="after"]::before { border-top-color: var(--accent); }
-[data-ui="flow-legend"] li[data-kind="uses"]::before { border-top: 1.5px dashed var(--warning); }
 
 @media (prefers-reduced-motion: reduce) {
   [data-ui="flow-canvas"] .react-flow__edge.animated path { animation: none; }
