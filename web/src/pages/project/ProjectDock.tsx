@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import { toast } from "sonner";
 import { Code2, Container, Database, LayoutDashboard, Play, ScrollText, Settings as SettingsIcon, Square, SquareTerminal, TriangleAlert } from "lucide-react";
 
 import { FloatingDock, type DockItem } from "@/components/ui/floating-dock";
@@ -31,6 +33,10 @@ export function ProjectDock({ project, runs, tab, onChange }: Readonly<{ project
   const stopping = run?.state === "stopping" || stop.isPending;
   const blockedWhy = project.source === "example" ? "Example projects can't be started. Add your own project to run it." : undefined;
   const error = (start.error ?? stop.error)?.message;
+  // A refused start or stop is said once, as a toast, so it does not sit under the icons.
+  useEffect(() => {
+    if (error) toast.error(error, { id: "run-error", duration: 10_000 });
+  }, [error]);
 
   const items: DockItem<DockTab>[] = [
     { value: "overview", label: "Overview", icon: <LayoutDashboard {...icon} /> },
@@ -57,13 +63,6 @@ export function ProjectDock({ project, runs, tab, onChange }: Readonly<{ project
   ];
 
   return (
-    <div className="relative">
-      <FloatingDock label="Project sections" value={tab} onChange={onChange} items={items} />
-      {error && (
-        <p role="alert" className="absolute right-0 top-full z-20 m-0 mt-2 w-max max-w-[40ch] rounded-[3px] bg-bg px-3 py-2 text-[12px] text-critical">
-          {error}
-        </p>
-      )}
-    </div>
+    <FloatingDock label="Project sections" value={tab} onChange={onChange} items={items} />
   );
 }
