@@ -1,20 +1,20 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 
+import { InTopBar, InTopBarEnd } from "../app/crumb-slot";
 import { navByPath } from "../app/nav";
 import { QuietEmpty } from "../design/EmptyState";
-import { Tabs } from "../design/Tabs";
 import { useCurrentProject } from "../lib/current-project";
 import { useGitRepos } from "../lib/git";
 import { stagger } from "../lib/motion";
 import { useRuns, useWorkspace } from "../lib/queries";
 import { ProjectDatabases } from "./project/ProjectDatabases";
 import { ProjectHeader } from "./project/ProjectHeader";
+import { ProjectDock } from "./project/ProjectDock";
 import { ProjectLogs } from "./project/ProjectLogs";
 import { ProjectOverview } from "./project/ProjectOverview";
 import { ProjectRun } from "./project/ProjectRun";
 import { ProjectScripts } from "./project/ProjectScripts";
-import { ProjectVSCode } from "./project/ProjectVSCode";
 import { ImagesView } from "./ImagesPage";
 import { RepoTable } from "./workspaces/RepoTable";
 import { Problems, Settings } from "./workspaces/WorkspaceDetail";
@@ -28,6 +28,7 @@ const isTab = (v: string | null): v is Tab => TABS.includes(v as Tab);
 function Crumbs({ name }: Readonly<{ name: string }>) {
   const list = navByPath("/workspaces");
   return (
+    <InTopBar>
     <nav aria-label="Breadcrumb" data-ui="crumbs" className="enter text-[13px] text-ink-3" style={stagger(0)}>
       {list.group}
       <span className="mx-2" aria-hidden>
@@ -41,6 +42,7 @@ function Crumbs({ name }: Readonly<{ name: string }>) {
       </span>
       <span className="font-medium text-ink">{name}</span>
     </nav>
+    </InTopBar>
   );
 }
 
@@ -68,7 +70,7 @@ export function ProjectPage() {
   const [imagesFor, setImagesFor] = useState<string>();
   if (tab === "images" && imagesFor !== id) setImagesFor(id);
 
-  if (project.isPending) return <output aria-label="Loading project…" className="skeleton mt-10 block h-40 w-full" />;
+  if (project.isPending) return <output aria-label="Loading project…" className="skeleton block min-h-[460px] w-full flex-1" />;
   if (project.isError || !project.data) {
     return (
       <>
@@ -81,35 +83,20 @@ export function ProjectPage() {
   const d = project.data;
   const own = d.source === "local";
   const repos = d.workspace?.repos ?? [];
-  const items = [
-    { value: "overview" as const, label: "Overview" },
-    { value: "code" as const, label: "Code", count: repos.length },
-    { value: "run" as const, label: "Run", count: d.stacks.length },
-    { value: "databases" as const, label: "Databases" },
-    { value: "logs" as const, label: "Logs" },
-    { value: "images" as const, label: "Images" },
-    { value: "scripts" as const, label: "Scripts" },
-    { value: "problems" as const, label: "Problems", count: d.issues.length },
-    { value: "settings" as const, label: "Settings" },
-  ];
-
   return (
-    <div data-ui="project-page" className="flex flex-col gap-6">
+    <div data-ui="project-page" className="flex min-h-0 flex-1 flex-col gap-6">
       <Crumbs name={d.name} />
-      <ProjectHeader project={d} runs={runs.data ?? []} />
+      <ProjectHeader project={d} />
 
-      <section aria-label={`Details of ${d.name}`} className="enter flex flex-col gap-5" style={stagger(1)}>
-        <Tabs label="Project sections" value={tab} onChange={(t) => setParams(t === "overview" ? {} : { tab: t }, { replace: true })} items={items} className="project-tabs" />
+      <section aria-label={`Details of ${d.name}`} className="enter flex min-h-0 flex-1 flex-col gap-5" style={stagger(1)}>
+        <InTopBarEnd>
+          <ProjectDock project={d} runs={runs.data ?? []} tab={tab} onChange={(t) => setParams(t === "overview" ? {} : { tab: t }, { replace: true })} />
+        </InTopBarEnd>
 
-        <div role="tabpanel" aria-label={tab}>
+        <div role="tabpanel" aria-label={tab} className="flex min-h-0 flex-1 flex-col">
           {tab === "overview" && <ProjectOverview project={d} runs={runs.data ?? []} onOpen={(t) => setParams({ tab: t }, { replace: true })} />}
 
-          {tab === "code" && (
-            <div className="flex flex-col gap-4">
-              <ProjectVSCode workspace={id} example={!own} />
-              <RepoTable workspace={id} repos={repos} root={d.root_path} git={(git.data ?? []).filter((g) => g.workspace === id)} />
-            </div>
-          )}
+          {tab === "code" && <RepoTable workspace={id} repos={repos} root={d.root_path} git={(git.data ?? []).filter((g) => g.workspace === id)} />}
 
           {tab === "run" && <ProjectRun project={d} runs={runs.data ?? []} />}
 

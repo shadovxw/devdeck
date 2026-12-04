@@ -163,7 +163,9 @@ describe("a project's Run tab", () => {
     mockServer();
     renderAt("/stacks?workspace=demo");
     expect(await screen.findByRole("region", { name: "Stack full" })).toBeTruthy();
-    expect(screen.getByRole("tab", { name: /Run/ }).getAttribute("aria-selected")).toBe("true");
+    // the play icon in the top bar is a button that runs the stack, not a tab
+    expect(screen.queryByRole("tab", { name: /Run/ })).toBeNull();
+    expect(screen.getByRole("button", { name: "Run" })).toBeTruthy();
   });
 
   it("shows each stack with its start order, before anything runs", async () => {

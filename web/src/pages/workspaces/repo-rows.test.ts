@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { GitRepo } from "../../lib/git";
 import type { Repo } from "../../lib/types";
 import { typeMix } from "./WorkspaceCards";
-import { filterRows, gitLabel, noFilter, repoRows, sharedPrefix } from "./repo-rows";
+import { filterActive, filterRows, gitLabel, isNonDev, noFilter, repoRows, sharedPrefix } from "./repo-rows";
 
 const work = (over: Partial<NonNullable<GitRepo["work"]>> = {}) => ({ branch: "main", detached: false, upstream: "origin/main", ahead: 0, behind: 0, changed: 0, ...over });
 const git = (repo: string, w?: GitRepo["work"]): GitRepo => ({
@@ -69,6 +69,20 @@ describe("repoRows and filterRows", () => {
     expect(ids({ changed: true })).toEqual(["api"]);
     expect(ids({ behind: true })).toEqual(["web"]);
     expect(ids({ changed: true, behind: true })).toEqual([]);
+  });
+
+  it("Non-dev: on a git branch that is not dev; repos without git are left out", () => {
+    const mixed = repoRows(repos, [git("api", work({ branch: "dev" })), git("web", work({ branch: "kc-analytics" }))]);
+    expect(mixed.map((r) => isNonDev(r))).toEqual([false, true, false]); // infra has no git
+    expect(filterRows(mixed, { ...noFilter, nonDev: true }).map((r) => r.repo.id)).toEqual(["web"]);
+    expect(filterRows(mixed, { ...noFilter, nonDev: true, types: ["go"] })).toEqual([]); // combines with the others
+    expect(isNonDev(mixed[1], "kc-analytics")).toBe(false); // another base branch
+  });
+
+  it("knows when anything narrows the list", () => {
+    expect(filterActive(noFilter)).toBe(false);
+    expect(filterActive({ ...noFilter, text: "  " })).toBe(false);
+    for (const f of [{ text: "a" }, { types: ["go"] }, { changed: true }, { behind: true }, { nonDev: true }]) expect(filterActive({ ...noFilter, ...f })).toBe(true);
   });
 });
 

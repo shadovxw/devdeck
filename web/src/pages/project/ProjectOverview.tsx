@@ -1,20 +1,18 @@
 import "@xyflow/react/dist/base.css";
 
-import { Background, BackgroundVariant, Controls, Handle, MarkerType, Position, ReactFlow, type Edge, type Node, type NodeProps } from "@xyflow/react";
-import { Box, Database, FolderGit2, Layers } from "lucide-react";
+import { Controls, Handle, MarkerType, Panel, Position, ReactFlow, type Edge, type Node, type NodeProps } from "@xyflow/react";
+import { Box, FolderGit2 } from "lucide-react";
 import { useState } from "react";
 
-import { useProjectDatabases } from "../../lib/databases";
 import { useGitRepos } from "../../lib/git";
 import { layoutGraph, projectGraph, type GraphNode } from "../../lib/project-graph";
 import type { RunStatus, WorkspaceDetail } from "../../lib/types";
 import { defaultMode } from "./ProjectHeader";
 
 /** Which tab a click on a node opens. */
-export type OverviewTarget = "code" | "run" | "databases";
+export type OverviewTarget = "code" | "run";
 
-const ICON = { repo: FolderGit2, service: Box, compose: Layers, database: Database } as const;
-const KIND = { repo: "repo", service: "service", compose: "compose", database: "database" } as const;
+const ICON = { repo: FolderGit2, service: Box } as const;
 
 type CardNode = Node<GraphNode, "card">;
 
@@ -25,7 +23,7 @@ function Card({ data }: NodeProps<CardNode>) {
       <Handle type="target" position={Position.Left} isConnectable={false} />
       <Icon size={16} aria-hidden data-ui="flow-icon" className="shrink-0" />
       <div className="flex min-w-0 flex-col">
-        <span data-ui="flow-kind">{KIND[data.kind]}</span>
+        <span data-ui="flow-kind">{data.kind}</span>
         <b className="truncate text-[13.5px] text-ink">{data.label}</b>
         {data.sub && <span className="truncate font-mono text-[11px] text-ink-3">{data.sub}</span>}
       </div>
@@ -38,9 +36,9 @@ function Card({ data }: NodeProps<CardNode>) {
 const nodeTypes = { card: Card };
 
 /**
- * A project's Overview (dev-plans/2026-11-22-projects §4.3, PJ8): the project as a canvas. Repos,
- * then the services and compose files of a run mode, then the databases, with "built from", start
- * order and "uses" as edges and live state on every node. A click opens the tab about that node.
+ * A project's Overview (dev-plans/2026-11-22-projects §4.3, PJ8): how one run mode starts, as a
+ * canvas read left to right in start order. Two kinds of node (repo, service), a line for
+ * "starts after", and live state on every node. A click opens the tab about that node.
  * Read-only for now; editing the file from the canvas comes with project.yaml (PJ9).
  */
 export function ProjectOverview({ project, runs, onOpen }: Readonly<{ project: WorkspaceDetail; runs: RunStatus[]; onOpen: (tab: OverviewTarget) => void }>) {
@@ -49,11 +47,11 @@ export function ProjectOverview({ project, runs, onOpen }: Readonly<{ project: W
   const [picked, setPicked] = useState<string>();
   const mode = picked && modes.includes(picked) ? picked : defaultMode(modes, mine, project.default_mode);
   const run = mine.find((r) => r.stack === mode);
+  const running = run !== undefined && run.state !== "stopped";
   const git = useGitRepos();
-  const dbs = useProjectDatabases(project.id);
 
   // A few dozen nodes at most, so building and laying out on each render is cheap (and React Compiler memoizes it).
-  const graph = projectGraph(project, mode, run, (git.data ?? []).filter((g) => g.workspace === project.id), dbs.data?.databases ?? []);
+  const graph = projectGraph(project, mode, run, (git.data ?? []).filter((g) => g.workspace === project.id));
   const at = layoutGraph(graph);
 
   const nodes: CardNode[] = graph.nodes.map((n) => ({
@@ -63,28 +61,30 @@ export function ProjectOverview({ project, runs, onOpen }: Readonly<{ project: W
     position: at.get(n.id) ?? { x: 0, y: 0 },
     draggable: false,
     connectable: false,
-    ariaLabel: `${KIND[n.kind]} ${n.label}${n.sub ? `, ${n.sub}` : ""}`,
+    ariaLabel: `${n.kind} ${n.label}${n.sub ? `, ${n.sub}` : ""}`,
   }));
   const edges: Edge[] = graph.edges.map((e) => ({
     id: e.id,
     source: e.from,
     target: e.to,
     type: "smoothstep",
-    className: `flow-edge-${e.kind}`,
+    className: `flow-edge-${e.kind}${e.done && running ? " flow-edge-on" : ""}`,
+    label: e.label,
+    labelStyle: { fontSize: 10, fill: "var(--ink-3)" },
+    labelBgStyle: { fill: "var(--bg)" },
     animated: e.kind === "after" && run?.state === "starting",
-    markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14 },
+    markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14, color: e.done && running ? "var(--good)" : undefined },
   }));
 
   const problems = [
     ...project.issues.filter((i) => i.severity === "error").map((i) => i.message),
-    ...(dbs.data?.warnings ?? []).map((w) => w.message),
     ...(run?.services ?? []).filter((s) => s.state === "failed" || s.state === "blocked").map((s) => `${s.id} ${s.state}${s.last_error ? `: ${s.last_error}` : ""}`),
   ];
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-        {modes.length > 1 && (
+    <div className="flex min-h-0 flex-1 flex-col gap-4">
+      {modes.length > 1 && (
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <label data-ui="project-mode" className="flex items-center gap-2">
             <span data-ui="project-mode-label">Showing</span>
             <select value={mode} onChange={(e) => setPicked(e.target.value)} aria-label="Run mode on the canvas" className="h-[30px] min-w-28 bg-fill px-2 text-[13px] text-ink outline-none">
@@ -95,15 +95,10 @@ export function ProjectOverview({ project, runs, onOpen }: Readonly<{ project: W
               ))}
             </select>
           </label>
-        )}
-        <ul aria-label="Legend" data-ui="flow-legend" className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0">
-          <li data-kind="code">built from</li>
-          <li data-kind="after">starts after</li>
-          <li data-kind="uses">uses</li>
-        </ul>
-      </div>
+        </div>
+      )}
 
-      <div data-ui="flow-canvas" className="h-[460px] w-full">
+      <div data-ui="flow-canvas" className="min-h-[460px] w-full flex-1">
         {graph.nodes.length === 0 ? (
           <p className="m-0 p-6 text-[14px] text-ink-3">Nothing to draw yet: add repos or a run mode to the project&apos;s file.</p>
         ) : (
@@ -120,11 +115,15 @@ export function ProjectOverview({ project, runs, onOpen }: Readonly<{ project: W
             nodesConnectable={false}
             edgesFocusable={false}
             proOptions={{ hideAttribution: true }}
-            onNodeClick={(_, n) => onOpen(n.data.kind === "repo" ? "code" : n.data.kind === "database" ? "databases" : "run")}
+            onNodeClick={(_, n) => onOpen(n.data.kind === "repo" ? "code" : "run")}
             aria-label={`Canvas of ${project.name}`}
           >
-            <Background variant={BackgroundVariant.Dots} gap={18} size={1} />
             <Controls showInteractive={false} position="bottom-right" />
+            <Panel position="top-right">
+              <ul aria-label="Legend" data-ui="flow-legend" className="m-0 flex list-none flex-nowrap gap-x-3 p-0">
+                <li data-kind="after">starts after</li>
+              </ul>
+            </Panel>
           </ReactFlow>
         )}
       </div>

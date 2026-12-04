@@ -1,4 +1,4 @@
-import { useLayoutEffect } from "react";
+import { useLayoutEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router";
 
 import { cn } from "@/lib/utils";
@@ -7,11 +7,12 @@ import { useDesktopWindow } from "../lib/desktop";
 import { useReportUiState } from "../lib/ui-state";
 import { useUi } from "../store/ui";
 import { AppSidebar } from "./AppSidebar";
+import { CrumbSlot, DockSlot } from "./crumb-slot";
 import { LinkStrip } from "./LinkStrip";
 import { UpdateNotice } from "./UpdateNotice";
 import { WindowControls } from "./WindowControls";
 
-function TopBar({ bare }: Readonly<{ bare: boolean }>) {
+function TopBar({ bare, setCrumbs, setDock }: Readonly<{ bare: boolean; setCrumbs: (el: HTMLElement | null) => void; setDock: (el: HTMLElement | null) => void }>) {
   const win = useDesktopWindow();
   const desktop = win !== null;
   const toggleMaximise = () => win?.toggleMaximise();
@@ -26,7 +27,10 @@ function TopBar({ bare }: Readonly<{ bare: boolean }>) {
     >
       {!bare && <SidebarTrigger className="size-9 text-ink-2" title="Expand or collapse the sidebar (Ctrl+B)" />}
       {/* The workspace switcher is in the sidebar's header (app/WorkspaceSwitcher.tsx). */}
-      <span className="flex-1" />
+      {/* The page's breadcrumb lands here (app/crumb-slot.tsx). */}
+      <div ref={setCrumbs} className="min-w-0 flex-1 truncate" />
+      {/* A page's section switcher lands here, at the right (app/crumb-slot.tsx). */}
+      <div ref={setDock} className="flex shrink-0 items-center gap-2" />
       <WindowControls />
     </header>
   );
@@ -88,27 +92,35 @@ export function Shell() {
   const sidebarOpen = useUi((s) => s.sidebarOpen);
   const setSidebarOpen = useUi((s) => s.setSidebarOpen);
   const bare = useBareHome();
+  // A project's page fills the screen below the top bar, so its canvas can take all the space left.
+  const fill = /^\/workspaces\/[^/]+\/?$/.test(useLocation().pathname);
+  const [crumbs, setCrumbs] = useState<HTMLElement | null>(null);
+  const [dock, setDock] = useState<HTMLElement | null>(null);
   useFirstLoad();
   useReportUiState();
   return (
+    <CrumbSlot.Provider value={crumbs}>
+    <DockSlot.Provider value={dock}>
     <SidebarProvider open={sidebarOpen} onOpenChange={setSidebarOpen}>
       <SkipLink />
       <AppSidebar />
       {/* The top bar is a banner, so it sits beside <main>, not inside it. */}
       <div className="relative flex min-h-svh min-w-0 flex-1 flex-col bg-bg">
-        <TopBar bare={bare} />
+        <TopBar bare={bare} setCrumbs={setCrumbs} setDock={setDock} />
         <LinkStrip />
         {/* Home has its own view-transition name, so leaving it is a scene change, not a page fade (motion.css). */}
         <main
           id="main"
           tabIndex={-1}
           style={bare ? { viewTransitionName: "home" } : undefined}
-          className="page-area mx-auto w-full max-w-[clamp(1440px,86vw,1920px)] px-3 py-3 outline-none md:px-5 md:py-4"
+          className={cn("page-area mx-auto w-full max-w-[clamp(1440px,86vw,1920px)] px-3 py-3 outline-none md:px-5 md:py-4", fill && "flex flex-1 flex-col")}
         >
           <Outlet />
         </main>
       </div>
       <UpdateNotice />
     </SidebarProvider>
+    </DockSlot.Provider>
+    </CrumbSlot.Provider>
   );
 }

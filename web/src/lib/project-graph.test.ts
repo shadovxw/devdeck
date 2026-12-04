@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import type { ProjectDatabase } from "./databases";
 import type { GitRepo } from "./git";
 import { layoutGraph, NODE_W, projectGraph } from "./project-graph";
 import type { RunStatus, WorkspaceDetail } from "./types";
@@ -38,10 +37,6 @@ const project = {
 
 const git = [{ repo: "demo-api", work: { branch: "dev", changed: 2 } }, { repo: "demo-web", work: { branch: "main", changed: 0 } }] as unknown as GitRepo[];
 
-const dbs: ProjectDatabase[] = [
-  { id: "db", engine: "postgres", from: "compose", where: "infra/docker-compose.yml · db", host: "127.0.0.1", port: 5432, name: "shop", used_by: ["demo-api", "infra"], status: "up" },
-];
-
 const run: RunStatus = {
   workspace: "acme",
   stack: "full",
@@ -57,52 +52,93 @@ const run: RunStatus = {
 describe("projectGraph", () => {
   it.each([
     {
-      name: "a running mode",
+      name: "a running mode: a repo is one node, with its services folded in",
       mode: "full",
       run,
-      nodes: ["repo:demo-api busy", "repo:demo-web good", "repo:infra none", "svc:db good", "svc:api good", "svc:web bad", "db:db good"],
-      edges: ["code:repo:infra->svc:db", "code:repo:demo-api->svc:api", "after:svc:db->svc:api", "code:repo:demo-web->svc:web", "after:svc:api->svc:web", "uses:svc:api->db:db", "uses:repo:infra->db:db"],
+      // the compose file in infra and both services fold into their repos; no separate service nodes
+      nodes: ["repo:demo-api good", "repo:demo-web bad", "repo:infra good"],
+      edges: ["after:db:repo:infra->repo:demo-api", "after:api:repo:demo-api->repo:demo-web"],
     },
     {
-      name: "a mode with nothing in it",
+      name: "a mode with nothing in it shows every repo",
       mode: "empty",
       run: undefined,
-      nodes: ["repo:demo-api busy", "repo:demo-web good", "repo:infra none", "db:db good"],
-      edges: ["uses:repo:demo-api->db:db", "uses:repo:infra->db:db"],
+      nodes: ["repo:demo-api busy", "repo:demo-web good", "repo:infra none"],
+      edges: [],
     },
   ])("$name", ({ mode, run, nodes, edges }) => {
-    const g = projectGraph(project, mode, run, git, dbs);
-    const got = g.nodes.map((n) => `${n.id} ${n.tone}`);
-    expect(got).toEqual(nodes);
-    // web's "ghost" is not a node, so it gets no edge
+    const g = projectGraph(project, mode, run, git);
+    expect(g.nodes.map((n) => `${n.id} ${n.tone}`)).toEqual(nodes);
+    // web's "ghost" is not a thing in this mode, so it gets no line
     expect(g.edges.map((e) => e.id)).toEqual(edges);
   });
 
   it("says what a node is in one line", () => {
-    const g = projectGraph(project, "full", run, git, dbs);
+    const g = projectGraph(project, "full", run, git);
     const sub = (id: string) => g.nodes.find((n) => n.id === id)?.sub;
-    expect(sub("repo:demo-api")).toBe("dev · 2 changed");
-    expect(sub("repo:demo-web")).toBe("main · clean");
-    expect(sub("repo:infra")).toBe("local only");
-    expect(sub("svc:api")).toBe("ready · :18080");
-    expect(sub("db:db")).toBe("postgres · :5432");
+    expect(sub("repo:demo-api")).toBe("ready · :18080 · 2 changed");
+    expect(sub("repo:demo-web")).toBe("failed");
+  });
+
+  it("marks a line done once everything it leaves from is ready", () => {
+    const g = projectGraph(project, "full", run, git);
+    // infra's compose file is ready, so the line out of it is done; demo-api is ready but demo-web failed, so only that one line is done
+    expect(g.edges.map((e) => [e.id, e.done])).toEqual([
+      ["after:db:repo:infra->repo:demo-api", true],
+      ["after:api:repo:demo-api->repo:demo-web", true],
+    ]);
+    const half = projectGraph(project, "full", { ...run, services: run.services.map((s) => (s.id === "api" ? { ...s, state: "starting" } : s)) }, git);
+    expect(half.edges.map((e) => e.done)).toEqual([true, false]);
+    expect(projectGraph(project, "full", undefined, git).edges.every((e) => !e.done)).toBe(true);
   });
 
   it("shows the services as stopped when the run is stopped", () => {
-    const g = projectGraph(project, "full", { ...run, state: "stopped" }, git, dbs);
-    expect(g.nodes.find((n) => n.id === "svc:api")).toMatchObject({ sub: "stopped · :18080", tone: "idle" });
+    const g = projectGraph(project, "full", { ...run, state: "stopped" }, git);
+    expect(g.nodes.find((n) => n.id === "repo:demo-api")).toMatchObject({ sub: "stopped · :18080 · 2 changed", tone: "idle" });
+  });
+
+  it("keeps a service with no repo as its own node, and drops repos that run nothing", () => {
+    const p = {
+      ...project,
+      stacks: [{ name: "m", services: [{ id: "nats", kind: "command", port: 4222 }, { id: "api", repo: "demo-api", kind: "command", after: ["nats"] }] }],
+    } as WorkspaceDetail;
+    const g = projectGraph(p, "m", undefined, git);
+    expect(g.nodes.map((n) => n.id)).toEqual(["repo:demo-api", "svc:nats"]);
+    expect(g.edges.map((e) => e.id)).toEqual(["after:nats:svc:nats->repo:demo-api"]);
+  });
+
+  it("gives a repo that runs several services one named line per service", () => {
+    const p = {
+      ...project,
+      stacks: [
+        {
+          name: "m",
+          services: [
+            { id: "api", repo: "demo-api", kind: "command" },
+            { id: "worker", repo: "demo-api", kind: "command" },
+            { id: "web", repo: "demo-web", kind: "command", after: ["api", "worker"] },
+          ],
+        },
+      ],
+    } as WorkspaceDetail;
+    const g = projectGraph(p, "m", undefined, git);
+    expect(g.nodes.map((n) => n.id)).toEqual(["repo:demo-api", "repo:demo-web"]);
+    expect(g.nodes[0].sub).toBe("2 services · stopped · 2 changed");
+    expect(g.edges.map((e) => [e.from, e.to, e.label])).toEqual([
+      ["repo:demo-api", "repo:demo-web", "api"],
+      ["repo:demo-api", "repo:demo-web", "worker"],
+    ]);
   });
 });
 
 describe("layoutGraph", () => {
-  it("puts repos left of services and services left of databases", () => {
-    const g = projectGraph(project, "full", run, git, dbs);
+  it("reads left to right in start order, ", () => {
+    const g = projectGraph(project, "full", run, git);
     const at = layoutGraph(g);
     const x = (id: string) => at.get(id)?.x ?? Number.NaN;
-    expect(x("repo:demo-api")).toBeLessThan(x("svc:api"));
-    expect(x("svc:api")).toBeLessThan(x("svc:web"));
-    expect(x("svc:api")).toBeLessThan(x("db:db"));
+    expect(x("repo:infra")).toBeLessThan(x("repo:demo-api"));
+    expect(x("repo:demo-api")).toBeLessThan(x("repo:demo-web"));
     expect(at.size).toBe(g.nodes.length);
-    expect(x("svc:api") - x("repo:demo-api")).toBeGreaterThanOrEqual(NODE_W);
+    expect(x("repo:demo-api") - x("repo:infra")).toBeGreaterThanOrEqual(NODE_W);
   });
 });

@@ -1648,92 +1648,17 @@ img[data-ui="project-art"] ~ [data-ui="project-foot"] {
 }
 
 /* --- The project page (pages/ProjectPage.tsx, project/ProjectHeader.tsx; projects plan §4.3) --- */
-[data-ui="project-head"] {
-  --cut: 16px;
-  padding: 1px;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--link) 55%, transparent), color-mix(in srgb, var(--critical) 25%, transparent) 45%, color-mix(in srgb, var(--ink) 6%, transparent));
-  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
-}
-
-[data-ui="project-head-in"] {
-  position: relative;
-  background: var(--neon-panel);
-  clip-path: inherit;
-}
-
-:root[data-effects="full"] [data-ui="project-head-in"]::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: repeating-linear-gradient(0deg, color-mix(in srgb, var(--ink) 2.5%, transparent) 0 1px, transparent 1px 3px);
-}
-
-[data-ui="project-head-in"] > * {
-  position: relative;
-  z-index: 1;
-}
-
-[data-ui="project-title"] {
-  font-size: clamp(30px, 2.6vw, 40px);
-  line-height: 1;
-  font-weight: 900;
-  letter-spacing: -0.04em;
-  color: var(--ink);
-}
-
-[data-ui="project-title"] > span {
+/* The project's section switcher in the top bar: the theme's accent lights the icon under the pointer; the glow only with Effects on. */
+[data-ui="dock"] [role="tab"]:is(:hover, :focus-visible) {
   color: var(--primary);
 }
 
-[data-ui="project-head"] [data-ui="project-state"] {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+:root[data-effects="full"] [data-ui="dock"] [role="tab"]:is(:hover, :focus-visible) > span:first-child {
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--primary) 80%, transparent)) drop-shadow(0 0 14px color-mix(in srgb, var(--primary) 45%, transparent));
 }
 
-[data-ui="project-live"] {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--good);
-}
-
-:root[data-effects="full"]:not([data-motion="reduced"]) [data-ui="project-live"] {
-  animation: project-pulse 1.6s ease-in-out infinite;
-}
-
-@keyframes project-pulse {
-  50% {
-    opacity: 0.35;
-  }
-}
-
-[data-ui="project-mode-label"] {
-  font-family: var(--font-code);
-  font-size: 10px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-}
-
-/* The sections: mono, upper case, a gradient line under the open one. */
-.project-tabs {
-  flex-wrap: wrap;
-  gap: 8px 28px;
-}
-
-.project-tabs [role="tab"] {
-  font-family: var(--font-code);
-  font-size: 12px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
-.project-tabs [role="tab"][aria-selected="true"] {
-  box-shadow: none;
-  border-image: linear-gradient(90deg, var(--link), var(--critical)) 1;
-  border-bottom: 2px solid;
+:root[data-effects="full"] [data-ui="dock"] [role="tab"][aria-selected="true"] > span[aria-hidden] {
+  box-shadow: 0 0 8px color-mix(in srgb, var(--primary) 70%, transparent);
 }
 
 /* --- Scripts (pages/project/ProjectScripts.tsx; projects plan §4.4, §7) ------------------- */
@@ -1952,6 +1877,221 @@ img[data-ui="project-art"] ~ [data-ui="project-foot"] {
   box-shadow: inset 2px 0 0 var(--warning);
 }
 
+/* --- Repos of a project (pages/workspaces/RepoTable.tsx): each row is its own panel ------------- */
+[data-ui="repo-table"] {
+  border-collapse: separate;
+  border-spacing: 0 6px;
+}
+
+[data-ui="repo-row"] > td {
+  background: transparent;
+  padding-block: 12px;
+  transition: background-color 0.2s, box-shadow 0.2s;
+}
+
+[data-ui="repo-row"] > td:first-child {
+  border-radius: 4px 0 0 4px;
+}
+
+[data-ui="repo-row"] > td:last-child {
+  border-radius: 0 4px 4px 0;
+}
+
+[data-ui="repo-row"]:hover > td {
+  background: color-mix(in srgb, var(--primary) 6%, transparent);
+}
+
+:root[data-effects="full"] [data-ui="repo-row"]:hover > td {
+  box-shadow: inset 0 0 18px color-mix(in srgb, var(--primary) 12%, transparent);
+}
+
+[data-ui="repo-type"] {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+  color: var(--primary);
+}
+
+/* The git column: clean is quiet, changes are amber, ahead / behind take the accent. */
+[data-ui="repo-git"] { color: var(--ink-3); }
+[data-ui="repo-git"][data-tone="dirty"] { color: var(--warning); font-weight: 500; }
+[data-ui="repo-git"][data-tone="plain"] { color: var(--primary); }
+
+/* The search and filter chips above the repos. */
+[data-ui="repo-search"] {
+  position: relative;
+  height: 34px;
+  width: 17.5rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  transition: box-shadow 0.2s;
+}
+
+/* The glow: a lit edge along the bottom and a soft halo, both from the accent, on while typing. */
+[data-ui="repo-search"]::before,
+[data-ui="repo-search"]::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+[data-ui="repo-search"]::after {
+  inset-inline: 14%;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--primary) 30%, var(--good) 55%, var(--primary) 80%, transparent);
+}
+
+[data-ui="repo-search"]::before {
+  inset-inline: 22%;
+  bottom: -5px;
+  height: 10px;
+  background: color-mix(in srgb, var(--primary) 55%, transparent);
+  filter: blur(10px);
+}
+
+[data-ui="repo-search"]:has(input:focus-visible) {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 75%, transparent);
+}
+
+[data-ui="repo-search"]:has(input:focus-visible)::after { opacity: 1; }
+
+:root[data-effects="full"] [data-ui="repo-search"]:has(input:focus-visible)::before { opacity: 0.8; }
+
+:root[data-effects="full"] [data-ui="repo-search"]:has(input:focus-visible) {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 75%, transparent), 0 0 16px -4px color-mix(in srgb, var(--primary) 50%, transparent);
+}
+
+[data-ui="repo-search"] input {
+  height: 100%;
+  padding-inline: 2px 10px;
+  background: transparent;
+  color: var(--ink);
+  caret-color: var(--primary);
+  font-family: var(--font-code);
+  font-size: 12.5px;
+  letter-spacing: 0.03em;
+}
+
+[data-ui="repo-search"] input:hover { background: transparent; }
+
+[data-ui="repo-search"] input::placeholder {
+  color: var(--ink-3);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+[data-ui="repo-search"] [data-slot="input-group-addon"] {
+  padding-left: 10px;
+  color: var(--primary);
+}
+
+[data-ui="repo-search"] [data-slot="input-group-addon"] svg { width: 14px; height: 14px; opacity: 0.75; }
+
+[data-ui="repo-count"] {
+  font-family: var(--font-code);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+[data-ui="repo-divider"] {
+  width: 1px;
+  height: 18px;
+  background: var(--line-strong);
+}
+
+[data-ui="repo-chip"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding-inline: 10px;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--font-code);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+[data-ui="repo-chip"]:hover {
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+  color: var(--ink);
+}
+
+[data-ui="repo-chip-count"] {
+  padding: 1px 5px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+  color: var(--primary);
+  opacity: 0.8;
+}
+
+[data-ui="repo-chip"][aria-pressed="true"] {
+  background: color-mix(in srgb, var(--primary) 16%, transparent);
+  color: var(--ink);
+}
+
+[data-ui="repo-chip"][aria-pressed="true"] [data-ui="repo-chip-count"] {
+  opacity: 1;
+  background: color-mix(in srgb, var(--primary) 24%, transparent);
+}
+
+:root[data-effects="full"] [data-ui="repo-chip"][aria-pressed="true"] {
+  box-shadow: 0 0 14px -3px color-mix(in srgb, var(--primary) 55%, transparent);
+}
+
+[data-ui="repo-clear"] {
+  height: 30px;
+  padding-inline: 8px;
+  color: var(--ink-3);
+  font-family: var(--font-code);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+[data-ui="repo-clear"]:hover { color: var(--ink); }
+
+/* Open in VS Code: a visible button on every row. */
+[data-ui="repo-vscode"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+  color: var(--primary);
+  font-family: var(--font-code);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+[data-ui="repo-vscode"]:hover {
+  background: color-mix(in srgb, var(--primary) 18%, transparent);
+  color: var(--ink);
+}
+
+:root[data-effects="full"] [data-ui="repo-vscode"]:hover {
+  box-shadow: 0 0 14px -2px color-mix(in srgb, var(--primary) 60%, transparent);
+}
+
 /* --- VS Code workspace (pages/project/ProjectVSCode.tsx; projects plan PJ7) ---------------- */
 [data-ui="vscode-panel"] {
   background: var(--neon-panel);
@@ -1966,10 +2106,13 @@ img[data-ui="project-art"] ~ [data-ui="project-foot"] {
 
 /* --- Overview canvas (pages/project/ProjectOverview.tsx; projects plan PJ8) ---------------- */
 [data-ui="flow-canvas"] {
-  background: var(--neon-panel);
-  --xy-background-pattern-dots-color-default: color-mix(in srgb, var(--ink) 18%, transparent);
-  --xy-edge-stroke-default: var(--ink-3);
-  --xy-edge-stroke-width-default: 1.4;
+  /* The one accent of the HUD look. Everything else here is mixed from the theme's tokens. */
+  --hud: #7fe3ff;
+  background: radial-gradient(ellipse 80% 60% at 50% 45%, color-mix(in srgb, var(--hud) 5%, transparent), transparent 70%), var(--bg);
+  --xy-background-color: transparent;
+  --xy-background-color-default: transparent;
+  --xy-edge-stroke-default: color-mix(in srgb, var(--hud) 35%, transparent);
+  --xy-edge-stroke-width-default: 1.25;
   --xy-controls-button-background-color-default: var(--fill);
   --xy-controls-button-background-color-hover-default: color-mix(in srgb, var(--ink) 14%, transparent);
   --xy-controls-button-color-default: var(--ink);
@@ -1981,27 +2124,102 @@ img[data-ui="project-art"] ~ [data-ui="project-foot"] {
   cursor: pointer;
 }
 
+/* A node: a glass panel with a hairline border, a lit top edge and corner brackets (HUD look). */
 [data-ui="flow-node"] {
-  --cut: 9px;
   --tone: var(--ink-3);
   --kind: var(--ink-3);
-  width: 196px;
+  position: relative;
+  width: 210px;
   height: 58px;
-  background: var(--bg);
-  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
-  box-shadow: inset 2px 0 0 var(--kind);
+  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--hud) 14%, transparent);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--surface-float) 88%, transparent), color-mix(in srgb, var(--bg) 92%, transparent)),
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--hud) 2.5%, transparent) 0 1px, transparent 1px 3px);
+  backdrop-filter: blur(6px);
 }
 
-[data-ui="flow-node"][data-kind="service"],
-[data-ui="flow-node"][data-kind="compose"] { --kind: var(--accent); }
-[data-ui="flow-node"][data-kind="database"] { --kind: var(--warning); }
+/* the lit top edge */
+[data-ui="flow-node"]::before {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--hud) 90%, transparent), transparent);
+}
+
+/* corner brackets */
+[data-ui="flow-node"]::after {
+  --c: var(--hud);
+  content: "";
+  position: absolute;
+  inset: -3px;
+  pointer-events: none;
+  opacity: 0.55;
+  background:
+    linear-gradient(var(--c), var(--c)) top left / 8px 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) top left / 1px 8px no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / 8px 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / 1px 8px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / 8px 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / 1px 8px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / 8px 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / 1px 8px no-repeat;
+  transition: opacity 0.2s, inset 0.2s;
+}
+
+.react-flow__node:hover [data-ui="flow-node"],
+.react-flow__node.selected [data-ui="flow-node"] {
+  border-color: color-mix(in srgb, var(--hud) 40%, transparent);
+}
+
+.react-flow__node:hover [data-ui="flow-node"]::after,
+.react-flow__node.selected [data-ui="flow-node"]::after {
+  opacity: 1;
+}
+
+.react-flow__node:hover [data-ui="flow-node"]::after {
+  inset: -5px;
+}
+
+/* Glow only with Effects on. */
+:root[data-effects="full"] [data-ui="flow-node"] {
+  box-shadow: inset 0 0 20px color-mix(in srgb, var(--hud) 4%, transparent), 0 10px 30px -14px #000;
+}
+
+:root[data-effects="full"] [data-ui="flow-node"]::before {
+  box-shadow: 0 0 8px color-mix(in srgb, var(--hud) 60%, transparent);
+}
+
+:root[data-effects="full"] .react-flow__node:hover [data-ui="flow-node"] {
+  box-shadow: inset 0 0 24px color-mix(in srgb, var(--hud) 8%, transparent), 0 0 28px -8px color-mix(in srgb, var(--hud) 40%, transparent);
+}
+
+:root[data-effects="full"] .react-flow__node.selected [data-ui="flow-node"] {
+  box-shadow: inset 0 0 24px color-mix(in srgb, var(--hud) 10%, transparent), 0 0 0 1px color-mix(in srgb, var(--hud) 25%, transparent), 0 0 32px -6px color-mix(in srgb, var(--hud) 50%, transparent);
+}
+
+[data-ui="flow-node"][data-kind="service"] { --kind: var(--accent); }
 
 [data-ui="flow-node"][data-tone="good"] { --tone: var(--good); }
 [data-ui="flow-node"][data-tone="busy"] { --tone: var(--warning); }
 [data-ui="flow-node"][data-tone="bad"] { --tone: var(--critical); }
 [data-ui="flow-node"][data-tone="none"] { --tone: transparent; }
 
-[data-ui="flow-icon"] { color: var(--kind); }
+[data-ui="flow-icon"] {
+  box-sizing: content-box;
+  padding: 6px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--hud) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--hud) 20%, transparent);
+  color: var(--hud);
+}
+
+:root[data-effects="full"] [data-ui="flow-icon"] {
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--hud) 50%, transparent));
+}
 
 [data-ui="flow-kind"] {
   font-family: var(--font-code);
@@ -2023,28 +2241,29 @@ img[data-ui="project-art"] ~ [data-ui="project-foot"] {
   pointer-events: none;
 }
 
-.flow-edge-after .react-flow__edge-path { stroke: var(--accent); }
-.flow-edge-uses .react-flow__edge-path { stroke: var(--warning); stroke-dasharray: 5 4; }
+.flow-edge-after .react-flow__edge-path { stroke: color-mix(in srgb, var(--hud) 35%, transparent); stroke-width: 1.25; }
+/* Once everything a line leaves from is ready, the line turns green (as in the start order of a stack). */
+.flow-edge-after.flow-edge-on .react-flow__edge-path { stroke: var(--good); transition: stroke var(--dur-move, 300ms) var(--ease-out, ease-out); }
+:root[data-effects="full"] .flow-edge-after.flow-edge-on .react-flow__edge-path { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--good) 70%, transparent)); }
 
 [data-ui="flow-legend"] li {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   font-family: var(--font-code);
-  font-size: 10.5px;
-  letter-spacing: 0.14em;
+  font-size: 9px;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ink-3);
 }
 
 [data-ui="flow-legend"] li::before {
   content: "";
-  width: 18px;
+  width: 12px;
   border-top: 1.5px solid var(--ink-3);
 }
 
 [data-ui="flow-legend"] li[data-kind="after"]::before { border-top-color: var(--accent); }
-[data-ui="flow-legend"] li[data-kind="uses"]::before { border-top: 1.5px dashed var(--warning); }
 
 @media (prefers-reduced-motion: reduce) {
   [data-ui="flow-canvas"] .react-flow__edge.animated path { animation: none; }

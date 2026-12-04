@@ -629,7 +629,7 @@ describe("a project's Images tab", () => {
     expect(screen.queryByRole("region", { name: "Image acme/demo-shop" })).toBeNull();
     fireEvent.change(box, { target: { value: "1.0.9" } });
     // Images stays mounted behind the other tabs, so its queue of builds isn't lost.
-    fireEvent.click(screen.getByRole("tab", { name: /Run/ }));
+    fireEvent.click(screen.getByRole("tab", { name: "Logs" }));
     expect(box.isConnected).toBe(true);
     expect(box.closest("[hidden]")).toBeTruthy();
     fireEvent.click(screen.getByRole("tab", { name: "Images" }));
