@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router";
 
+import { InTopBar } from "../app/crumb-slot";
 import { familyOf } from "../app/nav";
 import { stagger } from "../lib/motion";
 import { FamilyTabs } from "./FamilyTabs";
@@ -32,6 +33,7 @@ export function PageHeader({ title, group, parent: parentGiven, parentTo: parent
   const parentTo = parentToGiven ?? (inFamily ? head.path : undefined);
   return (
     <header className="enter" style={stagger(0)}>
+      <InTopBar>
       <nav aria-label="Breadcrumb" data-ui="crumbs" className="text-[13px] text-ink-3">
         {[group, parent].filter(Boolean).map((crumb) => (
           <span key={crumb}>
@@ -49,7 +51,8 @@ export function PageHeader({ title, group, parent: parentGiven, parentTo: parent
         ))}
         <span className="font-medium text-ink">{title}</span>
       </nav>
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      </InTopBar>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h1 data-ui="page-title" className="m-0 text-[30px] font-semibold leading-[34px] tracking-[-0.025em] text-ink">{title}</h1>
         {actions}
       </div>

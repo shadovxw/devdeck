@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router";
-import { toast, Toaster } from "sonner";
+import { toast } from "sonner";
+
+import { Toaster } from "@/components/ui/sonner";
 
 import { useUpdate } from "../lib/update";
 
@@ -31,7 +33,7 @@ export function useUpdateAvailable(): boolean {
 /**
  * The toast that says a newer devdeck is out, once per version (this browser remembers which
  * versions it has shown). "View" opens Settings → About, where the update is installed. The
- * toasts themselves are drawn here too: flat and square, from the theme's tokens.
+ * toasts are drawn by components/ui/sonner.tsx.
  */
 export function UpdateNotice() {
   const { data } = useUpdate();
@@ -50,17 +52,6 @@ export function UpdateNotice() {
   }, [latest, navigate]);
 
   return (
-    <Toaster
-      position="bottom-right"
-      toastOptions={{
-        unstyled: true,
-        classNames: {
-          toast: "flex w-[356px] items-start gap-3 bg-surface-float p-3.5 text-[13px] text-ink shadow-[var(--shadow-float)]",
-          title: "font-medium text-ink",
-          description: "mt-0.5 text-ink-3",
-          actionButton: "ms-auto shrink-0 font-semibold text-link hover:underline",
-        },
-      }}
-    />
+    <Toaster />
   );
 }
