@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { isTyping } from "../../app/shortcuts";
 import { StatusMark } from "../../design/StatusMark";
 import { vscodeRepo } from "../project/vscode-links";
@@ -99,10 +100,12 @@ export function RepoTable({ workspace, repos, git, root }: Readonly<{ workspace:
 
   return (
     <div className="flex flex-col gap-3">
-      <div data-ui="repo-filterbar" className="flex flex-wrap items-center gap-2">
-        <label className="relative">
-          <Search size={14} aria-hidden data-ui="repo-search-icon" className="pointer-events-none absolute start-2.5 top-1/2 -translate-y-1/2" />
-          <input
+      <div data-ui="repo-filterbar" className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <InputGroup data-ui="repo-search">
+          <InputGroupAddon>
+            <Search aria-hidden />
+          </InputGroupAddon>
+          <InputGroupInput
             type="search"
             value={filter.text}
             onChange={(e) => setFilter((f) => ({ ...f, text: e.target.value }))}
@@ -116,12 +119,12 @@ export function RepoTable({ workspace, repos, git, root }: Readonly<{ workspace:
                 setFilter((f) => ({ ...f, text: "" }));
               }
             }}
-            data-ui="repo-search"
           />
-        </label>
+        </InputGroup>
         <span data-ui="repo-count" aria-live="polite">
           {shown.length} / {rows.length} repos
         </span>
+        <div data-ui="repo-filters" className="ms-auto flex flex-wrap items-center justify-end gap-2">
         {types.map(([t, n]) => (
           <Chip key={t} on={filter.types.includes(t)} onClick={() => flip(t)} count={n}>
             {t}
@@ -142,6 +145,7 @@ export function RepoTable({ workspace, repos, git, root }: Readonly<{ workspace:
             Clear
           </button>
         )}
+        </div>
       </div>
 
       {attention > 0 && (
