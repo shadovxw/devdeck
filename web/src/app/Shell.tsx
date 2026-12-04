@@ -1,4 +1,4 @@
-import { useLayoutEffect } from "react";
+import { useLayoutEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router";
 
 import { cn } from "@/lib/utils";
@@ -7,11 +7,12 @@ import { useDesktopWindow } from "../lib/desktop";
 import { useReportUiState } from "../lib/ui-state";
 import { useUi } from "../store/ui";
 import { AppSidebar } from "./AppSidebar";
+import { CrumbSlot } from "./crumb-slot";
 import { LinkStrip } from "./LinkStrip";
 import { UpdateNotice } from "./UpdateNotice";
 import { WindowControls } from "./WindowControls";
 
-function TopBar({ bare }: Readonly<{ bare: boolean }>) {
+function TopBar({ bare, setCrumbs }: Readonly<{ bare: boolean; setCrumbs: (el: HTMLElement | null) => void }>) {
   const win = useDesktopWindow();
   const desktop = win !== null;
   const toggleMaximise = () => win?.toggleMaximise();
@@ -26,7 +27,8 @@ function TopBar({ bare }: Readonly<{ bare: boolean }>) {
     >
       {!bare && <SidebarTrigger className="size-9 text-ink-2" title="Expand or collapse the sidebar (Ctrl+B)" />}
       {/* The workspace switcher is in the sidebar's header (app/WorkspaceSwitcher.tsx). */}
-      <span className="flex-1" />
+      {/* The page's breadcrumb lands here (app/crumb-slot.tsx). */}
+      <div ref={setCrumbs} className="min-w-0 flex-1 truncate" />
       <WindowControls />
     </header>
   );
@@ -88,15 +90,17 @@ export function Shell() {
   const sidebarOpen = useUi((s) => s.sidebarOpen);
   const setSidebarOpen = useUi((s) => s.setSidebarOpen);
   const bare = useBareHome();
+  const [crumbs, setCrumbs] = useState<HTMLElement | null>(null);
   useFirstLoad();
   useReportUiState();
   return (
+    <CrumbSlot.Provider value={crumbs}>
     <SidebarProvider open={sidebarOpen} onOpenChange={setSidebarOpen}>
       <SkipLink />
       <AppSidebar />
       {/* The top bar is a banner, so it sits beside <main>, not inside it. */}
       <div className="relative flex min-h-svh min-w-0 flex-1 flex-col bg-bg">
-        <TopBar bare={bare} />
+        <TopBar bare={bare} setCrumbs={setCrumbs} />
         <LinkStrip />
         {/* Home has its own view-transition name, so leaving it is a scene change, not a page fade (motion.css). */}
         <main
@@ -110,5 +114,6 @@ export function Shell() {
       </div>
       <UpdateNotice />
     </SidebarProvider>
+    </CrumbSlot.Provider>
   );
 }

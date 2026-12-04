@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 
+import { InTopBar } from "../app/crumb-slot";
 import { navByPath } from "../app/nav";
 import { QuietEmpty } from "../design/EmptyState";
 import { Tabs } from "../design/Tabs";
@@ -28,6 +29,7 @@ const isTab = (v: string | null): v is Tab => TABS.includes(v as Tab);
 function Crumbs({ name }: Readonly<{ name: string }>) {
   const list = navByPath("/workspaces");
   return (
+    <InTopBar>
     <nav aria-label="Breadcrumb" data-ui="crumbs" className="enter text-[13px] text-ink-3" style={stagger(0)}>
       {list.group}
       <span className="mx-2" aria-hidden>
@@ -41,6 +43,7 @@ function Crumbs({ name }: Readonly<{ name: string }>) {
       </span>
       <span className="font-medium text-ink">{name}</span>
     </nav>
+    </InTopBar>
   );
 }
 
