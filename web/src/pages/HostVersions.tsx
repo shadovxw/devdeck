@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { pill, pillInput, pillPrimary, pillSmall } from "../design/pills";
+import { columnHead } from "../design/SectionLabel";
 import {
   useHostVersionHistory,
   useHostVersions,
@@ -16,7 +17,7 @@ import {
 import { ago } from "../lib/time";
 import { useNow } from "../lib/use-now";
 
-const th = "px-3 py-2 text-start text-sm font-medium text-ink-3";
+const th = columnHead;
 const td = "px-3 py-2 align-top";
 const tagPattern = /^\w[\w.-]{0,127}$/;
 
@@ -154,7 +155,7 @@ function History({ events, writable, busy, onRollback }: Readonly<{ events: Vers
     <div className="max-h-72 overflow-auto">
       <table className="w-full border-collapse text-base">
         <thead>
-          <tr>
+          <tr className="border-b border-line-strong">
             <th className={th}>When</th>
             <th className={th}>Service</th>
             <th className={th}>Change</th>
@@ -251,7 +252,7 @@ export function HostVersions({ host, stack, deploy }: Readonly<{ host: HostView;
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-base">
           <thead>
-            <tr>
+            <tr className="border-b border-line-strong">
               <th className={th}>Service</th>
               <th className={th}>Image</th>
               <th className={th}>In the file</th>

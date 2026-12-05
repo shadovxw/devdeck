@@ -100,7 +100,7 @@
    also clip a menu or a focus ring inside it. */
 :root [data-ui="panel"] {
   position: relative;
-  padding: 16px;
+  padding: var(--sp-5);
   background: linear-gradient(225deg, transparent calc(var(--cut) * 0.707), var(--surface-float) 0);
 }
 
@@ -120,7 +120,7 @@
   margin-bottom: 12px;
 }
 
-:root [data-ui="panel-head"] h2 {
+:root :is([data-ui="panel-head"] h2, [data-ui="section-label"]) {
   font-family: var(--label-font);
   font-size: var(--text-label);
   font-weight: 500;

@@ -8,3 +8,11 @@
 - Geist and Geist Mono are removed (imports, `package.json`, lockfile, token fallbacks, one `pieces.css` rule). Text is Inter, labels JetBrains Mono, as `looks.css` already set.
 - `internal/usage`: Docker's negative reclaimable size (`-6.012e+09B (-36%)`) shows as a dash; table test added.
 - Not changed: type scale (cyber-ui already has label/sm/base/title), radii, any page layout.
+
+## 2026-12-05: stage 2, SectionLabel and Hosts as the reference page
+- Already there from cyber-ui, so not rebuilt: `Panel`, `StatusDot`, `Tabs`, `EmptyState` and the four button looks (primary, secondary = the audit's "default", ghost, ghost + `btn-danger` = "danger").
+- New `design/SectionLabel.tsx`: `<SectionLabel as="div|span|h2|h3|h4|label">` and `columnHead`, the class of a table's column head. One look, shared with a Panel's heading in `pieces.css`, on `--track-label`.
+- `Panel` padding is now `--sp-5` (24px, was 16px). Only Overview uses a Panel today.
+- Hosts (`pages/HostsPage.tsx`): each host is a `Panel` (it was the page colour, so there was no panel); the host's state is a `StatusDot` and a mono word; Connect, Try again, Disconnect and Sign in to AWS are the plain secondary button (Save token stays the one primary); Replace and Forget token sit under an "Agent token" `SectionLabel` as small buttons, Forget in the danger style; the stack well is `bg-surface-1`; the version line and the "read-only" tag are mono; both tables use `columnHead` with a `--line-strong` rule under it. `HostVersions.tsx` tables too. Container states keep their own shapes (triangle, square, ring), which carry meaning beyond colour.
+- Not done here: Doctor, Connections, Plugins (later stages), `bg-fill` deploy note on Hosts.
+- Tests: `design/section-label.test.tsx`; Hosts tests unchanged and green.
