@@ -69,7 +69,7 @@ export function ConnectionsPage() {
           return (
             <li key={k.name}>
               {k.to ? (
-                <Link to={k.to} className={`${card} transition hover:bg-fill`}>
+                <Link viewTransition to={k.to} className={`${card} transition hover:bg-fill`}>
                   {body}
                 </Link>
               ) : (

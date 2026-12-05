@@ -196,7 +196,7 @@ function Row({ r }: { r: GitRepo }) {
             </button>
           )}
           {r.state === "no-rule" && (
-            <Link to="/connections/github" className={pillSmall}>
+            <Link viewTransition to="/connections/github" className={pillSmall}>
               Add a rule
             </Link>
           )}

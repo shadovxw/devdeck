@@ -46,7 +46,7 @@ export function PageHeader({ title, group, parent: parentGiven, parentTo: parent
         {[group, parent].filter(Boolean).map((crumb) => (
           <span key={crumb}>
             {crumb === parent && parentTo ? (
-              <Link to={parentTo} className="hover:text-ink hover:underline">
+              <Link viewTransition to={parentTo} className="hover:text-ink hover:underline">
                 {crumb}
               </Link>
             ) : (

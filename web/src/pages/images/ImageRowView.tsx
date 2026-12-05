@@ -200,7 +200,7 @@ function JobPanel({ job, row, hasHosts, onDismiss }: Readonly<{ job: BuildJob; r
       )}
       {job.state === "ok" && hasHosts && (
         <p className="m-0 text-base text-ink-2">
-          <Link to={"/hosts?" + new URLSearchParams({ deploy: [row.repository, job.tag].join(":") }).toString()} className="underline">
+          <Link viewTransition to={"/hosts?" + new URLSearchParams({ deploy: [row.repository, job.tag].join(":") }).toString()} className="underline">
             Deploy {job.tag} to a host
           </Link>{" "}
           to change the tag on a remote stack and recreate its container.
@@ -290,7 +290,7 @@ export function ImageRowView(p: Readonly<RowProps>) {
         <p role="status" className="m-0 px-4 pb-3 text-base text-ink">
           {blocker}{" "}
           {(row.problem || row.secrets.some((s) => s.problem)) && !row.folder_missing && (
-            <Link to="/connections/docker" className="underline">
+            <Link viewTransition to="/connections/docker" className="underline">
               Docker Hub page
             </Link>
           )}

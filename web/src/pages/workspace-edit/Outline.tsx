@@ -66,7 +66,7 @@ export function Outline({
           <ul className="m-0 flex list-none flex-col p-0">
             {stacks.map((name) => (
               <li key={name}>
-                <Link to={`/workspaces/${encodeURIComponent(project)}?tab=run`} title={`Edit the ${name} stack on the project’s Run tab`} className={`${row} font-mono text-ink-3 hover:text-ink`}>
+                <Link viewTransition to={`/workspaces/${encodeURIComponent(project)}?tab=run`} title={`Edit the ${name} stack on the project’s Run tab`} className={`${row} font-mono text-ink-3 hover:text-ink`}>
                   stacks/{name}.yaml
                 </Link>
               </li>

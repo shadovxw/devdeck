@@ -15,7 +15,7 @@ function Row({ f, index }: Readonly<{ f: FeatureSummary; index: number }>) {
   const pct = f.steps === 0 ? 0 : Math.round((f.steps_done / f.steps) * 100);
   return (
     <li className="enter" style={stagger(index + 1)}>
-      <Link to={`/features/${encodeURIComponent(f.workspace)}/${encodeURIComponent(f.name)}`} className="grid gap-x-6 gap-y-2 bg-inset p-4 hover:bg-fill-hover md:grid-cols-[minmax(0,1fr)_220px]">
+      <Link viewTransition to={`/features/${encodeURIComponent(f.workspace)}/${encodeURIComponent(f.name)}`} className="grid gap-x-6 gap-y-2 bg-inset p-4 hover:bg-fill-hover md:grid-cols-[minmax(0,1fr)_220px]">
         <span className="flex min-w-0 flex-col gap-1">
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="text-base font-semibold text-ink">{f.title || f.name}</span>

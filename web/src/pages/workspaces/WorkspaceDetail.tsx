@@ -41,7 +41,7 @@ export function Problems({ id, issues, mine }: Readonly<{ id: string; issues: Is
                   {(i.fixes ?? []).length > 0 && <span className="block text-sm text-ink-3">Can be fixed: {i.fixes?.map((f) => f.label).join(" or ")}.</span>}
                 </span>
                 {mine && file === "workspace.yaml" && (
-                  <Link to={editUrl(id, i.line)} className={buttonVariants({ variant: "secondary", size: "sm" })}>
+                  <Link viewTransition to={editUrl(id, i.line)} className={buttonVariants({ variant: "secondary", size: "sm" })}>
                     {(i.fixes ?? []).length > 0 ? "Fix in the editor" : "Open in the editor"}
                   </Link>
                 )}

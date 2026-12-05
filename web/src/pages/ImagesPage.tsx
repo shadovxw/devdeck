@@ -73,7 +73,7 @@ export function ImagesView({ workspace }: Readonly<{ workspace: string }>) {
     <>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <p className="m-0 text-sm text-ink-3">Builds on this PC from the commit checked out, then pushes to Docker Hub.</p>
-        <Link to="/connections/docker" className={pill}>
+        <Link viewTransition to="/connections/docker" className={pill}>
           Docker Hub accounts
         </Link>
       </div>

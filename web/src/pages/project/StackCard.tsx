@@ -48,7 +48,7 @@ function StartProblem({ error, workspace, stack }: { error: Error; workspace: st
         </ul>
       )}
       <p className="m-0 mt-2 px-4 text-base">
-        <Link to={`/doctor?workspace=${encodeURIComponent(workspace)}&stack=${encodeURIComponent(stack)}`} className="text-accent hover:underline">
+        <Link viewTransition to={`/doctor?workspace=${encodeURIComponent(workspace)}&stack=${encodeURIComponent(stack)}`} className="text-accent hover:underline">
           Open Doctor for this stack
         </Link>
       </p>
@@ -120,7 +120,7 @@ function ServiceRow({ service: s, now, controls, logsTo }: { service: RunStatus[
         <td className="px-3 py-1 text-end">
           <span className="inline-flex items-center gap-1">
             {!isCompose && (
-              <Link to={logsTo} title="Open this service’s logs" aria-label={`Logs of ${name}`} className={rowButton}>
+              <Link viewTransition to={logsTo} title="Open this service’s logs" aria-label={`Logs of ${name}`} className={rowButton}>
                 <FileText size={14} aria-hidden />
               </Link>
             )}
@@ -210,6 +210,7 @@ export function StackCard({ workspace, stack, run, now, index }: { workspace: Wo
         </div>
 
         <Link
+          viewTransition
           to={`/doctor?workspace=${encodeURIComponent(workspace.id)}&stack=${encodeURIComponent(stack.name)}`}
           title="Check this machine for the stack"
           aria-label={`Check the machine for ${stack.name}`}
