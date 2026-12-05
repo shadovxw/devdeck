@@ -2494,3 +2494,37 @@ img[data-ui="project-art"] ~ [data-ui="project-foot"] {
     opacity: 1;
   }
 }
+
+/* --- Overview board (pages/overview/Board.tsx) --------------------------------- */
+:root [data-ui="counters"] {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+:root [data-ui="counter"] {
+  color: var(--ink-2);
+}
+
+:root [data-ui="counter-count"] {
+  font-size: 30px;
+  line-height: 1;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+:root [data-ui="counter"][data-tone="critical"] [data-ui="counter-count"] {
+  color: var(--critical);
+}
+
+/* A progress line: a 2px track in the raised surface, the done part in the accent, no radius. */
+:root [data-ui="bar"] {
+  height: 2px;
+  background: var(--surface-3);
+}
+
+:root [data-ui="bar"] > i {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+}

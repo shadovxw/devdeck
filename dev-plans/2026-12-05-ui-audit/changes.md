@@ -34,3 +34,18 @@
 - Tests: `design/data-table.test.tsx`; the page tests are unchanged and pass.
 - Checked in the browser with made-up data (Repos, Plugins): the muted row, the quiet-then-full actions on focus, the table fitting a 1360px window. Health was not looked at, only tested.
 - Not done: the audit's separate "No upstream/Not cloned" groups on Overview (stage 5).
+
+## 2026-12-05: stage 5, Overview as a "needs attention" board
+- Order now: Needs attention; the running-stacks line (when some run); Active features and Branches; Stack and Docker; Machine. Subtitle added.
+- `lib/attention.ts` does the counting (pure, table-tested): Problems (Health failures and warnings, from the same query as the sidebar's Health dot, so Overview does not run Doctor again), Behind, Uncommitted, No upstream, Not cloned. Only counters above zero show; each is a link to the page that deals with it. With none it is one mono line, "All clear · N repos · N hosts".
+- A board is never called clear on a guess: while a source is loading it is a skeleton, and when one fails it says "Couldn't read health" (or repositories) instead. An answer of the wrong shape (an empty list where a report was due) reads as nothing.
+- Active features: the features with steps left, as slim rows (title, steps done of total, a 2px bar in `--surface-3` and `--primary`, the repositories they touch). Branches: how many repositories sit on each branch, detached heads left out, six shown.
+- Stack: stacks running, containers up, tunnels open (what exists, from data the page already had).
+- Machine: one panel with three cells (CPU, Memory, Disk). `Trend` has a `compact` form (a sparkline, no grid or axes) and its fill is a little stronger (18%). The big figures and the facts text are as they were.
+- Departures from the audit, on purpose:
+  - **Hosts are not a counter.** A closed tunnel is a host's normal resting state (it opens when needed), so counting it as "down" would keep the board from ever being clear. Hosts show only as a count in the all-clear line, and open tunnels in Stack.
+  - **Counters are plain links**, not filters: Repos and Hosts have no filter in their address.
+  - **No Docker prune button.** It is a write action: it needs a server endpoint and a confirmation step, so it is its own change. The Can free column stays.
+  - **No container states**: Docker's usage lists only running containers, so Stack shows counts, not states.
+- Tests: `lib/attention.test.ts` (counting, clear, loading, failed, odd shapes, branch spread) and `pages/overview-board.test.tsx` (clear, attention, a failed source, features and branches). The existing Overview tests pass unchanged.
+- Checked in the browser on a fresh dev server with made-up data: both the attention state and the all-clear line, and the board's layout at 1280px. The dev server already running on 5174 could not load the chart code after the dependency reinstall of stage 1 (Vite answered 504 for recharts); a restart of it fixes that.

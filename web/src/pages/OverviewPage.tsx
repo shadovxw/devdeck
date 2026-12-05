@@ -6,7 +6,10 @@ import { navByPath } from "../app/nav";
 import { quietButton } from "../design/buttons";
 import { PageHeader } from "../design/PageHeader";
 import { Panel } from "../design/Panel";
+import { SectionLabel } from "../design/SectionLabel";
+import { useHosts } from "../lib/hosts";
 import { stagger } from "../lib/motion";
+import { NeedsAttention, WorkInFlight } from "./overview/Board";
 import { useRuns } from "../lib/queries";
 import { isProblem } from "../lib/runs";
 import { dockerBytes, gigabytes, percentOf, useDockerUsage, useMachineUsage, type DockerUsage, type Space } from "../lib/system";
@@ -78,35 +81,42 @@ function Machine() {
   const cpu = Math.round(m.cpu_percent);
   const now = m.history[m.history.length - 1].at;
   return (
-    <div className="enter grid items-start gap-4 lg:grid-cols-2" style={stagger(2)}>
-      <Panel title="CPU">
-        <p data-ui="usage-big" className="m-0">
-          {cpu}%
-        </p>
-        <p data-ui="usage-facts" className="mb-3 mt-1">
-          {plural(m.cpu_threads, "thread")}
-        </p>
-        <Graph className="h-36 w-full">
-          <Trend label="CPU" points={m.history.map((h) => ({ ago: Math.round((h.at - now) / 1000), value: h.cpu }))} />
-        </Graph>
-      </Panel>
-      <Panel title="Memory">
-        <p data-ui="usage-big" className="m-0">
-          {percentOf(m.memory)}%
-        </p>
-        <p data-ui="usage-facts" className="mb-3 mt-1">
-          {gigabytes(m.memory.used)} of {gigabytes(m.memory.total)} RAM
-        </p>
-        <Graph className="h-36 w-full">
-          <Trend label="Memory" points={m.history.map((h) => ({ ago: Math.round((h.at - now) / 1000), value: h.memory }))} />
-        </Graph>
-      </Panel>
-      <Panel title="Disk space" className="lg:col-span-2">
-        <ul data-ui="disk-grid" className="m-0 grid list-none gap-6 p-0">
-          {m.disks.map((d) => (
-            <DiskRing key={d.mount} name={d.mount} space={d} />
-          ))}
-        </ul>
+    <div className="enter" style={stagger(4)}>
+      <Panel title="Machine">
+        <div className="grid items-start gap-x-8 gap-y-6 lg:grid-cols-3">
+          <div className="min-w-0">
+            <SectionLabel>CPU</SectionLabel>
+            <p data-ui="usage-big" className="m-0 mt-2">
+              {cpu}%
+            </p>
+            <p data-ui="usage-facts" className="mb-2 mt-1">
+              {plural(m.cpu_threads, "thread")}
+            </p>
+            <Graph className="h-14 w-full">
+              <Trend compact label="CPU" points={m.history.map((h) => ({ ago: Math.round((h.at - now) / 1000), value: h.cpu }))} />
+            </Graph>
+          </div>
+          <div className="min-w-0">
+            <SectionLabel>Memory</SectionLabel>
+            <p data-ui="usage-big" className="m-0 mt-2">
+              {percentOf(m.memory)}%
+            </p>
+            <p data-ui="usage-facts" className="mb-2 mt-1">
+              {gigabytes(m.memory.used)} of {gigabytes(m.memory.total)} RAM
+            </p>
+            <Graph className="h-14 w-full">
+              <Trend compact label="Memory" points={m.history.map((h) => ({ ago: Math.round((h.at - now) / 1000), value: h.memory }))} />
+            </Graph>
+          </div>
+          <div className="min-w-0">
+            <SectionLabel>Disk space</SectionLabel>
+            <ul data-ui="disk-grid" className="m-0 mt-2 grid list-none gap-4 p-0">
+              {m.disks.map((d) => (
+                <DiskRing key={d.mount} name={d.mount} space={d} />
+              ))}
+            </ul>
+          </div>
+        </div>
       </Panel>
     </div>
   );
@@ -154,7 +164,7 @@ function DockerBody({ d }: Readonly<{ d: DockerUsage }>) {
           Memory in all (WSL) <strong className="font-medium text-ink">{gigabytes(d.vm_bytes)}</strong>
         </p>
       ) : null}
-      <div className="grid items-start gap-8 lg:grid-cols-2">
+      <div className="grid items-start gap-6">
         {d.containers.length > 0 ? (
           <div className="min-w-0">
             <Graph className="h-24 w-full">
@@ -188,9 +198,32 @@ function Docker() {
   if (docker.data) body = <DockerBody d={docker.data} />;
   else if (docker.isError) body = <Failed what="Docker’s usage" />;
   return (
-    <div className="enter" style={stagger(3)}>
-      <Panel title="Docker">{body}</Panel>
-    </div>
+    <Panel title="Docker">{body}</Panel>
+  );
+}
+
+/** What exists to work with: stacks running, containers up, tunnels open. Read from what other pages already hold. */
+function Stack({ running }: Readonly<{ running: number }>) {
+  const docker = useDockerUsage();
+  const hosts = useHosts();
+  const containers = docker.data?.state === "on" ? docker.data.containers.length : undefined;
+  const tunnels = Array.isArray(hosts.data) ? hosts.data.filter((h) => h.tunnel.open).length : undefined;
+  const row = (label: string, value: string | undefined) => (
+    <li className="flex items-baseline justify-between gap-4">
+      <span className="text-ink-2">{label}</span>
+      <span data-ui="usage-facts" className="tabular-nums">
+        {value ?? "–"}
+      </span>
+    </li>
+  );
+  return (
+    <Panel title="Stack">
+      <ul className="m-0 flex list-none flex-col gap-2 p-0">
+        {row("Stacks running", String(running))}
+        {row("Containers up", containers === undefined ? undefined : String(containers))}
+        {row("Tunnels open", tunnels === undefined ? undefined : String(tunnels))}
+      </ul>
+    </Panel>
   );
 }
 
@@ -200,11 +233,20 @@ export function OverviewPage() {
   const runs = (useRuns().data ?? []).filter((r) => r.state !== "stopped");
   return (
     <>
-      <PageHeader title={item.label} group={item.group} />
+      <PageHeader title={item.label} group={item.group} description="What needs you, the work in flight, and how this computer is doing." />
       <div className="mt-6 flex flex-col gap-4">
+        <div className="enter" style={stagger(1)}>
+          <NeedsAttention />
+        </div>
         {runs.length > 0 && <RunningStrip runs={runs} />}
+        <div className="enter" style={stagger(2)}>
+          <WorkInFlight />
+        </div>
+        <div className="enter grid items-start gap-4 lg:grid-cols-2" style={stagger(3)}>
+          <Stack running={runs.length} />
+          <Docker />
+        </div>
         <Machine />
-        <Docker />
       </div>
     </>
   );

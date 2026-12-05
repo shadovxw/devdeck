@@ -6,18 +6,18 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/
 import { HISTORY_SECONDS } from "../../lib/system";
 
 /** One measure's share over the last few minutes, 0 to 100%. */
-export function Trend({ label, points }: Readonly<{ label: string; points: { ago: number; value: number }[] }>) {
+export function Trend({ label, points, compact = false }: Readonly<{ label: string; points: { ago: number; value: number }[]; /** A sparkline: short, with no grid and no axis. */ compact?: boolean }>) {
   return (
     <div role="img" aria-label={`${label} over the last ${HISTORY_SECONDS / 60} minutes`}>
-      <ChartContainer config={{ value: { label } }} className="aspect-auto h-36 w-full">
+      <ChartContainer config={{ value: { label } }} className={compact ? "aspect-auto h-14 w-full" : "aspect-auto h-36 w-full"}>
         <AreaChart data={points} margin={{ top: 6, right: 0, bottom: 8, left: 0 }}>
-          <CartesianGrid vertical={false} />
+          {!compact && <CartesianGrid vertical={false} />}
           <XAxis dataKey="ago" type="number" domain={[-HISTORY_SECONDS, 0]} hide />
-          <YAxis domain={[0, 100]} ticks={[0, 50, 100]} interval={0} unit="%" width={40} tickLine={false} axisLine={false} />
+          <YAxis hide={compact} domain={[0, 100]} ticks={[0, 50, 100]} interval={0} unit="%" width={compact ? 0 : 40} tickLine={false} axisLine={false} />
           <ChartTooltip
             content={<ChartTooltipContent hideIndicator labelFormatter={(_, payload) => `${-(payload[0]?.payload?.ago ?? 0)}s ago`} formatter={(v) => `${label} ${v}%`} />}
           />
-          <Area dataKey="value" type="linear" stroke="var(--primary)" strokeWidth={2} fill="var(--primary)" fillOpacity={0.15} isAnimationActive={false} />
+          <Area dataKey="value" type="linear" stroke="var(--primary)" strokeWidth={2} fill="var(--primary)" fillOpacity={0.18} isAnimationActive={false} />
         </AreaChart>
       </ChartContainer>
     </div>
