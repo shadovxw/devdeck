@@ -64,7 +64,7 @@ function DiskRing({ name, space }: Readonly<{ name: string; space: Space }>) {
 }
 
 const Failed = ({ what }: Readonly<{ what: string }>) => (
-  <p role="alert" className="m-0 text-[13px] text-ink-2">
+  <p role="alert" className="m-0 text-base text-ink-2">
     {what} couldn’t be read. Trying again.
   </p>
 );
@@ -171,7 +171,7 @@ function DockerBody({ d }: Readonly<{ d: DockerUsage }>) {
           </p>
         )}
         {d.disk_error ? (
-          <p role="alert" className="m-0 text-[13px] text-ink-2">
+          <p role="alert" className="m-0 text-base text-ink-2">
             {d.disk_error}
           </p>
         ) : (

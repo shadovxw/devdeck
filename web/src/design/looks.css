@@ -28,10 +28,11 @@ html:root {
 
   /* The tokens below are also set by the theme, which writes them inline on <html>; !important is how
      the style wins over that for these few. */
-  /* Quiet controls (workspace switcher, segmented toggles) are a faint ink fill, no border. */
-  --fill: color-mix(in srgb, var(--ink) 7%, transparent) !important;
-  --fill-hover: color-mix(in srgb, var(--ink) 11%, transparent) !important;
-  --fill-press: color-mix(in srgb, var(--ink) 15%, transparent) !important;
+  /* Quiet controls (workspace switcher, segmented toggles) are a faint ink fill, no border,
+     that takes the accent under the pointer. */
+  --fill: color-mix(in srgb, var(--ink) 5%, transparent) !important;
+  --fill-hover: color-mix(in srgb, var(--primary) 12%, transparent) !important;
+  --fill-press: color-mix(in srgb, var(--primary) 18%, transparent) !important;
 
   /* No orange: "restarting" uses the warning colour, so green, yellow and red only mean status. */
   --serious: var(--warning) !important;
@@ -44,12 +45,31 @@ html:root {
   /* Floating layers glow faintly instead of casting a shadow. */
   --shadow-float: 0 0 24px color-mix(in srgb, var(--primary) 16%, transparent) !important;
 
-  /* The empty-page illustration takes the theme's surfaces instead of Paper's white tiles. */
-  --tile-top: var(--fill-hover);
-  --tile-side: var(--fill);
-  --tile-line: color-mix(in srgb, var(--primary) 45%, transparent);
-  --tile-icon: var(--ink);
-  --tile-shadow: color-mix(in srgb, var(--primary) 18%, transparent);
+  /* The empty-page illustration stands in for the orb, so it draws with the orb's colours. */
+  --tile-top: color-mix(in srgb, var(--orb-ink) 11%, transparent);
+  --tile-side: color-mix(in srgb, var(--orb-ink) 7%, transparent);
+  --tile-line: color-mix(in srgb, var(--orb-primary) 45%, transparent);
+  --tile-icon: var(--orb-ink);
+  --tile-shadow: color-mix(in srgb, var(--orb-primary) 18%, transparent);
+}
+
+/* Glow is an effect, and the only shadow: below Full there is none, and floating layers stand
+   off the page by their glass and colour. (An empty shadow rather than none, so it can sit
+   in a list.) */
+html:root:not([data-effects="full"]) {
+  --neon-glow: 0 0 #0000;
+  --neon-glow-strong: 0 0 #0000;
+  --shadow-float: 0 0 #0000 !important;
+}
+
+/* The launch intro, the sidebar logo and the "dd." mark keep the orb's colours whatever the
+   accent is. A theme without its own --orb-* tokens points them at its own colours, so for it
+   nothing changes. */
+:root :is([data-ui="intro"], [data-ui="logo"], [data-ui="wordmark-neon"], [data-ui="launcher-mark"]) {
+  --primary: var(--orb-primary);
+  --ink: var(--orb-ink);
+  --ink-3: var(--orb-ink-3);
+  --bg: var(--orb-bg);
 }
 
 /* --- Ground: a faint dot grid behind the content --------------------------------- */
@@ -79,8 +99,8 @@ html:root {
 
 /* --- Type ------------------------------------------------------------------------ */
 :root [data-ui="page-title"] {
-  font-weight: 900;
-  letter-spacing: -0.045em;
+  font-weight: 600;
+  letter-spacing: -0.03em;
 }
 
 /* The full stop in the accent colour. */
@@ -96,13 +116,16 @@ html:root {
 
 /* Breadcrumb as a terminal path: mono, upper case, wide. */
 :root [data-ui="crumbs"] {
-  font-family: var(--font-code);
-  font-size: 11px;
+  font-family: var(--label-font);
+  font-size: var(--text-label);
+  line-height: 16px;
   text-transform: uppercase;
   letter-spacing: 0.16em;
 }
 
-:root [data-ui="crumbs"] [aria-hidden] {
+/* Where you are is in the accent; the way there is muted. */
+:root [data-ui="crumb-current"],
+:root [data-ui="crumb-index"] {
   color: var(--primary);
 }
 
@@ -188,54 +211,102 @@ html:root {
   box-shadow: var(--neon-glow);
 }
 
-/* --- Buttons ---------------------------------------------------------------------- */
-/* All buttons: mono, upper case, square. */
-:root :is([data-slot="button"], .btn-primary, .btn-quiet) {
-  font-family: var(--font-code);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  transition:
-    background-color var(--dur-quick) var(--ease-out),
-    box-shadow var(--dur-quick) var(--ease-out),
-    color var(--dur-quick) var(--ease-out);
-}
-
-/* The main button: solid ink (white on a dark theme), page-coloured text, 48px tall. */
-:root :is([data-slot="button"][data-variant="default"], .btn-primary) {
-  background: var(--ink);
-  color: var(--bg);
-}
-
-:root :is([data-slot="button"][data-variant="default"][data-size="default"], .btn-primary) {
-  height: 48px;
-  padding-inline: 22px;
-}
-
-:root :is([data-slot="button"][data-variant="default"], .btn-primary):hover {
-  background: color-mix(in srgb, var(--ink) 88%, var(--bg));
-  box-shadow: var(--neon-glow-strong);
-}
-
-/* Secondary and outline: transparent with a thin line. */
-:root :is([data-slot="button"]:is([data-variant="secondary"], [data-variant="outline"]), .btn-quiet) {
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--neon-line);
-}
-
-:root :is([data-slot="button"]:is([data-variant="secondary"], [data-variant="outline"]), .btn-quiet):hover {
-  background: var(--fill);
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--primary) 60%, transparent),
-    var(--neon-glow);
-}
-
-/* --- Focus: the ring glows -------------------------------------------------------- */
-/* Only on controls. Something with tabindex="-1" (the page's <main>, which the skip link and
-   page changes move focus to) is a focus target, not a control: it never glows. */
+/* --- Focus: a thin ring with a soft halo, the same on every control ---------------- */
+/* Outside any layer, so a control's own outline-none can't take it away. It stays whatever
+   Effects is set to. Something with tabindex="-1" (the page's <main>, which the skip link and
+   page changes move focus to) is a focus target, not a control. */
 :root :focus-visible:not([tabindex="-1"]) {
-  box-shadow: var(--neon-glow);
+  outline: 1px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--focus) 18%, transparent);
+}
+
+/* Two text fields mark focus themselves, and a click counts as focus-visible in a text
+   field: the code editor has its cursor and active line (a ring round it is half clipped),
+   and Home's search has the bar's line under it. */
+:root :is(.cm-content, [data-ui="where-to-bar"] input):focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+/* --- The world behind every page (design/world) -------------------------------------
+   The launch intro's dot grid, particles in depth and one soft light, moved by transforms
+   only. It takes no clicks. */
+[data-ui="world"] {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  transition: opacity var(--dur-move) var(--ease-out);
+  /* A layer of its own in a page change, so the cross-fade never takes a still of it. */
+  view-transition-name: world;
+}
+
+/* Wider than the window, so its shifting never shows an edge. */
+[data-ui="world-grid"] {
+  position: absolute;
+  inset: -48px;
+  background-image: radial-gradient(circle at 1px 1px, var(--neon-grid) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+[data-ui="world-canvas"] {
+  position: absolute;
+  inset: -12px;
+  width: calc(100% + 24px);
+  height: calc(100% + 24px);
+}
+
+[data-ui="world-light"],
+[data-ui="world-pulse"] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1100px;
+  height: 1100px;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--primary) var(--world-light), transparent), transparent);
+}
+
+/* A failure tints the upper middle red, once. */
+[data-ui="world-pulse"] {
+  top: calc(38% - 550px);
+  left: calc(50% - 550px);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--critical) var(--world-light), transparent), transparent);
+  opacity: 0;
+}
+
+/* The two rules below change the page for the world's sake, so neither reaches Home, where the
+   world is out of sight. */
+/* The top bar stays solid, or what scrolls under it would show through. A soft edge hangs
+   below it, no taller than the page's own top space, so the world doesn't start at a hard line. */
+:root[data-world]:not([data-home-bare]) [data-ui="topbar"]::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  inset-inline: 0;
+  height: 12px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--bg), transparent);
+}
+
+/* While the world is there its grid is the page's, in place of the page's own. */
+:root[data-world]:not([data-home-bare]) .page-area {
+  background-image: none;
+}
+
+/* Home has a scene of its own (the orb and the dot lens): the world stays, out of sight. */
+:root[data-home-bare] [data-ui="world"] {
+  opacity: 0;
+}
+
+/* The live picture only, as it is: no still of the old one, and no fade. */
+::view-transition-old(world) {
+  display: none;
+}
+
+::view-transition-new(world) {
+  animation: none;
 }
 
 /* --- Floating layers: glass ------------------------------------------------------- */
@@ -245,25 +316,77 @@ html:root {
   backdrop-filter: blur(14px) saturate(140%);
 }
 
-/* --- Selection and scrollbars carry the accent ------------------------------------ */
-:root {
-  scrollbar-color: color-mix(in srgb, var(--primary) 55%, transparent) transparent;
-}
-
+/* --- Selection carries the accent --------------------------------------------------- */
 :root ::selection {
   background: color-mix(in srgb, var(--primary) 35%, transparent);
+  color: var(--ink);
 }
 
-/* --- Family tabs (design/FamilyTabs.tsx): mono, upper case, the accent under the open one --- */
-:root [data-ui="family-tabs"] > * {
-  font-family: var(--font-code);
-  font-size: 12px;
+/* --- Atmosphere, with Effects Full only (dev-plans/2026-11-29-cyber-ui) -------------
+   A light theme sets both colours to transparent, so it has neither. */
+/* The page's colour is painted by <html> alone here, so the vignette can lie between it and
+   the page: it darkens the ground and never the words on it. */
+:root[data-effects="full"] body,
+/* The desktop sidebar is the page's colour too: painted, it would show as an edge beside the
+   vignetted page. Nothing scrolls under it. */
+:root[data-effects="full"] [data-slot="sidebar-inner"] {
+  background: transparent;
+}
+
+:root[data-effects="full"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(120% 80% at 50% 0%, transparent 60%, var(--vignette) 100%);
+}
+
+/* Scanlines lie over the page and under floating layers (z-50) and the launch intro. Home
+   has none, so its orb is drawn as it always was. */
+:root[data-effects="full"]:not([data-home-bare]) body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, var(--scanline) 0 1px, transparent 1px 3px);
+}
+
+/* --- Tabs (design/Tabs.tsx and FamilyTabs.tsx): mono, upper case, the accent under the open one */
+[data-ui="tab"] {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  font-family: var(--label-font);
+  font-size: var(--text-label);
+  font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+  color: var(--ink-3);
+  transition: color var(--dur-quick) var(--ease-out);
 }
 
-:root [data-ui="family-tabs"] > [aria-current="page"] {
-  border-color: var(--primary);
+[data-ui="tab"]:not([aria-disabled="true"]):hover {
+  color: var(--ink-2);
+}
+
+[data-ui="tab"][data-selected] {
+  color: var(--primary);
+}
+
+:root[data-effects="full"] [data-ui="tab"][data-selected] {
+  text-shadow: 0 0 8px color-mix(in srgb, var(--primary) 60%, transparent);
+}
+
+[data-ui="tab-mark"] {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--primary);
 }
 
 /* --- The logo in the theme's accent, so a screen has one accent ------------------------- */

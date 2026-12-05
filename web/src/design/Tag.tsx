@@ -8,7 +8,7 @@ import type { Tone } from "./StatusDot";
  */
 export function Tag({ tone, children }: Readonly<{ tone: Tone; children: ReactNode }>) {
   return (
-    <span data-ui="tag" data-tone={tone} className="inline-flex items-center gap-1.5 text-[12px] font-medium text-ink">
+    <span data-ui="tag" data-tone={tone} className="inline-flex items-center gap-1.5 text-sm font-medium text-ink">
       {children}
     </span>
   );

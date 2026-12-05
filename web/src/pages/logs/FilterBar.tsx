@@ -2,7 +2,7 @@ import { Calendar, ChevronDown } from "lucide-react";
 
 import type { LogQuery } from "../../lib/log-query";
 
-const box = "h-[34px] bg-fill text-[13px] text-ink outline-none placeholder:text-ink-3 hover:bg-fill-hover";
+const box = "h-[34px] bg-fill text-base text-ink outline-none placeholder:text-ink-3 hover:bg-fill-hover";
 
 export const sinceChoices: { value: string; label: string }[] = [
   { value: "", label: "Any time" },

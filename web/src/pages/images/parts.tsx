@@ -9,7 +9,7 @@ export const short = (sha?: string) => (sha ? sha.slice(0, 7) : "");
 export function Mark({ ok, children, title }: Readonly<{ ok: boolean; children: ReactNode; title?: string }>) {
   const tone = ok ? "var(--good)" : "var(--critical)";
   return (
-    <span className="inline-flex items-center gap-2 text-[13px] text-ink-2" title={title}>
+    <span className="inline-flex items-center gap-2 text-base text-ink-2" title={title}>
       <svg width="10" height="10" viewBox="0 0 12 12" aria-hidden className="shrink-0">
         {ok ? <circle cx="6" cy="6" r="4.5" fill={tone} /> : <path d="M6 1.2 11 10.2H1Z" fill={tone} />}
       </svg>
@@ -37,7 +37,7 @@ export function Output({ lines }: Readonly<{ lines: string[] }>) {
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between gap-3">
-        <span className="text-[12px] text-ink-3">
+        <span className="text-sm text-ink-3">
           Build output · {lines.length} {lines.length === 1 ? "line" : "lines"}
         </span>
         <button type="button" className={pillSmall} onClick={copy}>
@@ -45,7 +45,7 @@ export function Output({ lines }: Readonly<{ lines: string[] }>) {
           {copied ? "Copied" : "Copy log"}
         </button>
       </div>
-      <pre aria-label="Build output" role="log" className="m-0 max-h-[24rem] overflow-auto rounded-ctl bg-bg p-3 font-mono text-[12px] leading-5 text-ink-2">
+      <pre aria-label="Build output" role="log" className="m-0 max-h-[24rem] overflow-auto rounded-ctl bg-bg p-3 font-mono text-sm leading-5 text-ink-2">
         {lines.join("\n")}
       </pre>
     </div>

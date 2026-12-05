@@ -23,9 +23,13 @@ function renderSettings() {
   return router;
 }
 
+// A light theme of one's own, on an older base: what Light mode needs, with only Cyber built in.
+const day = { schema: 1, id: "day", name: "Day", base: "paper", colors: {} } as const;
+const withDay = () => useTheme.setState({ custom: [{ ...day, colors: {} }], lightId: "day" });
+
 const reset = () => {
   localStorage.clear();
-  useTheme.setState({ custom: [], mode: "light", lightId: "paper", darkId: "paper-dark", osDark: false, activeId: "paper", draft: null });
+  useTheme.setState({ custom: [], mode: "dark", lightId: "cyber", darkId: "cyber", osDark: false, activeId: "cyber", draft: null });
   document.documentElement.removeAttribute("style");
 };
 
@@ -36,53 +40,54 @@ afterEach(() => {
 });
 
 describe("Appearance", () => {
-  it("lists the built-in themes, with Paper in use and its colours shown but not editable", () => {
+  it("lists the one built-in theme, in use, with its colours shown but not editable", () => {
     renderSettings();
     const themes = within(screen.getByRole("region", { name: "Themes" }));
-    expect(themes.getByRole("button", { name: "Paper" }).getAttribute("aria-pressed")).toBe("true");
-    expect(themes.getByRole("button", { name: "Paper Dark" }).getAttribute("aria-pressed")).toBe("false");
+    expect(themes.getByRole("button", { name: "Cyber" }).getAttribute("aria-pressed")).toBe("true");
+    expect(themes.queryByRole("button", { name: /Paper/ })).toBeNull();
     expect(screen.getByText("A built-in theme can’t be changed.")).toBeTruthy();
     expect((screen.getByRole("button", { name: "Primary button: change colour" }) as HTMLButtonElement).disabled).toBe(true);
-    expect((screen.getByLabelText("Primary button: hex colour") as HTMLInputElement).value).toBe("#0b3d91");
+    expect((screen.getByLabelText("Primary button: hex colour") as HTMLInputElement).value).toBe("#3d8bff");
   });
 
-  it("switches to Paper Dark and back, setting the colours and the browser frame", async () => {
+  it("switches to a theme of one's own and back, setting the colours and the browser frame", async () => {
+    useTheme.setState({ custom: [{ ...day, colors: {} }] });
     renderSettings();
-    fireEvent.click(screen.getByRole("button", { name: "Paper Dark" }));
-    await waitFor(() => expect(rootStyle("--bg")).toBe("#0d0d0d"));
-    expect(rootStyle("color-scheme")).toBe("dark");
-    expect(frame()).toBe("#0d0d0d");
-    expect(JSON.parse(localStorage.getItem("devdeck.theme.tokens.dark") ?? "{}")["--bg"]).toBe("#0d0d0d"); // for the boot script
-    expect(localStorage.getItem("devdeck.theme.mode")).toBe("dark"); // choosing a dark theme shows dark
-
-    fireEvent.click(screen.getByRole("button", { name: "Paper" }));
-    await waitFor(() => expect(rootStyle("--bg")).toBe(""));
+    fireEvent.click(screen.getByRole("button", { name: "Day" }));
+    await waitFor(() => expect(rootStyle("--bg")).toBe("#ffffff"));
+    expect(rootStyle("color-scheme")).toBe("light");
     expect(frame()).toBe("#ffffff");
-    expect(localStorage.getItem("devdeck.theme.tokens.light")).toBeNull(); // plain Paper is what the stylesheet shows
-    expect(localStorage.getItem("devdeck.theme.mode")).toBe("light");
+    expect(JSON.parse(localStorage.getItem("devdeck.theme.tokens.light") ?? "{}")["--bg"]).toBe("#ffffff"); // for the boot script
+    expect(localStorage.getItem("devdeck.theme.mode")).toBe("light"); // choosing a light theme shows light
+
+    fireEvent.click(screen.getByRole("button", { name: "Cyber" }));
+    await waitFor(() => expect(rootStyle("--bg")).toBe(""));
+    expect(frame()).toBe("#05070b");
+    expect(localStorage.getItem("devdeck.theme.tokens.dark")).toBeNull(); // plain Cyber is what the stylesheet shows
+    expect(localStorage.getItem("devdeck.theme.mode")).toBe("dark");
   });
 
   it("makes a copy to edit, shows changes at once, and keeps them only on Save", async () => {
     renderSettings();
     fireEvent.click(screen.getByRole("button", { name: "Duplicate & edit" }));
     const name = await screen.findByLabelText("Theme name");
-    expect((name as HTMLInputElement).value).toBe("Paper copy");
+    expect((name as HTMLInputElement).value).toBe("Cyber copy");
     expect(screen.queryByRole("button", { name: "Save" })).toBeNull(); // nothing changed yet
 
     fireEvent.change(screen.getByLabelText("Primary button: hex colour"), { target: { value: "#aa2200" } });
     await waitFor(() => expect(rootStyle("--primary")).toBe("#aa2200"));
     expect(rootStyle("--link")).toBe("#aa2200"); // what follows from it
     // an unsaved try is not kept for the next start: the saved copy of the theme is
-    expect(JSON.parse(localStorage.getItem("devdeck.theme.tokens.light") ?? "{}")["--primary"]).toBe("#0b3d91");
+    expect(JSON.parse(localStorage.getItem("devdeck.theme.tokens.dark") ?? "{}")["--primary"]).toBe("#3d8bff");
 
     fireEvent.click(screen.getByRole("button", { name: "Discard" }));
-    await waitFor(() => expect(rootStyle("--primary")).toBe("#0b3d91"));
-    expect((screen.getByLabelText("Primary button: hex colour") as HTMLInputElement).value).toBe("#0b3d91");
+    await waitFor(() => expect(rootStyle("--primary")).toBe("#3d8bff"));
+    expect((screen.getByLabelText("Primary button: hex colour") as HTMLInputElement).value).toBe("#3d8bff");
 
     fireEvent.change(screen.getByLabelText("Primary button: hex colour"), { target: { value: "#aa2200" } });
     fireEvent.click(await screen.findByRole("button", { name: "Save" }));
     await waitFor(() => expect(localStorage.getItem("devdeck.themes")).toContain("#aa2200"));
-    expect(JSON.parse(localStorage.getItem("devdeck.theme.tokens.light") ?? "{}")["--primary"]).toBe("#aa2200");
+    expect(JSON.parse(localStorage.getItem("devdeck.theme.tokens.dark") ?? "{}")["--primary"]).toBe("#aa2200");
     expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
   });
 
@@ -92,7 +97,7 @@ describe("Appearance", () => {
     fireEvent.change(await screen.findByLabelText("Text: hex colour"), { target: { value: "#222222" } });
     await waitFor(() => expect(rootStyle("--ink")).toBe("#222222"));
     fireEvent.click(screen.getByRole("button", { name: "Text: back to the base colour" }));
-    await waitFor(() => expect(rootStyle("--ink")).toBe("#0a0a0a"));
+    await waitFor(() => expect(rootStyle("--ink")).toBe("#e8eef8"));
   });
 
   it("says when a colour is too faint to read", async () => {
@@ -100,7 +105,7 @@ describe("Appearance", () => {
     fireEvent.click(screen.getByRole("button", { name: "Duplicate & edit" }));
     const hex = await screen.findByLabelText("Primary button: hex colour");
     expect(within(rowOf("Primary button")).queryByText("LOW")).toBeNull();
-    fireEvent.change(hex, { target: { value: "#ffee99" } }); // a pale link on a white page
+    fireEvent.change(hex, { target: { value: "#101830" } }); // a navy link on a near-black page
     await waitFor(() => expect(within(rowOf("Primary button")).getByText("LOW")).toBeTruthy());
   });
 
@@ -113,7 +118,7 @@ describe("Appearance", () => {
     expect(document.querySelector(".react-colorful")).not.toBeNull();
   });
 
-  it("asks before deleting a theme, and goes back to Paper when the one in use is deleted", async () => {
+  it("asks before deleting a theme, and goes back to Cyber when the one in use is deleted", async () => {
     renderSettings();
     fireEvent.click(screen.getByRole("button", { name: "New theme" }));
     const themes = within(screen.getByRole("region", { name: "Themes" }));
@@ -126,7 +131,7 @@ describe("Appearance", () => {
     fireEvent.click(screen.getByRole("button", { name: "Delete" }));
     fireEvent.click(screen.getByRole("button", { name: "Delete" })); // the one that asks
     await waitFor(() => expect(themes.queryByRole("button", { name: "My theme" })).toBeNull());
-    expect(useTheme.getState().activeId).toBe("paper");
+    expect(useTheme.getState().activeId).toBe("cyber");
   });
 
   it("asks before leaving with changes that were not saved", async () => {
@@ -160,22 +165,22 @@ describe("the settings layout and the gallery", () => {
   it("shows each theme in miniature, says which is in use, and marks the built-in ones", () => {
     renderSettings();
     const themes = within(screen.getByRole("region", { name: "Themes" }));
-    const paper = themes.getByRole("button", { name: "Paper" });
-    expect(within(paper).getByText("in use")).toBeTruthy();
-    expect(within(paper).getByText("built in")).toBeTruthy();
-    expect(within(themes.getByRole("button", { name: "Paper Dark" })).queryByText("in use")).toBeNull();
+    const cyber = themes.getByRole("button", { name: "Cyber" });
+    expect(within(cyber).getByText("in use")).toBeTruthy();
+    expect(within(cyber).getByText("built in")).toBeTruthy();
     // the miniature is drawn in the theme's own colours
-    expect(paper.querySelector('[aria-hidden="true"]')).not.toBeNull();
+    expect(cyber.querySelector('[aria-hidden="true"]')).not.toBeNull();
   });
 
   it("grades each colour and groups them by what they are for", () => {
     renderSettings();
     for (const group of ["Surfaces", "Text", "Accent", "Status"]) expect(screen.getByRole("heading", { name: group })).toBeTruthy();
     const row = (label: string) => screen.getByLabelText(`${label}: hex colour`).closest("li") as HTMLElement;
-    expect(within(row("Menus and panels")).getByText("AAA")).toBeTruthy(); // near-black text on a white panel
-    expect(within(row("Text")).getByText("AA")).toBeTruthy(); // its tightest pair is the soft text, at 5.7:1
-    expect(within(row("Text")).getByText("5.7:1")).toBeTruthy();
-    expect(within(row("Background")).getByText("AA")).toBeTruthy(); // its tightest pair is a status dot at 3.5:1
+    expect(within(row("Success")).getByText("AAA")).toBeTruthy(); // a bright green dot on near-black
+    expect(within(row("Text")).getByText("AA")).toBeTruthy(); // its tightest pair is the soft text on a panel, at 4.85:1
+    expect(within(row("Text")).getByText("4.8:1")).toBeTruthy();
+    expect(within(row("Menus and panels")).getByText("AA")).toBeTruthy(); // the same pair
+    expect(within(row("Background")).getByText("AA")).toBeTruthy(); // its tightest pair is the soft text at 5.1:1
     expect(within(row("Text")).getByText("Titles and content. Softer text is worked out from it.")).toBeTruthy(); // what it is for
   });
 
@@ -185,9 +190,9 @@ describe("the settings layout and the gallery", () => {
     expect(preview.getByText("All text and status colours pass WCAG AA.")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Duplicate & edit" }));
-    fireEvent.change(await screen.findByLabelText("Text: hex colour"), { target: { value: "#f4f4f4" } }); // near-white on a white page
+    fireEvent.change(await screen.findByLabelText("Text: hex colour"), { target: { value: "#0b0d12" } }); // near-black on a near-black page
     await waitFor(() => expect(screen.getByRole("alert").textContent).toMatch(/Text on the page.* hard to read/));
-    expect(screen.getByTestId("preview").style.getPropertyValue("--ink")).toBe("#f4f4f4");
+    expect(screen.getByTestId("preview").style.getPropertyValue("--ink")).toBe("#0b0d12");
   });
 });
 
@@ -210,44 +215,46 @@ describe("Reduce motion", () => {
 
 describe("Mode", () => {
   it("switches between Light, Dark and System, showing the theme for each", async () => {
+    withDay();
     renderSettings();
     const mode = within(screen.getByRole("group", { name: "Mode" }));
-    expect(mode.getByRole("button", { name: "Light" }).getAttribute("aria-pressed")).toBe("true");
-
-    fireEvent.click(mode.getByRole("button", { name: "Dark" }));
-    await waitFor(() => expect(rootStyle("--bg")).toBe("#0d0d0d"));
     expect(mode.getByRole("button", { name: "Dark" }).getAttribute("aria-pressed")).toBe("true");
-    expect(frame()).toBe("#0d0d0d");
+
+    fireEvent.click(mode.getByRole("button", { name: "Light" }));
+    await waitFor(() => expect(rootStyle("--bg")).toBe("#ffffff"));
+    expect(mode.getByRole("button", { name: "Light" }).getAttribute("aria-pressed")).toBe("true");
+    expect(frame()).toBe("#ffffff");
 
     fireEvent.click(mode.getByRole("button", { name: "System" })); // the OS is light in the tests
-    await waitFor(() => expect(rootStyle("--bg")).toBe(""));
-    expect(localStorage.getItem("devdeck.theme.mode")).toBe("system");
+    await waitFor(() => expect(localStorage.getItem("devdeck.theme.mode")).toBe("system"));
+    expect(rootStyle("--bg")).toBe("#ffffff");
 
     act(() => useTheme.getState().setOsDark(true)); // the OS changes
-    await waitFor(() => expect(rootStyle("--bg")).toBe("#0d0d0d"));
+    await waitFor(() => expect(rootStyle("--bg")).toBe("")); // plain Cyber
     expect(mode.getByRole("button", { name: "System" }).getAttribute("aria-pressed")).toBe("true");
   });
 
   it("tells which theme is in use and which is kept for the other scheme", async () => {
+    withDay();
     renderSettings();
     const themes = within(screen.getByRole("region", { name: "Themes" }));
-    expect(within(themes.getByRole("button", { name: "Paper" })).getByText("in use")).toBeTruthy();
-    expect(within(themes.getByRole("button", { name: "Paper Dark" })).getByText("for dark")).toBeTruthy();
+    expect(within(themes.getByRole("button", { name: "Cyber" })).getByText("in use")).toBeTruthy();
+    expect(within(themes.getByRole("button", { name: "Day" })).getByText("for light")).toBeTruthy();
 
-    fireEvent.click(within(screen.getByRole("group", { name: "Mode" })).getByRole("button", { name: "Dark" }));
-    await waitFor(() => expect(within(themes.getByRole("button", { name: "Paper Dark" })).getByText("in use")).toBeTruthy());
-    expect(within(themes.getByRole("button", { name: "Paper" })).getByText("for light")).toBeTruthy();
+    fireEvent.click(within(screen.getByRole("group", { name: "Mode" })).getByRole("button", { name: "Light" }));
+    await waitFor(() => expect(within(themes.getByRole("button", { name: "Day" })).getByText("in use")).toBeTruthy());
+    expect(within(themes.getByRole("button", { name: "Cyber" })).getByText("for dark")).toBeTruthy();
   });
 
   it("edits the theme for the scheme that is showing, and picking a theme for the other scheme shows it", async () => {
+    withDay();
     renderSettings();
     fireEvent.click(screen.getByRole("button", { name: "Duplicate & edit" }));
     fireEvent.change(await screen.findByLabelText("Primary button: hex colour"), { target: { value: "#aa2200" } });
     fireEvent.click(await screen.findByRole("button", { name: "Save" }));
 
-    fireEvent.click(within(screen.getByRole("region", { name: "Themes" })).getByRole("button", { name: "Paper Dark" }));
-    await waitFor(() => expect(useTheme.getState()).toMatchObject({ mode: "dark", darkId: "paper-dark", lightId: "paper-copy" }));
-    expect(screen.getByText("A built-in theme can’t be changed.")).toBeTruthy(); // the dark one showing is built in
+    fireEvent.click(within(screen.getByRole("region", { name: "Themes" })).getByRole("button", { name: "Day" }));
+    await waitFor(() => expect(useTheme.getState()).toMatchObject({ mode: "light", lightId: "day", darkId: "cyber-copy" }));
   });
 });
 
@@ -259,7 +266,7 @@ describe("Advanced, copies and files", () => {
     renderSettings();
     fireEvent.click(screen.getByRole("button", { name: "Duplicate & edit" }));
     expect(await screen.findByText("Soft text")).toBeTruthy();
-    expect((screen.getByLabelText("Soft text: hex colour") as HTMLInputElement).value).toBe("#3d3d3d"); // what Paper works out
+    expect((screen.getByLabelText("Soft text: hex colour") as HTMLInputElement).value).toBe("#a8b3c6"); // Cyber's own
 
     fireEvent.change(screen.getByLabelText("Soft text: hex colour"), { target: { value: "#556677" } });
     await waitFor(() => expect(rootStyle("--ink-2")).toBe("#556677"));
@@ -282,7 +289,7 @@ describe("Advanced, copies and files", () => {
     fireEvent.change(await screen.findByLabelText("Primary button: hex colour"), { target: { value: "#aa2200" } });
     fireEvent.click(await screen.findByRole("button", { name: "Save" }));
     fireEvent.click(screen.getByRole("button", { name: "Duplicate" }));
-    await waitFor(() => expect((screen.getByLabelText("Theme name") as HTMLInputElement).value).toBe("Paper copy copy"));
+    await waitFor(() => expect((screen.getByLabelText("Theme name") as HTMLInputElement).value).toBe("Cyber copy copy"));
     expect((screen.getByLabelText("Primary button: hex colour") as HTMLInputElement).value).toBe("#aa2200");
     expect(useTheme.getState().custom).toHaveLength(2);
   });
@@ -302,13 +309,13 @@ describe("Advanced, copies and files", () => {
     click.mockRestore();
     vi.unstubAllGlobals();
 
-    expect(name).toBe("paper-copy.devdeck-theme.json");
+    expect(name).toBe("cyber-copy.devdeck-theme.json");
     const text = await new Promise<string>((resolve) => {
       const r = new FileReader();
       r.onload = () => resolve(String(r.result));
       r.readAsText(blob!);
     });
-    expect(JSON.parse(text)).toEqual({ schema: 1, id: "paper-copy", name: "Paper copy", base: "paper", colors: { primary: "#aa2200" } });
+    expect(JSON.parse(text)).toEqual({ schema: 1, id: "cyber-copy", name: "Cyber copy", base: "cyber", colors: { primary: "#aa2200" } });
   });
 
   it("imports a theme file under an id of its own, keeping the colours it knows", async () => {
@@ -342,7 +349,7 @@ describe("Advanced, copies and files", () => {
 });
 
 describe("the saved themes", () => {
-  it("come back checked: a bad one is dropped, and an unknown active theme falls back to Paper", async () => {
+  it("come back checked: a bad one is dropped, and an unknown active theme falls back to Cyber", async () => {
     localStorage.setItem(
       "devdeck.themes",
       JSON.stringify([
@@ -355,6 +362,6 @@ describe("the saved themes", () => {
     vi.resetModules(); // the store reads storage when its module loads
     const { useTheme: fresh } = await import("../../theme/store");
     expect(fresh.getState().custom.map((t) => t.id)).toEqual(["ok"]);
-    expect(fresh.getState()).toMatchObject({ activeId: "paper", lightId: "paper", darkId: "paper-dark" });
+    expect(fresh.getState()).toMatchObject({ activeId: "cyber", lightId: "cyber", darkId: "cyber" });
   });
 });

@@ -25,8 +25,13 @@ const (
 	darkKey   = "theme.dark"
 )
 
-// builtInThemes are the themes that ship with devdeck; they live in the web app and are never stored.
-var builtInThemes = map[string]bool{"paper": true, "paper-dark": true}
+// builtInThemes are the themes that ship with devdeck and can be chosen; they live in the web app and
+// are never stored.
+var builtInThemes = map[string]bool{"cyber": true}
+
+// themeBases are what a kept theme may start from, and ids no kept theme may take. "paper" and
+// "paper-dark" were built in before "cyber": themes made on them still load.
+var themeBases = map[string]bool{"cyber": true, "paper": true, "paper-dark": true}
 
 // themeColorKeys are the colours a theme may set (web/src/theme/types.ts): the ten roles, and the
 // Advanced tokens that a role does not set but a person may.
@@ -60,11 +65,11 @@ type Appearance struct {
 	Themes []Theme `json:"themes"`
 	// Mode is "light", "dark" or "system" (follow the OS), or empty when no mode has been saved yet.
 	Mode string `json:"mode"`
-	// Light and Dark are the themes used in light and dark mode: "paper", "paper-dark" or the id of one of
-	// Themes, or empty when none has been saved yet.
+	// Light and Dark are the themes used in light and dark mode: "cyber" or the id of one of Themes, or
+	// empty when none has been saved yet.
 	Light string `json:"light"`
 	Dark  string `json:"dark"`
-	// Active is the one theme that was kept before modes existed ("paper" when there was none).
+	// Active is the one theme that was kept before modes existed ("cyber" when there was none).
 	Active string `json:"active"`
 }
 
@@ -84,15 +89,15 @@ func (t Theme) clean() (Theme, error) {
 	if t.Schema != 1 {
 		return t, themeProblem("this theme is from a different version of devdeck")
 	}
-	if !themeID.MatchString(t.ID) || builtInThemes[t.ID] {
-		return t, themeProblem("a theme id is lower case letters, digits and dashes, and not paper or paper-dark")
+	if !themeID.MatchString(t.ID) || themeBases[t.ID] {
+		return t, themeProblem("a theme id is lower case letters, digits and dashes, and not cyber, paper or paper-dark")
 	}
 	t.Name = strings.TrimSpace(t.Name)
 	if t.Name == "" || utf8.RuneCountInString(t.Name) > maxThemeName {
 		return t, themeProblem("a theme needs a name of 1 to 40 characters")
 	}
-	if !builtInThemes[t.Base] {
-		return t, themeProblem("the theme's base must be paper or paper-dark")
+	if !themeBases[t.Base] {
+		return t, themeProblem("the theme's base must be cyber, paper or paper-dark")
 	}
 	colors := make(map[string]string, len(t.Colors))
 	for role, c := range t.Colors {
@@ -119,7 +124,7 @@ func normalizeHex(c string) string {
 
 // Load reads every theme and which one is in use.
 func (s *Themes) Load() (Appearance, error) {
-	out := Appearance{Themes: []Theme{}, Active: "paper"}
+	out := Appearance{Themes: []Theme{}, Active: "cyber"}
 	rows, err := s.DB.Query(`SELECT id, name, base, colors FROM themes ORDER BY updated_at, id`)
 	if err != nil {
 		return out, err
@@ -141,7 +146,7 @@ func (s *Themes) Load() (Appearance, error) {
 		return out, err
 	}
 	var err2 error
-	if out.Active, err2 = s.setting(activeKey, "paper", out.Themes); err2 != nil {
+	if out.Active, err2 = s.setting(activeKey, "cyber", out.Themes); err2 != nil {
 		return out, err2
 	}
 	if out.Light, err2 = s.setting(lightKey, "", out.Themes); err2 != nil {
@@ -333,7 +338,7 @@ func registerThemes(g *echo.Group, s *Themes) {
 	})
 
 	// PUT /appearance/use chooses the mode and the theme for light and for dark:
-	// {"mode": "system", "light": "paper", "dark": "paper-dark"}.
+	// {"mode": "system", "light": "cyber", "dark": "cyber"}.
 	ag.PUT("/use", func(c echo.Context) error {
 		var body Use
 		if err := c.Bind(&body); err != nil {

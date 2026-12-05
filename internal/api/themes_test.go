@@ -48,11 +48,11 @@ func themeCall(h http.Handler, method, path, body string) *httptest.ResponseReco
 
 const sunset = `{"schema":1,"id":"sunset","name":" Sunset ","base":"paper-dark","colors":{"primary":"#FFB","background":"#101820","nonsense":"#000000"}}`
 
-func TestThemesStartEmptyWithPaperInUse(t *testing.T) {
+func TestThemesStartEmptyWithCyberInUse(t *testing.T) {
 	h := themesServer(t)
 	rec := themeCall(h, http.MethodGet, "", "")
 	got := decode[Appearance](t, rec.Body.Bytes())
-	if rec.Code != http.StatusOK || len(got.Themes) != 0 || got.Active != "paper" {
+	if rec.Code != http.StatusOK || len(got.Themes) != 0 || got.Active != "cyber" {
 		t.Fatalf("= %d %+v", rec.Code, got)
 	}
 	if !strings.Contains(rec.Body.String(), `"themes":[]`) {
@@ -92,6 +92,16 @@ func TestSaveReadReplaceAndDeleteATheme(t *testing.T) {
 	}
 }
 
+func TestAThemeMayStartFromCyberOrAnOlderBase(t *testing.T) {
+	h := themesServer(t)
+	for _, base := range []string{"cyber", "paper", "paper-dark"} {
+		body := `{"schema":1,"id":"on-` + base + `","name":"T","base":"` + base + `","colors":{}}`
+		if rec := themeCall(h, http.MethodPut, "/themes/on-"+base, body); rec.Code != http.StatusOK {
+			t.Errorf("a theme on %s = %d %s", base, rec.Code, rec.Body)
+		}
+	}
+}
+
 func TestAdvancedColoursAreKeptAndCheckedLikeTheRoles(t *testing.T) {
 	h := themesServer(t)
 	body := `{"schema":1,"id":"adv","name":"Adv","base":"paper","colors":{"--ink-2":"#ABCDEF","--sidebar":"#123","--not-a-token":"#000000","--dur-move":"#000000"}}`
@@ -118,22 +128,24 @@ func TestTheModeAndTheThemeForLightAndDark(t *testing.T) {
 
 	// nothing saved yet: empty, so the page can tell it is the first time
 	got := decode[Appearance](t, themeCall(h, http.MethodGet, "", "").Body.Bytes())
-	if got.Mode != "" || got.Light != "" || got.Dark != "" || got.Active != "paper" {
+	if got.Mode != "" || got.Light != "" || got.Dark != "" || got.Active != "cyber" {
 		t.Fatalf("at the start = %+v", got)
 	}
 
-	if rec := useCall(h, "system", "paper", "sunset"); rec.Code != http.StatusNoContent {
+	if rec := useCall(h, "system", "cyber", "sunset"); rec.Code != http.StatusNoContent {
 		t.Fatalf("use = %d %s", rec.Code, rec.Body)
 	}
 	got = decode[Appearance](t, themeCall(h, http.MethodGet, "", "").Body.Bytes())
-	if got.Mode != "system" || got.Light != "paper" || got.Dark != "sunset" {
+	if got.Mode != "system" || got.Light != "cyber" || got.Dark != "sunset" {
 		t.Errorf("after choosing = %+v", got)
 	}
 
 	for _, tc := range []struct{ name, mode, light, dark string }{
-		{"a mode that does not exist", "midnight", "paper", "paper-dark"},
-		{"a theme that does not exist for light", "light", "ghost", "paper-dark"},
-		{"a theme that does not exist for dark", "dark", "paper", "ghost"},
+		{"a mode that does not exist", "midnight", "cyber", "cyber"},
+		{"a theme that does not exist for light", "light", "ghost", "cyber"},
+		{"a theme that does not exist for dark", "dark", "cyber", "ghost"},
+		{"a base that is no longer a theme", "light", "paper", "cyber"},
+		{"the other one", "dark", "cyber", "paper-dark"},
 	} {
 		if rec := useCall(h, tc.mode, tc.light, tc.dark); rec.Code != http.StatusUnprocessableEntity {
 			t.Errorf("%s = %d", tc.name, rec.Code)
@@ -147,7 +159,7 @@ func TestTheModeAndTheThemeForLightAndDark(t *testing.T) {
 	// deleting the theme used for dark leaves that slot unchosen
 	themeCall(h, http.MethodDelete, "/themes/sunset", "")
 	got = decode[Appearance](t, themeCall(h, http.MethodGet, "", "").Body.Bytes())
-	if got.Dark != "" || got.Light != "paper" || got.Mode != "system" {
+	if got.Dark != "" || got.Light != "cyber" || got.Mode != "system" {
 		t.Errorf("after deleting it = %+v", got)
 	}
 }
@@ -162,8 +174,8 @@ func TestTheThemeKeptBeforeModesIsStillReadAndDroppedOnTheFirstChoice(t *testing
 	if got := decode[Appearance](t, themeCall(h, http.MethodGet, "", "").Body.Bytes()); got.Active != "sunset" || got.Mode != "" {
 		t.Fatalf("the old choice = %+v", got)
 	}
-	useCall(h, "light", "paper", "paper-dark")
-	if got := decode[Appearance](t, themeCall(h, http.MethodGet, "", "").Body.Bytes()); got.Active != "paper" {
+	useCall(h, "light", "cyber", "cyber")
+	if got := decode[Appearance](t, themeCall(h, http.MethodGet, "", "").Body.Bytes()); got.Active != "cyber" {
 		t.Errorf("after the first choice the old one is gone: %+v", got)
 	}
 }
@@ -175,7 +187,8 @@ func TestThemesAreCheckedBeforeTheyAreKept(t *testing.T) {
 		{"a colour that is not hex", "/themes/a", `{"schema":1,"id":"a","name":"A","base":"paper","colors":{"primary":"red; background: url(//x)"}}`, "hex colour"},
 		{"a colour with an alpha part", "/themes/a", `{"schema":1,"id":"a","name":"A","base":"paper","colors":{"primary":"#0b3d9180"}}`, "hex colour"},
 		{"the wrong schema", "/themes/a", `{"schema":2,"id":"a","name":"A","base":"paper","colors":{}}`, "different version"},
-		{"a built-in id", "/themes/paper", `{"schema":1,"id":"paper","name":"A","base":"paper","colors":{}}`, "not paper"},
+		{"the built-in id", "/themes/cyber", `{"schema":1,"id":"cyber","name":"A","base":"cyber","colors":{}}`, "not cyber"},
+		{"an older base's id", "/themes/paper", `{"schema":1,"id":"paper","name":"A","base":"paper","colors":{}}`, "not cyber"},
 		{"a bad id", "/themes/A_b", `{"schema":1,"id":"A_b","name":"A","base":"paper","colors":{}}`, "lower case"},
 		{"no name", "/themes/a", `{"schema":1,"id":"a","name":"  ","base":"paper","colors":{}}`, "needs a name"},
 		{"a name that is too long", "/themes/a", `{"schema":1,"id":"a","name":"` + long + `","base":"paper","colors":{}}`, "needs a name"},

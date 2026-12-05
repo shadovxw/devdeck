@@ -12,6 +12,7 @@ import { pickProject, useCurrentProject } from "../lib/current-project";
 import { stagger } from "../lib/motion";
 import { useDoctor, useWorkspace, useWorkspaces } from "../lib/queries";
 import type { DoctorCheck, DoctorReport } from "../lib/types";
+import { buttonVariants } from "@/components/ui/button";
 
 const GROUPS: Array<{ id: DoctorCheck["group"]; label: string }> = [
   { id: "tools", label: "Tools" },
@@ -23,7 +24,7 @@ const GROUPS: Array<{ id: DoctorCheck["group"]; label: string }> = [
 ];
 
 const select =
-  "h-9 max-w-[16rem] rounded-ctl bg-inset px-3 text-[14px] text-ink outline-none " +
+  "h-8 max-w-[16rem] rounded-ctl bg-inset px-3 text-base text-ink outline-none " +
   "focus-visible:ring-2 focus-visible:ring-accent";
 
 function Summary({ report }: { report: DoctorReport }) {
@@ -35,7 +36,7 @@ function Summary({ report }: { report: DoctorReport }) {
       </span>
     );
   return (
-    <span className="inline-flex items-center gap-4 text-[13px] text-ink-2">
+    <span className="inline-flex items-center gap-4 text-base text-ink-2">
       {part("fail", report.failures, `${report.failures} failed`)}
       {part("warn", report.warnings, `${report.warnings} warning${report.warnings === 1 ? "" : "s"}`)}
       {part("ok", report.passed, `${report.passed} passed`)}
@@ -51,7 +52,7 @@ function Results({ report }: { report: DoctorReport }) {
         if (checks.length === 0) return null;
         return (
           <section key={g.id} aria-label={g.label} className="pb-2">
-            <h2 className="m-0 px-4 pb-2 pt-4 text-[13px] font-medium text-ink-3">{g.label}</h2>
+            <h2 className="m-0 px-4 pb-2 pt-4 text-sm font-medium text-ink-3">{g.label}</h2>
             <ul className="m-0 list-none p-0">
               {checks.map((c) => (
                 <CheckRow key={c.id} check={c} />
@@ -157,7 +158,7 @@ export function DoctorPage() {
             onClick={() => void doctor.refetch()}
             disabled={!workspace || doctor.isFetching}
             title="Check again"
-            className="inline-flex h-9 items-center gap-2 rounded-ctl px-3 text-[14px] text-ink-2 transition hover:bg-accent-soft hover:text-ink active:scale-[.97] disabled:opacity-50"
+            className={buttonVariants({ variant: "secondary" })}
           >
             <RotateCw size={15} className={doctor.isFetching ? "animate-spin" : undefined} aria-hidden />
             Check again
@@ -175,7 +176,7 @@ export function DoctorPage() {
           </div>
         )}
         {error && (
-          <p role="alert" className="m-0 px-4 pb-6 pt-2 text-[14px] text-critical">
+          <p role="alert" className="m-0 px-4 pb-6 pt-2 text-base text-critical">
             {error}
           </p>
         )}

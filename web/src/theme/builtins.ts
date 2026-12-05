@@ -1,10 +1,22 @@
-import { tokensWith } from "./derive";
+import { SCHEME_TOKENS, tokensWith } from "./derive";
 import type { BaseId, RoleId, ThemeData, TokenMap } from "./types";
 
 /**
- * Paper, the default look, as the tokens design/tokens.css sets. A test keeps the two equal: the CSS file
- * is what shows before any script runs, and this is what a custom theme starts from.
+ * What the orb, the launch intro, the sidebar logo and the "dd." mark draw with (design/orb/model.ts,
+ * design/looks.css). On the two older bases they follow the theme's own colours; Cyber pins them.
  */
+const ORB_FOLLOWS: TokenMap = {
+  "--orb-primary": "var(--primary)",
+  "--orb-critical": "var(--critical)",
+  "--orb-good": "var(--good)",
+  "--orb-warning": "var(--warning)",
+  "--orb-ink": "var(--ink)",
+  "--orb-ink-3": "var(--ink-3)",
+  "--orb-link": "var(--link)",
+  "--orb-bg": "var(--bg)",
+};
+
+/** Paper, a light base: no longer a theme to pick, only something an older custom theme starts from. */
 const PAPER_TOKENS: TokenMap = {
   "color-scheme": "light",
   "--bg": "#ffffff",
@@ -44,6 +56,14 @@ const PAPER_TOKENS: TokenMap = {
   "--sidebar-accent": "#f3f3f3",
   "--sidebar-accent-foreground": "#0a0a0a",
   "--sidebar-ring": "#0b3d91",
+  ...SCHEME_TOKENS.light,
+  "--mark-prompt": "#0b0f12",
+  "--mark-under": "#0b0f12",
+  "--brand": "#0bbfa9",
+  "--brand-dev": "#0b0f12",
+  "--brand-deck-from": "#0fb3b8",
+  "--brand-deck-to": "#0bbfa9",
+  ...ORB_FOLLOWS,
 };
 
 /** The colours a person sees in each role's picker for Paper. */
@@ -83,18 +103,64 @@ const DARK_EXTRA: TokenMap = {
   "--brand-deck-from": "#13c8cc",
   "--brand-deck-to": "#1fe8bf",
   "--shadow-float": "0 10px 30px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.4)",
+  ...SCHEME_TOKENS.dark,
 };
 
 const PAPER_DARK_TOKENS: TokenMap = { ...tokensWith(PAPER_TOKENS, DARK_ROLES), ...DARK_EXTRA };
 
+/** The colours of Cyber, the theme devdeck ships with: near-black, cool, one electric blue. */
+const CYBER_ROLES: Record<RoleId, string> = {
+  background: "#05070b",
+  cards: "#0c1018",
+  // What looks.css's ink-at-5% fill comes to on a panel, for the pickers and the contrast checks.
+  controls: "#141821",
+  text: "#e8eef8",
+  primary: "#3d8bff",
+  selected: "#3d8bff",
+  success: "#3dffa2",
+  warning: "#ffd24a",
+  error: "#ff4d6d",
+  neutral: "#74819a",
+};
+
+// Plain hex throughout: derive.ts and checks.ts work these out, which they can't do with color-mix().
+// The brand and logo-mark colours come from the dark base, unchanged.
+const CYBER_TOKENS: TokenMap = {
+  ...tokensWith(PAPER_DARK_TOKENS, {
+    ...CYBER_ROLES,
+    "--ink-2": "#a8b3c6",
+    "--ink-3": "#74819a",
+    "--inset": "#080b11",
+    "--primary-hover": "#66a3ff",
+    "--on-primary": "#05070b",
+    "--link": "#9cc3ff",
+    "--focus": "#3d8bff",
+    "--sidebar-foreground": "#a8b3c6",
+    "--sidebar-primary-foreground": "#05070b",
+  }),
+  "--scrim": "rgba(0, 0, 0, 0.6)",
+  // The orb, the intro, the sidebar logo and "dd." keep the colours they had before Cyber.
+  "--orb-primary": "#c27aff",
+  "--orb-critical": "#f87171",
+  "--orb-good": "#4ade80",
+  "--orb-warning": "#fbbf24",
+  "--orb-ink": "#ffffff",
+  "--orb-ink-3": "#9ca3af",
+  "--orb-link": "#e9d5ff",
+  "--orb-bg": "#0b0a0d",
+};
+
 export type BuiltIn = { id: BaseId; name: string; tokens: TokenMap; roles: Record<RoleId, string> };
 
+/** Every base. Only DEFAULT_BASE is offered as a theme. */
 export const BUILT_INS: Record<BaseId, BuiltIn> = {
+  cyber: { id: "cyber", name: "Cyber", tokens: CYBER_TOKENS, roles: CYBER_ROLES },
   paper: { id: "paper", name: "Paper", tokens: PAPER_TOKENS, roles: PAPER_ROLES },
   "paper-dark": { id: "paper-dark", name: "Paper Dark", tokens: PAPER_DARK_TOKENS, roles: DARK_ROLES },
 };
 
-export const DEFAULT_BASE: BaseId = "paper";
+/** The one theme that ships: what shows until a person makes or picks another. */
+export const DEFAULT_BASE: BaseId = "cyber";
 
 /** The colour a role has in a theme: the one the person picked, or the base's own. */
 export function roleColor(theme: Pick<ThemeData, "base" | "colors">, role: RoleId): string {

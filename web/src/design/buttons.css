@@ -1,0 +1,163 @@
+/* The one button (dev-plans/2026-11-29-cyber-ui). Its classes come from buttonVariants
+   (components/ui/button.tsx), which <Button> uses and which links and older call sites take
+   as a class name. In the components layer, so a utility can still place or hide a button;
+   don't give one a height or a text size of its own.
+
+   Three variants (primary, one a view at most; secondary; ghost, whose destructive form has
+   red words and never a red fill) and two heights: 28px in rows and toolbars, 32px elsewhere. */
+@layer components {
+  .btn,
+  .segment {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+    font-family: var(--label-font);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 16px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-quick) var(--ease-out),
+      color var(--dur-quick) var(--ease-out),
+      box-shadow var(--dur-quick) var(--ease-out),
+      filter var(--dur-quick) var(--ease-out);
+  }
+
+  .btn > svg,
+  .segment > svg {
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+    pointer-events: none;
+  }
+
+  .btn-md {
+    height: 32px;
+    padding-inline: 14px;
+  }
+
+  .btn-sm {
+    height: 28px;
+    padding-inline: 10px;
+  }
+
+  /* A button with only an icon is square. */
+  .btn-icon {
+    aspect-ratio: 1;
+    padding-inline: 0;
+  }
+
+  /* Primary: the accent, cut at the top right and bottom left. The cuts are drawn in the
+     background: clipping the button would take its focus ring and glow with it. */
+  .btn-primary {
+    --btn-bg: var(--primary);
+    --btn-cut: calc(var(--cut-sm) * 0.707);
+    background:
+      linear-gradient(225deg, transparent var(--btn-cut), var(--btn-bg) 0) top / 100% 51% no-repeat,
+      linear-gradient(45deg, transparent var(--btn-cut), var(--btn-bg) 0) bottom / 100% 51% no-repeat;
+    color: var(--on-primary);
+  }
+
+  .btn-secondary {
+    background: var(--fill);
+    color: var(--ink);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--ink-2);
+  }
+
+  .btn-danger {
+    color: var(--critical);
+  }
+
+  .btn-link {
+    height: auto;
+    color: var(--link);
+  }
+
+  .btn-primary:not(:disabled, [aria-disabled="true"]):hover {
+    --btn-bg: var(--primary-hover);
+    /* The glow follows the cut shape; empty below Effects Full. */
+    filter: var(--btn-glow, none);
+  }
+
+  .btn-secondary:not(:disabled, [aria-disabled="true"]):hover {
+    background: var(--fill-hover);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 45%, transparent);
+  }
+
+  .btn-ghost:not(:disabled, [aria-disabled="true"]):hover {
+    background: var(--fill);
+    color: var(--ink);
+  }
+
+  .btn-danger:not(:disabled, [aria-disabled="true"]):hover {
+    color: var(--critical);
+  }
+
+  /* Off: faded, with a cursor that says so, and still there to hover for its reason. */
+  .btn:disabled,
+  .btn[aria-disabled="true"],
+  .segment:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* The segmented control (design/Segmented.tsx): one choice of a few; the chosen one is filled. */
+  .segmented {
+    /* The sliding fill is painted above this background and under every segment's words. */
+    isolation: isolate;
+    display: inline-flex;
+    flex-wrap: wrap;
+    min-width: 0;
+    margin: 0;
+    border: 0;
+    padding: 2px;
+    gap: 2px;
+    background: var(--fill);
+  }
+
+  .segment {
+    position: relative;
+    height: 28px;
+    padding-inline: 12px;
+    color: var(--ink-2);
+  }
+
+  [data-ui="segment-fill"] {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--primary);
+  }
+
+  /* A toggle on its own, among others that can be on at the same time (a filter chip). */
+  .segment-chip:not([aria-pressed="true"]) {
+    background: var(--fill);
+  }
+
+  .segment:not(:disabled, [aria-pressed="true"]):hover {
+    background: var(--fill-hover);
+    color: var(--ink);
+  }
+
+  .segment[aria-pressed="true"] {
+    color: var(--on-primary);
+  }
+
+  /* A chip has no sliding fill: it fills itself. */
+  .segment-chip[aria-pressed="true"] {
+    background: var(--primary);
+  }
+}
+
+:root[data-effects="full"] {
+  --btn-glow: drop-shadow(0 0 8px color-mix(in srgb, var(--primary) 55%, transparent));
+}

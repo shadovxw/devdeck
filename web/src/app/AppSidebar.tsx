@@ -49,7 +49,7 @@ const loadMotionFeatures = () => import("../lib/motion-features").then((mod) => 
 // Row look: 32px tall, 13px text, 17px icons. Collapsed, a row is a 32px square.
 // The active highlight is the sliding pill below, so the button's own active background is off.
 const row =
-  "relative isolate h-8 gap-2 py-0 text-[13px] data-[active=true]:bg-transparent group-data-[collapsible=icon]:size-8! [&>svg]:size-[17px]";
+  "relative isolate h-8 gap-2 py-0 text-base data-[active=true]:bg-transparent group-data-[collapsible=icon]:size-8! [&>svg]:size-[17px]";
 
 /**
  * The highlight behind the current page. It is one shared element (layoutId), so
@@ -86,8 +86,8 @@ const StatusContext = createContext<Record<string, NavStatus | undefined>>({});
 function RowStatus({ status, id }: Readonly<{ status: NavStatus; id: string }>) {
   return (
     <span data-ui="nav-status" aria-hidden className="ms-auto flex items-center gap-1.5 group-data-[collapsible=icon]:absolute group-data-[collapsible=icon]:end-0.5 group-data-[collapsible=icon]:top-0.5">
-      {status.count !== undefined && <span className="font-mono text-[11px] tabular-nums text-ink-2 group-data-[collapsible=icon]:hidden">{status.count}</span>}
-      <StatusDot tone={status.tone} size={6} />
+      {status.count !== undefined && <span className="font-mono text-label tabular-nums text-ink-2 group-data-[collapsible=icon]:hidden">{status.count}</span>}
+      <StatusDot tone={status.tone} />
       <span id={id} hidden>
         {status.text}
       </span>
@@ -100,7 +100,7 @@ function Keys({ path }: Readonly<{ path: string }>) {
   const keys = shortcutKeys(path);
   if (!keys) return null;
   return (
-    <span data-ui="keys" aria-hidden className="ms-3 inline-flex gap-0.5 font-mono text-[10px]">
+    <span data-ui="keys" aria-hidden className="ms-3 inline-flex gap-0.5 font-mono text-label">
       {keys.map((k) => (
         <kbd key={k} className="bg-fill px-1 py-px text-ink-2">
           {k}
@@ -191,12 +191,12 @@ function RailFlyout({ name, items, initial }: Readonly<{ name: string; items: Na
   useEffect(() => () => clearTimeout(closing.current), []);
   const link = (item: NavItem, sub = false) =>
     item.built ? (
-      <Link key={item.path} to={item.path} viewTransition onClick={() => setOpen(false)} aria-keyshortcuts={shortcutKeys(item.path)?.join(" ")} className={cn("flex items-center justify-between px-2.5 py-1.5 text-[13px] text-ink-2 hover:bg-fill hover:text-ink", sub && "ps-6 text-[12px]")}>
+      <Link key={item.path} to={item.path} viewTransition onClick={() => setOpen(false)} aria-keyshortcuts={shortcutKeys(item.path)?.join(" ")} className={cn("flex items-center justify-between px-2.5 py-1.5 text-base text-ink-2 hover:bg-fill hover:text-ink", sub && "ps-6 text-sm")}>
         {sub ? (item.tab ?? item.label) : item.label}
         <Keys path={item.path} />
       </Link>
     ) : (
-      <span key={item.path} aria-disabled="true" title={`Comes in ${item.phase}`} className={cn("block cursor-default px-2.5 py-1.5 text-[13px] text-ink-3 opacity-60", sub && "ps-6 text-[12px]")}>
+      <span key={item.path} aria-disabled="true" title={`Comes in ${item.phase}`} className={cn("block cursor-default px-2.5 py-1.5 text-sm text-ink-3 opacity-60", sub && "ps-6 text-sm")}>
         {sub ? (item.tab ?? item.label) : item.label}
       </span>
     );
@@ -209,7 +209,7 @@ function RailFlyout({ name, items, initial }: Readonly<{ name: string; items: Na
           aria-label={`${name} pages`}
           onPointerEnter={show}
           onPointerLeave={hide}
-          className="mx-auto hidden h-5 w-8 items-center justify-center whitespace-nowrap font-mono text-[10px] uppercase text-ink-3 hover:text-ink group-data-[collapsible=icon]:flex"
+          className="mx-auto hidden h-5 w-8 items-center justify-center whitespace-nowrap font-mono text-label uppercase text-ink-3 hover:text-ink group-data-[collapsible=icon]:flex"
         >
           {initial}
         </button>
@@ -224,7 +224,7 @@ function RailFlyout({ name, items, initial }: Readonly<{ name: string; items: Na
           onPointerLeave={hide}
           className="z-50 min-w-48 bg-surface-float py-1.5 shadow-[var(--shadow-float)]"
         >
-          <div className="px-2.5 pb-1 font-mono text-[11px] uppercase tracking-[0.06em] text-ink-3">{name}</div>
+          <div className="px-2.5 pb-1 font-mono text-label uppercase tracking-[0.06em] text-ink-3">{name}</div>
           <nav aria-label={`${name} pages`}>
             {items.map((item) => (
               <div key={item.path}>
@@ -282,7 +282,7 @@ function Group({ name, items, heading = true, soon = false }: Readonly<GroupProp
     return (
       <Collapsible open={soonOpen} onOpenChange={setSoonOpen} className="group/collapsible">
         <SidebarGroup className="px-2 py-0.5">
-          <SidebarGroupLabel asChild data-ui="nav-group" className="h-6 cursor-pointer font-mono text-[11px] uppercase tracking-[0.06em] text-ink-3 hover:text-ink">
+          <SidebarGroupLabel asChild data-ui="nav-group" className="h-6 cursor-pointer font-mono text-label uppercase tracking-[0.06em] text-ink-3 hover:text-ink">
             <CollapsibleTrigger>
               {name}
               <ChevronRight className="ms-auto size-3.5 transition-transform group-data-[state=open]/collapsible:rotate-90" />
@@ -297,7 +297,7 @@ function Group({ name, items, heading = true, soon = false }: Readonly<GroupProp
   return (
     <SidebarGroup className={cn("px-2 py-0.5 group-data-[collapsible=icon]:py-0", gap)}>
       {heading && (
-        <SidebarGroupLabel data-ui="nav-group" className="h-6 font-mono text-[11px] uppercase tracking-[0.06em] text-ink-3 group-data-[collapsible=icon]:hidden">
+        <SidebarGroupLabel data-ui="nav-group" className="h-6 font-mono text-label uppercase tracking-[0.06em] text-ink-3 group-data-[collapsible=icon]:hidden">
           {name}
         </SidebarGroupLabel>
       )}

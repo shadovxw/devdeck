@@ -35,7 +35,7 @@ function ScriptCard({ script, example, onRun }: Readonly<{ script: Script; examp
         <span data-ui="script-last" data-state={script.last?.state}>
           {script.last ? runSummary(script.last) : whereItRuns(script)}
         </span>
-        <button type="button" onClick={onRun} disabled={Boolean(why)} title={why ?? `Run ${name(script)}`} aria-label={`Run ${name(script)}`} className={primaryButton}>
+        <button type="button" onClick={onRun} disabled={Boolean(why)} title={why ?? `Run ${name(script)}`} aria-label={`Run ${name(script)}`} className={quietButton}>
           <Play size={13} fill="currentColor" aria-hidden />
           Run
         </button>
@@ -49,16 +49,16 @@ function RunRow({ row }: Readonly<{ row: ScriptRun["repos"][number] }>) {
   return (
     <li data-ui="run-row" data-state={row.state} className="flex flex-col gap-2 p-3">
       <div className="flex items-center justify-between gap-3">
-        <b className="font-mono text-[13px] text-ink">{row.repo}</b>
+        <b className="font-mono text-base text-ink">{row.repo}</b>
         <span data-ui="run-state" data-state={row.state}>
           {row.state}
         </span>
       </div>
-      {row.reason && <p className="m-0 text-[12.5px] text-ink-3">{row.reason}</p>}
+      {row.reason && <p className="m-0 text-sm text-ink-3">{row.reason}</p>}
       <ol className="m-0 flex list-none flex-col gap-1 p-0">
         {row.steps.map((st, i) => (
           <li key={i} className="flex flex-col gap-0.5">
-            <span className="flex items-center gap-2 font-mono text-[12px]">
+            <span className="flex items-center gap-2 font-mono text-sm">
               <span data-ui="run-dot" data-state={st.state} aria-hidden />
               <span className="text-ink-2">{st.label}</span>
               <span className="sr-only">{st.state}</span>
@@ -89,7 +89,7 @@ function RunSheet({ workspace, script, onClose }: Readonly<{ workspace: string; 
       <SheetContent side="right" className="w-full gap-0 overflow-y-auto border-0 bg-surface-1 sm:max-w-xl">
         <SheetHeader className="pe-12 pt-5">
           <span data-ui="run-command">$ devdeck run {script.id}</span>
-          <SheetTitle className="text-[22px] text-ink">{name(script)}</SheetTitle>
+          <SheetTitle className="text-xl text-ink">{name(script)}</SheetTitle>
           <SheetDescription asChild>
             <div data-ui="run-chain" className="flex flex-wrap items-center gap-2">
               {script.steps.map((st, i) => (
@@ -106,7 +106,7 @@ function RunSheet({ workspace, script, onClose }: Readonly<{ workspace: string; 
         <div className="flex flex-col gap-4 px-4 pb-6">
           {asking && (
             <div data-ui="run-ask" className="flex flex-col gap-3 p-4">
-              <p className="m-0 text-[14px] leading-6 text-ink-2">{askText(script)}</p>
+              <p className="m-0 text-base leading-6 text-ink-2">{askText(script)}</p>
               <div className="flex gap-2">
                 <button type="button" onClick={go} className={primaryButton}>
                   Run it
@@ -124,7 +124,7 @@ function RunSheet({ workspace, script, onClose }: Readonly<{ workspace: string; 
             </button>
           )}
           {start.error && (
-            <p role="alert" className="m-0 text-[13px] text-critical">
+            <p role="alert" className="m-0 text-base text-critical">
               {start.error.message}
             </p>
           )}

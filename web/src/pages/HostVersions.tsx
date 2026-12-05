@@ -16,7 +16,7 @@ import {
 import { ago } from "../lib/time";
 import { useNow } from "../lib/use-now";
 
-const th = "px-3 py-2 text-start text-[13px] font-medium text-ink-3";
+const th = "px-3 py-2 text-start text-sm font-medium text-ink-3";
 const td = "px-3 py-2 align-top";
 const tagPattern = /^\w[\w.-]{0,127}$/;
 
@@ -26,7 +26,7 @@ export type Deploy = { repository: string; tag: string };
 /** A state as a word with a shape, never colour alone. */
 function Mark({ shape, color, children, title }: Readonly<{ shape: "dot" | "ring" | "triangle" | "square"; color: string; children: ReactNode; title?: string }>) {
   return (
-    <span className="inline-flex items-center gap-2 text-[13px] text-ink-2" title={title}>
+    <span className="inline-flex items-center gap-2 text-base text-ink-2" title={title}>
       <svg width="10" height="10" viewBox="0 0 12 12" aria-hidden className="shrink-0">
         {shape === "dot" && <circle cx="6" cy="6" r="4.5" fill={color} />}
         {shape === "ring" && <circle cx="6" cy="6" r="4" fill="none" stroke={color} strokeWidth="1.6" />}
@@ -40,7 +40,7 @@ function Mark({ shape, color, children, title }: Readonly<{ shape: "dot" | "ring
 
 /** How a change in the history ended: only saved, deployed, or failed. */
 function Outcome({ event }: Readonly<{ event: VersionEvent }>) {
-  if (!event.applied) return <span className="text-[13px] text-ink-2">Saved only</span>;
+  if (!event.applied) return <span className="text-base text-ink-2">Saved only</span>;
   if (event.ok) return <Mark shape="dot" color="var(--good)">Deployed</Mark>;
   return <Mark shape="triangle" color="var(--critical)">Failed</Mark>;
 }
@@ -55,7 +55,7 @@ function deployNote(deploy: { repository: string; tag: string }, matching: Versi
 }
 
 function stateMark(e: VersionEntry) {
-  if (!e.state) return <span className="text-[13px] text-ink-3">no container</span>;
+  if (!e.state) return <span className="text-sm text-ink-3">no container</span>;
   if (e.state === "running" && e.health === "unhealthy") return <Mark shape="triangle" color="var(--warning)">Unhealthy</Mark>;
   if (e.state === "running" && e.health === "starting") return <Mark shape="ring" color="var(--accent)">Starting</Mark>;
   if (e.state === "running") return <Mark shape="dot" color="var(--good)">{e.health === "healthy" ? "Healthy" : "Running"}</Mark>;
@@ -70,12 +70,12 @@ function Confirm({ pending, onConfirm, onCancel }: Readonly<{ pending: Pending; 
   const { request } = pending;
   return (
     <div role="alertdialog" aria-label={`Confirm ${pending.title}`} className="flex flex-col gap-2 rounded-ctl bg-sidebar px-4 py-3">
-      <ul className="m-0 list-none p-0 font-mono text-[13px] text-ink">
+      <ul className="m-0 list-none p-0 font-mono text-base text-ink">
         {pending.lines.map((l) => (
           <li key={l}>{l}</li>
         ))}
       </ul>
-      <p className="m-0 text-[13px] leading-5 text-ink-2">
+      <p className="m-0 text-base leading-5 text-ink-2">
         {request.apply
           ? "The host pulls these images and recreates only these containers. Other services are not touched. If a pull fails, the file is put back as it was."
           : "Only the file on the host changes. Nothing is pulled or restarted."}
@@ -95,7 +95,7 @@ function Confirm({ pending, onConfirm, onCancel }: Readonly<{ pending: Pending; 
 function ResultRow({ r }: Readonly<{ r: VersionResult }>) {
   return (
     <li className="flex flex-col gap-1">
-      <span className="flex flex-wrap items-center gap-3 text-[13px] text-ink">
+      <span className="flex flex-wrap items-center gap-3 text-base text-ink">
         <span className="font-mono">
           {r.service}:{r.tag}
         </span>
@@ -103,7 +103,7 @@ function ResultRow({ r }: Readonly<{ r: VersionResult }>) {
         {r.detail && <span className="text-ink-2">{r.detail}</span>}
       </span>
       {r.logs && r.logs.length > 0 && (
-        <pre aria-label={`Last log lines of ${r.service}`} className="m-0 max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-ctl bg-inset p-3 font-mono text-[12px] leading-5 text-ink-2">
+        <pre aria-label={`Last log lines of ${r.service}`} className="m-0 max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-ctl bg-inset p-3 font-mono text-sm leading-5 text-ink-2">
           {r.logs.join("\n")}
         </pre>
       )}
@@ -119,7 +119,7 @@ function Output({ state, onDismiss }: Readonly<{ state: VersionsRunState; onDism
   return (
     <section aria-label="Last change" className="flex flex-col gap-2 rounded-ctl bg-sidebar p-3">
       <div className="flex items-center justify-between gap-3">
-        <output className="text-[13px] font-medium text-ink">{status}</output>
+        <output className="text-base font-medium text-ink">{status}</output>
         {!state.running && (
           <button type="button" className={pillSmall} onClick={onDismiss}>
             Dismiss
@@ -127,7 +127,7 @@ function Output({ state, onDismiss }: Readonly<{ state: VersionsRunState; onDism
         )}
       </div>
       {state.result && !state.result.ok && (
-        <p role="alert" className="m-0 text-[13px] text-critical">
+        <p role="alert" className="m-0 text-base text-critical">
           {state.result.error}
         </p>
       )}
@@ -139,7 +139,7 @@ function Output({ state, onDismiss }: Readonly<{ state: VersionsRunState; onDism
         </ul>
       )}
       {state.lines.length > 0 && (
-        <pre aria-label="Output" className="m-0 max-h-56 overflow-auto whitespace-pre-wrap break-words rounded-ctl bg-inset p-3 font-mono text-[12px] leading-5 text-ink-2">
+        <pre aria-label="Output" className="m-0 max-h-56 overflow-auto whitespace-pre-wrap break-words rounded-ctl bg-inset p-3 font-mono text-sm leading-5 text-ink-2">
           {state.lines.join("\n")}
         </pre>
       )}
@@ -149,10 +149,10 @@ function Output({ state, onDismiss }: Readonly<{ state: VersionsRunState; onDism
 
 function History({ events, writable, busy, onRollback }: Readonly<{ events: VersionEvent[]; writable: boolean; busy: boolean; onRollback: (e: VersionEvent) => void }>) {
   const now = useNow(true, 30_000);
-  if (events.length === 0) return <p className="m-0 text-[13px] text-ink-3">No tag has been changed from devdeck on this host yet.</p>;
+  if (events.length === 0) return <p className="m-0 text-sm text-ink-3">No tag has been changed from devdeck on this host yet.</p>;
   return (
     <div className="max-h-72 overflow-auto">
-      <table className="w-full border-collapse text-[14px]">
+      <table className="w-full border-collapse text-base">
         <thead>
           <tr>
             <th className={th}>When</th>
@@ -168,12 +168,12 @@ function History({ events, writable, busy, onRollback }: Readonly<{ events: Vers
         <tbody>
           {events.map((e, i) => (
             <tr key={`${e.at}-${e.service}-${i}`} className="border-t border-line">
-              <td className={`${td} whitespace-nowrap text-[13px] text-ink-2`}>{ago(e.at, now)}</td>
-              <td className={`${td} font-mono text-[13px] text-ink`}>{e.service}</td>
-              <td className={`${td} font-mono text-[12px] text-ink-2`}>
+              <td className={`${td} whitespace-nowrap text-base text-ink-2`}>{ago(e.at, now)}</td>
+              <td className={`${td} font-mono text-base text-ink`}>{e.service}</td>
+              <td className={`${td} font-mono text-sm text-ink-2`}>
                 {e.old} → {e.new}
               </td>
-              <td className={`${td} text-[13px] text-ink-2`}>{e.by || "—"}</td>
+              <td className={`${td} text-base text-ink-2`}>{e.by || "—"}</td>
               <td className={td} title={e.detail}>
                 <Outcome event={e} />
               </td>
@@ -220,7 +220,7 @@ export function HostVersions({ host, stack, deploy }: Readonly<{ host: HostView;
   if (versions.isError) {
     const none = versions.error.message.includes("no versions_file");
     return (
-      <p role="alert" className="m-0 text-[13px] text-ink-2">
+      <p role="alert" className="m-0 text-base text-ink-2">
         {none
           ? "This stack has no versions file in the agent’s configuration, so its tags can’t be changed from devdeck. Set versions_file (and list it in env_files) in the agent’s agent.yaml."
           : `The versions couldn’t be read: ${versions.error.message}`}
@@ -245,11 +245,11 @@ export function HostVersions({ host, stack, deploy }: Readonly<{ host: HostView;
   return (
     <div className="flex flex-col gap-3">
       {deploy && (
-        <output className="m-0 block rounded-ctl bg-fill p-3 text-[13px] text-ink-2">{deployNote(deploy, matching)}</output>
+        <output className="m-0 block rounded-ctl bg-fill p-3 text-base text-ink-2">{deployNote(deploy, matching)}</output>
       )}
 
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-[14px]">
+        <table className="w-full border-collapse text-base">
           <thead>
             <tr>
               <th className={th}>Service</th>
@@ -267,11 +267,11 @@ export function HostVersions({ host, stack, deploy }: Readonly<{ host: HostView;
             {entries.map((e) => (
               <tr key={e.service} className="border-t border-line">
                 <td className={`${td} font-medium text-ink`}>{e.service}</td>
-                <td className={`${td} max-w-[16rem] truncate font-mono text-[12px] text-ink-2`} title={e.note ?? e.repository}>
+                <td className={`${td} max-w-[16rem] truncate font-mono text-sm text-ink-2`} title={e.note ?? e.repository}>
                   {e.repository ?? "—"}
                 </td>
-                <td className={`${td} font-mono text-[13px] text-ink`}>{e.editable ? e.file_tag || "latest" : (e.file_tag ?? "—")}</td>
-                <td className={`${td} font-mono text-[13px] text-ink-2`}>
+                <td className={`${td} font-mono text-base text-ink`}>{e.editable ? e.file_tag || "latest" : (e.file_tag ?? "—")}</td>
+                <td className={`${td} font-mono text-base text-ink-2`}>
                   {e.running_tag !== undefined ? e.running_tag || "latest" : "—"}
                   {e.differs && (
                     <span className="ms-2 inline-flex" title="The file says one tag and another one runs: a change that was saved but not deployed, or made by hand on the host.">
@@ -296,7 +296,7 @@ export function HostVersions({ host, stack, deploy }: Readonly<{ host: HostView;
                       className={`${pillInput} w-36 font-mono`}
                     />
                   ) : (
-                    <span className="text-[12px] text-ink-3" title={e.note}>
+                    <span className="text-sm text-ink-3" title={e.note}>
                       can’t be changed here
                     </span>
                   )}
@@ -321,7 +321,7 @@ export function HostVersions({ host, stack, deploy }: Readonly<{ host: HostView;
         </table>
       </div>
 
-      {bad.length > 0 && <p className="m-0 text-[12px] text-ink-3">A tag has letters, digits, dots, dashes and underscores (128 at most): {bad.map((b) => b.service).join(", ")}.</p>}
+      {bad.length > 0 && <p className="m-0 text-sm text-ink-3">A tag has letters, digits, dots, dashes and underscores (128 at most): {bad.map((b) => b.service).join(", ")}.</p>}
       {writable && (
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" className={pillPrimary} disabled={busy || typed.length === 0 || bad.length > 0} onClick={() => ask("Deploy", typedChanges(), true)}>
@@ -347,7 +347,7 @@ export function HostVersions({ host, stack, deploy }: Readonly<{ host: HostView;
       )}
       <Output state={change.state} onDismiss={change.clear} />
 
-      <h4 className="m-0 mt-1 text-[14px] font-medium text-ink">Changes</h4>
+      <h4 className="m-0 mt-1 text-base font-medium text-ink">Changes</h4>
       <History
         events={history.data ?? []}
         writable={writable}

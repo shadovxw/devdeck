@@ -9,7 +9,7 @@ export type StripItem = { key: string; value: string; tone?: StripTone; title?: 
  */
 export function StatusStrip({ items, label }: Readonly<{ items: StripItem[]; label: string }>) {
   return (
-    <dl data-ui="status-strip" aria-label={label} className="m-0 flex flex-wrap items-baseline gap-x-5 gap-y-1.5 text-[13px]">
+    <dl data-ui="status-strip" aria-label={label} className="m-0 flex flex-wrap items-baseline gap-x-5 gap-y-1.5 text-base">
       {items.map((it) => (
         <div key={it.key} className="flex items-baseline gap-2" title={it.title}>
           <dt className="text-ink-3">{it.key}</dt>

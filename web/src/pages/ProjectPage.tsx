@@ -29,7 +29,7 @@ function Crumbs({ name }: Readonly<{ name: string }>) {
   const list = navByPath("/workspaces");
   return (
     <InTopBar>
-    <nav aria-label="Breadcrumb" data-ui="crumbs" className="enter text-[13px] text-ink-3" style={stagger(0)}>
+    <nav aria-label="Breadcrumb" data-ui="crumbs" className="enter text-sm text-ink-3" style={stagger(0)}>
       {list.group}
       <span className="mx-2" aria-hidden>
         /
@@ -40,7 +40,7 @@ function Crumbs({ name }: Readonly<{ name: string }>) {
       <span className="mx-2" aria-hidden>
         /
       </span>
-      <span className="font-medium text-ink">{name}</span>
+      <span data-ui="crumb-current">{name}</span>
     </nav>
     </InTopBar>
   );

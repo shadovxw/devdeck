@@ -1,8 +1,7 @@
 import { NavLink, useLocation } from "react-router";
 
 import { familyOf } from "../app/nav";
-import { cn } from "@/lib/utils";
-import { tabClass } from "./Tabs";
+import { SlidingMark } from "./SlidingMark";
 
 /**
  * The tabs of a page's family (nav.ts FAMILIES), such as Databases · Migrations · SQL console.
@@ -19,15 +18,17 @@ export function FamilyTabs() {
         const label = item.tab ?? item.label;
         if (!item.built) {
           return (
-            <span key={item.path} aria-disabled="true" title={`Comes in ${item.phase}`} className={cn(tabClass(false), "cursor-default opacity-50 hover:text-ink-3")}>
+            <span key={item.path} aria-disabled="true" title={`Comes in ${item.phase}`} data-ui="tab" className="cursor-default opacity-50">
               {label}
             </span>
           );
         }
         const selected = pathname === item.path;
         return (
-          <NavLink key={item.path} to={item.path} end viewTransition aria-current={selected ? "page" : undefined} className={tabClass(selected)}>
+          <NavLink key={item.path} to={item.path} end viewTransition aria-current={selected ? "page" : undefined} data-ui="tab" data-selected={selected || undefined}>
             {label}
+            {/* One id for the family, so the line slides as you go from one of its pages to another. */}
+            {selected && <SlidingMark id={`family-${family[0].path}`} ui="tab-mark" />}
           </NavLink>
         );
       })}
