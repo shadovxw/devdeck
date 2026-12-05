@@ -1,6 +1,4 @@
-import "@fontsource-variable/geist";
-import "@fontsource-variable/geist-mono";
-// The Neon look's fonts. A font file is fetched only when a page uses it, so Paper never loads these.
+// The fonts: Inter for text, JetBrains Mono for labels and data. A font file is fetched only when a page uses it.
 import "@fontsource-variable/inter";
 import "@fontsource-variable/jetbrains-mono";
 import { StrictMode } from "react";

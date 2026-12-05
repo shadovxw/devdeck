@@ -241,7 +241,7 @@ export function ImageRowView(p: Readonly<RowProps>) {
   const id = `tag-${row.workspace}-${row.repo}-${row.image}`;
 
   return (
-    <section aria-label={`Image ${row.repository}`} className={`flex flex-col ${p.open || p.selected ? "bg-fill" : "bg-surface-1"}`}>
+    <section aria-label={`Image ${row.repository}`} className={`flex flex-col ${p.open || p.selected ? "bg-fill" : "bg-surface-2"}`}>
       <div className={`${listGrid} p-4`}>
         <input type="checkbox" checked={p.selected} onChange={(e) => p.onSelect(e.target.checked)} aria-label={`Select ${row.repository}`} className="mt-1 size-4 accent-[var(--primary)]" />
         <div className="min-w-0">

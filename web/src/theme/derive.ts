@@ -101,7 +101,6 @@ const picks: Record<RoleId, (t: TokenMap, color: string) => void> = {
   },
   cards: (t, c) => {
     t["--surface-float"] = c;
-    t["--surface-1"] = c;
   },
   controls: (t, c) => {
     t["--fill"] = c;
@@ -164,6 +163,5 @@ function deriveFollowing(t: TokenMap, colors: Colors): void {
   // With the background changed, a panel the person did not colour follows it (a little lifted on a dark page).
   if (has("background") && !has("cards")) {
     t["--surface-float"] = isDark(t["--bg"]) ? blend(t["--bg"], t["--ink"], 0.06) : t["--bg"];
-    t["--surface-1"] = t["--bg"];
   }
 }

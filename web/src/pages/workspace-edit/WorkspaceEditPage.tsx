@@ -211,7 +211,7 @@ export function WorkspaceEditPage() {
               <FormView text={ed.text} onChange={ed.edit} readOnly={readOnly} />
             )}
           </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 bg-surface-1 px-4 py-1.5 font-mono text-sm text-ink-3">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 bg-surface-2 px-4 py-1.5 font-mono text-sm text-ink-3">
             <span>
               Ln {cursor.line}, Col {cursor.col}
             </span>

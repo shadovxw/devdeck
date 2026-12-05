@@ -22,7 +22,9 @@
 
   --color-bg: var(--bg);
   --color-surface-1: var(--surface-1);
+  --color-surface-0: var(--surface-0);
   --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
   --color-fill: var(--fill);
   --color-fill-hover: var(--fill-hover);
   --color-fill-press: var(--fill-press);
@@ -30,6 +32,7 @@
   --color-surface-float: var(--surface-float);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
+  --color-line-accent: var(--line-accent);
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-ink-3: var(--ink-3);

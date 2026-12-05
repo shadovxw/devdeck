@@ -25,7 +25,7 @@ function TopBar({ bare, setCrumbs, setDock }: Readonly<{ bare: boolean; setCrumb
   return (
     <header
       data-ui="topbar"
-      className={cn("sticky top-0 z-10 flex h-14 items-center gap-3 bg-surface-1 px-3 md:px-5", desktop && "drag-region")}
+      className={cn("sticky top-0 z-10 flex h-14 items-center gap-3 bg-surface-0 px-3 md:px-5", desktop && "drag-region")}
       // In devdeck's own window a double click on the bar maximises it, as on any title bar.
       onDoubleClick={desktop ? (e) => e.target === e.currentTarget && toggleMaximise() : undefined}
     >

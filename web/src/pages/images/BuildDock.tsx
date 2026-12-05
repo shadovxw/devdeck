@@ -70,7 +70,7 @@ export function BuildDock({ jobs, now }: Readonly<{ jobs: BuildJob[]; now: numbe
   const running1 = sorted.find((j) => j.state === "running");
   const lastLine = running1?.lines.at(-1);
   return (
-    <section aria-label="Builds" className="flex flex-col gap-1 bg-surface-1 px-4 py-3">
+    <section aria-label="Builds" className="flex flex-col gap-1 bg-surface-2 px-4 py-3">
       <div className="flex flex-wrap items-center gap-3">
         <h2 className="m-0 text-base font-semibold text-ink">Builds</h2>
         <span className="text-sm text-ink-3">
@@ -134,7 +134,7 @@ export function BatchBar({
       </div>
       {skipped.length > 0 && <p className="m-0 text-sm text-ink-3">Left out: {skipped.join("; ")}.</p>}
       {asking && (
-        <div role="group" aria-label="Confirm the builds" className="flex flex-col gap-2 bg-surface-1 p-3">
+        <div role="group" aria-label="Confirm the builds" className="flex flex-col gap-2 bg-surface-2 p-3">
           <p className="m-0 text-base leading-5 text-ink-2">Build and push these {ready.length === 1 ? "image" : `${ready.length} images`} to Docker Hub, one after another?</p>
           <ul className="m-0 list-none p-0 font-mono text-sm text-ink">
             {ready.map((r) => (

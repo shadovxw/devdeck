@@ -30,7 +30,7 @@ export function Problems({ id, issues, mine }: Readonly<{ id: string; issues: Is
           </h3>
           <ul className="m-0 flex list-none flex-col gap-2 p-0">
             {list.map((i, n) => (
-              <li key={`${i.line}-${n}`} className="flex flex-wrap items-start gap-2.5 bg-surface-1 px-3 py-2.5 text-base leading-5">
+              <li key={`${i.line}-${n}`} className="flex flex-wrap items-start gap-2.5 bg-surface-2 px-3 py-2.5 text-base leading-5">
                 <span className="mt-[3px]">
                   <Mark severity={i.severity} />
                 </span>
@@ -80,7 +80,7 @@ export function Settings({ id, d, mine, onDeleted }: Readonly<{ id: string; d: D
       {mine && d.file !== "project.yaml" && <ConvertCard workspace={id} />}
 
       {mine && (
-        <section aria-label="Danger zone" className="flex flex-col gap-2.5 bg-surface-1 p-4">
+        <section aria-label="Danger zone" className="flex flex-col gap-2.5 bg-surface-2 p-4">
           <h3 className="m-0 text-base font-semibold text-ink">Delete this workspace</h3>
           <p className="m-0 text-sm leading-5 text-ink-3">Its files move to a trash folder inside your workspaces folder. Your repositories aren’t touched.</p>
           {!confirming ? (

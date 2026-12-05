@@ -11,19 +11,42 @@
   --inset: #080b11;
   --surface-float: #0c1018; /* panels and floating layers */
   --scrim: rgba(0, 0, 0, 0.6);
-  --hairline: 0; /* border width, zero on purpose so nobody adds one */
+  --hairline: 0; /* a card has no border: the page and the panel differ by shade (see --line for rules inside a table) */
 
-  /* Type faces. The Neon look (looks.css) swaps them. */
-  --font-ui: "Geist Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-code: "Geist Mono Variable", ui-monospace, "Cascadia Code", Consolas, monospace;
+  /* Type faces: Inter for sentences, JetBrains Mono for anything a machine says. */
+  --font-ui: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-code: "JetBrains Mono Variable", ui-monospace, "Cascadia Code", Consolas, monospace;
 
-  /* Names older components still use. Cards are no longer different from the page,
-     and there are no borders, so --line stays transparent. */
-  --surface-1: #0c1018;
+  /* The elevation ladder (audit: dev-plans/2026-12-05-ui-audit). Four steps, every surface is
+     one of them. They are worked out from the theme's own colours, so a custom theme gets
+     them too; nothing sets them per theme.
+       0  the page and the chrome on it (sidebar, top bar)
+       1  sunken: wells, code frames, a problem row
+       2  panels and cards, the default
+       3  raised: hover, an active row */
+  --surface-0: var(--bg);
+  --surface-1: var(--inset);
   --surface-2: var(--surface-float);
-  --surface-inset: var(--inset);
-  --line: transparent;
-  --line-strong: transparent;
+  --surface-3: color-mix(in srgb, var(--surface-float) 94%, var(--ink));
+
+  /* Lines. Cards stay edgeless (separated by shade alone); these are for the rules inside a
+     table or list: one between rows, a stronger one under a header or beside a divider. */
+  --line: color-mix(in srgb, var(--ink) 6%, transparent);
+  --line-strong: color-mix(in srgb, var(--ink) 12%, transparent);
+  --line-accent: color-mix(in srgb, var(--primary) 40%, transparent);
+
+  /* Spacing: panel padding is --sp-5, the gap between panels --sp-4, the page gutter --sp-6. */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+
+  /* The tracking of every upper-case mono label (section labels, column heads, status). */
+  --track-label: 0.14em;
 
   /* Text. */
   --ink: #e8eef8;
@@ -68,7 +91,7 @@
   --cut: 10px;
   --cut-sm: 8px;
   --tick: color-mix(in srgb, var(--primary) 70%, transparent);
-  --rule: color-mix(in srgb, var(--ink) 5%, transparent);
+  --rule: var(--line);
   --label-font: var(--font-code);
   --radius: 0px;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);

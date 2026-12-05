@@ -25,7 +25,7 @@ function AreaRow({ area, busy, onChange }: Readonly<{ area: ClaudeArea; busy: bo
         onClick={() => onChange(!area.on)}
         className="inline-flex h-6 w-10 shrink-0 items-center rounded-full bg-fill px-0.5 transition disabled:opacity-45 aria-checked:bg-accent focus-visible:ring-2 focus-visible:ring-accent"
       >
-        <span className={`size-5 rounded-full bg-surface-1 transition ${area.on ? "translate-x-4" : ""}`} aria-hidden />
+        <span className={`size-5 rounded-full bg-surface-2 transition ${area.on ? "translate-x-4" : ""}`} aria-hidden />
       </button>
       <span className="flex-1 text-base text-ink" title={area.description}>
         {area.label}

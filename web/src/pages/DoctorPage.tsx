@@ -113,7 +113,7 @@ export function DoctorPage() {
     <>
       <PageHeader title={item.label} group={item.group} />
 
-      <section className="enter mt-4 rounded-sheet bg-surface-1" style={stagger(1)}>
+      <section className="enter mt-4 rounded-sheet bg-surface-2" style={stagger(1)}>
         <div className="flex flex-wrap items-center gap-3 px-4 py-3">
           <label className="sr-only" htmlFor="doctor-workspace">
             Workspace

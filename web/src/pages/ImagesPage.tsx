@@ -175,7 +175,7 @@ export function ImagesView({ workspace }: Readonly<{ workspace: string }>) {
                 />
               );
             })}
-            {rows.length === 0 && <p className="m-0 bg-surface-1 p-4 text-base text-ink-3">No image matches.</p>}
+            {rows.length === 0 && <p className="m-0 bg-surface-2 p-4 text-base text-ink-3">No image matches.</p>}
           </div>
         </>
       )}

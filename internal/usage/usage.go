@@ -141,7 +141,7 @@ func ReadDocker(ctx context.Context, run RunFunc) Docker {
 		for _, line := range jsonLines(res.Stdout) {
 			var u struct{ Type, Size, Reclaimable, TotalCount string }
 			if json.Unmarshal(line, &u) == nil {
-				d.Disk = append(d.Disk, DockerDisk{Type: u.Type, Size: u.Size, Reclaimable: u.Reclaimable, Count: u.TotalCount})
+				d.Disk = append(d.Disk, DockerDisk{Type: u.Type, Size: u.Size, Reclaimable: reclaimable(u.Reclaimable), Count: u.TotalCount})
 			}
 		}
 	}
@@ -150,6 +150,17 @@ func ReadDocker(ctx context.Context, run RunFunc) Docker {
 		d.VMBytes = vmBytes(ctx, run)
 	}
 	return d
+}
+
+// reclaimable is what Docker says can be freed, or a dash when it says something that cannot be
+// true: with layers shared between images Docker can report a negative size, in exponent form
+// ("-6.012e+09B (-36%)"), which is no use to anyone.
+func reclaimable(s string) string {
+	s = strings.TrimSpace(s)
+	if s == "" || strings.HasPrefix(s, "-") {
+		return "–"
+	}
+	return s
 }
 
 func jsonLines(out string) [][]byte {

@@ -81,7 +81,7 @@ export function StackEditor({ workspace, stack, template, onClose }: Props) {
 
   return (
     <Sheet open onOpenChange={(open) => !open && onClose()}>
-      <SheetContent side="right" className="w-full gap-0 overflow-y-auto border-0 bg-surface-1 sm:max-w-2xl">
+      <SheetContent side="right" className="w-full gap-0 overflow-y-auto border-0 bg-surface-2 sm:max-w-2xl">
         <SheetHeader className="pe-12 pt-5">
           <SheetTitle className="text-lg text-ink">{editing ? `Edit ${stack}` : "Add a stack"}</SheetTitle>
           <SheetDescription className="text-base leading-5 text-ink-3">

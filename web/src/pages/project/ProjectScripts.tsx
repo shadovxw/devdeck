@@ -86,7 +86,7 @@ function RunSheet({ workspace, script, onClose }: Readonly<{ workspace: string; 
 
   return (
     <Sheet open onOpenChange={(open) => !open && onClose()}>
-      <SheetContent side="right" className="w-full gap-0 overflow-y-auto border-0 bg-surface-1 sm:max-w-xl">
+      <SheetContent side="right" className="w-full gap-0 overflow-y-auto border-0 bg-surface-2 sm:max-w-xl">
         <SheetHeader className="pe-12 pt-5">
           <span data-ui="run-command">$ devdeck run {script.id}</span>
           <SheetTitle className="text-xl text-ink">{name(script)}</SheetTitle>

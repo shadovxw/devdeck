@@ -196,7 +196,7 @@ export function StackCard({ workspace, stack, run, now, index }: { workspace: Wo
   const paused = useWritesPaused();
 
   return (
-    <section aria-label={`Stack ${stack.name}`} className="enter rounded-sheet bg-surface-1 pb-2" style={stagger(index + 1)}>
+    <section aria-label={`Stack ${stack.name}`} className="enter rounded-sheet bg-surface-2 pb-2" style={stagger(index + 1)}>
       <div className="flex flex-wrap items-center gap-3 px-4 py-3">
         <div className="min-w-0 flex-1">
           <h2 className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-base font-semibold text-ink">

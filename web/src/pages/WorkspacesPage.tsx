@@ -65,7 +65,7 @@ export function WorkspacesPage() {
       )}
 
       <Sheet open={adding} onOpenChange={setAdding}>
-        <SheetContent side="right" className="w-full gap-0 overflow-y-auto border-0 bg-surface-1 sm:max-w-2xl">
+        <SheetContent side="right" className="w-full gap-0 overflow-y-auto border-0 bg-surface-2 sm:max-w-2xl">
           <SheetHeader className="pe-12 pt-5">
             <SheetTitle className="text-lg text-ink">New project</SheetTitle>
             <SheetDescription className="text-base leading-5 text-ink-3">

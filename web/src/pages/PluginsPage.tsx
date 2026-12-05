@@ -57,7 +57,7 @@ export function PluginsPage() {
     <>
       <PageHeader title={item.label} group={item.group} />
 
-      <section className="enter mt-4 rounded-sheet bg-surface-1" style={stagger(1)}>
+      <section className="enter mt-4 rounded-sheet bg-surface-2" style={stagger(1)}>
         <div className="flex items-center gap-2 px-4 py-3">
           <p className="m-0 flex-1 text-sm text-ink-3">{data ? `${data.length} plugins` : ""}</p>
           <button

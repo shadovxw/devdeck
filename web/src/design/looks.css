@@ -120,7 +120,7 @@ html:root:not([data-effects="full"]) {
   font-size: var(--text-label);
   line-height: 16px;
   text-transform: uppercase;
-  letter-spacing: 0.16em;
+  letter-spacing: var(--track-label);
 }
 
 /* Where you are is in the accent; the way there is muted. */
@@ -142,7 +142,7 @@ html:root:not([data-effects="full"]) {
 /* Group labels: "// OVERVIEW", muted, wide. */
 :root [data-ui="nav-group"] {
   font-size: 11px;
-  letter-spacing: 0.18em;
+  letter-spacing: var(--track-label);
   color: var(--ink-3);
 }
 
@@ -363,7 +363,7 @@ html:root:not([data-effects="full"]) {
   font-family: var(--label-font);
   font-size: var(--text-label);
   font-weight: 500;
-  letter-spacing: 0.12em;
+  letter-spacing: var(--track-label);
   text-transform: uppercase;
   color: var(--ink-3);
   transition: color var(--dur-quick) var(--ease-out);

@@ -70,7 +70,7 @@ function Form({ id, project, file }: Props & Readonly<{ file: WorkspaceFile }>) 
   const url = project.poster_url;
 
   return (
-    <section aria-label="Poster" className="flex flex-wrap gap-4 bg-surface-1 p-4">
+    <section aria-label="Poster" className="flex flex-wrap gap-4 bg-surface-2 p-4">
       <div className="grid aspect-[1/1.45] w-28 shrink-0 place-items-center overflow-hidden bg-fill text-center font-mono text-label uppercase text-ink-3">
         {url && broken !== url ? (
           <img src={url} alt={`Poster of ${project.name}`} onError={() => setBroken(url)} className="h-full w-full object-cover" />

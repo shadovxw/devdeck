@@ -224,7 +224,7 @@ function RailFlyout({ name, items, initial }: Readonly<{ name: string; items: Na
           onPointerLeave={hide}
           className="z-50 min-w-48 bg-surface-float py-1.5 shadow-[var(--shadow-float)]"
         >
-          <div className="px-2.5 pb-1 font-mono text-label uppercase tracking-[0.06em] text-ink-3">{name}</div>
+          <div className="px-2.5 pb-1 font-mono text-label uppercase tracking-(--track-label) text-ink-3">{name}</div>
           <nav aria-label={`${name} pages`}>
             {items.map((item) => (
               <div key={item.path}>
@@ -282,7 +282,7 @@ function Group({ name, items, heading = true, soon = false }: Readonly<GroupProp
     return (
       <Collapsible open={soonOpen} onOpenChange={setSoonOpen} className="group/collapsible">
         <SidebarGroup className="px-2 py-0.5">
-          <SidebarGroupLabel asChild data-ui="nav-group" className="h-6 cursor-pointer font-mono text-label uppercase tracking-[0.06em] text-ink-3 hover:text-ink">
+          <SidebarGroupLabel asChild data-ui="nav-group" className="h-6 cursor-pointer font-mono text-label uppercase tracking-(--track-label) text-ink-3 hover:text-ink">
             <CollapsibleTrigger>
               {name}
               <ChevronRight className="ms-auto size-3.5 transition-transform group-data-[state=open]/collapsible:rotate-90" />
@@ -297,7 +297,7 @@ function Group({ name, items, heading = true, soon = false }: Readonly<GroupProp
   return (
     <SidebarGroup className={cn("px-2 py-0.5 group-data-[collapsible=icon]:py-0", gap)}>
       {heading && (
-        <SidebarGroupLabel data-ui="nav-group" className="h-6 font-mono text-label uppercase tracking-[0.06em] text-ink-3 group-data-[collapsible=icon]:hidden">
+        <SidebarGroupLabel data-ui="nav-group" className="h-6 font-mono text-label uppercase tracking-(--track-label) text-ink-3 group-data-[collapsible=icon]:hidden">
           {name}
         </SidebarGroupLabel>
       )}
