@@ -13,6 +13,7 @@ import { useWritesPaused } from "../lib/use-server-link";
 import { NewProject } from "./workspaces/NewProject";
 import { WorkspaceCards } from "./workspaces/WorkspaceCards";
 import { EmptyState } from "../design/EmptyState";
+import { carryCard } from "../lib/carry-card";
 
 export function WorkspacesPage() {
   const item = navByPath("/workspaces");
@@ -26,6 +27,7 @@ export function WorkspacesPage() {
   const navigate = useNavigate();
   const chosen = params.get("open");
   function open(id: string) {
+    carryCard(id);
     navigate(`/workspaces/${encodeURIComponent(id)}`, { viewTransition: true });
   }
   if (chosen) return <Navigate to={`/workspaces/${encodeURIComponent(chosen)}`} replace />;

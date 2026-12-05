@@ -70,7 +70,7 @@ export function ProjectPage() {
   const [imagesFor, setImagesFor] = useState<string>();
   if (tab === "images" && imagesFor !== id) setImagesFor(id);
 
-  if (project.isPending) return <output aria-label="Loading project…" className="skeleton block min-h-[460px] w-full flex-1" />;
+  if (project.isPending) return <output aria-label="Loading project…" data-ui="project-body" className="skeleton block min-h-[460px] w-full flex-1" />;
   if (project.isError || !project.data) {
     return (
       <>
@@ -88,7 +88,7 @@ export function ProjectPage() {
       <Crumbs name={d.name} />
       <ProjectHeader project={d} />
 
-      <section aria-label={`Details of ${d.name}`} className="enter flex min-h-0 flex-1 flex-col gap-5" style={stagger(1)}>
+      <section aria-label={`Details of ${d.name}`} data-ui="project-body" className="enter flex min-h-0 flex-1 flex-col gap-5" style={stagger(1)}>
         <InTopBarEnd>
           <ProjectDock project={d} runs={runs.data ?? []} tab={tab} onChange={(t) => setParams(t === "overview" ? {} : { tab: t }, { replace: true })} />
         </InTopBarEnd>

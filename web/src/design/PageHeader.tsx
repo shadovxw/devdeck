@@ -6,6 +6,7 @@ import { familyOf } from "../app/nav";
 import { menuNumber } from "../pages/home/launch";
 import { stagger } from "../lib/motion";
 import { FamilyTabs } from "./FamilyTabs";
+import { ScrambleTitle } from "./ScrambleTitle";
 
 type Props = {
   title: string;
@@ -61,7 +62,7 @@ export function PageHeader({ title, group, parent: parentGiven, parentTo: parent
       </nav>
       </InTopBar>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <h1 data-ui="page-title" className="m-0 text-title font-semibold leading-[34px] tracking-[-0.025em] text-ink">{title}</h1>
+        <h1 data-ui="page-title" className="m-0 text-title font-semibold leading-[34px] tracking-[-0.025em] text-ink" aria-label={title}><ScrambleTitle text={title} /></h1>
         {actions}
       </div>
       {description && <p className="m-0 mt-1 max-w-[72ch] text-sm text-ink-3">{description}</p>}

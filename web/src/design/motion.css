@@ -348,3 +348,50 @@
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
 }
+
+/* --- Content settles in (stage 6 of dev-plans/2026-12-05-ui-audit) -------------------------
+   With Effects Full, a block marked .enter rises in on every page change, not only on first load,
+   in the reading order its --i sets, 40ms apart and no more than six steps (240ms) behind. The rows
+   of a table follow the same way, 28ms apart, the first six. Transform and opacity only. Reduced
+   and Off, and reduced motion, have none of it. */
+:root[data-effects="full"] .enter {
+  animation: enter-rise var(--dur-quick) var(--ease-out) both;
+  animation-delay: calc(min(var(--i, 0), 6) * 40ms);
+}
+
+:root[data-effects="full"] [data-ui="table"] tbody > tr {
+  animation: enter-rise var(--dur-move) var(--ease-out) both;
+}
+
+:root[data-effects="full"] [data-ui="table"] tbody > tr:nth-child(2) { animation-delay: 28ms; }
+:root[data-effects="full"] [data-ui="table"] tbody > tr:nth-child(3) { animation-delay: 56ms; }
+:root[data-effects="full"] [data-ui="table"] tbody > tr:nth-child(4) { animation-delay: 84ms; }
+:root[data-effects="full"] [data-ui="table"] tbody > tr:nth-child(5) { animation-delay: 112ms; }
+:root[data-effects="full"] [data-ui="table"] tbody > tr:nth-child(n + 6) { animation-delay: 140ms; }
+
+/* --- A project card becomes its page (pages/WorkspacesPage.tsx, carryCard) --------------
+   The one shared-element change in the app, on the one journey that matters most: the card you
+   opened grows into the project's page. The card carries the name while the page opens, and the
+   page's body takes it (Effects Full only). */
+:root[data-effects="full"][data-project-open] [data-ui="project-body"] {
+  view-transition-name: project-card;
+}
+
+::view-transition-group(project-card) {
+  animation-duration: var(--dur-move);
+  animation-timing-function: var(--ease-out);
+}
+
+::view-transition-old(project-card),
+::view-transition-new(project-card) {
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: normal;
+}
+
+:root[data-input="keyboard"]::view-transition-group(project-card),
+:root[data-input="keyboard"]::view-transition-old(project-card),
+:root[data-input="keyboard"]::view-transition-new(project-card),
+:root[data-input="keyboard"]::view-transition-image-pair(project-card) {
+  animation: none !important;
+}

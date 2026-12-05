@@ -1,0 +1,19 @@
+/** How long the card's name stays on, with room to spare (design/motion.css, project-card). */
+const CARRY_MS = 1000;
+
+/**
+ * Opening a project: its card on the Projects page and the project page's body share one
+ * view-transition name for that one change, so the card grows into the page. Only with Effects Full,
+ * and only for a card that is on screen; any other way in is the plain page change.
+ */
+export function carryCard(id: string, root: HTMLElement = document.documentElement): void {
+  if (root.dataset.effects !== "full" || root.dataset.motion === "reduced") return;
+  const card = [...document.querySelectorAll<HTMLElement>('[data-ui="fan-card"][data-key]')].find((el) => el.dataset.key === id);
+  if (!card) return;
+  card.style.setProperty("view-transition-name", "project-card");
+  root.dataset.projectOpen = "";
+  globalThis.setTimeout(() => {
+    delete root.dataset.projectOpen;
+    card.style.removeProperty("view-transition-name");
+  }, CARRY_MS);
+}

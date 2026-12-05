@@ -194,7 +194,7 @@ export function CardFan<T>({ items, keyOf, renderItem, onOpen, label, motion }: 
       {strip ? (
         <ul className="m-0 flex list-none snap-x snap-mandatory gap-3 overflow-x-auto px-1 py-3">
           {items.map((item) => (
-            <li key={keyOf(item)} data-ui="fan-card" className="flex-none snap-center" style={{ width: card, height }} onClick={() => onOpen(item)}>
+            <li key={keyOf(item)} data-ui="fan-card" data-key={keyOf(item)} className="flex-none snap-center" style={{ width: card, height }} onClick={() => onOpen(item)}>
               {renderItem(item)}
             </li>
           ))}
@@ -214,6 +214,7 @@ export function CardFan<T>({ items, keyOf, renderItem, onOpen, label, motion }: 
                     <li
                       key={keyOf(item)}
                       data-ui="fan-card"
+                      data-key={keyOf(item)}
                       data-expanded={i === open || undefined}
                       // The last card has nothing over it; the others show this much of themselves.
                       data-covered={i < fan.length - 1 || undefined}
