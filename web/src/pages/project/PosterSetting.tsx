@@ -70,8 +70,8 @@ function Form({ id, project, file }: Props & Readonly<{ file: WorkspaceFile }>) 
   const url = project.poster_url;
 
   return (
-    <section aria-label="Poster" className="flex flex-wrap gap-4 bg-surface-1 p-4">
-      <div className="grid aspect-[1/1.45] w-28 shrink-0 place-items-center overflow-hidden bg-fill text-center font-mono text-[11px] uppercase text-ink-3">
+    <section aria-label="Poster" className="flex flex-wrap gap-4 bg-surface-2 p-4">
+      <div className="grid aspect-[1/1.45] w-28 shrink-0 place-items-center overflow-hidden bg-fill text-center font-mono text-label uppercase text-ink-3">
         {url && broken !== url ? (
           <img src={url} alt={`Poster of ${project.name}`} onError={() => setBroken(url)} className="h-full w-full object-cover" />
         ) : (
@@ -85,7 +85,7 @@ function Form({ id, project, file }: Props & Readonly<{ file: WorkspaceFile }>) 
           if (dirty && !blocked) write(path);
         }}
       >
-        <h3 className="m-0 text-[14px] font-semibold text-ink">Poster</h3>
+        <h3 className="m-0 text-base font-semibold text-ink">Poster</h3>
         <input
           aria-label="Poster image path"
           title="An .svg or .png on this machine, up to 2 MB. Tall works best (600 × 870); other shapes are cropped. Not a web address."
@@ -98,9 +98,9 @@ function Form({ id, project, file }: Props & Readonly<{ file: WorkspaceFile }>) 
           spellCheck={false}
           autoComplete="off"
           disabled={!editable}
-          className="h-10 w-full min-w-0 bg-inset px-3 font-mono text-[13px] text-ink outline-none placeholder:text-ink-3 focus-visible:ring-2 focus-visible:ring-accent"
+          className="h-10 w-full min-w-0 bg-inset px-3 font-mono text-base text-ink outline-none placeholder:text-ink-3 focus-visible:ring-2 focus-visible:ring-accent"
         />
-        <div aria-live="polite" className="flex flex-col gap-1 text-[13px] leading-5">
+        <div aria-live="polite" className="flex flex-col gap-1 text-base leading-5">
           {!editable && <p className="m-0 text-warning">Fix {fileName} in the editor first: it can’t be read.</p>}
           {warnings.map((w) => (
             <p key={w.message} className="m-0 text-warning">
@@ -110,15 +110,15 @@ function Form({ id, project, file }: Props & Readonly<{ file: WorkspaceFile }>) 
           {refusal && <p className="m-0 text-critical">{refusal}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button type="submit" disabled={!dirty || blocked} title={paused ? PAUSED_TITLE : `Writes the poster line in ${fileName}`} className={`${primaryButton} disabled:opacity-50`}>
+          <button type="submit" disabled={!dirty || blocked} title={paused ? PAUSED_TITLE : `Writes the poster line in ${fileName}`} className={primaryButton}>
             {save.isPending ? "Saving…" : "Save"}
           </button>
           {saved && (
-            <button type="button" onClick={() => write("")} disabled={blocked} title={paused ? PAUSED_TITLE : `Removes the poster line from ${fileName}. The picture stays.`} className={`${quietButton} disabled:opacity-50`}>
+            <button type="button" onClick={() => write("")} disabled={blocked} title={paused ? PAUSED_TITLE : `Removes the poster line from ${fileName}. The picture stays.`} className={quietButton}>
               Remove
             </button>
           )}
-          <span className="font-mono text-[12px] text-ink-3">writes {fileName}</span>
+          <span className="font-mono text-sm text-ink-3">writes {fileName}</span>
         </div>
       </form>
     </section>

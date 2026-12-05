@@ -29,8 +29,8 @@ export function ProjectVSCode({ workspace, example }: Readonly<{ workspace: stri
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <FileCode2 size={16} aria-hidden className="text-ink-3" />
         <div className="flex min-w-0 flex-1 flex-col">
-          <b className="text-[14px] text-ink">VS Code workspace</b>
-          <span className="truncate font-mono text-[12px] text-ink-3" title={f.path}>
+          <b className="text-base text-ink">VS Code workspace</b>
+          <span className="truncate font-mono text-sm text-ink-3" title={f.path}>
             {folders} folders · {tasks} tasks · <span data-ui="vscode-state" data-state={f.state}>{STATE_TEXT[f.state]}</span>
           </span>
         </div>
@@ -49,21 +49,21 @@ export function ProjectVSCode({ workspace, example }: Readonly<{ workspace: stri
 
       {open && f.state !== "same" && (
         <div className="flex flex-col gap-3">
-          <pre data-ui="vscode-preview" aria-label="The file devdeck will write" className="m-0 max-h-80 overflow-auto p-3 font-mono text-[12px] leading-5 text-ink-2">
+          <pre data-ui="vscode-preview" aria-label="The file devdeck will write" className="m-0 max-h-80 overflow-auto p-3 font-mono text-sm leading-5 text-ink-2">
             {f.content}
           </pre>
           <div className="flex flex-wrap items-center gap-3">
             <button type="button" onClick={() => write.mutate()} disabled={write.isPending || Boolean(writeWhy)} title={writeWhy} className={primaryButton}>
               {write.isPending ? "Writing…" : f.state === "changed" ? "Replace the file" : "Write the file"}
             </button>
-            <span className="min-w-0 truncate font-mono text-[12px] text-ink-3" title={f.path}>
+            <span className="min-w-0 truncate font-mono text-sm text-ink-3" title={f.path}>
               {f.path}
             </span>
           </div>
         </div>
       )}
       {write.error && (
-        <p role="alert" className="m-0 text-[13px] text-critical">
+        <p role="alert" className="m-0 text-base text-critical">
           {write.error.message}
         </p>
       )}

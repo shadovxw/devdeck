@@ -6,7 +6,7 @@ import { ago, took } from "../../lib/time";
 import { useNow } from "../../lib/use-now";
 import { Mark, short } from "./parts";
 
-const th = "px-3 py-2 text-start text-[13px] font-medium text-ink-3";
+const th = "px-3 py-2 text-start text-sm font-medium text-ink-3";
 const td = "px-3 py-2 align-top";
 
 /** The builds that finished, newest first, with a way to clear the list. */
@@ -17,10 +17,10 @@ export function History({ builds, workspace }: Readonly<{ builds: BuildRecord[];
   return (
     <section id="build-history" aria-label="Build history" className="mt-6 flex flex-col gap-3 rounded-ctl bg-inset p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="m-0 text-[16px] font-medium text-ink">Build history</h2>
+        <h2 className="m-0 text-base font-medium text-ink">Build history</h2>
         {builds.length > 0 &&
           (sure ? (
-            <span className="flex items-center gap-2 text-[13px] text-ink-2">
+            <span className="flex items-center gap-2 text-base text-ink-2">
               Clear this project’s list?
               <button
                 type="button"
@@ -43,10 +43,10 @@ export function History({ builds, workspace }: Readonly<{ builds: BuildRecord[];
           ))}
       </div>
       {builds.length === 0 ? (
-        <p className="m-0 text-[13px] text-ink-3">Nothing has been built yet.</p>
+        <p className="m-0 text-sm text-ink-3">Nothing has been built yet.</p>
       ) : (
         <div className="max-h-[22rem] overflow-auto">
-          <table className="w-full border-collapse text-[14px]">
+          <table className="w-full border-collapse text-base">
             <thead>
               <tr>
                 <th className={th}>When</th>
@@ -60,19 +60,19 @@ export function History({ builds, workspace }: Readonly<{ builds: BuildRecord[];
             <tbody>
               {builds.map((b) => (
                 <tr key={b.id} className="border-t border-line">
-                  <td className={`${td} whitespace-nowrap text-[13px] text-ink-2`}>{ago(b.at, now)}</td>
-                  <td className={`${td} font-mono text-[12px] text-ink`}>
+                  <td className={`${td} whitespace-nowrap text-base text-ink-2`}>{ago(b.at, now)}</td>
+                  <td className={`${td} font-mono text-sm text-ink`}>
                     {b.repository}:{b.tag}
                   </td>
-                  <td className={`${td} font-mono text-[12px] text-ink-2`}>
+                  <td className={`${td} font-mono text-sm text-ink-2`}>
                     {short(b.revision) || "—"}
                     {b.dirty ? " +changes" : ""}
                   </td>
-                  <td className={`${td} text-[13px] text-ink-2`}>{b.account}</td>
+                  <td className={`${td} text-base text-ink-2`}>{b.account}</td>
                   <td className={td} title={b.error}>
                     <Mark ok={b.ok}>{b.ok ? "Pushed" : "Failed"}</Mark>
                   </td>
-                  <td className={`${td} whitespace-nowrap text-[13px] text-ink-3`}>{took(b.seconds)}</td>
+                  <td className={`${td} whitespace-nowrap text-sm text-ink-3`}>{took(b.seconds)}</td>
                 </tr>
               ))}
             </tbody>

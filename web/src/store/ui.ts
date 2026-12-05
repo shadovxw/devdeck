@@ -71,6 +71,8 @@ function applyMotion(reduced: boolean): void {
 }
 
 type UiState = {
+  /** The launch intro is on screen (app/Boot.tsx); not remembered. */
+  introPlaying: boolean;
   /** Reduce motion: on stops loops and turns moves into cuts. Remembered between visits, in this browser. */
   reduceMotion: boolean;
   setReduceMotion: (on: boolean) => void;
@@ -89,6 +91,8 @@ type UiState = {
 };
 
 export const useUi = create<UiState>((set, get) => ({
+  introPlaying: false,
+
   reduceMotion: read(MOTION_KEY) === "1",
   setReduceMotion: (reduceMotion) => {
     write(MOTION_KEY, reduceMotion ? "1" : null);

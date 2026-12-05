@@ -32,9 +32,13 @@ The plan is in [`dev-plans/00-implementation-plan.md`](dev-plans/00-implementati
 
 ## UI
 
-- One style, **Neon** (plan `dev-plans/2026-11-21-portfolio-look` §8d): Inter + JetBrains Mono, heavy titles, upper-case mono labels, a faint dot grid. Marks are small round dots, never diamonds; the current page in the sidebar has a short accent bar. No borders on cards, tight radii (3/4/6px), no icon-background chrome; glow is the only shadow, and only with Effects on.
+- One style, **Neon** (plan `dev-plans/2026-11-21-portfolio-look` §8d), being moved to the minimal cyberpunk look step by step (`dev-plans/2026-11-29-cyber-ui`, which wins where they differ): Inter + JetBrains Mono, heavy titles, upper-case mono labels, a faint dot grid. Marks are small round dots, never diamonds. No borders and square corners (cut corners instead of rounded ones), no icon-background chrome; one accent; glow is the only shadow, and only with Effects on.
 - The style lives in `web/src/design/looks.css` and `pieces.css`, built from theme tokens; components keep their plain base classes and expose `data-ui` hooks for it.
-- Minimal text; explanations go in tooltips. Paper (light) is the default theme; Paper Dark and custom themes are built in (`web/src/theme/`, `docs/appearance.md`). Every screen must work in a light and a dark theme.
+- Minimal text; explanations go in tooltips. **Cyber** (dark, electric blue) is the one built-in theme and the default; people can make their own (`web/src/theme/`, `docs/appearance.md`), light ones too, so shared parts must not assume a dark page.
+- The launch intro, the Home orb, the mini-orbs, the sidebar logo and the `dd.` mark are frozen: they keep their shapes and colours (the `--orb-*` and `--brand*` tokens). Don't edit `web/src/design/intro/`.
+- Buttons are `<Button>` or a class from `buttonVariants`, and short either-or choices are `Segmented` (look in `design/buttons.css`). One primary a view at most; never give a button its own height, text size or red fill.
+- Surfaces are the four steps `bg-surface-0` (page and chrome), `-1` (sunken), `-2` (panels, the default), `-3` (raised); never a raw hex or `bg-fill` for a card. Spacing is `--sp-1` to `--sp-8` (panel padding `--sp-5`, gap between panels `--sp-4`). Upper-case mono labels use `--track-label`, never a hand-typed tracking. `--line` and `--line-strong` are for rules inside tables and lists only, never a card edge.
+- Text sizes come from the scale (`text-label`, `text-sm`, `text-base`, `text-title`, `text-metric`), never `text-[13px]`.
 - The full orb is Home's only; other empty pages get the mini-orb pattern (§8d).
 - Colours, type and motion come from tokens (`dev-plans/02-frontend-design-system.md`). Never hard-code a colour in a component: use the tokens, so every theme reaches every screen. The design samples in `ui-design/` are the reference.
 

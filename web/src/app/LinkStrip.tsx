@@ -18,7 +18,7 @@ export function LinkStrip() {
       aria-live="polite"
       data-ui="link-strip"
       data-tone={back ? "good" : "warning"}
-      className="flex items-center justify-between gap-3 px-3 py-2 text-[13px] md:px-5"
+      className="flex items-center justify-between gap-3 px-3 py-2 text-base md:px-5"
     >
       <span className="flex items-center gap-2.5 whitespace-nowrap">
         <span data-ui="link-dot" aria-hidden className="size-2 rounded-full" />

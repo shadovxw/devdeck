@@ -9,7 +9,7 @@ type Answer = { themes: unknown[]; mode: string; light: string; dark: string; ac
 let calls: Call[];
 let answer: Answer | "offline";
 
-const nothing: Answer = { themes: [], mode: "", light: "", dark: "", active: "paper" };
+const nothing: Answer = { themes: [], mode: "", light: "", dark: "", active: "cyber" };
 const sunset: ThemeData = { schema: 1, id: "sunset", name: "Sunset", base: "paper-dark", colors: { primary: "#ffb454" } };
 
 function stubServer() {
@@ -30,7 +30,7 @@ const sent = () => calls.map((c) => `${c.method} ${c.url.replace("/api/v1/appear
 
 const reset = () => {
   localStorage.clear();
-  useTheme.setState({ custom: [], mode: "light", lightId: "paper", darkId: "paper-dark", osDark: false, activeId: "paper", draft: null });
+  useTheme.setState({ custom: [], mode: "dark", lightId: "cyber", darkId: "cyber", osDark: false, activeId: "cyber", draft: null });
   document.documentElement.removeAttribute("style");
 };
 
@@ -53,7 +53,7 @@ describe("saving to the server", () => {
     await settle();
     expect(sent()).toEqual(["PUT /themes/sunset", "PUT /use"]);
     expect(calls[0].body).toMatchObject({ id: "sunset", name: "Sunset", base: "paper-dark", colors: { primary: "#ffb454" } });
-    expect(calls[1].body).toEqual({ mode: "dark", light: "paper", dark: "sunset" }); // a dark theme is the one for dark, and dark shows
+    expect(calls[1].body).toEqual({ mode: "dark", light: "cyber", dark: "sunset" }); // a dark theme is the one for dark, and dark shows
   });
 
   it("sends an edit only when it is saved, not while it is tried", async () => {
@@ -77,13 +77,13 @@ describe("saving to the server", () => {
     useTheme.getState().setMode("system");
     await settle();
     expect(sent()).toEqual(["PUT /use"]);
-    expect(calls[0].body).toEqual({ mode: "system", light: "paper", dark: "sunset" });
+    expect(calls[0].body).toEqual({ mode: "system", light: "cyber", dark: "sunset" });
 
     calls = [];
     useTheme.getState().remove("sunset");
     await settle();
     expect(sent()).toEqual(["DELETE /themes/sunset", "PUT /use"]);
-    expect(calls[1].body).toEqual({ mode: "system", light: "paper", dark: "paper-dark" });
+    expect(calls[1].body).toEqual({ mode: "system", light: "cyber", dark: "cyber" });
   });
 
   it("keeps working in this browser when the server can not be reached", async () => {
@@ -98,11 +98,11 @@ describe("saving to the server", () => {
 
 describe("syncThemes", () => {
   it("takes the server's themes, mode and choices, and does not send them straight back", async () => {
-    answer = { ...nothing, themes: [sunset, { schema: 1, id: "bad", name: "Bad", base: "paper", colors: { primary: "red; x" } }], mode: "dark", light: "paper", dark: "sunset" };
+    answer = { ...nothing, themes: [sunset, { schema: 1, id: "bad", name: "Bad", base: "paper", colors: { primary: "red; x" } }], mode: "dark", light: "cyber", dark: "sunset" };
     await syncThemes();
     await settle();
     expect(useTheme.getState().custom.map((t) => t.id)).toEqual(["sunset"]); // the bad one is dropped
-    expect(useTheme.getState()).toMatchObject({ mode: "dark", lightId: "paper", darkId: "sunset", activeId: "sunset" });
+    expect(useTheme.getState()).toMatchObject({ mode: "dark", lightId: "cyber", darkId: "sunset", activeId: "sunset" });
     expect(sent()).toEqual(["GET "]);
     expect(document.documentElement.style.getPropertyValue("--primary")).toBe("#ffb454");
   });
@@ -110,7 +110,7 @@ describe("syncThemes", () => {
   it("falls back to the built-in themes when a chosen one is not kept", async () => {
     answer = { ...nothing, themes: [sunset], mode: "dark", light: "ghost", dark: "ghost-too" };
     await syncThemes();
-    expect(useTheme.getState()).toMatchObject({ mode: "dark", lightId: "paper", darkId: "paper-dark", activeId: "paper-dark" });
+    expect(useTheme.getState()).toMatchObject({ mode: "dark", lightId: "cyber", darkId: "cyber", activeId: "cyber" });
   });
 
   it("sends this browser's themes and choices up the first time, when the server has nothing", async () => {
@@ -120,7 +120,7 @@ describe("syncThemes", () => {
     await syncThemes();
     await settle();
     expect(sent()).toEqual(["GET ", "PUT /themes/sunset", "PUT /use"]);
-    expect(calls[2].body).toEqual({ mode: "dark", light: "paper", dark: "sunset" });
+    expect(calls[2].body).toEqual({ mode: "dark", light: "cyber", dark: "sunset" });
     expect(useTheme.getState().custom).toHaveLength(1); // and nothing here was lost
   });
 
@@ -128,9 +128,9 @@ describe("syncThemes", () => {
     answer = { ...nothing, themes: [sunset], active: "sunset" };
     await syncThemes();
     await settle();
-    expect(useTheme.getState()).toMatchObject({ mode: "dark", darkId: "sunset", lightId: "paper", activeId: "sunset" });
+    expect(useTheme.getState()).toMatchObject({ mode: "dark", darkId: "sunset", lightId: "cyber", activeId: "sunset" });
     expect(sent()).toEqual(["GET ", "PUT /use"]);
-    expect(calls[1].body).toEqual({ mode: "dark", light: "paper", dark: "sunset" });
+    expect(calls[1].body).toEqual({ mode: "dark", light: "cyber", dark: "sunset" });
   });
 
   it("writes nothing when the server has nothing and neither has this browser", async () => {
@@ -149,7 +149,7 @@ describe("syncThemes", () => {
 
   it("keeps an unsaved change that is still on a theme the server has", async () => {
     useTheme.setState({ custom: [sunset], mode: "dark", darkId: "sunset", activeId: "sunset", draft: { ...sunset, colors: { primary: "#112233" } } });
-    answer = { ...nothing, themes: [sunset], mode: "dark", light: "paper", dark: "sunset" };
+    answer = { ...nothing, themes: [sunset], mode: "dark", light: "cyber", dark: "sunset" };
     await syncThemes();
     expect(useTheme.getState().draft?.colors.primary).toBe("#112233");
   });

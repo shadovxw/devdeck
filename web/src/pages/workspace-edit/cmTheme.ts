@@ -72,7 +72,7 @@ const base = EditorView.theme({
   ".cm-completionDetail": { color: "var(--ink-3)", marginLeft: "1em", fontStyle: "normal" },
   ".cm-completionInfo": { padding: "6px 10px", maxWidth: "320px", fontFamily: "var(--font-sans)" },
   ".cm-completionMatchedText": { textDecoration: "none", fontWeight: "700", color: "var(--ink)" },
-  ".cm-panels": { backgroundColor: "var(--surface-1)", color: "var(--ink)" },
+  ".cm-panels": { backgroundColor: "var(--surface-2)", color: "var(--ink)" },
 });
 
 // Paper is monochrome, so the syntax is told apart by weight and tone, not by hue: keys are bold, values plain,

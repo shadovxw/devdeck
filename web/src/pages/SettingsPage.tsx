@@ -28,7 +28,7 @@ const CONTENT: Partial<Record<SectionId, { title: string; description: string; b
   about: { title: "About", description: "This devdeck’s version, and whether a newer one is out.", body: () => <About /> },
 };
 
-const item = "flex h-[34px] items-center px-2.5 text-[13px]";
+const item = "flex h-[34px] items-center px-2.5 text-base";
 
 /** The section in the address (#about), or Appearance. */
 function sectionFromHash(): SectionId {
@@ -68,8 +68,8 @@ export function SettingsPage() {
           </ul>
         </nav>
         <section id={active} aria-label={content.title} className="min-w-0">
-          <h2 className="m-0 text-[20px] font-semibold leading-7 tracking-[-0.02em] text-ink">{content.title}</h2>
-          <p className="m-0 mb-8 mt-0.5 text-[13px] text-ink-3">{content.description}</p>
+          <h2 className="m-0 text-xl font-semibold leading-7 tracking-[-0.02em] text-ink">{content.title}</h2>
+          <p className="m-0 mb-8 mt-0.5 text-sm text-ink-3">{content.description}</p>
           {content.body()}
         </section>
       </div>

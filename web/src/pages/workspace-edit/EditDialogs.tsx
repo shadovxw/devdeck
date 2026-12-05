@@ -9,7 +9,6 @@ const DiffView = lazy(() => import("./DiffView"));
 
 type Editor = ReturnType<typeof useWorkspaceEditor>;
 
-const disabled = "disabled:cursor-not-allowed disabled:opacity-50";
 
 function DiffFallback() {
   return <output aria-label="Loading the comparison…" className="skeleton block h-48" />;
@@ -17,7 +16,7 @@ function DiffFallback() {
 
 function Problem({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <span role="alert" className="me-auto text-[13px] text-critical">
+    <span role="alert" className="me-auto text-base text-critical">
       {children}
     </span>
   );
@@ -43,7 +42,7 @@ export function ReviewDialog({ open, onOpenChange, ed, onSave }: Readonly<{ open
           <button type="button" onClick={() => onOpenChange(false)} className={quietButton}>
             Cancel
           </button>
-          <button type="button" disabled={!ed.valid || !ed.settled || ed.saving} onClick={onSave} className={`${primaryButton} ${disabled}`}>
+          <button type="button" disabled={!ed.valid || !ed.settled || ed.saving} onClick={onSave} className={primaryButton}>
             {ed.saving ? "Saving…" : "Save"}
           </button>
         </>

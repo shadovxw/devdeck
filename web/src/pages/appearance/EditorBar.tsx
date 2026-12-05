@@ -25,7 +25,7 @@ export function EditorBar({ name, builtIn, dirty, onRename, onSave, onDiscard, o
     return (
       <div className="flex flex-wrap items-center gap-3 bg-fill px-3.5 py-2.5">
         <Lock size={14} aria-hidden className="text-ink-3" />
-        <p className="m-0 text-[13px] text-ink-2">A built-in theme can’t be changed.</p>
+        <p className="m-0 text-base text-ink-2">A built-in theme can’t be changed.</p>
         <Button className="ms-auto" onClick={onDuplicate}>
           Duplicate &amp; edit
         </Button>
@@ -43,10 +43,10 @@ export function EditorBar({ name, builtIn, dirty, onRename, onSave, onDiscard, o
         value={name}
         maxLength={40}
         onChange={(e) => onRename(e.target.value)}
-        className="h-[34px] w-60 bg-bg px-3 text-[14px] font-semibold text-ink outline-none"
+        className="h-8 w-60 bg-bg px-3 text-base font-semibold text-ink outline-none"
       />
       {deleting ? (
-        <span className="ms-auto flex items-center gap-2 text-[13px] text-ink">
+        <span className="ms-auto flex items-center gap-2 text-base text-ink">
           Delete “{name}”?
           <Button
             variant="destructive"

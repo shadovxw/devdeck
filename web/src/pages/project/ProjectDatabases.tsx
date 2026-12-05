@@ -32,11 +32,11 @@ function DatabaseCard({ db }: Readonly<{ db: ProjectDatabase }>) {
         <dd>{usedByText(db.used_by)}</dd>
       </dl>
       <div className="flex flex-wrap gap-2">
-        <button type="button" disabled title={soon} className={`${quietButton} disabled:cursor-not-allowed disabled:opacity-45`}>
+        <button type="button" disabled title={soon} className={quietButton}>
           <Table2 size={15} aria-hidden />
           Explorer
         </button>
-        <button type="button" disabled title={soon} className={`${quietButton} disabled:cursor-not-allowed disabled:opacity-45`}>
+        <button type="button" disabled title={soon} className={quietButton}>
           <TerminalSquare size={15} aria-hidden />
           SQL console
         </button>
@@ -61,7 +61,7 @@ export function ProjectDatabases({ workspace }: Readonly<{ workspace: string }>)
       {warnings.length > 0 && (
         <ul aria-label="Needs a look" data-ui="db-warnings" className="m-0 flex list-none flex-col gap-1.5 p-3">
           {warnings.map((w, i) => (
-            <li key={i} className="text-[13px] text-ink-2">
+            <li key={i} className="text-base text-ink-2">
               {w.message}
             </li>
           ))}

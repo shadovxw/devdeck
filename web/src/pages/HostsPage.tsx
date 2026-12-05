@@ -7,8 +7,12 @@ import { cn } from "@/lib/utils";
 import { navByPath } from "../app/nav";
 import { LevelMark } from "../design/LevelMark";
 import { EmptyState } from "../design/EmptyState";
+import { CodeBlock } from "../design/CodeBlock";
 import { PageHeader } from "../design/PageHeader";
-import { pill, pillDanger, pillInput, pillPrimary, pillSelect, pillSmall } from "../design/pills";
+import { Panel } from "../design/Panel";
+import { SectionLabel, columnHead } from "../design/SectionLabel";
+import { StatusDot, type Tone } from "../design/StatusDot";
+import { pill, pillInput, pillPrimary, pillSelect, pillSmall } from "../design/pills";
 import {
   needsAwsSignIn,
   useAwsSignIn,
@@ -31,6 +35,7 @@ import { readLine } from "../lib/log-line";
 import { stagger } from "../lib/motion";
 import { ActionOutput, ConfirmAction, RowActions, StackActions } from "./HostActions";
 import { HostVersions, type Deploy } from "./HostVersions";
+import { Tabs } from "../design/Tabs";
 
 // A state is never colour alone: each has its own shape and a word.
 type Shape = "dot" | "ring" | "triangle" | "square";
@@ -64,7 +69,7 @@ function ports(c: RemoteContainer): string {
   return [...seen].sort((a, b) => a - b).join(", ");
 }
 
-const th = "px-4 py-2 text-start text-[13px] font-medium text-ink-3";
+const th = columnHead;
 const td = "px-4 py-2 align-top";
 
 type Writes = Readonly<{ busy: boolean; onPick: (a: HostAction) => void }>;
@@ -72,13 +77,13 @@ type Writes = Readonly<{ busy: boolean; onPick: (a: HostAction) => void }>;
 function Services({ host, stack, onLogs, writes }: Readonly<{ host: HostView; stack: string; onLogs: (service: string) => void; writes?: Writes }>) {
   const q = useHostServices(host.workspace, host.id, stack, true);
   if (q.isPending) return <output aria-label="Loading services" className="skeleton block h-24 w-full" />;
-  if (q.isError) return <p role="alert" className="m-0 text-[13px] text-critical">{q.error.message}</p>;
-  if (q.data.length === 0) return <p className="m-0 text-[13px] text-ink-3">No container of this stack exists on the host. It hasn’t been brought up.</p>;
+  if (q.isError) return <p role="alert" className="m-0 text-base text-critical">{q.error.message}</p>;
+  if (q.data.length === 0) return <p className="m-0 text-sm text-ink-3">No container of this stack exists on the host. It hasn’t been brought up.</p>;
   return (
     <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-[14px]">
+      <table className="w-full border-collapse text-base">
         <thead>
-          <tr>
+          <tr className="border-b border-line-strong">
             <th className={th}>Service</th>
             <th className={th}>State</th>
             <th className={th}>Image</th>
@@ -93,13 +98,13 @@ function Services({ host, stack, onLogs, writes }: Readonly<{ host: HostView; st
             <tr key={c.Name} className="border-t border-line">
               <td className={td}>
                 <div className="font-medium text-ink">{c.Service}</div>
-                <div className="font-mono text-[12px] text-ink-3">{c.Name}</div>
+                <div className="font-mono text-sm text-ink-3">{c.Name}</div>
               </td>
               <td className={td}>{containerMark(c)}</td>
-              <td className={`${td} max-w-[22rem] truncate font-mono text-[12px] text-ink-2`} title={c.Image}>
+              <td className={`${td} max-w-[22rem] truncate font-mono text-sm text-ink-2`} title={c.Image}>
                 {c.Image}
               </td>
-              <td className={`${td} font-mono text-[12px] text-ink-2`}>{ports(c) || "—"}</td>
+              <td className={`${td} font-mono text-sm text-ink-2`}>{ports(c) || "—"}</td>
               <td className="px-3 py-1.5 text-end">
                 <span className="inline-flex gap-1.5">
                   {writes && <RowActions c={c} busy={writes.busy} onPick={writes.onPick} />}
@@ -119,13 +124,13 @@ function Services({ host, stack, onLogs, writes }: Readonly<{ host: HostView; st
 function Compose({ host, stack }: Readonly<{ host: HostView; stack: string }>) {
   const q = useHostCompose(host.workspace, host.id, stack, true);
   if (q.isPending) return <output aria-label="Loading the compose file" className="skeleton block h-24 w-full" />;
-  if (q.isError) return <p role="alert" className="m-0 text-[13px] text-critical">{q.error.message}</p>;
+  if (q.isError) return <p role="alert" className="m-0 text-base text-critical">{q.error.message}</p>;
   return (
     <div className="overflow-x-auto">
-      <p className="m-0 mb-2 text-[12px] text-ink-3">Environment variables are shown by name only; their values never leave the host.</p>
-      <table className="w-full border-collapse text-[14px]">
+      <p className="m-0 mb-2 text-sm text-ink-3">Environment variables are shown by name only; their values never leave the host.</p>
+      <table className="w-full border-collapse text-base">
         <thead>
-          <tr>
+          <tr className="border-b border-line-strong">
             <th className={th}>Service</th>
             <th className={th}>Image</th>
             <th className={th}>Waits for</th>
@@ -138,18 +143,18 @@ function Compose({ host, stack }: Readonly<{ host: HostView; stack: string }>) {
           {q.data.services.map((s) => (
             <tr key={s.name} className="border-t border-line">
               <td className={`${td} font-medium text-ink`}>{s.name}</td>
-              <td className={`${td} font-mono text-[12px] text-ink-2`}>
+              <td className={`${td} font-mono text-sm text-ink-2`}>
                 {s.image ?? "—"}
                 {s.build && <span className="ms-2 text-ink-3">(built)</span>}
               </td>
-              <td className={`${td} text-[13px] text-ink-2`}>
+              <td className={`${td} text-base text-ink-2`}>
                 {waitsFor(s)}
               </td>
-              <td className={`${td} max-w-[16rem] truncate font-mono text-[12px] text-ink-3`} title={s.healthcheck?.test}>
+              <td className={`${td} max-w-[16rem] truncate font-mono text-sm text-ink-3`} title={s.healthcheck?.test}>
                 {healthText(s)}
               </td>
-              <td className={`${td} font-mono text-[12px] text-ink-2`}>{s.ports.join(", ") || "—"}</td>
-              <td className={`${td} text-[13px] text-ink-2`} title={s.env.join("\n")}>
+              <td className={`${td} font-mono text-sm text-ink-2`}>{s.ports.join(", ") || "—"}</td>
+              <td className={`${td} text-base text-ink-2`} title={s.env.join("\n")}>
                 {s.env.length}
               </td>
             </tr>
@@ -192,7 +197,7 @@ function Logs({ host, stack, services, service, setService }: Readonly<{ host: H
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-3">
-        <label htmlFor={`logs-${host.id}-${stack}`} className="text-[13px] text-ink-2">
+        <label htmlFor={`logs-${host.id}-${stack}`} className="text-base text-ink-2">
           Service
         </label>
         <select id={`logs-${host.id}-${stack}`} className={cn(pillSelect, "w-auto min-w-[12rem]")} value={service} onChange={(e) => setService(e.target.value)}>
@@ -203,14 +208,14 @@ function Logs({ host, stack, services, service, setService }: Readonly<{ host: H
             </option>
           ))}
         </select>
-        <output className="text-[12px] text-ink-3">{logStatus(error, live, lines.length)}</output>
+        <output className="text-sm text-ink-3">{logStatus(error, live, lines.length)}</output>
       </div>
       {error && (
-        <p role="alert" className="m-0 text-[13px] text-critical">
+        <p role="alert" className="m-0 text-base text-critical">
           {error}
         </p>
       )}
-      <div ref={box} aria-label="Log lines" className="max-h-[28rem] min-h-[8rem] overflow-auto rounded-ctl bg-inset p-3 font-mono text-[12px] leading-5">
+      <div ref={box} aria-label="Log lines" className="max-h-[28rem] min-h-[8rem] overflow-auto rounded-ctl bg-inset p-3 font-mono text-sm leading-5">
         {lines.length === 0 && !error && <span className="text-ink-3">Waiting for lines…</span>}
         {lines.map((l) => {
           if (l.error) {
@@ -254,6 +259,13 @@ function Logs({ host, stack, services, service, setService }: Readonly<{ host: H
 
 type View = "services" | "compose" | "logs" | "versions";
 
+const VIEWS: { value: View; label: string }[] = [
+  { value: "services", label: "Services" },
+  { value: "compose", label: "Compose" },
+  { value: "versions", label: "Versions" },
+  { value: "logs", label: "Logs" },
+];
+
 function StackPanel({ host, stack, deploy }: Readonly<{ host: HostView; stack: AgentStack; deploy?: Deploy | null }>) {
   // A tag from a build opens the Versions tab, where it is filled in.
   const [view, setView] = useState<View>(deploy ? "versions" : "services");
@@ -263,26 +275,16 @@ function StackPanel({ host, stack, deploy }: Readonly<{ host: HostView; stack: A
   const action = useHostAction(host.workspace, host.id, stack.id);
   const names = [...new Set((services.data ?? []).map((c) => c.Service))].sort((a, b) => a.localeCompare(b));
   const writes = stack.allow_write ? { busy: action.state.running || confirm !== null, onPick: setConfirm } : undefined;
-  const tab = (v: View, label: string) => (
-    <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)} className={view === v ? pillPrimary : pill}>
-      {label}
-    </button>
-  );
   return (
-    <section aria-label={`Stack ${stack.name}`} className="flex flex-col gap-3 rounded-ctl bg-inset p-4">
+    <section aria-label={`Stack ${stack.name}`} className="flex flex-col gap-3 rounded-ctl bg-surface-1 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-baseline gap-3">
-          <h3 className="m-0 text-[15px] font-medium text-ink">{stack.name}</h3>
-          <span className="text-[12px] text-ink-3" title={stack.allow_write ? "The agent on the host allows start, stop and restart for this stack. Each asks first." : "The agent on the host only lets devdeck look at this stack (allow_write is off)."}>
+          <h3 className="m-0 text-base font-medium text-ink">{stack.name}</h3>
+          <span className="font-mono text-sm text-ink-3" title={stack.allow_write ? "The agent on the host allows start, stop and restart for this stack. Each asks first." : "The agent on the host only lets devdeck look at this stack (allow_write is off)."}>
             {stack.allow_write ? "writes allowed on the host" : "read-only"}
           </span>
         </div>
-        <div role="tablist" aria-label={`Views of ${stack.name}`} className="flex gap-2">
-          {tab("services", "Services")}
-          {tab("compose", "Compose")}
-          {tab("versions", "Versions")}
-          {tab("logs", "Logs")}
-        </div>
+        <Tabs label={`Views of ${stack.name}`} items={VIEWS} value={view} onChange={setView} />
       </div>
       {writes && view === "services" && <StackActions busy={writes.busy} onPick={writes.onPick} />}
       {confirm && (
@@ -324,14 +326,19 @@ function TokenForm({ host }: Readonly<{ host: HostView }>) {
 
   if (host.token_set && !editing) {
     return (
-      <div className="flex flex-wrap items-center gap-3 text-[13px] text-ink-2">
-        <span>Agent token saved in your OS keychain.</span>
-        <button type="button" className={pill} onClick={() => setEditing(true)}>
-          Replace token
-        </button>
-        <button type="button" className={pillDanger} disabled={forget.isPending} onClick={() => forget.mutate()}>
-          Forget token
-        </button>
+      <div className="flex flex-col gap-2">
+        <SectionLabel>Agent token</SectionLabel>
+        <div className="flex flex-wrap items-center gap-3 text-base text-ink-2">
+          <span>Agent token saved in your OS keychain.</span>
+          <span className="inline-flex gap-2">
+            <button type="button" className={pillSmall} onClick={() => setEditing(true)}>
+              Replace token
+            </button>
+            <button type="button" className={cn(pillSmall, "btn-danger")} disabled={forget.isPending} onClick={() => forget.mutate()}>
+              Forget token
+            </button>
+          </span>
+        </div>
       </div>
     );
   }
@@ -348,10 +355,10 @@ function TokenForm({ host }: Readonly<{ host: HostView }>) {
         });
       }}
     >
-      <label htmlFor={id} className="text-[13px] font-medium text-ink-2">
+      <SectionLabel as="label" htmlFor={id}>
         Agent token
-      </label>
-      <p className="m-0 text-[12px] text-ink-3">
+      </SectionLabel>
+      <p className="m-0 text-sm text-ink-3">
         Run <code className="font-mono">devdeck agent token</code> on the host (it is in its token file) and paste it here. It is kept in your OS keychain and never shown again.
       </p>
       <div className="flex flex-wrap items-center gap-2">
@@ -366,11 +373,21 @@ function TokenForm({ host }: Readonly<{ host: HostView }>) {
         )}
       </div>
       {save.error && (
-        <p role="alert" className="m-0 text-[13px] text-critical">
+        <p role="alert" className="m-0 text-base text-critical">
           {save.error.message}
         </p>
       )}
     </form>
+  );
+}
+
+/** A host's state: the status dot, then a word in mono. */
+function HostStatus({ tone, ring, spin, label, hint }: Readonly<{ tone: Tone; ring?: boolean; spin?: boolean; label: string; hint?: string }>) {
+  return (
+    <span className="inline-flex items-center gap-2 font-mono text-sm text-ink-2" title={hint}>
+      <StatusDot tone={tone} ring={ring} spin={spin} />
+      {label}
+    </span>
   );
 }
 
@@ -381,27 +398,24 @@ function HostCard({ host, deploy }: Readonly<{ host: HostView; deploy?: Deploy |
   const disconnect = useDisconnectHost(host.workspace, host.id);
   const signIn = useAwsSignIn(host.workspace, host.id);
 
-  let status = <Mark shape="ring" color="var(--ink-3)" label="Not connected" />;
-  if (info.isFetching && !info.data) status = <Mark shape="ring" color="var(--accent)" label="Connecting…" />;
-  else if (info.isError) status = <Mark shape="square" color="var(--critical)" label="Can’t connect" />;
-  else if (info.data && host.tunnel.open) status = <Mark shape="dot" color="var(--good)" label="Connected" />;
-  else if (info.data) status = <Mark shape="dot" color="var(--good)" label="Connected" hint="The tunnel closes by itself after a few idle minutes." />;
+  let status = <HostStatus tone="neutral" label="Not connected" />;
+  if (info.isFetching && !info.data) status = <HostStatus tone="primary" spin label="Connecting…" />;
+  else if (info.isError) status = <HostStatus tone="critical" label="Can’t connect" />;
+  else if (info.data && host.tunnel.open) status = <HostStatus tone="good" label="Connected" />;
+  else if (info.data) status = <HostStatus tone="good" label="Connected" hint="The tunnel closes by itself after a few idle minutes." />;
 
   const meta = [host.instance, host.region, host.profile ? `profile ${host.profile}` : "default profile"].filter(Boolean).join(" · ");
   return (
-    <section aria-label={host.name} className="flex flex-col gap-4 rounded-ctl bg-sidebar p-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <h2 className="m-0 text-[16px] font-medium text-ink">{host.name}</h2>
-          <span className="font-mono text-[12px] text-ink-3">{meta}</span>
-          <span className="text-[12px] text-ink-3">{host.workspace_name}</span>
-        </div>
+    <Panel
+      title={host.name}
+      className="flex flex-col gap-4"
+      action={
         <div className="flex flex-wrap items-center gap-3">
           {status}
           {host.token_set && !info.data && (
             <button
               type="button"
-              className={pillPrimary}
+              className={pill}
               disabled={info.isFetching}
               onClick={() => {
                 if (connect) void info.refetch();
@@ -425,10 +439,15 @@ function HostCard({ host, deploy }: Readonly<{ host: HostView; deploy?: Deploy |
             </button>
           )}
         </div>
+      }
+    >
+      <div className="flex flex-col gap-1">
+        <span className="font-mono text-sm text-ink-2">{meta}</span>
+        <span className="text-sm text-ink-3">{host.workspace_name}</span>
       </div>
 
       {info.isError && (
-        <p role="alert" className="m-0 text-[13px] text-critical">
+        <p role="alert" className="m-0 text-base text-critical">
           {info.error.message}
         </p>
       )}
@@ -436,16 +455,16 @@ function HostCard({ host, deploy }: Readonly<{ host: HostView; deploy?: Deploy |
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
-            className={pillPrimary}
+            className={pill}
             disabled={signIn.isPending}
             title="Runs the AWS sign-in for this host's profile and opens its page in your browser. devdeck never sees or keeps your password."
             onClick={() => signIn.mutate()}
           >
             {signIn.isPending ? "Waiting for the browser…" : "Sign in to AWS"}
           </button>
-          {signIn.isPending && <output className="text-[13px] text-ink-3">Finish signing in in the browser window that opened, then allow the request.</output>}
+          {signIn.isPending && <output className="text-sm text-ink-3">Finish signing in in the browser window that opened, then allow the request.</output>}
           {signIn.isError && (
-            <p role="alert" className="m-0 text-[13px] text-critical">
+            <p role="alert" className="m-0 text-base text-critical">
               {signIn.error.message}
             </p>
           )}
@@ -455,7 +474,7 @@ function HostCard({ host, deploy }: Readonly<{ host: HostView; deploy?: Deploy |
 
       {info.data && (
         <div className="flex flex-col gap-3">
-          <p className="m-0 text-[12px] text-ink-3">
+          <p className="m-0 font-mono text-sm text-ink-3">
             Agent {info.data.version} · {info.data.stacks.length} {info.data.stacks.length === 1 ? "stack" : "stacks"}
           </p>
           {info.data.stacks.map((s) => (
@@ -463,7 +482,7 @@ function HostCard({ host, deploy }: Readonly<{ host: HostView; deploy?: Deploy |
           ))}
         </div>
       )}
-    </section>
+    </Panel>
   );
 }
 
@@ -528,7 +547,7 @@ export function HostsPage() {
             command: "devdeck agent",
           }}
         />
-        <pre className="enter mx-auto m-0 w-full max-w-[640px] overflow-x-auto rounded-ctl bg-sidebar p-3 font-mono text-[12px] text-ink" style={stagger(4)} title="In workspace.yaml">{example}</pre>
+        <CodeBlock label="Example · workspace.yaml" code={example} className="enter mx-auto w-full max-w-[560px] text-start" style={stagger(4)} />
       </>
     );
   }
@@ -536,7 +555,7 @@ export function HostsPage() {
     <>
       {header}
       {deploy && (
-        <output className="enter mt-4 block rounded-ctl bg-fill p-3 text-[13px] text-ink-2" style={stagger(1)}>
+        <output className="enter mt-4 block rounded-ctl bg-fill p-3 text-base text-ink-2" style={stagger(1)}>
           Deploying <span className="font-mono text-ink">{deploy.repository}:{deploy.tag}</span>: connect the host it should go to, then open Versions on its stack.
         </output>
       )}

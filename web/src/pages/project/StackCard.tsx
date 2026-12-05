@@ -16,6 +16,7 @@ import { useWritesPaused } from "../../lib/use-server-link";
 import { StackEditor } from "../StackEditor";
 import { StackLogs } from "../StackLogs";
 import { startButton, stopButton } from "./stack-buttons";
+import { buttonVariants } from "@/components/ui/button";
 
 /** How a whole stack is shown: the same shapes as a service. */
 const runLook: Record<RunState | "none", { state: ServiceState; text: string }> = {
@@ -38,7 +39,7 @@ function StartProblem({ error, workspace, stack }: { error: Error; workspace: st
   const failed = refusalReport(error)?.checks.filter((c) => c.status === "fail") ?? [];
   return (
     <div role="alert" className="mx-4 mb-3 rounded-ctl bg-inset py-3">
-      <p className="m-0 px-4 text-[14px] text-critical">{error.message}</p>
+      <p className="m-0 px-4 text-base text-critical">{error.message}</p>
       {failed.length > 0 && (
         <ul className="m-0 mt-1 list-none p-0">
           {failed.map((c) => (
@@ -46,8 +47,8 @@ function StartProblem({ error, workspace, stack }: { error: Error; workspace: st
           ))}
         </ul>
       )}
-      <p className="m-0 mt-2 px-4 text-[13px]">
-        <Link to={`/doctor?workspace=${encodeURIComponent(workspace)}&stack=${encodeURIComponent(stack)}`} className="text-accent hover:underline">
+      <p className="m-0 mt-2 px-4 text-base">
+        <Link viewTransition to={`/doctor?workspace=${encodeURIComponent(workspace)}&stack=${encodeURIComponent(stack)}`} className="text-accent hover:underline">
           Open Doctor for this stack
         </Link>
       </p>
@@ -55,7 +56,7 @@ function StartProblem({ error, workspace, stack }: { error: Error; workspace: st
   );
 }
 
-const th = "px-4 py-2 text-start text-[13px] font-medium text-ink-3";
+const th = "px-4 py-2 text-start text-sm font-medium text-ink-3";
 
 type Controls = {
   onRestart: (service: string) => void;
@@ -68,7 +69,7 @@ type Controls = {
 function ServiceRows({ run, now, controls }: { run: RunStatus; now: number; controls: Controls }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-[14px]">
+      <table className="w-full border-collapse text-base">
         <thead>
           <tr>
             <th className={th}>State</th>
@@ -95,8 +96,7 @@ function ServiceRows({ run, now, controls }: { run: RunStatus; now: number; cont
 const stoppable: ServiceState[] = ["waiting", "building", "starting", "ready", "restarting"];
 const startable: ServiceState[] = ["stopped", "failed", "blocked"];
 
-const rowButton =
-  "grid size-8 place-items-center rounded-ctl text-ink-3 transition hover:bg-accent-soft hover:text-ink active:scale-90 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent";
+const rowButton = buttonVariants({ variant: "ghost", size: "icon-sm" });
 
 function ServiceRow({ service: s, now, controls, logsTo }: { service: RunStatus["services"][number]; now: number; controls: Controls; logsTo: string }) {
   const isCompose = s.kind === "compose" || isComposeId(s.id);
@@ -112,7 +112,7 @@ function ServiceRow({ service: s, now, controls, logsTo }: { service: RunStatus[
         </td>
         <td className="px-4 py-2.5 font-medium">
           {name}
-          {s.optional && <span className="ms-2 text-[12px] font-normal text-ink-3">optional</span>}
+          {s.optional && <span className="ms-2 text-sm font-normal text-ink-3">optional</span>}
         </td>
         <td className="px-4 py-2.5 font-mono text-xs tabular-nums text-ink-2">{s.ports?.length ? s.ports.join(", ") : (s.port ?? "")}</td>
         <td className="px-4 py-2.5 tabular-nums text-ink-2">{upFor}</td>
@@ -120,7 +120,7 @@ function ServiceRow({ service: s, now, controls, logsTo }: { service: RunStatus[
         <td className="px-3 py-1 text-end">
           <span className="inline-flex items-center gap-1">
             {!isCompose && (
-              <Link to={logsTo} title="Open this service’s logs" aria-label={`Logs of ${name}`} className={rowButton}>
+              <Link viewTransition to={logsTo} title="Open this service’s logs" aria-label={`Logs of ${name}`} className={rowButton}>
                 <FileText size={14} aria-hidden />
               </Link>
             )}
@@ -162,7 +162,7 @@ function ServiceRow({ service: s, now, controls, logsTo }: { service: RunStatus[
       {s.last_error && (
         <tr>
           <td />
-          <td colSpan={5} className="break-words px-4 pb-3 text-[13px] text-ink-3">
+          <td colSpan={5} className="break-words px-4 pb-3 text-sm text-ink-3">
             {s.last_error}
           </td>
         </tr>
@@ -196,24 +196,25 @@ export function StackCard({ workspace, stack, run, now, index }: { workspace: Wo
   const paused = useWritesPaused();
 
   return (
-    <section aria-label={`Stack ${stack.name}`} className="enter rounded-sheet bg-surface-1 pb-2" style={stagger(index + 1)}>
+    <section aria-label={`Stack ${stack.name}`} className="enter rounded-sheet bg-surface-2 pb-2" style={stagger(index + 1)}>
       <div className="flex flex-wrap items-center gap-3 px-4 py-3">
         <div className="min-w-0 flex-1">
-          <h2 className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-[16px] font-semibold text-ink">
+          <h2 className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-base font-semibold text-ink">
             {stack.name}
-            <span className="text-[13px] font-normal">
+            <span className="text-base font-normal">
               <ServiceStateMark state={look.state} text={look.text} />
             </span>
-            {run?.state === "running" && <span className="text-[13px] font-normal tabular-nums text-ink-3">Up {formatUptime(now - Date.parse(run.started_at))}</span>}
+            {run?.state === "running" && <span className="text-sm font-normal tabular-nums text-ink-3">Up {formatUptime(now - Date.parse(run.started_at))}</span>}
           </h2>
-          {stack.description && <p className="m-0 mt-0.5 text-[13px] text-ink-3">{stack.description}</p>}
+          {stack.description && <p className="m-0 mt-0.5 text-sm text-ink-3">{stack.description}</p>}
         </div>
 
         <Link
+          viewTransition
           to={`/doctor?workspace=${encodeURIComponent(workspace.id)}&stack=${encodeURIComponent(stack.name)}`}
           title="Check this machine for the stack"
           aria-label={`Check the machine for ${stack.name}`}
-          className={`${quietButton} !h-9 !px-2.5`}
+          className={buttonVariants({ variant: "secondary", size: "icon" })}
         >
           <Stethoscope size={17} aria-hidden />
         </Link>
@@ -223,7 +224,7 @@ export function StackCard({ workspace, stack, run, now, index }: { workspace: Wo
           aria-expanded={showLogs}
           title={showLogs ? "Hide the logs" : "Show the logs"}
           aria-label={`Logs of ${stack.name}`}
-          className={`${quietButton} !h-9 !px-2.5`}
+          className={buttonVariants({ variant: "secondary", size: "icon" })}
         >
           <FileText size={16} aria-hidden />
         </button>
@@ -233,7 +234,7 @@ export function StackCard({ workspace, stack, run, now, index }: { workspace: Wo
             viewTransition
             title="Written in project.yaml: edit it there"
             aria-label={`Edit ${stack.name} in project.yaml`}
-            className={`${quietButton} !h-9 !px-2.5`}
+            className={buttonVariants({ variant: "secondary", size: "icon" })}
           >
             <Pencil size={16} aria-hidden />
           </Link>
@@ -246,7 +247,7 @@ export function StackCard({ workspace, stack, run, now, index }: { workspace: Wo
               disabled={Boolean(run)}
               title={run ? "Stop the stack before editing it" : "Edit this stack"}
               aria-label={`Edit ${stack.name}`}
-              className={`${quietButton} !h-9 !px-2.5 disabled:cursor-not-allowed disabled:opacity-45`}
+              className={buttonVariants({ variant: "secondary", size: "icon" })}
             >
               <Pencil size={16} aria-hidden />
             </button>
@@ -256,7 +257,7 @@ export function StackCard({ workspace, stack, run, now, index }: { workspace: Wo
               disabled={Boolean(run)}
               title={run ? "Stop the stack before deleting it" : "Delete this stack"}
               aria-label={`Delete ${stack.name}`}
-              className={`${quietButton} !h-9 !px-2.5 disabled:cursor-not-allowed disabled:opacity-45`}
+              className={buttonVariants({ variant: "secondary", size: "icon" })}
             >
               <Trash2 size={16} aria-hidden />
             </button>
@@ -277,11 +278,11 @@ export function StackCard({ workspace, stack, run, now, index }: { workspace: Wo
 
       {confirming && (
         <div role="group" aria-label={`Confirm deleting ${stack.name}`} className="mx-4 mb-3 flex flex-col gap-2.5 rounded-ctl bg-inset p-3">
-          <p className="m-0 text-[13px] leading-5 text-ink-2">
+          <p className="m-0 text-base leading-5 text-ink-2">
             Delete “{stack.name}”? Its file moves to a trash folder inside the workspace. Your repositories aren’t touched.
           </p>
           {del.error && (
-            <p role="alert" className="m-0 text-[13px] text-critical">
+            <p role="alert" className="m-0 text-base text-critical">
               {del.error.message}
             </p>
           )}
@@ -290,7 +291,7 @@ export function StackCard({ workspace, stack, run, now, index }: { workspace: Wo
               type="button"
               onClick={() => del.mutate(stack.name, { onSuccess: () => setConfirming(false) })}
               disabled={del.isPending}
-              className="inline-flex h-8 items-center rounded-ctl bg-critical px-3 text-[13px] font-medium text-white transition hover:brightness-110 active:scale-[.97] disabled:opacity-50"
+              className={buttonVariants({ variant: "destructive" })}
             >
               {del.isPending ? "Deleting…" : "Delete"}
             </button>
@@ -301,7 +302,7 @@ export function StackCard({ workspace, stack, run, now, index }: { workspace: Wo
                 del.reset();
               }}
               disabled={del.isPending}
-              className={`${quietButton} !h-8 !px-3 !text-[13px]`}
+              className={quietButton}
             >
               Cancel
             </button>
@@ -312,12 +313,12 @@ export function StackCard({ workspace, stack, run, now, index }: { workspace: Wo
 
       {start.error && !run && <StartProblem error={start.error} workspace={workspace.id} stack={stack.name} />}
       {stop.error && (
-        <p role="alert" className="m-0 px-4 pb-3 text-[14px] text-critical">
+        <p role="alert" className="m-0 px-4 pb-3 text-base text-critical">
           {stop.error.message}
         </p>
       )}
       {(restart.error ?? startService.error ?? stopService.error) && (
-        <p role="alert" className="m-0 px-4 pb-3 text-[14px] text-critical">
+        <p role="alert" className="m-0 px-4 pb-3 text-base text-critical">
           {(restart.error ?? startService.error ?? stopService.error)?.message}
         </p>
       )}

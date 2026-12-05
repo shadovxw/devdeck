@@ -177,7 +177,7 @@ export function LogsView({ workspace, stack, sample, query, onQuery, selectors }
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-[13px] text-ink-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-base text-ink-2">
         {liveLine}
         {pickers}
       </div>

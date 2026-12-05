@@ -77,7 +77,7 @@ export function ConfirmAction({ action, stack, onConfirm, onCancel }: Readonly<{
   const title = actionLabel(action);
   return (
     <div role="alertdialog" aria-label={`Confirm ${title}`} className="flex flex-wrap items-center gap-3 rounded-ctl bg-sidebar px-4 py-3">
-      <p className="m-0 text-[14px] text-ink">{question(action, stack)}</p>
+      <p className="m-0 text-base text-ink">{question(action, stack)}</p>
       <span className="ms-auto flex gap-2">
         <button type="button" className={dangerous(action) ? pillDanger : pillPrimary} onClick={onConfirm}>
           {title}
@@ -99,7 +99,7 @@ export function ActionOutput({ state, onDismiss }: Readonly<{ state: ActionState
   return (
     <section aria-label="Last action" className="flex flex-col gap-2 rounded-ctl bg-sidebar p-3">
       <div className="flex items-center justify-between gap-3">
-        <output className="text-[13px] font-medium text-ink">{status}</output>
+        <output className="text-base font-medium text-ink">{status}</output>
         {!state.running && (
           <button type="button" className={pillSmall} onClick={onDismiss}>
             Dismiss
@@ -107,12 +107,12 @@ export function ActionOutput({ state, onDismiss }: Readonly<{ state: ActionState
         )}
       </div>
       {state.result && !state.result.ok && (
-        <p role="alert" className="m-0 text-[13px] text-critical">
+        <p role="alert" className="m-0 text-base text-critical">
           {state.result.error}
         </p>
       )}
       {state.lines.length > 0 && (
-        <pre aria-label="Output" className="m-0 max-h-56 overflow-auto whitespace-pre-wrap break-words rounded-ctl bg-inset p-3 font-mono text-[12px] leading-5 text-ink-2">
+        <pre aria-label="Output" className="m-0 max-h-56 overflow-auto whitespace-pre-wrap break-words rounded-ctl bg-inset p-3 font-mono text-sm leading-5 text-ink-2">
           {state.lines.join("\n")}
         </pre>
       )}

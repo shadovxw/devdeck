@@ -1,4 +1,4 @@
-import { HOME_GROUP, NAV, NAV_ITEMS, type NavItem } from "../../app/nav";
+import { HOME_GROUP, NAV, NAV_ITEMS, sidebarPathOf, type NavItem } from "../../app/nav";
 import type { OrbState } from "../../design/orb/model";
 import { isProblem } from "../../lib/runs";
 import type { RunStatus } from "../../lib/types";
@@ -74,4 +74,16 @@ export function menuGroups(groups = NAV): MenuGroup[] {
         .map((item) => ({ item, index: index++, subs: (item.children ?? []).filter((c) => c.built) })),
     }))
     .filter((g) => g.entries.length > 0);
+}
+
+/** A menu entry's number as it is written ("02"). */
+export const menuDigits = (index: number): string => String(index).padStart(2, "0");
+
+/** The number Home's menu gives the page, or its family's first page; none for a page the menu doesn't list. */
+export function menuNumber(pathname: string): string | undefined {
+  const path = sidebarPathOf(pathname);
+  const entry = menuGroups()
+    .flatMap((g) => g.entries)
+    .find((e) => e.item.path === path);
+  return entry && menuDigits(entry.index);
 }

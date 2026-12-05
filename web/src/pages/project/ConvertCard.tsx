@@ -24,8 +24,8 @@ export function ConvertCard({ workspace }: Readonly<{ workspace: string }>) {
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <FileCog size={16} aria-hidden className="text-ink-3" />
         <div className="flex min-w-0 flex-1 flex-col">
-          <b className="text-[14px] text-ink">One file: project.yaml</b>
-          <span className="text-[12.5px] text-ink-3" title="Repos, run modes, databases and scripts in one file. The project runs the same.">
+          <b className="text-base text-ink">One file: project.yaml</b>
+          <span className="text-sm text-ink-3" title="Repos, run modes, databases and scripts in one file. The project runs the same.">
             Optional · workspace.yaml and stacks/ become one file
           </span>
         </div>
@@ -36,23 +36,23 @@ export function ConvertCard({ workspace }: Readonly<{ workspace: string }>) {
 
       {open && preview.isPending && <output aria-label="Building project.yaml…" className="skeleton block h-40" />}
       {open && preview.isError && (
-        <p role="alert" className="m-0 text-[13px] text-critical">
+        <p role="alert" className="m-0 text-base text-critical">
           {preview.error.message}
         </p>
       )}
       {open && c && (
         <div className="flex flex-col gap-3">
-          <span className="font-mono text-[12px] text-ink-3">{conversionSummary(c)}</span>
+          <span className="font-mono text-sm text-ink-3">{conversionSummary(c)}</span>
           {c.issues.length > 0 && (
             <ul aria-label="Problems in the new file" data-ui="db-warnings" className="m-0 flex list-none flex-col gap-1.5 p-3">
               {c.issues.map((i, n) => (
-                <li key={n} className="text-[13px] text-ink-2">
+                <li key={n} className="text-base text-ink-2">
                   {i.severity === "error" ? "Error" : "Warning"} · line {i.line}: {i.message}
                 </li>
               ))}
             </ul>
           )}
-          <pre data-ui="vscode-preview" aria-label="The project.yaml devdeck will write" className="m-0 max-h-96 overflow-auto p-3 font-mono text-[12px] leading-5 text-ink-2">
+          <pre data-ui="vscode-preview" aria-label="The project.yaml devdeck will write" className="m-0 max-h-96 overflow-auto p-3 font-mono text-sm leading-5 text-ink-2">
             {c.yaml}
           </pre>
           <div className="flex flex-wrap items-center gap-3">
@@ -65,12 +65,12 @@ export function ConvertCard({ workspace }: Readonly<{ workspace: string }>) {
             >
               {convert.isPending ? "Converting…" : "Convert"}
             </button>
-            <span className="text-[12.5px] text-ink-3">The old files stay next to it as workspace.yaml.v1 and stacks.v1.</span>
+            <span className="text-sm text-ink-3">The old files stay next to it as workspace.yaml.v1 and stacks.v1.</span>
           </div>
         </div>
       )}
       {convert.error && (
-        <p role="alert" className="m-0 text-[13px] text-critical">
+        <p role="alert" className="m-0 text-base text-critical">
           {convert.error.message}
         </p>
       )}

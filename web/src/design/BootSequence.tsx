@@ -33,7 +33,7 @@ export function BootSequence({ stack, services }: Props) {
                 <li
                   key={id}
                   data-state={state}
-                  className={`flex items-center gap-2.5 rounded-ctl px-3 py-2 text-[13px] transition-colors duration-300 ${
+                  className={`flex items-center gap-2.5 rounded-ctl px-3 py-2 text-base transition-colors duration-300 ${
                     state === "ready" ? "bg-accent-soft" : "bg-inset"
                   }`}
                 >

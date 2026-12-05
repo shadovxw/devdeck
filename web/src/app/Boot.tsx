@@ -1,10 +1,11 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { chooseIntro, markIntroSeen } from "../design/intro/choose";
 import { Intro } from "../design/intro/Intro";
 import { Splash } from "../design/Splash";
 import { useHealth } from "../lib/queries";
 import { useLink } from "../lib/use-server-link";
+import { useUi } from "../store/ui";
 
 // Shows the branded loading page until the server answers, then the app. On a cold start in
 // Neon the launch intro plays instead while the server connects, and hands off to the app
@@ -20,6 +21,10 @@ export function Boot({ children }: { children: ReactNode }) {
     return mode;
   });
   const [appUnder, setAppUnder] = useState(false);
+  // What waits for the intro to be over (the world behind the pages) reads this.
+  useEffect(() => {
+    useUi.setState({ introPlaying: intro !== "none" });
+  }, [intro]);
 
   if (intro !== "none") {
     return (

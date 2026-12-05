@@ -1,0 +1,52 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { carryCard } from "./carry-card";
+
+function card(key: string) {
+  const el = document.createElement("li");
+  el.dataset.ui = "fan-card";
+  el.dataset.key = key;
+  document.body.append(el);
+  return el;
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  document.body.replaceChildren();
+  delete document.documentElement.dataset.effects;
+  delete document.documentElement.dataset.motion;
+  delete document.documentElement.dataset.projectOpen;
+});
+
+describe("carryCard", () => {
+  it("names the opened card for the change, then takes the name off", () => {
+    document.documentElement.dataset.effects = "full";
+    const a = card("demo-a");
+    const b = card("demo-b");
+    carryCard("demo-b");
+    expect(b.style.getPropertyValue("view-transition-name")).toBe("project-card");
+    expect(a.style.getPropertyValue("view-transition-name")).toBe("");
+    expect("projectOpen" in document.documentElement.dataset).toBe(true);
+    vi.advanceTimersByTime(1100);
+    expect(b.style.getPropertyValue("view-transition-name")).toBe("");
+    expect("projectOpen" in document.documentElement.dataset).toBe(false);
+  });
+
+  it.each([["reduced"], [undefined]])("does nothing at Effects %s", (effects) => {
+    if (effects) document.documentElement.dataset.effects = effects;
+    const el = card("demo-a");
+    carryCard("demo-a");
+    expect(el.style.getPropertyValue("view-transition-name")).toBe("");
+    expect("projectOpen" in document.documentElement.dataset).toBe(false);
+  });
+
+  it("does nothing when no card is on screen", () => {
+    document.documentElement.dataset.effects = "full";
+    carryCard("demo-a");
+    expect("projectOpen" in document.documentElement.dataset).toBe(false);
+  });
+});
