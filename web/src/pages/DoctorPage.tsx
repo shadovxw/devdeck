@@ -6,6 +6,8 @@ import { defaultDoctorWorkspace } from "../app/nav-status";
 import { CheckRow } from "../design/CheckRow";
 import { EmptyState } from "../design/EmptyState";
 import { PageHeader } from "../design/PageHeader";
+import { Panel } from "../design/Panel";
+import { SectionLabel } from "../design/SectionLabel";
 import { StatusMark } from "../design/StatusMark";
 import { ApiError } from "../lib/api";
 import { pickProject, useCurrentProject } from "../lib/current-project";
@@ -52,7 +54,9 @@ function Results({ report }: { report: DoctorReport }) {
         if (checks.length === 0) return null;
         return (
           <section key={g.id} aria-label={g.label} className="pb-2">
-            <h2 className="m-0 px-4 pb-2 pt-4 text-sm font-medium text-ink-3">{g.label}</h2>
+            <SectionLabel as="h2" className="pb-2 pt-4">
+              {g.label}
+            </SectionLabel>
             <ul className="m-0 list-none p-0">
               {checks.map((c) => (
                 <CheckRow key={c.id} check={c} />
@@ -111,10 +115,10 @@ export function DoctorPage() {
 
   return (
     <>
-      <PageHeader title={item.label} group={item.group} />
+      <PageHeader title={item.label} group={item.group} description="Checks your machine for the tools, repositories and stacks of a workspace, and says how to fix what is missing." />
 
-      <section className="enter mt-4 rounded-sheet bg-surface-2" style={stagger(1)}>
-        <div className="flex flex-wrap items-center gap-3 px-4 py-3">
+      <Panel title="Checks" className="enter mt-4" style={stagger(1)}>
+        <div className="flex flex-wrap items-center gap-3 pb-3">
           <label className="sr-only" htmlFor="doctor-workspace">
             Workspace
           </label>
@@ -166,7 +170,7 @@ export function DoctorPage() {
         </div>
 
         {(workspaces.isPending || doctor.isFetching) && !doctor.data && (
-          <div role="status" aria-label="Checking…" className="flex flex-col gap-4 px-4 pb-6 pt-2">
+          <div role="status" aria-label="Checking…" className="flex flex-col gap-4 pb-2 pt-2">
             {[0, 1, 2, 3].map((i) => (
               <div key={i} className="flex items-center gap-6">
                 <div className="skeleton h-4 w-4" />
@@ -176,12 +180,12 @@ export function DoctorPage() {
           </div>
         )}
         {error && (
-          <p role="alert" className="m-0 px-4 pb-6 pt-2 text-base text-critical">
+          <p role="alert" className="m-0 pb-2 pt-2 text-base text-critical">
             {error}
           </p>
         )}
         {doctor.data && !error && <Results report={doctor.data} />}
-      </section>
+      </Panel>
     </>
   );
 }

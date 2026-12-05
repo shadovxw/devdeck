@@ -45,16 +45,19 @@ export function FixLine({ text }: { text: string }) {
   );
 }
 
+/** A version or a path is data, so it is set in mono; a sentence is not. */
+const isData = (text: string) => /^(version\s|[/~]|[A-Za-z]:\\)/.test(text);
+
 export function CheckRow({ check }: { check: DoctorCheck }) {
   return (
-    <li className="flex flex-col gap-2 border-t border-line px-4 py-3">
+    <li className="flex flex-col gap-2 border-t border-line py-3 transition-colors duration-[var(--dur-instant)] hover:bg-surface-3">
       <div className="flex items-start gap-3">
         <span className="mt-1.5 flex">
           <StatusMark level={check.status} />
         </span>
         <div className="min-w-0 flex-1">
           <p className="m-0 text-base text-ink">{check.title}</p>
-          {check.detail && <p className="m-0 mt-0.5 break-words text-sm text-ink-3">{check.detail}</p>}
+          {check.detail && <p className={`m-0 mt-0.5 break-words text-sm text-ink-3 ${isData(check.detail) ? "font-mono" : ""}`}>{check.detail}</p>}
         </div>
         {check.stack && <span className="mt-0.5 shrink-0 font-mono text-xs text-ink-3">{check.stack}</span>}
       </div>

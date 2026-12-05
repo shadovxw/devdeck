@@ -23,3 +23,14 @@
 - Left as cyber-ui has it, on purpose: the leave and arrive times (Reduced 100ms out and 180ms in, Full 220ms out and 320ms in after 60ms), and a title that fades in place, not one that morphs. The audit's flat 180ms and group morph would change what was already chosen and checked there; say so if you want them.
 - Checked in the browser: a Connections card link starts a view transition at Effects Full.
 - Stage 6 keeps the stagger and the project-card morph.
+
+## 2026-12-05: stage 4, DataTable on Repos, Plugins and Health
+- cyber-ui never committed a DataTable, so it is new: `design/DataTable.tsx` (`DataTable`, `RowActions`) and its rules in `pieces.css` (`data-ui="table"`). Head: mono upper-case label with a `--line-strong` rule under it. Rows: 48px at least, `--line` between, `--surface-3` on hover (100ms). `data-cell="name"` is the first cell (medium, full ink), `data-cell="meta"` a path, id or version (mono 12px, soft ink), `data-muted` a row that is not there. The outer cells have no outer padding, because a table sits in a Panel.
+- `RowActions`: the buttons stay in the page and the tab order at 35% strength and come to full on row hover or focus (always full on a touch screen).
+- `Panel` takes a `style`.
+- Repos: the table is in a "Repositories" Panel; a repository that is not cloned is a muted row whose only action is Clone (it had no other buttons already).
+- Plugins: a Panel with "Plugins · N" and Check all in its head, a subtitle, a DataTable; the slug beside a name is mono and soft.
+- Health: a Panel ("Checks") with the toolbar, group names as `SectionLabel`s, rows lift on hover; a version or path in a check's detail is mono; a subtitle. It stays a list, not a table: each check can have fix lines under it.
+- Tests: `design/data-table.test.tsx`; the page tests are unchanged and pass.
+- Checked in the browser with made-up data (Repos, Plugins): the muted row, the quiet-then-full actions on focus, the table fitting a 1360px window. Health was not looked at, only tested.
+- Not done: the audit's separate "No upstream/Not cloned" groups on Overview (stage 5).

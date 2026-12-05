@@ -2410,3 +2410,87 @@ img[data-ui="project-art"] ~ [data-ui="project-foot"] {
 @media (prefers-reduced-motion: reduce) {
   [data-ui="flow-canvas"] .react-flow__edge.animated path { animation: none; }
 }
+
+/* --- DataTable (design/DataTable.tsx) ------------------------------------------
+   The head is a section label with the strong rule under it; each row has the faint rule
+   between it and the next, is at least 48px, and lifts to the raised surface on hover.
+   A table sits in a Panel, so the first and last cells have no padding on the outer side. */
+:root [data-ui="table"] {
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+}
+
+:root [data-ui="table"] thead tr {
+  border-bottom: 1px solid var(--line-strong);
+}
+
+:root [data-ui="table"] th {
+  padding: var(--sp-2) var(--sp-4);
+  text-align: start;
+  font-family: var(--label-font);
+  font-size: var(--text-label);
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+:root [data-ui="table"] tbody tr {
+  height: 48px;
+  border-bottom: 1px solid var(--line);
+  transition: background-color var(--dur-instant) var(--ease-out);
+}
+
+:root [data-ui="table"] tbody tr:last-child {
+  border-bottom: 0;
+}
+
+:root [data-ui="table"] tbody tr:hover {
+  background: var(--surface-3);
+}
+
+:root [data-ui="table"] td {
+  padding: var(--sp-3) var(--sp-4);
+}
+
+:root [data-ui="table"] :is(th, td):first-child {
+  padding-left: 0;
+}
+
+:root [data-ui="table"] :is(th, td):last-child {
+  padding-right: 0;
+}
+
+:root [data-ui="table"] td[data-cell="name"] {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+:root [data-ui="table"] td[data-cell="meta"] {
+  font-family: var(--font-code);
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}
+
+/* Not there yet: soft, so the rows that are stand out. */
+:root [data-ui="table"] tr[data-muted] :is(td, td *):not(button, a, [data-ui="status-dot"]) {
+  color: var(--ink-3);
+}
+
+[data-ui="row-actions"] {
+  opacity: 0.35;
+  transition: opacity var(--dur-quick) var(--ease-out);
+}
+
+[data-ui="table"] tr:is(:hover, :focus-within) [data-ui="row-actions"],
+[data-ui="row-actions"]:focus-within {
+  opacity: 1;
+}
+
+/* A touch screen has no hover: the buttons are always at full strength. */
+@media (hover: none) {
+  [data-ui="row-actions"] {
+    opacity: 1;
+  }
+}

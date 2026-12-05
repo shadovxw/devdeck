@@ -3,8 +3,10 @@ import { useState } from "react";
 import { Link } from "react-router";
 
 import { navByPath } from "../app/nav";
+import { DataTable, RowActions } from "../design/DataTable";
 import { EmptyState } from "../design/EmptyState";
 import { PageHeader } from "../design/PageHeader";
+import { Panel } from "../design/Panel";
 import { pill, pillPrimary, pillSmall } from "../design/pills";
 import { stagger } from "../lib/motion";
 import { useFixIdentity, useGitRepos, useRepoOp, type GitRepo, type RepoOpName, type RepoState } from "../lib/git";
@@ -33,8 +35,6 @@ function StateMark({ state }: { state: RepoState }) {
     </span>
   );
 }
-
-const th = "px-4 py-2 text-start text-sm font-medium text-ink-3";
 
 /** The branch, how it compares with its upstream, and how many files have changes. */
 function Where({ r }: { r: GitRepo }) {
@@ -130,20 +130,18 @@ function Row({ r }: { r: GitRepo }) {
   );
 
   return (
-    <tr className="border-t border-line align-top">
-      <td className="px-4 py-2.5">
-        <div className="font-medium text-ink" title={r.remote || undefined}>
-          {r.repo}
-        </div>
-        <div className="text-sm text-ink-3">{r.workspace_name}</div>
+    <tr className="align-top" data-muted={r.state === "missing" ? "" : undefined}>
+      <td data-cell="name">
+        <div title={r.remote || undefined}>{r.repo}</div>
+        <div className="text-sm font-normal text-ink-3">{r.workspace_name}</div>
       </td>
-      <td className="px-4 py-2.5">
+      <td>
         <Where r={r} />
       </td>
-      <td className="px-4 py-2.5">
+      <td>
         {r.connection ? <span className="rounded-ctl bg-fill px-2 py-0.5 font-mono text-sm text-ink">{r.connection}</span> : <span className="text-ink-3">—</span>}
       </td>
-      <td className="px-4 py-2.5">
+      <td>
         <StateMark state={r.state} />
         {r.state === "wrong-identity" && (
           <div className="mt-1 font-mono text-sm text-ink-3">
@@ -169,8 +167,8 @@ function Row({ r }: { r: GitRepo }) {
           <pre className="m-0 mt-1 max-h-24 max-w-[26rem] overflow-auto whitespace-pre-wrap break-words font-mono text-label text-ink-3">{output}</pre>
         )}
       </td>
-      <td className="px-3 py-1.5 text-end">
-        <div className="flex flex-wrap justify-end gap-1.5">
+      <td className="text-end">
+        <RowActions>
           {r.work && (
             <>
               {button("fetch", !!r.commands?.fetch, "Fetch needs a remote")}
@@ -200,7 +198,7 @@ function Row({ r }: { r: GitRepo }) {
               Add a rule
             </Link>
           )}
-        </div>
+        </RowActions>
         {confirm && confirm !== "fetch" && (
           <Confirm
             title={`Confirm ${verbs[confirm].label.toLowerCase()} ${r.repo}`}
@@ -361,15 +359,15 @@ export function ReposPage() {
       <div className="enter mt-3" style={stagger(1)}>
         <BulkBar repos={repos.data} />
       </div>
-      <div className="enter mt-3 overflow-x-auto rounded-ctl bg-inset" style={stagger(2)}>
-        <table className="w-full border-collapse text-base">
+      <Panel title="Repositories" className="enter mt-3" style={stagger(2)}>
+        <DataTable label="Repositories">
           <thead>
             <tr>
-              <th className={th}>Repository</th>
-              <th className={th}>Branch</th>
-              <th className={th}>Account</th>
-              <th className={th}>Status</th>
-              <th className={th}>
+              <th>Repository</th>
+              <th>Branch</th>
+              <th>Account</th>
+              <th>Status</th>
+              <th>
                 <span className="sr-only">Actions</span>
               </th>
             </tr>
@@ -379,8 +377,8 @@ export function ReposPage() {
               <Row key={`${r.workspace}/${r.repo}`} r={r} />
             ))}
           </tbody>
-        </table>
-      </div>
+        </DataTable>
+      </Panel>
     </>
   );
 }
