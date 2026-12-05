@@ -1,3 +1,19 @@
+/* The type scale (dev-plans/2026-11-29-cyber-ui): text-label for mono upper-case labels,
+   text-sm for secondary text, text-base for body and table cells, text-title for a page's
+   title and text-metric for a big number. lib/utils.ts tells tailwind-merge the new names. */
+@theme {
+  --text-label: 10.5px;
+  --text-label--line-height: 16px;
+  --text-sm: 12px;
+  --text-sm--line-height: 18px;
+  --text-base: 14px;
+  --text-base--line-height: 20px;
+  --text-title: 28px;
+  --text-title--line-height: 34px;
+  --text-metric: 30px;
+  --text-metric--line-height: 34px;
+}
+
 /* Maps the CSS variables in tokens.css to Tailwind utilities (bg-surface-1, text-ink-3, ...). */
 @theme inline {
   /* The faces themselves are tokens (tokens.css), so a look can change them. */
@@ -6,7 +22,9 @@
 
   --color-bg: var(--bg);
   --color-surface-1: var(--surface-1);
+  --color-surface-0: var(--surface-0);
   --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
   --color-fill: var(--fill);
   --color-fill-hover: var(--fill-hover);
   --color-fill-press: var(--fill-press);
@@ -14,6 +32,7 @@
   --color-surface-float: var(--surface-float);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
+  --color-line-accent: var(--line-accent);
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-ink-3: var(--ink-3);
@@ -21,6 +40,7 @@
   --color-accent-soft: var(--accent-soft);
   --color-on-accent: var(--on-accent);
   --color-link: var(--link);
+  --color-signal: var(--signal);
   --color-selected: var(--selected);
   --color-scrim: var(--scrim);
   --color-primary-hover: var(--primary-hover);

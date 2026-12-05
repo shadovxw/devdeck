@@ -29,7 +29,7 @@ export default function DiffView({ original, modified, originalLabel, modifiedLa
 
   return (
     <div>
-      <div className="mb-1.5 grid grid-cols-2 gap-2 text-[12px] text-ink-3">
+      <div className="mb-1.5 grid grid-cols-2 gap-2 text-sm text-ink-3">
         <span>{originalLabel}</span>
         <span>{modifiedLabel}</span>
       </div>

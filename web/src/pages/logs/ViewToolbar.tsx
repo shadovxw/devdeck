@@ -48,7 +48,7 @@ export function ViewToolbar({ live, paused, onPause, onBackToLive, onZoomOut, sa
         <Eraser size={15} aria-hidden />
         Clear
       </button>
-      <span className="ms-auto inline-flex items-center gap-2 text-[14px] tabular-nums text-ink-2">
+      <span className="ms-auto inline-flex items-center gap-2 text-base tabular-nums text-ink-2">
         <List size={15} aria-hidden />
         <span role="status">{status}</span>
       </span>

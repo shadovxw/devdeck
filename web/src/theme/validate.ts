@@ -2,7 +2,7 @@ import { ADVANCED, ROLES, type BaseId, type ColorKey, type Colors, type ThemeDat
 
 const hex = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
 const colorKeys = new Set<string>([...ROLES.map((r) => r.id), ...ADVANCED.map((a) => a.token)]);
-const bases = new Set<string>(["paper", "paper-dark"]);
+const bases = new Set<string>(["cyber", "paper", "paper-dark"]);
 
 /** A colour a theme may hold: `#rgb` or `#rrggbb`, nothing else, so nothing a person types can reach a stylesheet as text. */
 export const isHexColor = (value: unknown): value is string => typeof value === "string" && hex.test(value);
@@ -31,11 +31,13 @@ export function parseTheme(text: string): ParsedTheme {
   const name = typeof d.name === "string" ? d.name.trim() : "";
   if (name === "" || name.length > maxName) return { error: `A theme needs a name of 1 to ${maxName} characters.` };
   const base = typeof d.base === "string" && bases.has(d.base) ? (d.base as BaseId) : undefined;
-  if (!base) return { error: "The theme’s base must be paper or paper-dark." };
+  if (!base) return { error: "The theme’s base must be cyber, paper or paper-dark." };
 
   const colors = parseColors(d.colors);
   if (typeof colors === "string") return { error: colors };
-  const id = typeof d.id === "string" && /^[a-z0-9][a-z0-9-]{0,39}$/.test(d.id) ? d.id : slugOf(name);
+  const own = typeof d.id === "string" && /^[a-z0-9][a-z0-9-]{0,39}$/.test(d.id) ? d.id : slugOf(name);
+  // "cyber" became the built-in theme's id, and a theme saved before then may carry it.
+  const id = own === "cyber" ? "cyber-custom" : own;
   return { theme: { schema: 1, id, name, base, colors } };
 }
 

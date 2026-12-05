@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 
 import { useDeleteFilter } from "../../lib/log-api";
 import { queryOfFilter, type LogQuery, type SavedLogFilter } from "../../lib/log-query";
+import { buttonVariants } from "@/components/ui/button";
 
 type Props = {
   workspace: string;
@@ -39,14 +40,14 @@ export function SavedFilters({ workspace, filters, sample, onApply }: Readonly<P
   return (
     <ul aria-label="Saved filters" className="m-0 flex list-none flex-wrap gap-2 p-0">
       {filters.map((f, n) => (
-        <li key={f.id} className="inline-flex items-center bg-fill text-[13px] text-ink-2">
+        <li key={f.id} className="inline-flex items-center bg-fill text-base text-ink-2">
           {deleting === f.id ? (
             <span className="flex items-center gap-2 ps-3 pe-1">
               Delete “{f.name}”?
-              <button type="button" onClick={() => del.mutate(f.id, { onSuccess: () => setDeleting(undefined) })} className="h-8 px-2 text-critical hover:bg-fill-hover">
+              <button type="button" onClick={() => del.mutate(f.id, { onSuccess: () => setDeleting(undefined) })} className={buttonVariants({ variant: "destructive", size: "sm" })}>
                 Delete
               </button>
-              <button type="button" onClick={() => setDeleting(undefined)} className="h-8 px-2 hover:bg-fill-hover">
+              <button type="button" onClick={() => setDeleting(undefined)} className={buttonVariants({ variant: "ghost", size: "sm" })}>
                 Keep
               </button>
             </span>
@@ -56,17 +57,17 @@ export function SavedFilters({ workspace, filters, sample, onApply }: Readonly<P
                 type="button"
                 onClick={() => onApply(queryOfFilter(f))}
                 aria-keyshortcuts={n < keyed ? `Alt+${n + 1}` : undefined}
-                className="inline-flex h-8 items-center gap-2 ps-3 pe-2 hover:bg-fill-hover"
+                className={buttonVariants({ variant: "ghost" })}
               >
                 {f.name}
                 {n < keyed && (
-                  <kbd aria-hidden className="bg-bg px-1 font-mono text-[10.5px] text-ink-3">
+                  <kbd aria-hidden className="bg-bg px-1 font-mono text-label text-ink-3">
                     Alt {n + 1}
                   </kbd>
                 )}
               </button>
               {!sample && (
-                <button type="button" aria-label={`Delete the saved filter ${f.name}`} onClick={() => setDeleting(f.id)} className="inline-flex h-8 w-8 items-center justify-center hover:bg-fill-hover">
+                <button type="button" aria-label={`Delete the saved filter ${f.name}`} onClick={() => setDeleting(f.id)} className={buttonVariants({ variant: "ghost", size: "icon" })}>
                   <X size={13} aria-hidden />
                 </button>
               )}

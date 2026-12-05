@@ -15,28 +15,28 @@ function Row({ f, index }: Readonly<{ f: FeatureSummary; index: number }>) {
   const pct = f.steps === 0 ? 0 : Math.round((f.steps_done / f.steps) * 100);
   return (
     <li className="enter" style={stagger(index + 1)}>
-      <Link to={`/features/${encodeURIComponent(f.workspace)}/${encodeURIComponent(f.name)}`} className="grid gap-x-6 gap-y-2 bg-inset p-4 hover:bg-fill-hover md:grid-cols-[minmax(0,1fr)_220px]">
+      <Link viewTransition to={`/features/${encodeURIComponent(f.workspace)}/${encodeURIComponent(f.name)}`} className="grid gap-x-6 gap-y-2 bg-inset p-4 hover:bg-fill-hover md:grid-cols-[minmax(0,1fr)_220px]">
         <span className="flex min-w-0 flex-col gap-1">
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="text-[16px] font-semibold text-ink">{f.title || f.name}</span>
-            <span className="text-[12px] text-ink-3">{KIND_WORD[f.kind]}</span>
+            <span className="text-base font-semibold text-ink">{f.title || f.name}</span>
+            <span className="text-sm text-ink-3">{KIND_WORD[f.kind]}</span>
             {f.errors > 0 && (
-              <span className="inline-flex items-center gap-1.5 text-[12.5px] text-ink-2">
+              <span className="inline-flex items-center gap-1.5 text-sm text-ink-2">
                 <StatusMark level="fail" />
                 {f.errors} {f.errors === 1 ? "problem" : "problems"} in feature.yaml
               </span>
             )}
           </span>
-          <span className="break-all font-mono text-[12.5px] text-ink-3">
+          <span className="break-all font-mono text-sm text-ink-3">
             {f.workspace} / {f.branch}
             {f.read_only && " · read-only"}
           </span>
-          <span className="text-[13px] text-ink-2">
+          <span className="text-base text-ink-2">
             {f.repos.length > 0 ? f.repos.join(", ") : "no repos"}
           </span>
         </span>
         <span className="flex flex-col justify-center gap-1.5">
-          <span className="flex items-baseline justify-between text-[13px] tabular-nums text-ink-2">
+          <span className="flex items-baseline justify-between text-base tabular-nums text-ink-2">
             <span>
               {f.prs} {f.prs === 1 ? "PR" : "PRs"}
             </span>
@@ -81,7 +81,7 @@ export function FeaturesPage() {
       {problems.length > 0 && (
         <ul className="enter m-0 mt-4 flex list-none flex-col gap-1.5 bg-inset p-4" style={stagger(1)} aria-label="Problems">
           {problems.map((p) => (
-            <li key={p.workspace} className="flex items-start gap-2.5 text-[14px] text-ink-2">
+            <li key={p.workspace} className="flex items-start gap-2.5 text-base text-ink-2">
               <span className="mt-[3px]">
                 <StatusMark level="warn" />
               </span>
@@ -119,7 +119,7 @@ export function FeaturesPage() {
       )}
 
       {features.length > 0 && none.length > 0 && (
-        <p className="mt-4 text-[13px] text-ink-3">No plans repository is set for: {none.join(", ")}.</p>
+        <p className="mt-4 text-sm text-ink-3">No plans repository is set for: {none.join(", ")}.</p>
       )}
     </>
   );

@@ -32,6 +32,15 @@ function soften(ink: string, bg: string, amount: number): string {
   return ink;
 }
 
+/**
+ * What depends only on the page being dark or light: the cyan for live data (bright on dark,
+ * deep enough to read on light), and the scanlines and vignette, which a light page has none of.
+ */
+export const SCHEME_TOKENS: Record<"dark" | "light", TokenMap> = {
+  dark: { "--signal": "#3ef0ff", "--scanline": "rgba(255, 255, 255, 0.018)", "--vignette": "rgba(0, 0, 0, 0.45)" },
+  light: { "--signal": "#0a8a99", "--scanline": "transparent", "--vignette": "transparent" },
+};
+
 // Each deriver works out the tokens that follow from the ones a person chose, reading the
 // current values in `t` (so the order they run in matters: see tokensWith).
 
@@ -47,6 +56,7 @@ function deriveSurface(t: TokenMap) {
   t["--strip-idle"] = blend(bg, ink, 0.38);
   t["--strip-bad"] = ink;
   t["--sidebar"] = bg;
+  Object.assign(t, SCHEME_TOKENS[dark ? "dark" : "light"]);
 }
 
 function deriveText(t: TokenMap) {
@@ -91,7 +101,6 @@ const picks: Record<RoleId, (t: TokenMap, color: string) => void> = {
   },
   cards: (t, c) => {
     t["--surface-float"] = c;
-    t["--surface-1"] = c;
   },
   controls: (t, c) => {
     t["--fill"] = c;
@@ -154,6 +163,5 @@ function deriveFollowing(t: TokenMap, colors: Colors): void {
   // With the background changed, a panel the person did not colour follows it (a little lifted on a dark page).
   if (has("background") && !has("cards")) {
     t["--surface-float"] = isDark(t["--bg"]) ? blend(t["--bg"], t["--ink"], 0.06) : t["--bg"];
-    t["--surface-1"] = t["--bg"];
   }
 }

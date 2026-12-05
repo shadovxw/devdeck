@@ -20,9 +20,9 @@ export const levelLook: Record<LogLevel, { word: string; label: string; color: s
 export const levelOrder: LogLevel[] = ["trace", "debug", "info", "warn", "error", "fatal"];
 
 /** The dot of a level alone, for a legend or a filter. */
-export function LevelShape({ level, size = 8 }: Readonly<{ level: LogLevel; size?: number }>) {
+export function LevelShape({ level }: Readonly<{ level: LogLevel }>) {
   const { tone, ring } = tones[level];
-  return <StatusDot tone={tone} ring={ring} size={size} />;
+  return <StatusDot tone={tone} ring={ring} />;
 }
 
 /** A level as its dot and its word; screen readers get the whole word. */

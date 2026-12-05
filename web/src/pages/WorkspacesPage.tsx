@@ -13,6 +13,7 @@ import { useWritesPaused } from "../lib/use-server-link";
 import { NewProject } from "./workspaces/NewProject";
 import { WorkspaceCards } from "./workspaces/WorkspaceCards";
 import { EmptyState } from "../design/EmptyState";
+import { carryCard } from "../lib/carry-card";
 
 export function WorkspacesPage() {
   const item = navByPath("/workspaces");
@@ -26,6 +27,7 @@ export function WorkspacesPage() {
   const navigate = useNavigate();
   const chosen = params.get("open");
   function open(id: string) {
+    carryCard(id);
     navigate(`/workspaces/${encodeURIComponent(id)}`, { viewTransition: true });
   }
   if (chosen) return <Navigate to={`/workspaces/${encodeURIComponent(chosen)}`} replace />;
@@ -65,10 +67,10 @@ export function WorkspacesPage() {
       )}
 
       <Sheet open={adding} onOpenChange={setAdding}>
-        <SheetContent side="right" className="w-full gap-0 overflow-y-auto border-0 bg-surface-1 sm:max-w-2xl">
+        <SheetContent side="right" className="w-full gap-0 overflow-y-auto border-0 bg-surface-2 sm:max-w-2xl">
           <SheetHeader className="pe-12 pt-5">
-            <SheetTitle className="text-[18px] text-ink">New project</SheetTitle>
-            <SheetDescription className="text-[14px] leading-5 text-ink-3">
+            <SheetTitle className="text-lg text-ink">New project</SheetTitle>
+            <SheetDescription className="text-base leading-5 text-ink-3">
               Pick one repo, or the folder that holds several. devdeck lists what it finds; tick what belongs, name it, and create.
             </SheetDescription>
           </SheetHeader>

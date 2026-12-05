@@ -123,7 +123,7 @@ function DockIcon<T extends string>({ item, selected, mouseX, still, onSelect }:
             initial={{ opacity: 0, y: -6, x: "-50%" }}
             animate={{ opacity: 1, y: 0, x: "-50%" }}
             exit={{ opacity: 0, y: -2, x: "-50%" }}
-            className="pointer-events-none absolute left-1/2 top-full z-20 mt-2 w-fit whitespace-pre rounded-[3px] bg-ink px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-bg"
+            className="pointer-events-none absolute left-1/2 top-full z-20 mt-2 w-fit whitespace-pre rounded-[3px] bg-ink px-2 py-0.5 font-mono text-[10px] uppercase tracking-(--track-label) text-bg"
           >
             {item.label}
             {item.count !== undefined && ` · ${item.count}`}

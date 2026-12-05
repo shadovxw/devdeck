@@ -11,6 +11,7 @@ import { useNow } from "../lib/use-now";
 import { BatchBar, BuildDock } from "./images/BuildDock";
 import { History } from "./images/History";
 import { blockerOf, ImageRowView, listGrid } from "./images/ImageRowView";
+import { Segmented } from "../design/Segmented";
 
 const chips: Array<{ chip: ImageFilter["chip"]; label: string }> = [
   { chip: "all", label: "All" },
@@ -71,8 +72,8 @@ export function ImagesView({ workspace }: Readonly<{ workspace: string }>) {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <p className="m-0 text-[13px] text-ink-3">Builds on this PC from the commit checked out, then pushes to Docker Hub.</p>
-        <Link to="/connections/docker" className={pill}>
+        <p className="m-0 text-sm text-ink-3">Builds on this PC from the commit checked out, then pushes to Docker Hub.</p>
+        <Link viewTransition to="/connections/docker" className={pill}>
           Docker Hub accounts
         </Link>
       </div>
@@ -85,7 +86,7 @@ export function ImagesView({ workspace }: Readonly<{ workspace: string }>) {
         </output>
       )}
       {images.isError && (
-        <p role="alert" className="mt-4 text-[14px] text-ink">
+        <p role="alert" className="mt-4 text-base text-ink">
           The images couldn’t be read: {images.error.message}
         </p>
       )}
@@ -102,27 +103,29 @@ export function ImagesView({ workspace }: Readonly<{ workspace: string }>) {
                 onChange={(e) => setFilter((f) => ({ ...f, text: e.target.value }))}
                 placeholder="Filter images"
                 aria-label="Filter images"
-                className="h-7 w-56 bg-inset ps-8 pe-2 text-[13px] text-ink outline-none placeholder:text-ink-3 focus-visible:ring-2 focus-visible:ring-accent"
+                className="h-7 w-56 bg-inset ps-8 pe-2 text-base text-ink outline-none placeholder:text-ink-3 focus-visible:ring-2 focus-visible:ring-accent"
               />
             </label>
-            {chips.map((c) => (
-              <button
-                key={c.chip}
-                type="button"
-                aria-pressed={filter.chip === c.chip}
-                onClick={() => setFilter((f) => ({ ...f, chip: c.chip }))}
-                className={`inline-flex h-7 items-center gap-1.5 px-2.5 text-[12.5px] transition-colors ${filter.chip === c.chip ? "bg-primary text-primary-foreground" : "bg-fill text-ink hover:bg-fill-hover"}`}
-              >
-                {c.label}
-                <span className="font-mono text-[11px] opacity-75">{filterImages(all, { ...noImageFilter, chip: c.chip }).length}</span>
-              </button>
-            ))}
+            <Segmented
+              label="Show"
+              value={filter.chip}
+              onChange={(chip) => setFilter((f) => ({ ...f, chip }))}
+              options={chips.map((c) => ({
+                id: c.chip,
+                label: (
+                  <>
+                    {c.label}
+                    <span className="font-mono opacity-75">{filterImages(all, { ...noImageFilter, chip: c.chip }).length}</span>
+                  </>
+                ),
+              }))}
+            />
             <span className="flex-1" />
-            <span className="text-[12px] text-ink-3">Most commits since the last build first</span>
+            <span className="text-sm text-ink-3">Most commits since the last build first</span>
           </div>
 
           <div className="mt-3 flex flex-col gap-px">
-            <div className={`${listGrid} px-4 pb-1 text-[12px] text-ink-3 max-lg:hidden`}>
+            <div className={`${listGrid} px-4 pb-1 text-sm text-ink-3 max-lg:hidden`}>
               <input
                 type="checkbox"
                 aria-label="Select every image shown"
@@ -172,7 +175,7 @@ export function ImagesView({ workspace }: Readonly<{ workspace: string }>) {
                 />
               );
             })}
-            {rows.length === 0 && <p className="m-0 bg-surface-1 p-4 text-[14px] text-ink-3">No image matches.</p>}
+            {rows.length === 0 && <p className="m-0 bg-surface-2 p-4 text-base text-ink-3">No image matches.</p>}
           </div>
         </>
       )}

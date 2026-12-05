@@ -35,7 +35,7 @@ export function ProjectLogs({ project, runs }: Readonly<{ project: WorkspaceDeta
         id="project-logs-stack"
         value={stack}
         onChange={(e) => setParams(paramsOfQuery({ tab: "logs", stack: e.target.value }, {}), { replace: true })}
-        className="h-[34px] min-w-28 bg-fill px-2 text-[13px] text-ink outline-none"
+        className="h-[34px] min-w-28 bg-fill px-2 text-base text-ink outline-none"
       >
         {modes.map((m) => (
           <option key={m} value={m}>

@@ -66,7 +66,7 @@ export function EmptyState({ icon, empty, variant, phase, onCta }: Readonly<Prop
                 disabled={!onCta}
                 onClick={onCta}
                 title={onCta ? undefined : phase ? `Available in ${phase}` : "Not available yet"}
-                className={onCta ? primaryButton : `${primaryButton} cursor-not-allowed opacity-45 hover:brightness-100`}
+                className={primaryButton}
               >
                 {label}
               </button>

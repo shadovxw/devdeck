@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import type { DoctorCheck } from "../lib/types";
 import { StatusMark } from "./StatusMark";
+import { buttonVariants } from "@/components/ui/button";
 
 /** A command or a link is shown as code; a sentence is shown as text. */
 const looksLikeCommand = /^(git|winget|npm|npx|go|docker|brew|scoop|apt|python|pip|copy|cp|cd)\s/;
@@ -16,7 +17,7 @@ export function FixLine({ text }: { text: string }) {
       </a>
     );
   }
-  if (!looksLikeCommand.test(text)) return <span className="text-[13px] text-ink-2">{text}</span>;
+  if (!looksLikeCommand.test(text)) return <span className="text-base text-ink-2">{text}</span>;
 
   const copy = () => {
     // Clipboard access can be refused; the text stays selectable either way.
@@ -36,7 +37,7 @@ export function FixLine({ text }: { text: string }) {
         onClick={copy}
         title={copied ? "Copied" : "Copy"}
         aria-label={`Copy: ${text}`}
-        className="grid size-7 shrink-0 place-items-center rounded-ctl text-ink-3 transition hover:bg-accent-soft hover:text-ink active:scale-90"
+        className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
       >
         <Copy size={14} aria-hidden />
       </button>
@@ -44,16 +45,19 @@ export function FixLine({ text }: { text: string }) {
   );
 }
 
+/** A version or a path is data, so it is set in mono; a sentence is not. */
+const isData = (text: string) => /^(version\s|[/~]|[A-Za-z]:\\)/.test(text);
+
 export function CheckRow({ check }: { check: DoctorCheck }) {
   return (
-    <li className="flex flex-col gap-2 border-t border-line px-4 py-3">
+    <li className="flex flex-col gap-2 border-t border-line py-3 transition-colors duration-[var(--dur-instant)] hover:bg-surface-3">
       <div className="flex items-start gap-3">
         <span className="mt-1.5 flex">
           <StatusMark level={check.status} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="m-0 text-[14px] text-ink">{check.title}</p>
-          {check.detail && <p className="m-0 mt-0.5 break-words text-[13px] text-ink-3">{check.detail}</p>}
+          <p className="m-0 text-base text-ink">{check.title}</p>
+          {check.detail && <p className={`m-0 mt-0.5 break-words text-sm text-ink-3 ${isData(check.detail) ? "font-mono" : ""}`}>{check.detail}</p>}
         </div>
         {check.stack && <span className="mt-0.5 shrink-0 font-mono text-xs text-ink-3">{check.stack}</span>}
       </div>

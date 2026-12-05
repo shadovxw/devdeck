@@ -1,60 +1,98 @@
-/* "Paper" tokens (dev-plans/02-frontend-design-system.md). Light theme only: a white
-   page, greyscale UI, status dots for health and one blue for action. The dark theme
-   is rebuilt from the same rules later (design doc section 12). Components use these
+/* "Cyber" tokens (dev-plans/2026-11-29-cyber-ui): the theme devdeck ships with, and what shows
+   before any script runs; theme/builtins.ts holds the same values and a test keeps them equal.
+   Near-black surfaces, one electric blue, status colours for health. Components use these
    variables, and Tailwind utilities read them through @theme in theme.css. */
 :root {
   /* Ground and controls. */
-  --bg: #ffffff;
-  --fill: #f3f3f3;
-  --fill-hover: #ebebeb;
-  --fill-press: #e2e2e2;
-  --inset: #fafafa; /* a problem row's background; nothing else */
-  --surface-float: #ffffff; /* floating layers only, always with --shadow-float */
-  --scrim: rgba(10, 10, 10, 0.18);
-  --hairline: 0; /* border width, zero on purpose so nobody adds one */
+  --bg: #05070b;
+  --fill: #141821;
+  --fill-hover: #1b1f29;
+  --fill-press: #242831;
+  --inset: #080b11;
+  --surface-float: #0c1018; /* panels and floating layers */
+  --scrim: rgba(0, 0, 0, 0.6);
+  --hairline: 0; /* a card has no border: the page and the panel differ by shade (see --line for rules inside a table) */
 
-  /* Type faces. The Neon look (looks.css) swaps them. */
-  --font-ui: "Geist Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-code: "Geist Mono Variable", ui-monospace, "Cascadia Code", Consolas, monospace;
+  /* Type faces: Inter for sentences, JetBrains Mono for anything a machine says. */
+  --font-ui: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-code: "JetBrains Mono Variable", ui-monospace, "Cascadia Code", Consolas, monospace;
 
-  /* Names older components still use. Cards are no longer different from the page,
-     and there are no borders, so --line stays transparent. */
-  --surface-1: var(--bg);
+  /* The elevation ladder (audit: dev-plans/2026-12-05-ui-audit). Four steps, every surface is
+     one of them. They are worked out from the theme's own colours, so a custom theme gets
+     them too; nothing sets them per theme.
+       0  the page and the chrome on it (sidebar, top bar)
+       1  sunken: wells, code frames, a problem row
+       2  panels and cards, the default
+       3  raised: hover, an active row */
+  --surface-0: var(--bg);
+  --surface-1: var(--inset);
   --surface-2: var(--surface-float);
-  --surface-inset: var(--inset);
-  --line: transparent;
-  --line-strong: transparent;
+  --surface-3: color-mix(in srgb, var(--surface-float) 94%, var(--ink));
+
+  /* Lines. Cards stay edgeless (separated by shade alone); these are for the rules inside a
+     table or list: one between rows, a stronger one under a header or beside a divider. */
+  --line: color-mix(in srgb, var(--ink) 6%, transparent);
+  --line-strong: color-mix(in srgb, var(--ink) 12%, transparent);
+  --line-accent: color-mix(in srgb, var(--primary) 40%, transparent);
+
+  /* Spacing: panel padding is --sp-5, the gap between panels --sp-4, the page gutter --sp-6. */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+
+  /* The tracking of every upper-case mono label (section labels, column heads, status). */
+  --track-label: 0.14em;
 
   /* Text. */
-  --ink: #0a0a0a;
-  --ink-2: #3d3d3d;
-  --ink-3: #666666;
+  --ink: #e8eef8;
+  --ink-2: #a8b3c6;
+  --ink-3: #74819a;
 
-  /* Action: the primary button, links and the focus ring. */
-  --primary: #0b3d91;
-  --primary-hover: #082f70;
-  --on-primary: #ffffff;
-  --link: #0b3d91;
-  --focus: #0b3d91;
-  --selected: #0a0a0a; /* selected tab, active nav, selected row: black, never blue */
+  /* The one accent: the primary button, links, the focus ring and what is selected. */
+  --primary: #3d8bff;
+  --primary-hover: #66a3ff;
+  --on-primary: #05070b;
+  --link: #9cc3ff;
+  --focus: #3d8bff;
+  --selected: #3d8bff;
   --accent: var(--primary);
-  --accent-soft: rgba(11, 61, 145, 0.08);
+  --accent-soft: rgba(61, 139, 255, 0.08);
   --on-accent: var(--on-primary);
 
-  /* Status: always a round dot plus a word in --ink. */
-  --good: #13892f;
-  --warning: #b77f00;
-  --serious: #c4562b;
-  --critical: #c62f2f;
-  --neutral: #8a8a8a; /* stopped: an empty ring, not a dot */
+  /* Status, the only other colours: always a round dot plus a word in --ink. */
+  --good: #3dffa2;
+  --warning: #ffd24a;
+  --serious: #ff905c;
+  --critical: #ff4d6d;
+  --neutral: #74819a; /* stopped: an empty ring, not a dot */
+
+  /* Cyan, for live data only: chart strokes and what is running. */
+  --signal: #3ef0ff;
+
+  /* Atmosphere over a dark page, with Effects Full only (design/looks.css). */
+  --scanline: rgba(255, 255, 255, 0.018);
+  --vignette: rgba(0, 0, 0, 0.45);
 
   /* The 60-minute status strip. */
-  --strip-ok: #e2e2e2;
-  --strip-idle: #a3a3a3;
-  --strip-off: #f3f3f3;
-  --strip-bad: #0a0a0a;
+  --strip-ok: #202327;
+  --strip-idle: #5b5f65;
+  --strip-off: #101317;
+  --strip-bad: #e8eef8;
 
-  --shadow-float: 0 10px 30px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.08);
+  --shadow-float: 0 10px 30px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.4);
+
+  /* Shape: the cut corner of panels and buttons, the tick on a panel, and the faint rules
+     between rows. The same in every theme. */
+  --cut: 10px;
+  --cut-sm: 8px;
+  --tick: color-mix(in srgb, var(--primary) 70%, transparent);
+  --rule: var(--line);
+  --label-font: var(--font-code);
   --radius: 0px;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
@@ -66,28 +104,44 @@
   --dur-move: 320ms;
   --dur-scene: 700ms;
   --ease-scene: cubic-bezier(0.65, 0, 0.35, 1);
+  /* Page changes (design/motion.css): the page that leaves, and the orb's flight between Home
+     and the top bar. The orb's curve is the orb spring (lib/motion.ts) over its time. */
+  --dur-leave: 220ms;
+  --dur-orb: 700ms;
+  --ease-orb: linear(0, 0.066, 0.199, 0.354, 0.502, 0.632, 0.738, 0.82, 0.882, 0.926, 0.957, 0.977, 0.99, 0.998, 1.002, 1.004, 1.004, 1.004, 1.004, 1.003, 1);
   /* The bounce of a Projects card growing, with Effects Full: past the end by a tenth, then back. */
   --dur-bounce: 520ms;
   --ease-bounce: linear(0, 0.28 9%, 0.72 20%, 1.02 31%, 1.09 41%, 1.05 52%, 0.99 66%, 0.99 74%, 1.01 85%, 1);
 
-  /* Brand colours (brand/README.md). Deliberately separate from the action blue
-     (--primary): the logo, wordmark and loader keep these. */
-  --brand: #0bbfa9;
-  --brand-dev: #0b0f12;
-  --brand-deck-from: #0fb3b8;
-  --brand-deck-to: #0bbfa9;
-  --mark-prompt: #0b0f12;
-  --mark-under: #0b0f12;
+  /* Brand colours (brand/README.md). Deliberately separate from the accent: the logo,
+     wordmark and loader keep these. */
+  --brand: #1fe8bf;
+  --brand-dev: #f4f8f9;
+  --brand-deck-from: #13c8cc;
+  --brand-deck-to: #1fe8bf;
+  --mark-prompt: #4ee8b5;
+  --mark-under: #2aeab4;
 
-  /* Sidebar: on the page, no divider. The active item is a --fill block with --ink text. */
-  --sidebar: var(--bg);
-  --sidebar-foreground: #3d3d3d;
-  --sidebar-primary: #0a0a0a;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f3f3f3;
-  --sidebar-accent-foreground: #0a0a0a;
+  /* What the orb, the launch intro, the sidebar logo and the "dd." mark draw with: they keep
+     these colours under Cyber (design/orb/model.ts, design/looks.css). */
+  --orb-primary: #c27aff;
+  --orb-critical: #f87171;
+  --orb-good: #4ade80;
+  --orb-warning: #fbbf24;
+  --orb-ink: #ffffff;
+  --orb-ink-3: #9ca3af;
+  --orb-link: #e9d5ff;
+  --orb-bg: #0b0a0d;
+
+  /* Sidebar: on the page, no divider. */
+  --sidebar: #05070b;
+  --sidebar-foreground: #a8b3c6;
+  --sidebar-primary: #3d8bff;
+  --sidebar-primary-foreground: #05070b;
+  --sidebar-accent: #141821;
+  --sidebar-accent-foreground: #e8eef8;
   --sidebar-border: transparent;
-  --sidebar-ring: #0b3d91;
+  --sidebar-ring: #3d8bff;
 
   /* Empty-state illustration. */
   --tile-top: #ffffff;
@@ -97,7 +151,7 @@
   --tile-shadow: rgba(16, 50, 58, 0.18);
   --center-top: #0e1d21;
   --center-side: #060d10;
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 /* Reduced motion: the OS setting, or data-motion="reduced" (performance mode).
@@ -109,6 +163,8 @@
     --dur-move: 0.01ms;
     --dur-scene: 0.01ms;
     --dur-bounce: 0.01ms;
+    --dur-leave: 0.01ms;
+    --dur-orb: 0.01ms;
   }
 }
 
@@ -118,4 +174,6 @@
   --dur-move: 0.01ms;
   --dur-scene: 0.01ms;
   --dur-bounce: 0.01ms;
+  --dur-leave: 0.01ms;
+  --dur-orb: 0.01ms;
 }

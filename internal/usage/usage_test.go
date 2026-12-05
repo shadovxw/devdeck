@@ -76,3 +76,19 @@ func TestReadMachine(t *testing.T) {
 		t.Fatalf("got %+v", m)
 	}
 }
+
+func TestReclaimable(t *testing.T) {
+	tests := []struct{ in, want string }{
+		{"500MB (40%)", "500MB (40%)"},
+		{"0B (0%)", "0B (0%)"},
+		{"-6.012e+09B (-36%)", "–"},
+		{"-1.2GB (-5%)", "–"},
+		{" ", "–"},
+		{"", "–"},
+	}
+	for _, tt := range tests {
+		if got := reclaimable(tt.in); got != tt.want {
+			t.Errorf("reclaimable(%q) = %q, want %q", tt.in, got, tt.want)
+		}
+	}
+}

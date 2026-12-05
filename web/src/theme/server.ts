@@ -11,5 +11,9 @@ export const deleteTheme = (id: string) => api.delete<void>(`/appearance/themes/
 /** Saves the mode and the theme for each of light and dark. */
 export const setUse = (use: { mode: string; light: string; dark: string }) => api.put<void>("/appearance/use", use);
 
-/** The themes a server answer holds, each checked again as an imported file is. */
-export const themesOf = (a: Appearance): ThemeData[] => a.themes.map((t) => parseTheme(JSON.stringify(t)).theme).filter((t): t is ThemeData => t !== undefined);
+/** The themes a server answer holds, each checked again as an imported file is, one for each id. */
+export const themesOf = (a: Appearance): ThemeData[] =>
+  a.themes
+    .map((t) => parseTheme(JSON.stringify(t)).theme)
+    .filter((t): t is ThemeData => t !== undefined)
+    .filter((t, i, all) => all.findIndex((o) => o.id === t.id) === i);

@@ -47,8 +47,11 @@ export type ColorKey = RoleId | AdvancedToken;
 /** The colours a theme changes, by role or by Advanced token. */
 export type Colors = Partial<Record<ColorKey, string>>;
 
-/** The themes that ship with devdeck, and the base every custom theme starts from. */
-export type BaseId = "paper" | "paper-dark";
+/**
+ * What a custom theme starts from. Only "cyber" ships as a theme to pick; "paper" and "paper-dark"
+ * were built in before it and stay as bases, so themes saved or exported on them load unchanged.
+ */
+export type BaseId = "cyber" | "paper" | "paper-dark";
 
 /** A theme as it is saved: only the colours the person changed; the rest come from the base. */
 export type ThemeData = {

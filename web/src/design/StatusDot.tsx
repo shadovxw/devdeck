@@ -22,8 +22,6 @@ type Props = {
   ring?: boolean;
   /** A turning arc: building, starting, stopping. */
   spin?: boolean;
-  /** Pixels. 8 by default, 6 inside dense rows. */
-  size?: number;
   className?: string;
 };
 
@@ -40,10 +38,10 @@ function Mark({ color, ring, spin }: Readonly<{ color: string; ring: boolean; sp
   return <circle cx="4" cy="4" r="4" fill={color} />;
 }
 
-export function StatusDot({ tone, ring = tone === "neutral", spin = false, size = 8, className = "" }: Readonly<Props>) {
+export function StatusDot({ tone, ring = tone === "neutral", spin = false, className = "" }: Readonly<Props>) {
   const color = toneColor[tone];
   return (
-    <svg width={size} height={size} viewBox="0 0 8 8" aria-hidden className={`shrink-0 ${spin ? "spin-arc" : ""} ${className}`} data-tone={tone}>
+    <svg width="6" height="6" viewBox="0 0 8 8" aria-hidden className={`shrink-0 ${spin ? "spin-arc" : ""} ${className}`} data-ui="status-dot" data-tone={tone} style={{ color }}>
       <Mark color={color} ring={ring} spin={spin} />
     </svg>
   );

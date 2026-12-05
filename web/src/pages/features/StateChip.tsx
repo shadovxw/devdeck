@@ -5,8 +5,8 @@ import { STATE_LABEL, STATE_TONE } from "./state";
 /** A PR's state: a dot in its colour and the word, never the colour alone. Planned and waiting are empty rings. */
 export function StateChip({ state }: Readonly<{ state: PrState }>) {
   return (
-    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[13px] text-ink">
-      <StatusDot tone={STATE_TONE[state]} ring={state === "planned" || state === "waiting" || state === "closed"} size={7} />
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-base text-ink">
+      <StatusDot tone={STATE_TONE[state]} ring={state === "planned" || state === "waiting" || state === "closed"} />
       {STATE_LABEL[state]}
     </span>
   );

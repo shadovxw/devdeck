@@ -40,14 +40,14 @@ const EFFECT_OPTIONS = [
   { id: "full", label: "Full" },
 ] as const satisfies readonly { id: Effects; label: string }[];
 
-const heading = "m-0 text-[16px] font-semibold leading-6 text-ink";
-const label = "m-0 mb-1 font-mono text-[11px] font-normal uppercase leading-[14px] tracking-[0.06em] text-ink-3";
+const heading = "m-0 text-base font-semibold leading-6 text-ink";
+const label = "m-0 mb-1 font-mono text-label font-normal uppercase leading-[14px] tracking-[0.06em] text-ink-3";
 
 /** The bar shown when someone tries to leave with changes that were not saved. */
 function LeavePrompt({ onSave, onDiscard, onStay }: Readonly<{ onSave: () => void; onDiscard: () => void; onStay: () => void }>) {
   return (
     <div role="alertdialog" aria-label="Unsaved changes" className="flex flex-wrap items-center gap-3 bg-inset px-3.5 py-3">
-      <p className="m-0 text-[13px] text-ink">You changed this theme and haven’t saved it.</p>
+      <p className="m-0 text-base text-ink">You changed this theme and haven’t saved it.</p>
       <span className="ms-auto flex gap-2">
         <Button onClick={onSave}>Save and leave</Button>
         <Button variant="secondary" onClick={onDiscard}>
@@ -123,7 +123,7 @@ export function Appearance() {
         />
         <div>
           <h3 className={heading}>Themes</h3>
-          <p className="m-0 mt-0.5 text-[13px] text-ink-3">Pick one for light and one for dark, or make your own from one.</p>
+          <p className="m-0 mt-0.5 text-sm text-ink-3">Pick one for light and one for dark, or make your own from one.</p>
         </div>
         <ThemeGallery custom={custom} activeId={activeId} lightId={lightId} darkId={darkId} onSelect={select} onNew={() => create("My theme", theme)} onImport={(file) => void onImport(file)} importError={importError} />
       </div>
@@ -131,7 +131,7 @@ export function Appearance() {
       <section aria-label="Colours" className="flex flex-col gap-4">
         <div>
           <h3 className={heading}>{theme.name}</h3>
-          <p className="m-0 mt-0.5 text-[13px] text-ink-3">Every colour, with how readable it is on the background.</p>
+          <p className="m-0 mt-0.5 text-sm text-ink-3">Every colour, with how readable it is on the background.</p>
         </div>
         <EditorBar
           name={theme.name}
@@ -153,8 +153,8 @@ export function Appearance() {
               </div>
             ))}
             <details>
-              <summary className="cursor-pointer text-[13px] font-medium text-ink-2 hover:text-ink">Advanced</summary>
-              <p className="m-0 mt-2 text-[12px] text-ink-3">Every colour that is worked out from the ones above. Set one here and it stays as you set it.</p>
+              <summary className="cursor-pointer text-base font-medium text-ink-2 hover:text-ink">Advanced</summary>
+              <p className="m-0 mt-2 text-sm text-ink-3">Every colour that is worked out from the ones above. Set one here and it stays as you set it.</p>
               <ul className="m-0 mt-2 flex list-none flex-col p-0">
                 {ADVANCED.map((a) => (
                   <RoleRow

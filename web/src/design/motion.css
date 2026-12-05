@@ -5,7 +5,10 @@
 
 /* --- Page changes ---------------------------------------------------------
    Links use the View Transitions API (the viewTransition prop). Only the page
-   area is animated; the sidebar and top bar stay put. */
+   area is animated; the sidebar and top bar stay put. With Effects Full the page
+   that leaves drops back in depth and blurs, the new page's title is there first
+   and the rest follows; going back through history plays the other way. With
+   Reduced: fades and a 6px rise. Effects Off or reduced motion: cuts. */
 .page-area {
   view-transition-name: page;
 }
@@ -20,12 +23,6 @@
 ::view-transition-old(page) {
   animation: page-out var(--dur-instant) var(--ease-out) both;
   mix-blend-mode: normal;
-}
-
-/* Keyboard-initiated actions never animate (see lib/input-mode.ts). */
-:root[data-input="keyboard"]::view-transition-old(page),
-:root[data-input="keyboard"]::view-transition-new(page) {
-  animation: none;
 }
 
 :root[data-input="keyboard"] [data-slot="sidebar-gap"],
@@ -47,50 +44,160 @@
 @keyframes page-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(6px);
   }
+}
+
+/* With Effects Full: depth. What leaves falls back and loses focus; what arrives comes into it. */
+:root[data-effects="full"]::view-transition-old(page) {
+  animation: page-drop var(--dur-leave) var(--ease-out) both;
+}
+
+:root[data-effects="full"]::view-transition-new(page) {
+  animation: page-arrive var(--dur-move) var(--ease-out) 60ms both;
+}
+
+/* Going back: what leaves comes past the viewer, and the page you return to comes up from behind. */
+:root[data-effects="full"][data-travel="back"]::view-transition-old(page) {
+  animation-name: page-pass;
+}
+
+:root[data-effects="full"][data-travel="back"]::view-transition-new(page) {
+  animation-name: page-return;
+}
+
+@keyframes page-drop {
+  to {
+    opacity: 0;
+    transform: scale(0.98);
+    filter: blur(4px);
+  }
+}
+
+@keyframes page-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(2px);
+  }
+}
+
+@keyframes page-pass {
+  to {
+    opacity: 0;
+    transform: scale(1.02);
+    filter: blur(4px);
+  }
+}
+
+@keyframes page-return {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+    filter: blur(2px);
+  }
+}
+
+/* --- The title arrives first ------------------------------------------------
+   A layer of its own, with no wait: it is in its place before the rest of the page. */
+:root[data-effects="full"] :is([data-ui="page-title"], [data-ui="project-title"]) {
+  view-transition-name: page-title;
+  width: fit-content;
+}
+
+::view-transition-group(page-title) {
+  animation: none;
+}
+
+/* Two different words in one place: each keeps its own size instead of being stretched to fit. */
+::view-transition-old(page-title),
+::view-transition-new(page-title) {
+  width: auto;
+  height: 100%;
+  object-fit: none;
+  object-position: left center;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(page-title) {
+  animation: page-out var(--dur-instant) var(--ease-out) both;
+}
+
+::view-transition-new(page-title) {
+  animation: page-in var(--dur-quick) var(--ease-out) both;
 }
 
 /* --- Home <-> a page ------------------------------------------------------
    Home's page area is named "home" (app/Shell.tsx), so it never pairs with another page's
    "page": leaving Home is a scene change. The orb screen falls away past the viewer while the page
    rises in just after it; going back plays it in reverse. :only-child matches only when the name
-   is in one of the two states, so page-to-page changes keep the plain fade above. The sidebar has
-   its own name, so it slides in over the scene instead of being part of a flat snapshot. Durations
-   are tokens: Reduce motion makes these cuts too. */
+   is in one of the two states, so page-to-page changes keep their own motion above. The sidebar has
+   its own name, so it slides in over the scene instead of being part of a flat snapshot. Effects
+   Full only: with Reduced it is the plain fade. */
 [data-slot="sidebar-container"] {
   view-transition-name: sidebar;
 }
 
-::view-transition-old(home):only-child {
+:root[data-effects="full"]::view-transition-old(home):only-child {
   animation: home-out var(--dur-scene) var(--ease-out) both;
 }
 
-::view-transition-new(page):only-child {
+:root[data-effects="full"]::view-transition-new(page):only-child {
   animation: page-rise var(--dur-scene) var(--ease-out) 90ms both;
 }
 
-::view-transition-old(page):only-child {
+:root[data-effects="full"]::view-transition-old(page):only-child {
   animation: page-rise var(--dur-move) var(--ease-out) reverse both;
 }
 
-::view-transition-new(home):only-child {
+:root[data-effects="full"]::view-transition-new(home):only-child {
   animation: home-out var(--dur-scene) var(--ease-out) reverse both;
 }
 
-::view-transition-new(sidebar):only-child {
+:root[data-effects="full"]::view-transition-new(sidebar):only-child {
   animation: sidebar-in var(--dur-move) var(--ease-out) 60ms both;
 }
 
-::view-transition-old(sidebar):only-child {
+:root[data-effects="full"]::view-transition-old(sidebar):only-child {
   animation: sidebar-in var(--dur-quick) var(--ease-out) reverse both;
 }
 
+/* Keyboard-initiated actions never animate (see lib/input-mode.ts). The one exception is the
+   name flying from Home's menu into the title, which Enter starts as a click does. */
+:root[data-input="keyboard"]::view-transition-old(page),
+:root[data-input="keyboard"]::view-transition-new(page),
+:root[data-input="keyboard"]::view-transition-old(page-title),
+:root[data-input="keyboard"]::view-transition-new(page-title),
 :root[data-input="keyboard"]::view-transition-old(home),
 :root[data-input="keyboard"]::view-transition-new(home),
 :root[data-input="keyboard"]::view-transition-old(sidebar),
-:root[data-input="keyboard"]::view-transition-new(sidebar) {
-  animation: none;
+:root[data-input="keyboard"]::view-transition-new(sidebar),
+:root[data-input="keyboard"]::view-transition-group(orb),
+:root[data-input="keyboard"]::view-transition-old(orb),
+:root[data-input="keyboard"]::view-transition-new(orb),
+:root[data-input="keyboard"]::view-transition-image-pair(orb) {
+  animation: none !important;
+}
+
+/* Effects Off and reduced motion (devdeck's own, or the system's): every change is a cut. */
+:root:not([data-effects])::view-transition-group(*),
+:root:not([data-effects])::view-transition-image-pair(*),
+:root:not([data-effects])::view-transition-old(*),
+:root:not([data-effects])::view-transition-new(*),
+:root[data-motion="reduced"]::view-transition-group(*),
+:root[data-motion="reduced"]::view-transition-image-pair(*),
+:root[data-motion="reduced"]::view-transition-old(*),
+:root[data-motion="reduced"]::view-transition-new(*) {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-image-pair(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }
 
 @keyframes home-out {
@@ -240,4 +347,51 @@
   animation-delay: 0s !important;
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
+}
+
+/* --- Content settles in (stage 6 of dev-plans/2026-12-05-ui-audit) -------------------------
+   With Effects Full, a block marked .enter rises in on every page change, not only on first load,
+   in the reading order its --i sets, 40ms apart and no more than six steps (240ms) behind. The rows
+   of a table follow the same way, 28ms apart, the first six. Transform and opacity only. Reduced
+   and Off, and reduced motion, have none of it. */
+:root[data-effects="full"] .enter {
+  animation: enter-rise var(--dur-quick) var(--ease-out) both;
+  animation-delay: calc(min(var(--i, 0), 6) * 40ms);
+}
+
+:root[data-effects="full"] [data-ui="table"] tbody > tr {
+  animation: enter-rise var(--dur-move) var(--ease-out) both;
+}
+
+:root[data-effects="full"] [data-ui="table"] tbody > tr:nth-child(2) { animation-delay: 28ms; }
+:root[data-effects="full"] [data-ui="table"] tbody > tr:nth-child(3) { animation-delay: 56ms; }
+:root[data-effects="full"] [data-ui="table"] tbody > tr:nth-child(4) { animation-delay: 84ms; }
+:root[data-effects="full"] [data-ui="table"] tbody > tr:nth-child(5) { animation-delay: 112ms; }
+:root[data-effects="full"] [data-ui="table"] tbody > tr:nth-child(n + 6) { animation-delay: 140ms; }
+
+/* --- A project card becomes its page (pages/WorkspacesPage.tsx, carryCard) --------------
+   The one shared-element change in the app, on the one journey that matters most: the card you
+   opened grows into the project's page. The card carries the name while the page opens, and the
+   page's body takes it (Effects Full only). */
+:root[data-effects="full"][data-project-open] [data-ui="project-body"] {
+  view-transition-name: project-card;
+}
+
+::view-transition-group(project-card) {
+  animation-duration: var(--dur-move);
+  animation-timing-function: var(--ease-out);
+}
+
+::view-transition-old(project-card),
+::view-transition-new(project-card) {
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: normal;
+}
+
+:root[data-input="keyboard"]::view-transition-group(project-card),
+:root[data-input="keyboard"]::view-transition-old(project-card),
+:root[data-input="keyboard"]::view-transition-new(project-card),
+:root[data-input="keyboard"]::view-transition-image-pair(project-card) {
+  animation: none !important;
 }

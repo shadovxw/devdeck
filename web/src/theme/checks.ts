@@ -16,6 +16,7 @@ const PAIRS: { id: string; label: string; fg: string; bg: string; min: number }[
   { id: "text", label: "Text on the page", fg: "--ink", bg: "--bg", min: 4.5 },
   { id: "soft-text", label: "Soft text on the page", fg: "--ink-3", bg: "--bg", min: 4.5 },
   { id: "panel-text", label: "Text on menus and panels", fg: "--ink", bg: "--surface-float", min: 4.5 },
+  { id: "panel-soft-text", label: "Soft text on menus and panels", fg: "--ink-3", bg: "--surface-float", min: 4.5 },
   { id: "control-text", label: "Text on buttons and fields", fg: "--ink", bg: "--fill", min: 4.5 },
   { id: "primary-text", label: "Primary button text", fg: "--on-primary", bg: "--primary", min: 4.5 },
   { id: "link", label: "Links on the page", fg: "--link", bg: "--bg", min: 4.5 },
@@ -50,9 +51,9 @@ export function contrastChecks(tokens: TokenMap): Check[] {
 /** Which checks a role's colour takes part in, for the mark beside its picker. Roles that no check reads have none. */
 export const ROLE_CHECKS: Record<RoleId, string[]> = {
   background: ["text", "soft-text", "link", "focus", "good", "warning", "critical"],
-  cards: ["panel-text"],
+  cards: ["panel-text", "panel-soft-text"],
   controls: ["control-text"],
-  text: ["text", "soft-text", "panel-text", "control-text"],
+  text: ["text", "soft-text", "panel-text", "panel-soft-text", "control-text"],
   primary: ["primary-text", "link", "focus"],
   selected: [],
   success: ["good"],

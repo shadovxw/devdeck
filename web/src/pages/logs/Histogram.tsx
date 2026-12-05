@@ -124,7 +124,7 @@ export function Histogram({ data, onBrush, levels = [], onToggleLevel, onClearLe
           })}
           {brush && <rect x={brush.a * barW} y={0} width={(brush.b - brush.a + 1) * barW} height={height} fill="var(--accent)" fillOpacity="0.18" />}
         </svg>
-        <div aria-hidden className="relative h-4 text-[12px] text-ink-3">
+        <div aria-hidden className="relative h-4 text-sm text-ink-3">
           {ticks.map((t) => (
             <span key={t.at} style={{ left: `${t.at}%` }} className="absolute -translate-x-1/2 tabular-nums whitespace-nowrap">
               {t.text}
@@ -133,7 +133,7 @@ export function Histogram({ data, onBrush, levels = [], onToggleLevel, onClearLe
         </div>
         {data.total === 0 && <p className="sr-only">No lines in this stretch.</p>}
       </div>
-      <figcaption className="w-36 shrink-0 text-[13px]">
+      <figcaption className="w-36 shrink-0 text-base">
         <ul aria-label="Lines by level" className="m-0 flex list-none flex-col gap-px p-0">
           {byLevel.map(({ level, total }) => {
             const picked = levels.includes(level);
@@ -148,14 +148,14 @@ export function Histogram({ data, onBrush, levels = [], onToggleLevel, onClearLe
                 >
                   <LevelShape level={level} />
                   <span>{levelLook[level].label}</span>
-                  <span className="font-mono text-[11.5px] tabular-nums">{total.toLocaleString()}</span>
+                  <span className="font-mono text-sm tabular-nums">{total.toLocaleString()}</span>
                 </button>
               </li>
             );
           })}
         </ul>
         {levels.length > 0 && (
-          <button type="button" onClick={onClearLevels} className="mt-1 px-2 text-[12px] text-ink-3 hover:text-ink hover:underline">
+          <button type="button" onClick={onClearLevels} className="mt-1 px-2 text-sm text-ink-3 hover:text-ink hover:underline">
             All levels
           </button>
         )}

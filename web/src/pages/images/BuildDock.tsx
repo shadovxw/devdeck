@@ -47,14 +47,14 @@ function Steps({ job }: Readonly<{ job: BuildJob }>) {
 function Job({ job, now }: Readonly<{ job: BuildJob; now: number }>) {
   const seconds = job.startedAt ? Math.round(((job.finishedAt ?? now) - job.startedAt) / 1000) : 0;
   return (
-    <li className="grid grid-cols-[minmax(0,1fr)_auto_5rem_4.5rem] items-center gap-3 py-1 text-[13px]">
+    <li className="grid grid-cols-[minmax(0,1fr)_auto_5rem_4.5rem] items-center gap-3 py-1 text-base">
       <span className="truncate">
         <span className="font-medium text-ink">{job.row.image}</span>
         <span className="font-mono text-ink-3">:{job.tag}</span>
       </span>
       <Steps job={job} />
       <span className="text-ink-2">{label(job)}</span>
-      <span className="text-end font-mono text-[12px] text-ink-3">{job.startedAt ? took(seconds) : "—"}</span>
+      <span className="text-end font-mono text-sm text-ink-3">{job.startedAt ? took(seconds) : "—"}</span>
     </li>
   );
 }
@@ -70,10 +70,10 @@ export function BuildDock({ jobs, now }: Readonly<{ jobs: BuildJob[]; now: numbe
   const running1 = sorted.find((j) => j.state === "running");
   const lastLine = running1?.lines.at(-1);
   return (
-    <section aria-label="Builds" className="flex flex-col gap-1 bg-surface-1 px-4 py-3">
+    <section aria-label="Builds" className="flex flex-col gap-1 bg-surface-2 px-4 py-3">
       <div className="flex flex-wrap items-center gap-3">
-        <h2 className="m-0 text-[14px] font-semibold text-ink">Builds</h2>
-        <span className="text-[13px] text-ink-3">
+        <h2 className="m-0 text-base font-semibold text-ink">Builds</h2>
+        <span className="text-sm text-ink-3">
           {running} running · {queued} queued · {done} done
         </span>
         <span className="flex-1" />
@@ -91,7 +91,7 @@ export function BuildDock({ jobs, now }: Readonly<{ jobs: BuildJob[]; now: numbe
               <Job key={j.key} job={j} now={now} />
             ))}
           </ul>
-          {lastLine && <p className="m-0 truncate font-mono text-[12px] text-ink-3">{lastLine}</p>}
+          {lastLine && <p className="m-0 truncate font-mono text-sm text-ink-3">{lastLine}</p>}
         </>
       )}
     </section>
@@ -121,7 +121,7 @@ export function BatchBar({
   if (count === 0) return null;
   return (
     <section aria-label="Selected images" className="flex flex-col gap-2 bg-fill px-4 py-3">
-      <div className="flex flex-wrap items-center gap-3 text-[13px] text-ink-2">
+      <div className="flex flex-wrap items-center gap-3 text-base text-ink-2">
         <b className="text-ink">{count} selected</b>
         <span>each is built with the tag typed in its box, one after another</span>
         <span className="flex-1" />
@@ -132,11 +132,11 @@ export function BatchBar({
           Build &amp; push selected
         </button>
       </div>
-      {skipped.length > 0 && <p className="m-0 text-[12.5px] text-ink-3">Left out: {skipped.join("; ")}.</p>}
+      {skipped.length > 0 && <p className="m-0 text-sm text-ink-3">Left out: {skipped.join("; ")}.</p>}
       {asking && (
-        <div role="group" aria-label="Confirm the builds" className="flex flex-col gap-2 bg-surface-1 p-3">
-          <p className="m-0 text-[13px] leading-5 text-ink-2">Build and push these {ready.length === 1 ? "image" : `${ready.length} images`} to Docker Hub, one after another?</p>
-          <ul className="m-0 list-none p-0 font-mono text-[12.5px] text-ink">
+        <div role="group" aria-label="Confirm the builds" className="flex flex-col gap-2 bg-surface-2 p-3">
+          <p className="m-0 text-base leading-5 text-ink-2">Build and push these {ready.length === 1 ? "image" : `${ready.length} images`} to Docker Hub, one after another?</p>
+          <ul className="m-0 list-none p-0 font-mono text-sm text-ink">
             {ready.map((r) => (
               <li key={r.target}>{r.target}</li>
             ))}

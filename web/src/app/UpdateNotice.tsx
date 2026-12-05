@@ -47,7 +47,7 @@ export function UpdateNotice() {
       id: "update",
       description: "Install it from Settings → About.",
       duration: 12_000,
-      action: { label: "View", onClick: () => navigate("/settings#about") },
+      action: { label: "View", onClick: () => navigate("/settings#about", { viewTransition: true }) },
     });
   }, [latest, navigate]);
 

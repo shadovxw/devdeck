@@ -3,8 +3,10 @@ import { Link, useLocation } from "react-router";
 
 import { InTopBar } from "../app/crumb-slot";
 import { familyOf } from "../app/nav";
+import { menuNumber } from "../pages/home/launch";
 import { stagger } from "../lib/motion";
 import { FamilyTabs } from "./FamilyTabs";
+import { ScrambleTitle } from "./ScrambleTitle";
 
 type Props = {
   title: string;
@@ -31,14 +33,21 @@ export function PageHeader({ title, group, parent: parentGiven, parentTo: parent
   const inFamily = head !== undefined && head.path !== pathname;
   const parent = parentGiven ?? (inFamily ? head.label : undefined);
   const parentTo = parentToGiven ?? (inFamily ? head.path : undefined);
+  const number = menuNumber(pathname);
   return (
     <header className="enter" style={stagger(0)}>
       <InTopBar>
-      <nav aria-label="Breadcrumb" data-ui="crumbs" className="text-[13px] text-ink-3">
+      <nav aria-label="Breadcrumb" data-ui="crumbs" className="text-sm text-ink-3">
+        {/* The page's number on Home's menu, which flies here when it is picked there. */}
+        {number && (
+          <span data-ui="crumb-index" aria-hidden className="me-3 inline-block">
+            {number}
+          </span>
+        )}
         {[group, parent].filter(Boolean).map((crumb) => (
           <span key={crumb}>
             {crumb === parent && parentTo ? (
-              <Link to={parentTo} className="hover:text-ink hover:underline">
+              <Link viewTransition to={parentTo} className="hover:text-ink hover:underline">
                 {crumb}
               </Link>
             ) : (
@@ -49,15 +58,15 @@ export function PageHeader({ title, group, parent: parentGiven, parentTo: parent
             </span>
           </span>
         ))}
-        <span className="font-medium text-ink">{title}</span>
+        <span data-ui="crumb-current">{title}</span>
       </nav>
       </InTopBar>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <h1 data-ui="page-title" className="m-0 text-[30px] font-semibold leading-[34px] tracking-[-0.025em] text-ink">{title}</h1>
+        <h1 data-ui="page-title" className="m-0 text-title font-semibold leading-[34px] tracking-[-0.025em] text-ink" aria-label={title}><ScrambleTitle text={title} /></h1>
         {actions}
       </div>
-      {description && <p className="m-0 mt-1 text-[14px] text-ink-3">{description}</p>}
-      {summary && <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-[13px] text-ink-2">{summary}</div>}
+      {description && <p className="m-0 mt-1 max-w-[72ch] text-sm text-ink-3">{description}</p>}
+      {summary && <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-base text-ink-2">{summary}</div>}
       <FamilyTabs />
     </header>
   );

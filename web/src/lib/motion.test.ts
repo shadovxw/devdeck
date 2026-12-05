@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-import { duration, stagger } from "./motion";
+import { stepSpring, type Sprung } from "../design/world/maths";
+import { duration, spring, stagger } from "./motion";
 
 // Read from disk: Vitest empties CSS imports (css: false), even ?raw ones.
 const tokens = readFileSync("src/design/tokens.css", "utf8"); // tests run from the web folder
@@ -21,6 +22,17 @@ describe("motion tokens", () => {
     for (const block of [media, attr]) {
       for (const name of Object.keys(duration)) expect(block).toContain(`--dur-${name}: 0.01ms;`);
     }
+  });
+
+  it("keeps the orb flight's CSS curve equal to the orb spring over its time", () => {
+    const curve = /--ease-orb: linear\(([^)]*)\);/.exec(tokens)![1].split(",").map(Number);
+    const frames = curve.length - 1;
+    let s: Sprung = { value: 0, speed: 0 };
+    for (let i = 1; i < frames; i++) {
+      s = stepSpring(s, 1, spring.orb, duration.orb / frames);
+      expect(curve[i], `point ${i}`).toBeCloseTo(s.value, 2);
+    }
+    expect([curve[0], curve[frames]]).toEqual([0, 1]);
   });
 
   it("exposes the stagger position as a CSS variable", () => {

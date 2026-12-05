@@ -103,13 +103,13 @@ function WhereTo({ onClose }: Readonly<{ onClose: () => void }>) {
               onMouseDown={(e) => e.preventDefault()}
               onMouseEnter={() => setActive(i)}
               onClick={() => go(item.path)}
-              className="flex cursor-pointer items-center gap-3 px-3 py-2 text-[14px] text-ink-2 data-[active]:bg-fill data-[active]:text-ink"
+              className="flex cursor-pointer items-center gap-3 px-3 py-2 text-base text-ink-2 data-[active]:bg-fill data-[active]:text-ink"
             >
               <Icon size={16} aria-hidden className="shrink-0 text-ink-3" />
               <span className="flex-1 truncate">{item.label}</span>
-              <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-3">{item.parent ?? item.group}</span>
+              <span className="font-mono text-label uppercase tracking-[0.08em] text-ink-3">{item.parent ?? item.group}</span>
               {keys && (
-                <span aria-hidden className="inline-flex gap-0.5 font-mono text-[10px]">
+                <span aria-hidden className="inline-flex gap-0.5 font-mono text-label">
                   {keys.map((k) => (
                     <kbd key={k} className="bg-fill px-1 py-px text-ink-2">
                       {k}
@@ -125,17 +125,19 @@ function WhereTo({ onClose }: Readonly<{ onClose: () => void }>) {
   );
 }
 
-/** How long the pick's flight to the sidebar takes, with room to spare (pieces.css, launch-pick). */
+/** How long the pick's flight to the page takes, with room to spare (pieces.css, launch-pick). */
 const LAUNCH_MS = 1200;
 
 /**
- * Picking a page: its name flies into its row of the sidebar as the sidebar slides in
- * (dev-plans/2026-11-21-portfolio-look §8c). The node and, on the next page, the sidebar's
- * current row share one view-transition name for that one change.
+ * Picking a page: its name flies into the new page's title and its number into the breadcrumb,
+ * as the sidebar slides in (dev-plans/2026-11-29-cyber-ui). Each node here and its place on the
+ * next page share one view-transition name for that one change.
  */
 function launch(e: MouseEvent<HTMLAnchorElement>) {
   const name = e.currentTarget.querySelector<HTMLElement>('[data-ui="menu-name"]') ?? e.currentTarget;
   name.style.setProperty("view-transition-name", "launch-pick");
+  // A sub-page's button has no number.
+  e.currentTarget.querySelector<HTMLElement>('[data-ui="menu-num"]')?.style.setProperty("view-transition-name", "launch-num");
   const root = document.documentElement;
   root.dataset.launch = "";
   globalThis.setTimeout(() => delete root.dataset.launch, LAUNCH_MS);
@@ -144,8 +146,8 @@ function launch(e: MouseEvent<HTMLAnchorElement>) {
 /**
  * Home: the launcher, with no sidebar (dev-plans/2026-11-28-home-split-index). The orb stands
  * large on the left, whole, and every page is a numbered list beside it (LaunchMenu.tsx),
- * over a dot grid with a lens that follows the pointer. Picking a page carries its name into the
- * sidebar, which slides in. The same every time; what runs now is on Overview. Ctrl K (or the
+ * over a dot grid with a lens that follows the pointer. Picking a page carries its name into that
+ * page's title, as the sidebar slides in. The same every time; what runs now is on Overview. Ctrl K (or the
  * chip) searches the pages by name.
  */
 export function Launcher() {
