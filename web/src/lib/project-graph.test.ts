@@ -92,6 +92,15 @@ describe("projectGraph", () => {
     expect(projectGraph(project, "full", undefined, git).edges.every((e) => !e.done)).toBe(true);
   });
 
+  it("lists what each node runs, for its start, stop and restart buttons", () => {
+    const g = projectGraph(project, "full", run, git);
+    const of = (id: string) => g.nodes.find((n) => n.id === id)?.services;
+    expect(of("repo:infra")).toEqual([{ id: "db", compose: true, state: "ready" }]);
+    expect(of("repo:demo-web")).toEqual([{ id: "web", compose: false, state: "failed" }]);
+    // a repo that runs nothing in this mode has nothing to control
+    expect(projectGraph(project, "empty", undefined, git).nodes.every((n) => n.services.length === 0)).toBe(true);
+  });
+
   it("shows the services as stopped when the run is stopped", () => {
     const g = projectGraph(project, "full", { ...run, state: "stopped" }, git);
     expect(g.nodes.find((n) => n.id === "repo:demo-api")).toMatchObject({ sub: "stopped · :18080 · 2 changed", tone: "idle" });

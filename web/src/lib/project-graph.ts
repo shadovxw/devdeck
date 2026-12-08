@@ -14,7 +14,12 @@ export type GraphNode = {
   /** One short line under the label: a state and port, an engine. */
   sub: string;
   tone: Tone;
+  /** What the node runs (empty for a repo that runs nothing in this mode): the targets of its start/stop/restart buttons. */
+  services: NodeService[];
 };
+
+/** One thing a node runs. A compose file can be stopped and started but not restarted. */
+export type NodeService = { id: string; compose: boolean; state: string };
 
 /** A start-order line: B starts after A. A repo that runs several services has one named line per service. `done` is true once everything the line leaves from is ready. */
 export type GraphEdge = { id: string; from: string; to: string; kind: "after"; label?: string; done: boolean };
@@ -31,7 +36,7 @@ function serviceTone(state: string | undefined): Tone {
 }
 
 /** One thing a run mode starts: a service or a compose file. */
-type Def = { id: string; repo?: string; after: string[]; port?: number };
+type Def = { id: string; repo?: string; after: string[]; port?: number; compose?: boolean };
 
 /** The tone of a group of services: bad if any is, else busy if any is, else good only when all are ready. */
 function groupTone(tones: Tone[]): Tone {
@@ -61,13 +66,14 @@ export function projectGraph(
   const live = (id: string) => (run && run.state !== "stopped" ? run.services.find((s) => s.id === id) : undefined);
 
   const defs: Def[] = [
-    ...(stack?.compose ?? []).map((c, i) => ({ id: c.id ?? `compose-${i + 1}`, repo: c.repo, after: c.after ?? [] })),
+    ...(stack?.compose ?? []).map((c, i) => ({ id: c.id ?? `compose-${i + 1}`, repo: c.repo, after: c.after ?? [], compose: true })),
     ...(stack?.services ?? []).map((s) => ({ id: s.id, repo: s.repo, after: s.after ?? [], port: s.port })),
   ].map((d) => ({ ...d, repo: d.repo && repoIds.has(d.repo) ? d.repo : undefined }));
   const byRepo = (id: string) => defs.filter((d) => d.repo === id);
   const nodeOf = (d: Def) => (d.repo ? `repo:${d.repo}` : `svc:${d.id}`);
   const stateOf = (d: Def) => live(d.id)?.state ?? "stopped";
   const portOf = (d: Def) => live(d.id)?.port ?? d.port;
+  const servicesOf = (ds: Def[]): NodeService[] => ds.map((d) => ({ id: d.id, compose: d.compose === true, state: stateOf(d) }));
 
   for (const r of repos) {
     const mine = byRepo(r.id);
@@ -88,12 +94,12 @@ export function projectGraph(
       sub = [what, changed > 0 ? `${changed} changed` : ""].filter(Boolean).join(" · ");
       tone = groupTone(states.map(serviceTone));
     }
-    nodes.push({ id: `repo:${r.id}`, kind: "repo", label: r.id, sub, tone });
+    nodes.push({ id: `repo:${r.id}`, kind: "repo", label: r.id, sub, tone, services: servicesOf(mine) });
   }
   for (const d of defs) {
     if (d.repo) continue;
     const port = portOf(d);
-    nodes.push({ id: `svc:${d.id}`, kind: "service", label: d.id, sub: [stateOf(d), port ? `:${port}` : ""].filter(Boolean).join(" · "), tone: serviceTone(stateOf(d)) });
+    nodes.push({ id: `svc:${d.id}`, kind: "service", label: d.id, sub: [stateOf(d), port ? `:${port}` : ""].filter(Boolean).join(" · "), tone: serviceTone(stateOf(d)), services: servicesOf([d]) });
   }
 
   // Start order: one line per service that something starts after, named when its repo runs several.
@@ -114,7 +120,7 @@ export function projectGraph(
   return { nodes, edges };
 }
 
-export const NODE_W = 210;
+export const NODE_W = 270;
 export const NODE_H = 58;
 
 /** Places the nodes left to right in start order (what starts first is leftmost) with dagre. Returns each node's top-left. */
