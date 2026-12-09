@@ -2271,7 +2271,7 @@ img[data-ui="project-art"] ~ [data-ui="project-foot"] {
   --tone: var(--ink-3);
   --kind: var(--ink-3);
   position: relative;
-  width: 210px;
+  width: 270px;
   height: 58px;
   border-radius: 4px;
   border: 1px solid color-mix(in srgb, var(--hud) 14%, transparent);
@@ -2376,6 +2376,27 @@ img[data-ui="project-art"] ~ [data-ui="project-foot"] {
   height: 8px;
   border-radius: 50%;
   background: var(--tone);
+}
+
+/* A node's buttons sit over the right end (where the dot is) and show on hover or keyboard focus. */
+[data-ui="flow-actions"] {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding-inline: var(--sp-6) var(--sp-3);
+  background: linear-gradient(90deg, transparent, var(--surface-float) 45%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+
+.react-flow__node:hover [data-ui="flow-actions"],
+[data-ui="flow-actions"]:focus-within {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 [data-ui="flow-node"] .react-flow__handle {

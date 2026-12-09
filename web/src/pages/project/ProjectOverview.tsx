@@ -1,12 +1,17 @@
 import "@xyflow/react/dist/base.css";
 
 import { Controls, Handle, MarkerType, Panel, Position, ReactFlow, type Edge, type Node, type NodeProps } from "@xyflow/react";
-import { Box, FolderGit2 } from "lucide-react";
+import { Box, FolderGit2, Play, RotateCw, Square } from "lucide-react";
 import { useState } from "react";
 
+import { buttonVariants } from "@/components/ui/button";
 import { useGitRepos } from "../../lib/git";
 import { layoutGraph, projectGraph, type GraphNode } from "../../lib/project-graph";
-import type { RunStatus, WorkspaceDetail } from "../../lib/types";
+import { useRestartService, useStartService, useStopService } from "../../lib/queries";
+import { PAUSED_TITLE } from "../../lib/server-link";
+import { startable, stoppable } from "../../lib/service-state";
+import type { RunStatus, ServiceState, WorkspaceDetail } from "../../lib/types";
+import { useWritesPaused } from "../../lib/use-server-link";
 import { defaultMode } from "./ProjectHeader";
 
 /** Which tab a click on a node opens. */
@@ -14,7 +19,50 @@ export type OverviewTarget = "code" | "run";
 
 const ICON = { repo: FolderGit2, service: Box } as const;
 
-type CardNode = Node<GraphNode, "card">;
+/** What a node's buttons do to the services it runs. */
+export type NodeAction = "start" | "stop" | "restart";
+
+/** The node's buttons need a running stack: without one the service endpoints answer "not running". */
+export type Controls = { running: boolean; busy: string | undefined; act: (node: GraphNode, action: NodeAction) => void };
+
+type CardData = GraphNode & { controls: Controls };
+type CardNode = Node<CardData, "card">;
+
+const nodeButton = buttonVariants({ variant: "ghost", size: "icon-sm" });
+
+const is = (list: ServiceState[], state: string) => list.includes(state as ServiceState);
+
+export function NodeActions({ node, controls }: Readonly<{ node: GraphNode; controls: Controls }>) {
+  const paused = useWritesPaused();
+  const { services } = node;
+  if (services.length === 0) return null;
+
+  const busy = controls.busy === node.id;
+  const off = !controls.running || paused || busy;
+  const why = paused ? PAUSED_TITLE : controls.running ? undefined : "Start the stack first";
+  // One toggle: Stop while anything runs, Start once nothing does. A failed one in a mixed repo is retried by Restart.
+  const stopping = services.some((s) => is(stoppable, s.state));
+  const canToggle = stopping || services.some((s) => is(startable, s.state));
+  const canRestart = services.some((s) => !s.compose);
+  const toggle = stopping ? "stop" : "start";
+  // The canvas pans and opens a tab on click; a button must do neither.
+  const on = (action: NodeAction) => (e: { stopPropagation: () => void }) => {
+    e.stopPropagation();
+    controls.act(node, action);
+  };
+  return (
+    <span data-ui="flow-actions" className="nodrag nopan">
+      <button type="button" onClick={on(toggle)} disabled={off || !canToggle} title={why ?? (stopping ? "Stop it and leave it stopped" : "Start it")} aria-label={`${stopping ? "Stop" : "Start"} ${node.label}`} className={nodeButton}>
+        {stopping ? <Square size={12} fill="currentColor" aria-hidden /> : <Play size={12} fill="currentColor" aria-hidden />}
+      </button>
+      {canRestart && (
+        <button type="button" onClick={on("restart")} disabled={off} title={why ?? "Restart only this"} aria-label={`Restart ${node.label}`} className={nodeButton}>
+          <RotateCw size={13} className={busy && !paused ? "animate-spin" : undefined} aria-hidden />
+        </button>
+      )}
+    </span>
+  );
+}
 
 function Card({ data }: NodeProps<CardNode>) {
   const Icon = ICON[data.kind];
@@ -28,6 +76,7 @@ function Card({ data }: NodeProps<CardNode>) {
         {data.sub && <span className="truncate font-mono text-label text-ink-3">{data.sub}</span>}
       </div>
       <span data-ui="flow-dot" aria-hidden className="ms-auto shrink-0" />
+      <NodeActions node={data} controls={data.controls} />
       <Handle type="source" position={Position.Right} isConnectable={false} />
     </div>
   );
@@ -39,7 +88,9 @@ const nodeTypes = { card: Card };
  * A project's Overview (dev-plans/2026-11-22-projects §4.3, PJ8): how one run mode starts, as a
  * canvas read left to right in start order. Two kinds of node (repo, service), a line for
  * "starts after", and live state on every node. A click opens the tab about that node.
- * Read-only for now; editing the file from the canvas comes with project.yaml (PJ9).
+ * Each node that runs something has Stop/Start and Restart for just that node's services, so one
+ * repo can be restarted after a change without touching the rest of the stack. Editing the file
+ * from the canvas comes with project.yaml (PJ9).
  */
 export function ProjectOverview({ project, runs, onOpen }: Readonly<{ project: WorkspaceDetail; runs: RunStatus[]; onOpen: (tab: OverviewTarget) => void }>) {
   const modes = project.stacks.map((s) => s.name);
@@ -50,6 +101,32 @@ export function ProjectOverview({ project, runs, onOpen }: Readonly<{ project: W
   const running = run !== undefined && run.state !== "stopped";
   const git = useGitRepos();
 
+  // Start, stop or restart only one node's services, never the whole stack.
+  const [busy, setBusy] = useState<string>();
+  const [failure, setFailure] = useState<string>();
+  const start = useStartService();
+  const stop = useStopService();
+  const restart = useRestartService();
+  const act = async (node: GraphNode, action: NodeAction) => {
+    if (!mode) return;
+    const send = { start: start.mutateAsync, stop: stop.mutateAsync, restart: restart.mutateAsync }[action];
+    const wanted = {
+      start: (s: GraphNode["services"][number]) => is(startable, s.state),
+      stop: (s: GraphNode["services"][number]) => is(stoppable, s.state),
+      restart: (s: GraphNode["services"][number]) => !s.compose,
+    }[action];
+    setBusy(node.id);
+    setFailure(undefined);
+    try {
+      await Promise.all(node.services.filter(wanted).map((s) => send({ workspace: project.id, stack: mode, service: s.id })));
+    } catch (e) {
+      setFailure(e instanceof Error ? e.message : `${node.label} couldn't be ${action}ed`);
+    } finally {
+      setBusy(undefined);
+    }
+  };
+  const controls: Controls = { running, busy, act: (n, a) => void act(n, a) };
+
   // A few dozen nodes at most, so building and laying out on each render is cheap (and React Compiler memoizes it).
   const graph = projectGraph(project, mode, run, (git.data ?? []).filter((g) => g.workspace === project.id));
   const at = layoutGraph(graph);
@@ -57,7 +134,7 @@ export function ProjectOverview({ project, runs, onOpen }: Readonly<{ project: W
   const nodes: CardNode[] = graph.nodes.map((n) => ({
     id: n.id,
     type: "card",
-    data: n,
+    data: { ...n, controls },
     position: at.get(n.id) ?? { x: 0, y: 0 },
     draggable: false,
     connectable: false,
@@ -77,6 +154,7 @@ export function ProjectOverview({ project, runs, onOpen }: Readonly<{ project: W
   }));
 
   const problems = [
+    ...(failure ? [failure] : []),
     ...project.issues.filter((i) => i.severity === "error").map((i) => i.message),
     ...(run?.services ?? []).filter((s) => s.state === "failed" || s.state === "blocked").map((s) => `${s.id} ${s.state}${s.last_error ? `: ${s.last_error}` : ""}`),
   ];
