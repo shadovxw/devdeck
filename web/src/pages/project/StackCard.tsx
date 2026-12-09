@@ -11,6 +11,7 @@ import { stagger } from "../../lib/motion";
 import { useDeleteStack, useRestartService, useStartService, useStartStack, useStopService, useStopStack } from "../../lib/queries";
 import { formatUptime, isComposeId, serviceLabel } from "../../lib/runs";
 import { PAUSED_TITLE } from "../../lib/server-link";
+import { startable, stoppable } from "../../lib/service-state";
 import type { DoctorReport, RunState, RunStatus, ServiceState, StackDef, WorkspaceDetail } from "../../lib/types";
 import { useWritesPaused } from "../../lib/use-server-link";
 import { StackEditor } from "../StackEditor";
@@ -91,10 +92,6 @@ function ServiceRows({ run, now, controls }: { run: RunStatus; now: number; cont
     </div>
   );
 }
-
-/** States in which there is something to stop (a process, a build, a wait), and in which there is something to start. */
-const stoppable: ServiceState[] = ["waiting", "building", "starting", "ready", "restarting"];
-const startable: ServiceState[] = ["stopped", "failed", "blocked"];
 
 const rowButton = buttonVariants({ variant: "ghost", size: "icon-sm" });
 
