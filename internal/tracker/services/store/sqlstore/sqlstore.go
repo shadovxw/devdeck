@@ -8,9 +8,9 @@ import (
 
 	sq "github.com/Masterminds/squirrel"
 
+	"github.com/mattermost/mattermost/server/public/pluginapi/cluster"
 	"github.com/shadovxw/devdeck/internal/tracker/model"
 	"github.com/shadovxw/devdeck/internal/tracker/services/store"
-	"github.com/mattermost/mattermost/server/public/pluginapi/cluster"
 
 	mmModel "github.com/mattermost/mattermost/server/public/model"
 	"github.com/mattermost/mattermost/server/public/shared/mlog"

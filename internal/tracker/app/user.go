@@ -1,8 +1,8 @@
 package app
 
 import (
-	"github.com/shadovxw/devdeck/internal/tracker/model"
 	mmModel "github.com/mattermost/mattermost/server/public/model"
+	"github.com/shadovxw/devdeck/internal/tracker/model"
 )
 
 func (a *App) GetTeamUsers(teamID string, asGuestID string) ([]*model.User, error) {

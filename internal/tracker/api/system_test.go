@@ -7,9 +7,9 @@ import (
 	"runtime"
 	"testing"
 
+	"github.com/mattermost/mattermost/server/public/shared/mlog"
 	"github.com/shadovxw/devdeck/internal/tracker/app"
 	"github.com/shadovxw/devdeck/internal/tracker/model"
-	"github.com/mattermost/mattermost/server/public/shared/mlog"
 )
 
 func TestHello(t *testing.T) {

@@ -4,14 +4,14 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"path/filepath"
+	"path"
 	"strings"
 
-	"github.com/shadovxw/devdeck/internal/tracker/model"
 	mm_model "github.com/mattermost/mattermost/server/public/model"
+	"github.com/shadovxw/devdeck/internal/tracker/model"
 
-	"github.com/shadovxw/devdeck/internal/tracker/utils"
 	"github.com/mattermost/mattermost/server/public/shared/mlog"
+	"github.com/shadovxw/devdeck/internal/tracker/utils"
 )
 
 const emptyString = "empty"
@@ -21,7 +21,7 @@ var ErrFileNotFound = errors.New("file not found")
 
 func (a *App) SaveFile(reader io.Reader, teamID, boardID, filename string, asTemplate bool) (string, error) {
 	// NOTE: File extension includes the dot
-	fileExtension := strings.ToLower(filepath.Ext(filename))
+	fileExtension := strings.ToLower(path.Ext(filename))
 	if fileExtension == ".jpeg" {
 		fileExtension = ".jpg"
 	}
@@ -106,7 +106,7 @@ func (a *App) GetFilePath(teamID, rootID, fileName string) (*mm_model.FileInfo, 
 	if fileInfo != nil && fileInfo.Path != "" && fileInfo.Path != emptyString {
 		filePath = fileInfo.Path
 	} else {
-		filePath = filepath.Join(teamID, rootID, fileName)
+		filePath = path.Join(teamID, rootID, fileName)
 	}
 
 	return fileInfo, filePath, nil
@@ -117,9 +117,9 @@ func getDestinationFilePath(isTemplate bool, teamID, boardID, filename string) s
 	// this will prevent template files from being deleted by DataRetention,
 	// which deletes all files inside the "date" subdirectory
 	if isTemplate {
-		return filepath.Join(teamID, boardID, filename)
+		return path.Join(teamID, boardID, filename)
 	}
-	return filepath.Join(utils.GetBaseFilePath(), filename)
+	return path.Join(utils.GetBaseFilePath(), filename)
 }
 
 func getFileInfoID(fileName string) string {
@@ -129,7 +129,7 @@ func getFileInfoID(fileName string) string {
 }
 
 func (a *App) GetFileReader(teamID, rootID, filename string) (ReadCloseSeeker, error) {
-	filePath := filepath.Join(teamID, rootID, filename)
+	filePath := path.Join(teamID, rootID, filename)
 	exists, err := a.filesBackend.FileExists(filePath)
 	if err != nil {
 		return nil, err
@@ -168,8 +168,8 @@ func (a *App) GetFileReader(teamID, rootID, filename string) (ReadCloseSeeker, e
 }
 
 func (a *App) MoveFile(channelID, teamID, boardID, filename string) error {
-	oldPath := filepath.Join(channelID, boardID, filename)
-	newPath := filepath.Join(teamID, boardID, filename)
+	oldPath := path.Join(channelID, boardID, filename)
+	newPath := path.Join(teamID, boardID, filename)
 	err := a.filesBackend.MoveFile(oldPath, newPath)
 	if err != nil {
 		a.logger.Error("ERROR moving file",
@@ -247,7 +247,7 @@ func (a *App) CopyCardFiles(sourceBoardID string, copiedBlocks []*model.Block, a
 		}
 
 		// create unique filename
-		ext := filepath.Ext(fileID)
+		ext := path.Ext(fileID)
 		fileInfoID := utils.NewID(utils.IDTypeNone)
 		destFilename := fileInfoID + ext
 

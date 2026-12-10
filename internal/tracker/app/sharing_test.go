@@ -4,9 +4,9 @@ import (
 	"database/sql"
 	"testing"
 
+	"github.com/pkg/errors"
 	"github.com/shadovxw/devdeck/internal/tracker/model"
 	"github.com/shadovxw/devdeck/internal/tracker/utils"
-	"github.com/pkg/errors"
 	"github.com/stretchr/testify/require"
 )
 

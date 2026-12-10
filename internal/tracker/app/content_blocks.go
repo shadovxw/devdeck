@@ -3,8 +3,8 @@ package app
 import (
 	"fmt"
 
-	"github.com/shadovxw/devdeck/internal/tracker/model"
 	"github.com/pkg/errors"
+	"github.com/shadovxw/devdeck/internal/tracker/model"
 )
 
 func (a *App) MoveContentBlock(block *model.Block, dstBlock *model.Block, where string, userID string) error {

@@ -6,9 +6,9 @@ import (
 	"net/http"
 
 	"github.com/gorilla/mux"
+	"github.com/mattermost/mattermost/server/public/shared/mlog"
 	"github.com/shadovxw/devdeck/internal/tracker/model"
 	"github.com/shadovxw/devdeck/internal/tracker/services/audit"
-	"github.com/mattermost/mattermost/server/public/shared/mlog"
 )
 
 func (a *API) registerMembersRoutes(r *mux.Router) {

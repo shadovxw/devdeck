@@ -3,8 +3,8 @@ package app
 import (
 	"testing"
 
-	"github.com/shadovxw/devdeck/internal/tracker/model"
 	mmModel "github.com/mattermost/mattermost/server/public/model"
+	"github.com/shadovxw/devdeck/internal/tracker/model"
 	"github.com/stretchr/testify/assert"
 )
 

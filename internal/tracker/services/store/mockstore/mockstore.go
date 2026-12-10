@@ -9,8 +9,8 @@ import (
 	time "time"
 
 	gomock "github.com/golang/mock/gomock"
-	model "github.com/shadovxw/devdeck/internal/tracker/model"
 	model0 "github.com/mattermost/mattermost/server/public/model"
+	model "github.com/shadovxw/devdeck/internal/tracker/model"
 )
 
 // MockStore is a mock of Store interface.

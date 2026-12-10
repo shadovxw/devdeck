@@ -30,7 +30,7 @@ type servicesAPI interface {
 }
 
 // ReadCloseSeeker is a readable, seekable, closable file (was Mattermost filestore.ReadCloseSeeker).
-type ReadCloseSeeker interface {
+type ReadCloseSeeker = interface {
 	io.ReadCloser
 	io.Seeker
 }

@@ -7,8 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/shadovxw/devdeck/internal/tracker/utils"
 	mm_model "github.com/mattermost/mattermost/server/public/model"
+	"github.com/shadovxw/devdeck/internal/tracker/utils"
 )
 
 func NewFileInfo(name string) *mm_model.FileInfo {

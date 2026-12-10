@@ -4,8 +4,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/shadovxw/devdeck/internal/tracker/utils"
 	"github.com/rivo/uniseg"
+	"github.com/shadovxw/devdeck/internal/tracker/utils"
 )
 
 var ErrBoardIDMismatch = errors.New("Board IDs do not match")

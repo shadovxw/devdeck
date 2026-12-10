@@ -49,7 +49,7 @@ type Server struct {
 	sup      *supervisor.Supervisor
 	tunnels  *remote.Tunnels
 	tracker  *tracker.Tracker
-	done    chan error
+	done     chan error
 	uiHead   string
 	quit     func()
 	updates  *update.Checker

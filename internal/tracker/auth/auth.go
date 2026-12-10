@@ -2,12 +2,12 @@
 package auth
 
 import (
+	"github.com/pkg/errors"
 	"github.com/shadovxw/devdeck/internal/tracker/model"
 	"github.com/shadovxw/devdeck/internal/tracker/services/config"
 	"github.com/shadovxw/devdeck/internal/tracker/services/permissions"
 	"github.com/shadovxw/devdeck/internal/tracker/services/store"
 	"github.com/shadovxw/devdeck/internal/tracker/utils"
-	"github.com/pkg/errors"
 )
 
 type AuthInterface interface {

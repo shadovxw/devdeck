@@ -3,7 +3,7 @@
 ## Stage 1, backend port (2026-12-10)
 
 **Licence**
-- devdeck is now AGPL-3.0: `LICENSE` added (the AGPL text from Focalboard's licence file), and a Licence section in `README.md`.
+- Root `LICENSE` (AGPL-3.0) removed for now while the owner talks to the Focalboard maintainers; devdeck's own licence is undecided. README keeps the Focalboard credit.
 - Focalboard's original `LICENSE.txt` and `NOTICE.txt` are kept in `third_party/focalboard/`.
 
 **Copied** from Focalboard's `server/` into `internal/tracker/`: `model`, `app`, `api`, `ws`, `auth`, `assets` (built-in templates), `utils`, `services/*`. Import paths changed to `github.com/shadovxw/devdeck/internal/tracker/...`. Behaviour, API and schema unchanged.
@@ -32,7 +32,15 @@
 
 **Checked by hand** (test build on 127.0.0.1:7091, throwaway data folder): migrations run, local user and team created, built-in templates listed; board created from a template and renamed; card created; file uploaded to disk; board search; data still there after a restart; requests with a foreign Origin or Host get 403. `go test ./internal/server ./internal/store` passes.
 
+## Stage 1, tests ported (2026-12-10)
+
+- Focalboard's tests and mocks are back in the repo, 15 packages: `go test ./internal/tracker/...` runs 766 tests, 0 fail. The 13 skips are Focalboard's own (cloud card limits; data migrations that need a database at schema version 14).
+- The store tests run against SQLite through the pure-Go driver.
+- `services/filestoremock/` (new): testify mocks for file storage with the same names as Mattermost's `filestore/mocks`, so the app file tests run unchanged. `app.ReadCloseSeeker` is now a type alias so the mock satisfies the app's interface.
+- `services/permissions/mmpermissions` is back, used only by the app tests' helper (it needs nothing from the Mattermost server).
+- Removed: `ws/helpers_test.go` and `ws/mocks/mockpluginapi.go` (plugin adapter, already removed) and `services/store/sqlstore/migrationstests` (tests migrating inside a Mattermost server database).
+- **Bug fixed, Windows:** `app/files.go` built storage paths with `filepath.Join`, so on Windows they had backslashes and were saved that way in `file_info`. They now use `path.Join` (forward slashes on every OS); `localFiles` converts them for the disk. The file tests' expected paths use forward slashes too.
+
 **Open**
-- Port the store and app tests.
 - CI scans (gitleaks, semgrep, trivy, CodeQL) on the new code.
 - The web app needs the token for its WebSocket: add a small endpoint for it in stage 2.

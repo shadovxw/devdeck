@@ -8,8 +8,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/shadovxw/devdeck/internal/tracker/model"
 	"github.com/mattermost/mattermost/server/public/shared/mlog"
+	"github.com/shadovxw/devdeck/internal/tracker/model"
 	"github.com/stretchr/testify/require"
 )
 

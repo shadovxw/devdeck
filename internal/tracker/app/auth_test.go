@@ -4,10 +4,10 @@ import (
 	"testing"
 
 	"github.com/golang/mock/gomock"
+	"github.com/pkg/errors"
 	"github.com/shadovxw/devdeck/internal/tracker/model"
 	"github.com/shadovxw/devdeck/internal/tracker/services/auth"
 	"github.com/shadovxw/devdeck/internal/tracker/utils"
-	"github.com/pkg/errors"
 	"github.com/stretchr/testify/require"
 )
 

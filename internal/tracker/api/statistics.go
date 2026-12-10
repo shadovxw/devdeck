@@ -5,8 +5,8 @@ import (
 	"net/http"
 
 	"github.com/gorilla/mux"
-	"github.com/shadovxw/devdeck/internal/tracker/model"
 	mmModel "github.com/mattermost/mattermost/server/public/model"
+	"github.com/shadovxw/devdeck/internal/tracker/model"
 )
 
 func (a *API) registerStatisticsRoutes(r *mux.Router) {

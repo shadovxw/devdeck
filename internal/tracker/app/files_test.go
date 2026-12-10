@@ -3,8 +3,7 @@ package app
 import (
 	"errors"
 	"io"
-	"os"
-	"path/filepath"
+	"path"
 	"strings"
 	"testing"
 	"time"
@@ -12,11 +11,10 @@ import (
 	"github.com/golang/mock/gomock"
 	"github.com/stretchr/testify/assert"
 
-	"github.com/shadovxw/devdeck/internal/tracker/model"
 	mm_model "github.com/mattermost/mattermost/server/public/model"
 	"github.com/mattermost/mattermost/server/public/plugin/plugintest/mock"
-	"github.com/mattermost/mattermost/server/v8/platform/shared/filestore"
-	"github.com/mattermost/mattermost/server/v8/platform/shared/filestore/mocks"
+	"github.com/shadovxw/devdeck/internal/tracker/model"
+	"github.com/shadovxw/devdeck/internal/tracker/services/filestoremock"
 )
 
 const (
@@ -32,14 +30,14 @@ type TestError struct{}
 func (err *TestError) Error() string { return "Mocked File backend error" }
 
 func TestGetFileReader(t *testing.T) {
-	testFilePath := filepath.Join("1", "test-board-id", "temp-file-name")
+	testFilePath := path.Join("1", "test-board-id", "temp-file-name")
 
 	th, _ := SetupTestHelper(t)
 	mockedReadCloseSeek := &mocks.ReadCloseSeeker{}
 	t.Run("should get file reader from filestore successfully", func(t *testing.T) {
 		mockedFileBackend := &mocks.FileBackend{}
 		th.App.filesBackend = mockedFileBackend
-		readerFunc := func(path string) filestore.ReadCloseSeeker {
+		readerFunc := func(path string) ReadCloseSeeker {
 			return mockedReadCloseSeek
 		}
 
@@ -65,7 +63,7 @@ func TestGetFileReader(t *testing.T) {
 		mockedFileBackend := &mocks.FileBackend{}
 		th.App.filesBackend = mockedFileBackend
 		mockedError := &TestError{}
-		readerFunc := func(path string) filestore.ReadCloseSeeker {
+		readerFunc := func(path string) ReadCloseSeeker {
 			return mockedReadCloseSeek
 		}
 
@@ -92,7 +90,7 @@ func TestGetFileReader(t *testing.T) {
 		mockedFileBackend := &mocks.FileBackend{}
 		th.App.filesBackend = mockedFileBackend
 		mockedError := &TestError{}
-		readerFunc := func(path string) filestore.ReadCloseSeeker {
+		readerFunc := func(path string) ReadCloseSeeker {
 			return nil
 		}
 
@@ -116,11 +114,11 @@ func TestGetFileReader(t *testing.T) {
 	})
 
 	t.Run("should move file from old filepath to new filepath, if file doesnot exists in new filepath and workspace id is 0", func(t *testing.T) {
-		filePath := filepath.Join("0", "test-board-id", "temp-file-name")
+		filePath := path.Join("0", "test-board-id", "temp-file-name")
 		workspaceid := "0"
 		mockedFileBackend := &mocks.FileBackend{}
 		th.App.filesBackend = mockedFileBackend
-		readerFunc := func(path string) filestore.ReadCloseSeeker {
+		readerFunc := func(path string) ReadCloseSeeker {
 			return mockedReadCloseSeek
 		}
 
@@ -151,12 +149,12 @@ func TestGetFileReader(t *testing.T) {
 	})
 
 	t.Run("should return file reader, if file doesnot exists in new filepath and old file path", func(t *testing.T) {
-		filePath := filepath.Join("0", "test-board-id", "temp-file-name")
+		filePath := path.Join("0", "test-board-id", "temp-file-name")
 		fileName := testFileName
 		workspaceid := "0"
 		mockedFileBackend := &mocks.FileBackend{}
 		th.App.filesBackend = mockedFileBackend
-		readerFunc := func(path string) filestore.ReadCloseSeeker {
+		readerFunc := func(path string) ReadCloseSeeker {
 			return mockedReadCloseSeek
 		}
 
@@ -197,7 +195,7 @@ func TestSaveFile(t *testing.T) {
 		th.Store.EXPECT().SaveFileInfo(gomock.Any()).Return(nil)
 
 		writeFileFunc := func(reader io.Reader, path string) int64 {
-			paths := strings.Split(path, string(os.PathSeparator))
+			paths := strings.Split(path, "/")
 			assert.Equal(t, "boards", paths[0])
 			assert.Equal(t, time.Now().Format("20060102"), paths[1])
 			fileName = paths[2]
@@ -221,7 +219,7 @@ func TestSaveFile(t *testing.T) {
 		th.Store.EXPECT().SaveFileInfo(gomock.Any()).Return(nil)
 
 		writeFileFunc := func(reader io.Reader, path string) int64 {
-			paths := strings.Split(path, string(os.PathSeparator))
+			paths := strings.Split(path, "/")
 			assert.Equal(t, "boards", paths[0])
 			assert.Equal(t, time.Now().Format("20060102"), paths[1])
 			assert.Equal(t, "jpg", strings.Split(paths[2], ".")[1])
@@ -245,7 +243,7 @@ func TestSaveFile(t *testing.T) {
 		mockedError := &TestError{}
 
 		writeFileFunc := func(reader io.Reader, path string) int64 {
-			paths := strings.Split(path, string(os.PathSeparator))
+			paths := strings.Split(path, "/")
 			assert.Equal(t, "boards", paths[0])
 			assert.Equal(t, time.Now().Format("20060102"), paths[1])
 			assert.Equal(t, "jpg", strings.Split(paths[2], ".")[1])
@@ -319,7 +317,7 @@ func TestGetFile(t *testing.T) {
 		mockedFileBackend := &mocks.FileBackend{}
 		th.App.filesBackend = mockedFileBackend
 		mockedReadCloseSeek := &mocks.ReadCloseSeeker{}
-		readerFunc := func(path string) filestore.ReadCloseSeeker {
+		readerFunc := func(path string) ReadCloseSeeker {
 			return mockedReadCloseSeek
 		}
 

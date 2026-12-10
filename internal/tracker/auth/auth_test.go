@@ -4,13 +4,13 @@ import (
 	"testing"
 
 	"github.com/golang/mock/gomock"
+	"github.com/pkg/errors"
 	"github.com/shadovxw/devdeck/internal/tracker/model"
 	"github.com/shadovxw/devdeck/internal/tracker/services/config"
 	"github.com/shadovxw/devdeck/internal/tracker/services/permissions/localpermissions"
 	mockpermissions "github.com/shadovxw/devdeck/internal/tracker/services/permissions/mocks"
 	"github.com/shadovxw/devdeck/internal/tracker/services/store/mockstore"
 	"github.com/shadovxw/devdeck/internal/tracker/utils"
-	"github.com/pkg/errors"
 	"github.com/stretchr/testify/require"
 
 	"github.com/mattermost/mattermost/server/public/shared/mlog"

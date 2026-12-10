@@ -18,7 +18,7 @@ import (
 	"github.com/shadovxw/devdeck/internal/tracker/ws"
 
 	"github.com/mattermost/mattermost/server/public/shared/mlog"
-	"github.com/mattermost/mattermost/server/v8/platform/shared/filestore/mocks"
+	"github.com/shadovxw/devdeck/internal/tracker/services/filestoremock"
 )
 
 type TestHelper struct {
