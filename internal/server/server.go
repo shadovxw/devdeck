@@ -29,6 +29,7 @@ import (
 	"github.com/shadovxw/devdeck/internal/secrets"
 	"github.com/shadovxw/devdeck/internal/store"
 	"github.com/shadovxw/devdeck/internal/supervisor"
+	"github.com/shadovxw/devdeck/internal/tracker"
 	"github.com/shadovxw/devdeck/internal/update"
 	"github.com/shadovxw/devdeck/internal/workspace"
 	"github.com/shadovxw/devdeck/plugins"
@@ -47,7 +48,8 @@ type Server struct {
 	logSink  *logs.Sink
 	sup      *supervisor.Supervisor
 	tunnels  *remote.Tunnels
-	done     chan error
+	tracker  *tracker.Tracker
+	done    chan error
 	uiHead   string
 	quit     func()
 	updates  *update.Checker
@@ -149,6 +151,12 @@ func (s *Server) build(version string) error {
 		Quit:    s.quit,
 		UI:      webui.HandlerWithHead(s.uiHead),
 	})
+	// The personal tracker (boards, cards, views), in its own tracker.db.
+	s.tracker, err = tracker.New(tracker.Options{DataDir: cfg.DataDir, Log: log.Logger})
+	if err != nil {
+		return err
+	}
+	s.tracker.Register(s.echo)
 	return nil
 }
 
@@ -219,6 +227,9 @@ func (s *Server) Close() error {
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	err := s.echo.Shutdown(shutdownCtx)
+	if s.tracker != nil {
+		s.tracker.Close()
+	}
 	if cerr := s.db.Close(); err == nil {
 		err = cerr
 	}
