@@ -5,7 +5,7 @@ import { Link } from "react-router";
 import { navByPath } from "../app/nav";
 import { quietButton } from "../design/buttons";
 import { PageHeader } from "../design/PageHeader";
-import { Panel } from "../design/Panel";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { SectionLabel } from "../design/SectionLabel";
 import { useHosts } from "../lib/hosts";
 import { stagger } from "../lib/motion";
@@ -82,7 +82,7 @@ function Machine() {
   const now = m.history[m.history.length - 1].at;
   return (
     <div className="enter" style={stagger(4)}>
-      <Panel title="Machine">
+      <Card aria-label="Machine"><CardHeader><CardTitle>Machine</CardTitle></CardHeader>
         <div className="grid items-start gap-x-8 gap-y-6 lg:grid-cols-3">
           <div className="min-w-0">
             <SectionLabel>CPU</SectionLabel>
@@ -117,7 +117,7 @@ function Machine() {
             </ul>
           </div>
         </div>
-      </Panel>
+      </Card>
     </div>
   );
 }
@@ -198,7 +198,7 @@ function Docker() {
   if (docker.data) body = <DockerBody d={docker.data} />;
   else if (docker.isError) body = <Failed what="Docker’s usage" />;
   return (
-    <Panel title="Docker">{body}</Panel>
+    <Card aria-label="Docker"><CardHeader><CardTitle>Docker</CardTitle></CardHeader>{body}</Card>
   );
 }
 
@@ -217,13 +217,13 @@ function Stack({ running }: Readonly<{ running: number }>) {
     </li>
   );
   return (
-    <Panel title="Stack">
+    <Card aria-label="Stack"><CardHeader><CardTitle>Stack</CardTitle></CardHeader>
       <ul className="m-0 flex list-none flex-col gap-2 p-0">
         {row("Stacks running", String(running))}
         {row("Containers up", containers === undefined ? undefined : String(containers))}
         {row("Tunnels open", tunnels === undefined ? undefined : String(tunnels))}
       </ul>
-    </Panel>
+    </Card>
   );
 }
 

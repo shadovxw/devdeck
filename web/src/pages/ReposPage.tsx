@@ -6,7 +6,7 @@ import { navByPath } from "../app/nav";
 import { DataTable, RowActions } from "../design/DataTable";
 import { EmptyState } from "../design/EmptyState";
 import { PageHeader } from "../design/PageHeader";
-import { Panel } from "../design/Panel";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { pill, pillPrimary, pillSmall } from "../design/pills";
 import { stagger } from "../lib/motion";
 import { useFixIdentity, useGitRepos, useRepoOp, type GitRepo, type RepoOpName, type RepoState } from "../lib/git";
@@ -359,7 +359,7 @@ export function ReposPage() {
       <div className="enter mt-3" style={stagger(1)}>
         <BulkBar repos={repos.data} />
       </div>
-      <Panel title="Repositories" className="enter mt-3" style={stagger(2)}>
+      <Card aria-label="Repositories" className="enter mt-3" style={stagger(2)}><CardHeader><CardTitle>Repositories</CardTitle></CardHeader>
         <DataTable label="Repositories">
           <thead>
             <tr>
@@ -378,7 +378,7 @@ export function ReposPage() {
             ))}
           </tbody>
         </DataTable>
-      </Panel>
+      </Card>
     </>
   );
 }
