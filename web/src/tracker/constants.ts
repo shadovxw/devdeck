@@ -40,39 +40,9 @@ class Constants {
     static readonly versionString = '8.0.0'
     static readonly versionDisplayString = 'June 2024'
 
-    static readonly archiveHelpPage = 'https://docs.mattermost.com/boards/migrate-to-boards.html'
-    static readonly imports = [
-        {
-            id: 'trello',
-            displayName: 'Trello',
-            telemetryName: TelemetryActions.ImportTrello,
-            href: Constants.archiveHelpPage + '#import-from-trello',
-        },
-        {
-            id: 'asana',
-            displayName: 'Asana',
-            telemetryName: TelemetryActions.ImportAsana,
-            href: Constants.archiveHelpPage + '#import-from-asana',
-        },
-        {
-            id: 'notion',
-            displayName: 'Notion',
-            telemetryName: TelemetryActions.ImportNotion,
-            href: Constants.archiveHelpPage + '#import-from-notion',
-        },
-        {
-            id: 'jira',
-            displayName: 'Jira',
-            telemetryName: TelemetryActions.ImportJira,
-            href: Constants.archiveHelpPage + '#import-from-jira',
-        },
-        {
-            id: 'todoist',
-            displayName: 'Todoist',
-            telemetryName: TelemetryActions.ImportTodoist,
-            href: Constants.archiveHelpPage + '#import-from-todoist',
-        },
-    ]
+    // Changed for devdeck: the Trello, Asana, Notion, Jira and Todoist entries only opened
+    // Mattermost's docs for separate import tools devdeck does not ship.
+    static readonly imports: {id: string, displayName: string, telemetryName: string, href: string}[] = []
 
     static readonly languages = [
         {

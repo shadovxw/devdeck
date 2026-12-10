@@ -1,5 +1,6 @@
 // Copyright (c) 2015-present Mattermost, Inc. All Rights Reserved.
 // See LICENSE.txt for license information.
+// Changed for devdeck: names the tracker.
 import React, {useState, useEffect} from 'react'
 import {FormattedMessage} from 'react-intl'
 
@@ -31,7 +32,7 @@ const NewVersionBanner = () => {
             >
                 <FormattedMessage
                     id='BoardPage.newVersion'
-                    defaultMessage='A new version of Boards is available, click here to reload.'
+                    defaultMessage='A new version of the tracker is available, click here to reload.'
                 />
             </a>
         </div>

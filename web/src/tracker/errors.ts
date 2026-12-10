@@ -1,5 +1,6 @@
 // Copyright (c) 2015-present Mattermost, Inc. All Rights Reserved.
 // See LICENSE.txt for license information.
+// Changed for devdeck: a lost session means devdeck restarted (new token), so the error offers a reload, not a login.
 
 import {useIntl} from 'react-intl'
 
@@ -66,16 +67,11 @@ function errorDefFromId(id: ErrorId | null): ErrorDef {
         break
     }
     case ErrorId.NotLoggedIn: {
-        errDef.title = intl.formatMessage({id: 'error.not-logged-in', defaultMessage: 'Your session may have expired or you\'re not logged in. Log in again to access Boards.'})
+        errDef.title = intl.formatMessage({id: 'error.not-logged-in', defaultMessage: 'The connection to devdeck was reset. Reload to continue.'})
         errDef.button1Enabled = true
-        errDef.button1Text = intl.formatMessage({id: 'error.go-login', defaultMessage: 'Log in'})
-        errDef.button1Redirect = '/login'
-        errDef.button1Redirect = (params: URLSearchParams): string => {
-            const r = params.get('r')
-            if (r) {
-                return `/login?r=${r}`
-            }
-            return '/login'
+        errDef.button1Text = intl.formatMessage({id: 'error.reload', defaultMessage: 'Reload'})
+        errDef.button1Redirect = (): string => {
+            return window.location.origin + '/tracker'
         }
         errDef.button1Fill = true
         break

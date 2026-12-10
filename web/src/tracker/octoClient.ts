@@ -1015,16 +1015,10 @@ class OctoClient {
         })
     }
 
+    // Changed for devdeck: cloud card and view limits do not exist locally; the server
+    // has no /limits route, so the client no longer asks (the caller handles undefined).
     async getBoardsCloudLimits(): Promise<BoardsCloudLimits | undefined> {
-        const path = '/api/v2/limits'
-        const response = await fetch(this.getBaseURL() + path, {headers: this.headers()})
-        if (response.status !== 200) {
-            return undefined
-        }
-
-        const limits = (await this.getJson(response, {})) as BoardsCloudLimits
-        Utils.log(`Cloud limits: cards=${limits.cards}   views=${limits.views}`)
-        return limits
+        return undefined
     }
 
     async getSiteStatistics(): Promise<BoardSiteStatistics | undefined> {

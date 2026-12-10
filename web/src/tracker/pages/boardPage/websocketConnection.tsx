@@ -1,5 +1,6 @@
 // Copyright (c) 2015-present Mattermost, Inc. All Rights Reserved.
 // See LICENSE.txt for license information.
+// Changed for devdeck: no Focalboard help link; the message says what to do in devdeck.
 import React, {useEffect, useState} from 'react'
 import {FormattedMessage} from 'react-intl'
 
@@ -47,16 +48,12 @@ const WebsocketConnection = () => {
     if (websocketClosed) {
         return (
             <div className='WSConnection error'>
-                <a
-                    href='https://www.focalboard.com/fwlink/websocket-connect-error.html'
-                    target='_blank'
-                    rel='noreferrer'
-                >
+                <span>
                     <FormattedMessage
                         id='Error.websocket-closed'
-                        defaultMessage='Websocket connection closed, connection interrupted. If this persists, check your server or web proxy configuration.'
+                        defaultMessage='Live updates stopped: the connection to devdeck closed. Reload the page; if it persists, check that devdeck is running.'
                     />
-                </a>
+                </span>
             </div>
         )
     }

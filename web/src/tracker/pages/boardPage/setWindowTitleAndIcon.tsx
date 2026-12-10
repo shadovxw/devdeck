@@ -1,8 +1,8 @@
 // Copyright (c) 2015-present Mattermost, Inc. All Rights Reserved.
 // See LICENSE.txt for license information.
+// Changed for devdeck: the fallback title is Tracker, and devdeck's favicon is left alone.
 import {useEffect} from 'react'
 
-import {Utils} from '../../utils'
 import {getCurrentBoard} from '../../store/boards'
 import {getCurrentView} from '../../store/views'
 import {useAppSelector} from '../../store/hooks'
@@ -12,10 +12,6 @@ const SetWindowTitleAndIcon = (): null => {
     const activeView = useAppSelector(getCurrentView)
 
     useEffect(() => {
-        Utils.setFavicon(board?.icon)
-    }, [board?.icon])
-
-    useEffect(() => {
         if (board) {
             let title = `${board.title}`
             if (activeView?.title) {
@@ -23,7 +19,7 @@ const SetWindowTitleAndIcon = (): null => {
             }
             document.title = title
         } else {
-            document.title = 'Focalboard'
+            document.title = 'Tracker'
         }
     }, [board?.title, activeView?.title])
 

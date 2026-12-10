@@ -72,8 +72,21 @@
 
 **Checked in the browser** (test server on 7071, Vite on 5183): the tracker opens in devdeck's shell at `/tracker`; templates listed; board created from a template; board, table and calendar views; card dialog; comment typed in the draft-js editor with live markdown and saved; card dragged between columns; a card renamed through the API appears in the open page over the WebSocket. Production build passes; devdeck's web tests (1144) pass; lint clean.
 
+## Stage 2, branding and single-user screens removed (2026-12-10)
+
+- **Router** (`router.tsx`): login, register, change-password, shared (read-only) board, Mattermost channel and old `/workspace/` routes removed. Pages deleted: `pages/loginPage`, `pages/registerPage`, `pages/changePasswordPage`, `pages/welcome`.
+- **Sidebar header** (`sidebarUserMenu.tsx`): shows "Tracker"; no Focalboard logo, version, About link or account menu (log out, change password, invite users). `widgets/icons/focalboard_logo` deleted.
+- **Top bar** (`topBar.tsx`): no "Give feedback" or Focalboard help links.
+- **Window title** (`setWindowTitleAndIcon.tsx`): board and view, else "Tracker"; the board's icon no longer replaces devdeck's favicon.
+- **Not shown**: Mattermost's what's-new message (`boardPage.tsx`); the onboarding tour (no longer started from the welcome template, `boardTemplateSelector.tsx`).
+- **Messages**: the new-version banner names the tracker; the WebSocket error has no Focalboard link and says to reload or check devdeck; "not logged in" (in devdeck: the server restarted, so the token changed) offers Reload instead of Log in (`errors.ts`).
+- **Import menu**: the Trello, Asana, Notion, Jira and Todoist entries only opened Mattermost docs for separate tools; removed. Import archive and Export archive stay.
+- **Cloud limits**: the client no longer requests `/limits` (`octoClient.ts`).
+- Left in place but never shown: the onboarding tour components, the Mattermost global header (plugin only), share dialog (hidden for the single user). The `@mattermost/compass-icons` icon font stays (icons only, no branding).
+
+Checked in the browser: sidebar reads "Tracker", no Focalboard/Mattermost text or links on the page, no `/limits` requests, devdeck's favicon kept, Settings menu shows Import (archive), Export archive, language, theme, random icons. Typecheck, build and web tests (1144) pass.
+
 **Open**
-- Remove or hide single-user-irrelevant screens (login, register, change password, share, onboarding tour, "Give feedback", cloud limits) and Focalboard/Mattermost branding (sidebar logo and version, page title, help links).
 - `immutable` 3.7 (a draft-js dependency) has a high-severity advisory (prototype pollution in `fromJS`/`merge`); trivy will flag it. draft-js cannot move off it; replacing the editor is a stage 4 option.
 - Gallery view and sidebar drag (the `@hello-pangea/dnd` swap) not yet checked by hand.
 - Step 5: Jest tests to Vitest.
