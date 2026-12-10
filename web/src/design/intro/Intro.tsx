@@ -2,7 +2,8 @@ import { colord } from "colord";
 import { useEffect, useRef, useState } from "react";
 
 import { Logo } from "../Logo";
-import { orbRadiusPx, readOrbColors } from "../orb/model";
+import { markShades } from "../mark";
+import { orbRadiusPx, readOrbColors, type OrbColors } from "../orb/model";
 import type { IntroScene, IntroTargets } from "./scene";
 import { advance, AT, clamp01, FLAT, HOME, introAt, orbAlong, outCubic, skipTo, timesFor, WORD, type IntroMode } from "./timeline";
 
@@ -32,26 +33,30 @@ function measure(): IntroTargets {
   const H = window.innerHeight;
   const slot = rectOf(document.querySelector('[data-ui="launcher"] [data-ui="orb"]'));
   const orb = slot ? { x: slot.left + slot.width / 2, y: slot.top + slot.height / 2, r: orbRadiusPx(slot.width) } : { x: W / 2, y: H / 2, r: 90 };
-  // Home's own mark when Home has no sidebar (the orb launcher), else the sidebar's.
+  // Home's own logo when Home has no sidebar (the orb launcher), else the sidebar's.
   const header = document.querySelector('[data-slot="sidebar-header"]');
-  const markEl = [document.querySelector('[data-ui="launcher-mark"]'), header?.querySelector('[data-ui="logo"]'), header?.querySelector('[data-ui="wordmark-neon"]')].map(rectOf).find((r) => r && r.left >= 0);
+  const markEl = [document.querySelector('[data-ui="launcher-mark"]'), header?.querySelector('[data-ui="logo"]')].map(rectOf).find((r) => r && r.left >= 0);
   const mark = markEl ? { x: markEl.left + markEl.height / 2, y: markEl.top + markEl.height / 2, size: markEl.height } : { x: 35, y: 35, size: 26 };
   return { orb, mark };
 }
 
-/** The mark's colours: the brand's, from the theme's tokens. */
-function markColors() {
+/** The mark's colours: the orb's shades (design/mark.ts), the prompt and cursor from their tokens. */
+function markColors(orb: OrbColors) {
   const css = getComputedStyle(document.documentElement);
-  const get = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback;
-  const ribbon = get("--brand", "#0bbfa9");
-  const lighter = colord(ribbon);
-  return { stem: get("--brand-deck-from", "#0fb3b8"), ribbon, prompt: lighter.isValid() ? lighter.lighten(0.12).toHex() : ribbon };
+  const shades = markShades(orb.primary, orb.critical);
+  // three.js can't read a color-mix(), so only a plain colour is taken from a token.
+  const get = (name: string, fallback: string) => {
+    const value = css.getPropertyValue(name).trim();
+    return colord(value).isValid() ? value : fallback;
+  };
+  const prompt = get("--mark-prompt", colord(shades.from).mix("#ffffff", 0.75).toHex());
+  return { shades, prompt, cursor: get("--mark-under", shades.to) };
 }
 
 /**
  * The launch intro (dev-plans/2026-11-21-portfolio-look §8b, P9b): plays once on a cold start
- * while the server connects, then hands off to the app. In 3D the D assembles, "devdeck" rises
- * beside it, the mark flies to its corner and the particles stream into an orb, which Home's own
+ * while the server connects, then hands off to the app. In 3D a band of particles sweeps into the
+ * D, "devdeck" rises beside it, the mark flies to its corner and the particles stream into an orb, which Home's own
  * takes over. Starting on Home, that orb forms in the centre and moves left into its place while
  * the page fades in (data-arrive on <html>; pieces.css). "fade" (reduce motion, reduced effects) is a short fade of the flat lockup; "svg"
  * (no WebGL) is the flat lockup with the same letter reveal. Any key or click skips it.
@@ -197,7 +202,8 @@ export function Intro({ mode, ready, offline, onApp, onDone }: Readonly<Props>) 
       import("./scene")
         .then(({ createIntroScene }) => {
           if (gone || !canvas.current) return;
-          scene = createIntroScene(canvas.current, { ...markColors(), orb: readOrbColors() });
+          const orb = readOrbColors();
+          scene = createIntroScene(canvas.current, { ...markColors(orb), orb });
           start();
         })
         .catch(finish); // no 3D after all: just show the app

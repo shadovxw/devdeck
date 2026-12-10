@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useUi } from "../../store/ui";
 import { chooseIntro, markIntroSeen } from "./choose";
 import { Intro } from "./Intro";
+import { AT } from "./timeline";
 
 const draws: number[] = [];
 const orbs: { x: number; y: number; r: number }[] = [];
@@ -55,7 +56,7 @@ describe("the launch intro", () => {
     await play(0.2);
     expect(draws.length).toBeGreaterThan(0);
     expect(document.documentElement.dataset.intro).toBe("");
-    await play(2.3);
+    await play(3.3);
     expect(onApp).not.toHaveBeenCalled();
     await play(0.2);
     expect(onApp).toHaveBeenCalledOnce();
@@ -67,11 +68,11 @@ describe("the launch intro", () => {
 
   it("3D: holds on the lockup with a progress line until the server answers", async () => {
     const { onApp, onDone, rerender } = renderIntro("3d", { ready: false });
-    await play(4);
+    await play(5);
     expect(onApp).not.toHaveBeenCalled();
     expect(onDone).not.toHaveBeenCalled();
     expect(document.querySelector('[data-ui="intro-wait"]')).toBeTruthy();
-    expect(Math.max(...draws)).toBeCloseTo(2.95, 2);
+    expect(Math.max(...draws)).toBeCloseTo(AT.hold, 2);
 
     rerender({ ready: true });
     await play(1.4);
@@ -81,7 +82,7 @@ describe("the launch intro", () => {
 
   it("3D: ends on the lockup when the server is offline, for the offline screen to take over", async () => {
     const { onApp, onDone } = renderIntro("3d", { ready: false, offline: true });
-    await play(3.1);
+    await play(4.1);
     expect(onDone).toHaveBeenCalledOnce();
     expect(onApp).not.toHaveBeenCalled();
     expect(disposed).not.toHaveBeenCalled(); // cleaned up on unmount
@@ -146,7 +147,7 @@ describe("the launch intro, starting on Home", () => {
 
   it("forms the orb in the centre, moves it left, then brings the page in and ends", async () => {
     const { onDone } = start();
-    await play(4.1);
+    await play(5.1);
     expect(root().intro).toBe("");
     expect(root().arrive).toBeUndefined();
     expect(orbs.at(-1)!.x).toBeCloseTo(window.innerWidth / 2, 0); // still in the centre

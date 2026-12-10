@@ -3,6 +3,7 @@
 // the icon changes:
 //   npm install --no-save --prefix .tmp-icons @resvg/resvg-js
 //   node scripts/make-icons.mjs   (then delete .tmp-icons)
+// It also rebuilds the exe's icon resource (make-syso.mjs).
 import { createRequire } from "node:module";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
@@ -36,3 +37,4 @@ images.forEach(({ s, data }, i) => {
 });
 writeFileSync(new URL("../build/windows/icon.ico", import.meta.url), Buffer.concat([head, ...images.map((i) => i.data)]));
 console.log("wrote build/appicon.png and build/windows/icon.ico");
+await import("./make-syso.mjs"); // the icon linked into the exe

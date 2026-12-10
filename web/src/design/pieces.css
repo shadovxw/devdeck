@@ -836,15 +836,9 @@
 }
 
 [data-ui="launcher-mark"] {
-  font-size: 28px;
-  font-weight: 900;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  color: var(--ink);
-}
-
-[data-ui="launcher-mark"] > span {
-  color: var(--primary);
+  display: block;
+  width: 44px;
+  height: 44px;
 }
 
 [data-ui="launcher-search"] {

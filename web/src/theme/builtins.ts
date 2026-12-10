@@ -2,7 +2,7 @@ import { SCHEME_TOKENS, tokensWith } from "./derive";
 import type { BaseId, RoleId, ThemeData, TokenMap } from "./types";
 
 /**
- * What the orb, the launch intro, the sidebar logo and the "dd." mark draw with (design/orb/model.ts,
+ * What the orb, the launch intro and the logo draw with (design/orb/model.ts,
  * design/looks.css). On the two older bases they follow the theme's own colours; Cyber pins them.
  */
 const ORB_FOLLOWS: TokenMap = {
@@ -56,10 +56,10 @@ const PAPER_TOKENS: TokenMap = {
   ...SCHEME_TOKENS.light,
   "--mark-prompt": "#0b0f12",
   "--mark-under": "#0b0f12",
-  "--brand": "#0bbfa9",
+  "--brand": "var(--orb-primary)",
   "--brand-dev": "#0b0f12",
-  "--brand-deck-from": "#0fb3b8",
-  "--brand-deck-to": "#0bbfa9",
+  "--brand-deck-from": "var(--orb-primary)",
+  "--brand-deck-to": "var(--orb-critical)",
   ...ORB_FOLLOWS,
 };
 
@@ -91,14 +91,14 @@ const DARK_ROLES: Record<RoleId, string> = {
   neutral: "#8a8a8a",
 };
 
-/** What changes with a dark page besides the roles: the logo prompt and the brand colours need light versions, and a shadow needs more weight. */
+/** What changes with a dark page besides the roles: the logo prompt needs a light version, and a shadow needs more weight. */
 const DARK_EXTRA: TokenMap = {
-  "--mark-prompt": "#4ee8b5",
-  "--mark-under": "#2aeab4",
-  "--brand": "#1fe8bf",
+  "--mark-prompt": "color-mix(in lab, var(--orb-primary) 25%, white)",
+  "--mark-under": "var(--orb-critical)",
+  "--brand": "var(--orb-primary)",
   "--brand-dev": "#f4f8f9",
-  "--brand-deck-from": "#13c8cc",
-  "--brand-deck-to": "#1fe8bf",
+  "--brand-deck-from": "var(--orb-primary)",
+  "--brand-deck-to": "var(--orb-critical)",
   "--shadow-float": "0 10px 30px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.4)",
   ...SCHEME_TOKENS.dark,
 };
@@ -136,7 +136,7 @@ const CYBER_TOKENS: TokenMap = {
     "--sidebar-primary-foreground": "#05070b",
   }),
   "--scrim": "rgba(0, 0, 0, 0.6)",
-  // The orb, the intro, the sidebar logo and "dd." keep the colours they had before Cyber.
+  // The orb, the intro and the logo keep the colours the orb had before Cyber.
   "--orb-primary": "#c27aff",
   "--orb-critical": "#f87171",
   "--orb-good": "#4ade80",

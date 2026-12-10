@@ -14,7 +14,7 @@ Vector logo, wordmark and icons for devdeck, rebuilt from the concept as clean S
 | `png/logo-mark-{dark,light}-{512,1024}.png` | raster mark |
 | `png/wordmark-{dark,light}-1600.png` | raster wordmark (1600 × 300) |
 | `png/lockup-{dark,light}-2000.png` | raster lockup (2000 × 444) |
-| `png/app-icon-{512,1024}.png` | app icon (Wails `build/appicon.png` uses the 1024 one) |
+| `png/app-icon-{512,1024}.png` | app icon (`build/appicon.png` and `build/windows/icon.ico` are rendered from `build/appicon.svg` by `scripts/make-icons.mjs`) |
 | `png/apple-touch-icon-180.png` | iOS home-screen icon (opaque square) |
 | `png/favicon-{16,32}.png` | favicon fallbacks |
 | `png/brand-sheet.png` | everything on one sheet, dark and light |
@@ -22,14 +22,16 @@ Vector logo, wordmark and icons for devdeck, rebuilt from the concept as clean S
 
 ## Colours
 
+The mark takes the orb's shades (`web/src/design/mark.ts`): violet-blue at the top running to red.
+
 | Role | Dark background | Light background |
 |---|---|---|
-| Stem (top → bottom) | `#054d58 → #02b3ae → #02f1c9` | `#076b76 → #05b5ae → #01e9c4` |
-| Ribbon upper (left → right) | `#01d4d0 → #23ecca → #68fbc9 → #71fbb6` | `#01d1cd → #1fe6c6 → #5ff5c3 → #66fbc6` |
-| Ribbon under the fold | `#00efc7 → #01c1ac → #048e8d → #05545d` | `#01dcc1 → #01bfab → #049980 → #06606a` |
-| Prompt `>_` | `#4ee8b5` / `#2aeab4` | `#0b0f12` |
+| Stem (top → bottom) | `#4b325f → #c27aff` | same |
+| Ribbon upper (left → right) | `#c27aff → #e974a9` | same |
+| Ribbon under the fold | `#e974a9 → #f87171 → #753a39` | same |
+| Prompt `>` / `_` | `#f2deff` / `#f87171` | `#0b0f12` |
 | "dev" | `#f4f8f9` | `#0b0f12` |
-| "deck" | `#13c8cc → #1fe8bf` | `#0fb3b8 → #0bbfa9` |
+| "deck" | `#c27aff → #f87171` | same |
 
 ## Clear space and minimum size
 
