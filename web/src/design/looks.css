@@ -337,17 +337,6 @@ html:root:not([data-effects="full"]) {
   background: radial-gradient(120% 80% at 50% 0%, transparent 60%, var(--vignette) 100%);
 }
 
-/* Scanlines lie over the page and under floating layers (z-50) and the launch intro. Home
-   has none, so its orb is drawn as it always was. */
-:root[data-effects="full"]:not([data-home-bare]) body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  pointer-events: none;
-  background: repeating-linear-gradient(to bottom, var(--scanline) 0 1px, transparent 1px 3px);
-}
-
 /* --- Tabs (design/Tabs.tsx and FamilyTabs.tsx): mono, upper case, the accent under the open one */
 [data-ui="tab"] {
   position: relative;
