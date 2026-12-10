@@ -72,11 +72,7 @@ html:root:not([data-effects="full"]) {
   --bg: var(--orb-bg);
 }
 
-/* --- Ground: a faint dot grid behind the content --------------------------------- */
-:root .page-area {
-  background-image: radial-gradient(circle at 1px 1px, var(--neon-grid) 1px, transparent 0);
-  background-size: 24px 24px;
-}
+/* --- Ground: the plain page colour; only Home draws dots (design/DotLens.tsx) ------------- */
 
 /* --- Top bar: on the page, taller, quiet controls --------------------------------- */
 :root [data-ui="topbar"] {
