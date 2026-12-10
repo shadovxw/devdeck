@@ -15,7 +15,7 @@ import { Inspector } from "./Inspector";
 import { Outline } from "./Outline";
 import { useWorkspaceEditor } from "./useWorkspaceEditor";
 import type { Cursor, EditorHandle } from "./YamlEditor";
-import { Segmented } from "../../design/Segmented";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 // CodeMirror is the biggest thing in the app and only this page needs it.
 const YamlEditor = lazy(() => import("./YamlEditor"));
@@ -151,7 +151,13 @@ export function WorkspaceEditPage() {
         }
         actions={
           <>
-            <Segmented label="Edit as" options={EDIT_AS} value={mode} onChange={setMode} />
+            <ToggleGroup aria-label="Edit as" value={mode} onValueChange={setMode}>
+              {EDIT_AS.map(({ id, label }) => (
+                <ToggleGroupItem key={id} value={id}>
+                  {label}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
             {vscode && (
               <a href={vscode} title={`Open ${fileName} in VS Code`} className={quietButton}>
                 <ExternalLink size={14} aria-hidden /> VS Code

@@ -199,15 +199,15 @@ describe("the settings layout and the gallery", () => {
 describe("Reduce motion", () => {
   it("turns on and off, marks the page and is remembered", () => {
     renderSettings();
-    const row = within(screen.getByRole("group", { name: "Reduce motion" }));
-    expect(row.getByRole("button", { name: "Off" }).getAttribute("aria-pressed")).toBe("true");
+    const row = within(screen.getByRole("radiogroup", { name: "Reduce motion" }));
+    expect(row.getByRole("radio", { name: "Off" }).getAttribute("aria-checked")).toBe("true");
 
-    fireEvent.click(row.getByRole("button", { name: "On" }));
-    expect(row.getByRole("button", { name: "On" }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(row.getByRole("radio", { name: "On" }));
+    expect(row.getByRole("radio", { name: "On" }).getAttribute("aria-checked")).toBe("true");
     expect(document.documentElement.dataset.motion).toBe("reduced");
     expect(localStorage.getItem("devdeck.reduce-motion")).toBe("1");
 
-    fireEvent.click(row.getByRole("button", { name: "Off" }));
+    fireEvent.click(row.getByRole("radio", { name: "Off" }));
     expect(document.documentElement.dataset.motion).toBeUndefined();
     expect(useUi.getState().reduceMotion).toBe(false);
   });
@@ -217,21 +217,21 @@ describe("Mode", () => {
   it("switches between Light, Dark and System, showing the theme for each", async () => {
     withDay();
     renderSettings();
-    const mode = within(screen.getByRole("group", { name: "Mode" }));
-    expect(mode.getByRole("button", { name: "Dark" }).getAttribute("aria-pressed")).toBe("true");
+    const mode = within(screen.getByRole("radiogroup", { name: "Mode" }));
+    expect(mode.getByRole("radio", { name: "Dark" }).getAttribute("aria-checked")).toBe("true");
 
-    fireEvent.click(mode.getByRole("button", { name: "Light" }));
+    fireEvent.click(mode.getByRole("radio", { name: "Light" }));
     await waitFor(() => expect(rootStyle("--bg")).toBe("#ffffff"));
-    expect(mode.getByRole("button", { name: "Light" }).getAttribute("aria-pressed")).toBe("true");
+    expect(mode.getByRole("radio", { name: "Light" }).getAttribute("aria-checked")).toBe("true");
     expect(frame()).toBe("#ffffff");
 
-    fireEvent.click(mode.getByRole("button", { name: "System" })); // the OS is light in the tests
+    fireEvent.click(mode.getByRole("radio", { name: "System" })); // the OS is light in the tests
     await waitFor(() => expect(localStorage.getItem("devdeck.theme.mode")).toBe("system"));
     expect(rootStyle("--bg")).toBe("#ffffff");
 
     act(() => useTheme.getState().setOsDark(true)); // the OS changes
     await waitFor(() => expect(rootStyle("--bg")).toBe("")); // plain Cyber
-    expect(mode.getByRole("button", { name: "System" }).getAttribute("aria-pressed")).toBe("true");
+    expect(mode.getByRole("radio", { name: "System" }).getAttribute("aria-checked")).toBe("true");
   });
 
   it("tells which theme is in use and which is kept for the other scheme", async () => {
@@ -241,7 +241,7 @@ describe("Mode", () => {
     expect(within(themes.getByRole("button", { name: "Cyber" })).getByText("in use")).toBeTruthy();
     expect(within(themes.getByRole("button", { name: "Day" })).getByText("for light")).toBeTruthy();
 
-    fireEvent.click(within(screen.getByRole("group", { name: "Mode" })).getByRole("button", { name: "Light" }));
+    fireEvent.click(within(screen.getByRole("radiogroup", { name: "Mode" })).getByRole("radio", { name: "Light" }));
     await waitFor(() => expect(within(themes.getByRole("button", { name: "Day" })).getByText("in use")).toBeTruthy());
     expect(within(themes.getByRole("button", { name: "Cyber" })).getByText("for dark")).toBeTruthy();
   });

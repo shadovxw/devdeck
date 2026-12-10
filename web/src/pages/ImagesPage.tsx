@@ -11,7 +11,7 @@ import { useNow } from "../lib/use-now";
 import { BatchBar, BuildDock } from "./images/BuildDock";
 import { History } from "./images/History";
 import { blockerOf, ImageRowView, listGrid } from "./images/ImageRowView";
-import { Segmented } from "../design/Segmented";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 const chips: Array<{ chip: ImageFilter["chip"]; label: string }> = [
   { chip: "all", label: "All" },
@@ -106,20 +106,14 @@ export function ImagesView({ workspace }: Readonly<{ workspace: string }>) {
                 className="h-7 w-56 bg-inset ps-8 pe-2 text-base text-ink outline-none placeholder:text-ink-3 focus-visible:ring-2 focus-visible:ring-accent"
               />
             </label>
-            <Segmented
-              label="Show"
-              value={filter.chip}
-              onChange={(chip) => setFilter((f) => ({ ...f, chip }))}
-              options={chips.map((c) => ({
-                id: c.chip,
-                label: (
-                  <>
-                    {c.label}
-                    <span className="font-mono opacity-75">{filterImages(all, { ...noImageFilter, chip: c.chip }).length}</span>
-                  </>
-                ),
-              }))}
-            />
+            <ToggleGroup aria-label="Show" value={filter.chip} onValueChange={(chip) => setFilter((f) => ({ ...f, chip }))}>
+              {chips.map((c) => (
+                <ToggleGroupItem key={c.chip} value={c.chip}>
+                  {c.label}
+                  <span className="font-mono opacity-75">{filterImages(all, { ...noImageFilter, chip: c.chip }).length}</span>
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
             <span className="flex-1" />
             <span className="text-sm text-ink-3">Most commits since the last build first</span>
           </div>

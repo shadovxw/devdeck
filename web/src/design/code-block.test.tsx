@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CodeBlock } from "./CodeBlock";
-import { Segmented } from "./Segmented";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 const wide = (content: number, room: number) => {
   vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(content);
@@ -41,15 +41,16 @@ describe("CodeBlock", () => {
 
 describe("the sliding mark", () => {
   it("sits in the chosen segment only, hidden from screen readers", () => {
-    const options = [
-      { id: "a", label: "A" },
-      { id: "b", label: "B" },
-    ];
-    const { container } = render(<Segmented label="Pick" options={options} value="b" onChange={() => {}} />);
+    const { container } = render(
+      <ToggleGroup aria-label="Pick" value="b" onValueChange={() => {}}>
+        <ToggleGroupItem value="a">A</ToggleGroupItem>
+        <ToggleGroupItem value="b">B</ToggleGroupItem>
+      </ToggleGroup>,
+    );
     const marks = container.querySelectorAll('[data-ui="segment-fill"]');
     expect(marks).toHaveLength(1);
-    expect(marks[0].closest("button")?.getAttribute("aria-pressed")).toBe("true");
+    expect(marks[0].closest("button")?.getAttribute("aria-checked")).toBe("true");
     expect(marks[0].getAttribute("aria-hidden")).toBe("true");
-    expect(screen.getByRole("button", { name: "B" })).toBeTruthy(); // its name is still just its words
+    expect(screen.getByRole("radio", { name: "B" })).toBeTruthy(); // its name is still just its words
   });
 });

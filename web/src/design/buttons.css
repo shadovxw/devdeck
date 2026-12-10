@@ -110,7 +110,7 @@
     cursor: not-allowed;
   }
 
-  /* The segmented control (design/Segmented.tsx): one choice of a few; the chosen one is filled. */
+  /* The segmented control (components/ui/toggle-group.tsx): one choice of a few; the chosen one is filled. */
   .segmented {
     /* The sliding fill is painted above this background and under every segment's words. */
     isolation: isolate;
@@ -143,12 +143,12 @@
     background: var(--fill);
   }
 
-  .segment:not(:disabled, [aria-pressed="true"]):hover {
+  .segment:not(:disabled, [aria-pressed="true"], [aria-checked="true"]):hover {
     background: var(--fill-hover);
     color: var(--ink);
   }
 
-  .segment[aria-pressed="true"] {
+  .segment:is([aria-pressed="true"], [aria-checked="true"]) {
     color: var(--on-primary);
   }
 
