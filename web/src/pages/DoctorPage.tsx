@@ -6,7 +6,7 @@ import { defaultDoctorWorkspace } from "../app/nav-status";
 import { CheckRow } from "../design/CheckRow";
 import { EmptyState } from "../design/EmptyState";
 import { PageHeader } from "../design/PageHeader";
-import { Panel } from "../design/Panel";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { SectionLabel } from "../design/SectionLabel";
 import { StatusMark } from "../design/StatusMark";
 import { ApiError } from "../lib/api";
@@ -117,7 +117,7 @@ export function DoctorPage() {
     <>
       <PageHeader title={item.label} group={item.group} description="Checks your machine for the tools, repositories and stacks of a workspace, and says how to fix what is missing." />
 
-      <Panel title="Checks" className="enter mt-4" style={stagger(1)}>
+      <Card aria-label="Checks" className="enter mt-4" style={stagger(1)}><CardHeader><CardTitle>Checks</CardTitle></CardHeader>
         <div className="flex flex-wrap items-center gap-3 pb-3">
           <label className="sr-only" htmlFor="doctor-workspace">
             Workspace
@@ -185,7 +185,7 @@ export function DoctorPage() {
           </p>
         )}
         {doctor.data && !error && <Results report={doctor.data} />}
-      </Panel>
+      </Card>
     </>
   );
 }

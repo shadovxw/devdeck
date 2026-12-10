@@ -3,7 +3,7 @@ import { RotateCw } from "lucide-react";
 import { navByPath } from "../app/nav";
 import { DataTable, RowActions } from "../design/DataTable";
 import { PageHeader } from "../design/PageHeader";
-import { Panel } from "../design/Panel";
+import { Card, CardAction, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatusPill } from "../design/StatusPill";
 import { stagger } from "../lib/motion";
 import { useCheckPlugin, usePlugins } from "../lib/queries";
@@ -61,12 +61,7 @@ export function PluginsPage() {
     <>
       <PageHeader title={item.label} group={item.group} description="The tools devdeck checks for: what each is, which version is installed, and how to get it." />
 
-      <Panel
-        title={data ? `Plugins · ${data.length}` : "Plugins"}
-        label="Plugins"
-        className="enter mt-4"
-        style={stagger(1)}
-        action={
+      <Card aria-label="Plugins" className="enter mt-4" style={stagger(1)}><CardHeader><CardTitle>{data ? `Plugins · ${data.length}` : "Plugins"}</CardTitle><CardAction>{
           <button
             type="button"
             onClick={() => void refetch()}
@@ -77,8 +72,7 @@ export function PluginsPage() {
             <RotateCw size={15} className={isFetching ? "animate-spin" : undefined} aria-hidden />
             Check all
           </button>
-        }
-      >
+        }</CardAction></CardHeader>
         {isPending && (
           <div role="status" aria-label="Loading plugins…" className="flex flex-col gap-4 pt-2">
             {[0, 1, 2].map((i) => (
@@ -112,7 +106,7 @@ export function PluginsPage() {
             </tbody>
           </DataTable>
         )}
-      </Panel>
+      </Card>
     </>
   );
 }

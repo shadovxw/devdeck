@@ -3,7 +3,7 @@
 // server. The counting is in lib/attention.ts.
 import { Link } from "react-router";
 
-import { Panel } from "../../design/Panel";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { SectionLabel } from "../../design/SectionLabel";
 import { StatusDot } from "../../design/StatusDot";
 import { attention, branchSpread, inFlight, type Counter, type Source } from "../../lib/attention";
@@ -73,13 +73,13 @@ export function NeedsAttention() {
     );
   }
   return (
-    <Panel title="Needs attention">
+    <Card aria-label="Needs attention"><CardHeader><CardTitle>Needs attention</CardTitle></CardHeader>
       <ul data-ui="counters" className="m-0 grid list-none gap-x-6 gap-y-4 p-0">
         {a.counters.map((c) => (
           <CounterLink key={c.id} c={c} />
         ))}
       </ul>
-    </Panel>
+    </Card>
   );
 }
 
@@ -125,7 +125,7 @@ function ActiveFeatures() {
       </ul>
     );
   }
-  return <Panel title={list.length > 0 ? `Active features · ${list.length}` : "Active features"}>{body}</Panel>;
+  return <Card aria-label={list.length > 0 ? `Active features · ${list.length}` : "Active features"}><CardHeader><CardTitle>{list.length > 0 ? `Active features · ${list.length}` : "Active features"}</CardTitle></CardHeader>{body}</Card>;
 }
 
 /** Which branches the cloned repositories sit on, and how many are on each. */
@@ -155,7 +155,7 @@ function Branches() {
       </ul>
     );
   }
-  return <Panel title={spread.length > 0 ? `Branches · ${spread.length} across ${plural(repos, "repo")}` : "Branches"}>{body}</Panel>;
+  return <Card aria-label={spread.length > 0 ? `Branches · ${spread.length} across ${plural(repos, "repo")}` : "Branches"}><CardHeader><CardTitle>{spread.length > 0 ? `Branches · ${spread.length} across ${plural(repos, "repo")}` : "Branches"}</CardTitle></CardHeader>{body}</Card>;
 }
 
 /** Work in flight: the features under way, and where the repositories are. */

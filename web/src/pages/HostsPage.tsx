@@ -9,7 +9,7 @@ import { LevelMark } from "../design/LevelMark";
 import { EmptyState } from "../design/EmptyState";
 import { CodeBlock } from "../design/CodeBlock";
 import { PageHeader } from "../design/PageHeader";
-import { Panel } from "../design/Panel";
+import { Card, CardAction, CardHeader, CardTitle } from "@/components/ui/card";
 import { SectionLabel, columnHead } from "../design/SectionLabel";
 import { StatusDot, type Tone } from "../design/StatusDot";
 import { pill, pillInput, pillPrimary, pillSelect, pillSmall } from "../design/pills";
@@ -406,10 +406,7 @@ function HostCard({ host, deploy }: Readonly<{ host: HostView; deploy?: Deploy |
 
   const meta = [host.instance, host.region, host.profile ? `profile ${host.profile}` : "default profile"].filter(Boolean).join(" · ");
   return (
-    <Panel
-      title={host.name}
-      className="flex flex-col gap-4"
-      action={
+    <Card aria-label={host.name} className="flex flex-col gap-4"><CardHeader><CardTitle>{host.name}</CardTitle><CardAction>{
         <div className="flex flex-wrap items-center gap-3">
           {status}
           {host.token_set && !info.data && (
@@ -439,8 +436,7 @@ function HostCard({ host, deploy }: Readonly<{ host: HostView; deploy?: Deploy |
             </button>
           )}
         </div>
-      }
-    >
+      }</CardAction></CardHeader>
       <div className="flex flex-col gap-1">
         <span className="font-mono text-sm text-ink-2">{meta}</span>
         <span className="text-sm text-ink-3">{host.workspace_name}</span>
@@ -482,7 +478,7 @@ function HostCard({ host, deploy }: Readonly<{ host: HostView; deploy?: Deploy |
           ))}
         </div>
       )}
-    </Panel>
+    </Card>
   );
 }
 
