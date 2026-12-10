@@ -3,13 +3,17 @@
 import {loadMomentLocale} from '../momentLocale'
 import React, {useState} from 'react'
 import {IntlShape, useIntl} from 'react-intl'
-import DayPickerInput from 'react-day-picker/DayPickerInput'
+import DayPickerInputModule from 'react-day-picker/DayPickerInput'
 import MomentLocaleUtils from 'react-day-picker/moment'
 
 import {Utils} from '../utils'
 
 import 'react-day-picker/lib/style.css'
 import './editableDayPicker.scss'
+
+// Changed for devdeck: react-day-picker 7 is CommonJS; under Vite its default import is the
+// module object, so take the component from `.default` (webpack unwrapped it).
+const DayPickerInput = ((DayPickerInputModule as any).default ?? DayPickerInputModule) as typeof DayPickerInputModule
 
 type Props = {
     className: string

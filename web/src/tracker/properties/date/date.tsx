@@ -5,7 +5,7 @@ import React, {useMemo, useState, useCallback, useEffect} from 'react'
 import {useIntl} from 'react-intl'
 import {DateUtils} from 'react-day-picker'
 import MomentLocaleUtils from 'react-day-picker/moment'
-import DayPicker from 'react-day-picker/DayPicker'
+import DayPickerModule from 'react-day-picker/DayPicker'
 
 import moment from 'moment'
 
@@ -23,6 +23,10 @@ import 'react-day-picker/lib/style.css'
 import './date.scss'
 
 import {PropertyProps} from '../types'
+
+// Changed for devdeck: react-day-picker 7 is CommonJS; under Vite its default import is the
+// module object, so take the component from `.default` (webpack unwrapped it).
+const DayPicker = ((DayPickerModule as any).default ?? DayPickerModule) as typeof DayPickerModule
 
 export type DateProperty = {
     from?: number

@@ -1,5 +1,7 @@
 // Copyright (c) 2015-present Mattermost, Inc. All Rights Reserved.
 // See LICENSE.txt for license information.
+// Changed for devdeck: the last visited board is used only if it still exists (a reset
+// database or another data folder otherwise opened on "Board not found").
 import {useEffect} from 'react'
 import {generatePath, useHistory, useRouteMatch} from 'react-router-dom'
 
@@ -25,7 +27,10 @@ const TeamToBoardAndViewRedirect = (): null => {
         let boardID = match.params.boardId
         if (!match.params.boardId) {
             // first preference is for last visited board
-            boardID = UserSettings.lastBoardId[teamId]
+            const lastBoardID = UserSettings.lastBoardId[teamId]
+            if (lastBoardID && boards[lastBoardID]) {
+                boardID = lastBoardID
+            }
 
             // if last visited board is unavailable, use the first board in categories list
             if (!boardID && categories.length > 0) {
@@ -80,7 +85,7 @@ const TeamToBoardAndViewRedirect = (): null => {
                 history.replace(newPath)
             }
         }
-    }, [teamId, match.params.boardId, match.params.viewId, categories.length, boardViews.length, boardId])
+    }, [teamId, match.params.boardId, match.params.viewId, categories.length, boardViews.length, boardId, Object.keys(boards).length])
 
     return null
 }
