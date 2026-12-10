@@ -9,7 +9,7 @@ How devdeck looks is set on **Settings → Appearance**. Changes show on the who
 
 One theme comes with devdeck: **Cyber** (dark, electric blue), and it is the default. Choosing a theme makes it the one for its scheme (a dark theme for dark, a light theme for light) and shows it. Both start as Cyber, so Light shows something different once you have made a light theme and chosen it. The mode is Dark until you change it.
 
-The launch intro, the orb, the sidebar logo and the "dd." mark keep their own colours under Cyber. In a theme made from one of the older bases they follow that theme's colours.
+The launch intro, the orb and the D logo keep their own colours under Cyber. In a theme made from one of the older bases they follow that theme's colours.
 
 ## Style
 

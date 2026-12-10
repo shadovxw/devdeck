@@ -62,7 +62,7 @@ html:root:not([data-effects="full"]) {
   --shadow-float: 0 0 #0000 !important;
 }
 
-/* The launch intro, the sidebar logo and the "dd." mark keep the orb's colours whatever the
+/* The launch intro, the logos and the offline wordmark keep the orb's colours whatever the
    accent is. A theme without its own --orb-* tokens points them at its own colours, so for it
    nothing changes. */
 :root :is([data-ui="intro"], [data-ui="logo"], [data-ui="wordmark-neon"], [data-ui="launcher-mark"]) {
@@ -151,8 +151,7 @@ html:root:not([data-effects="full"]) {
   margin-inline-end: 0.5em;
 }
 
-/* The wordmark: "dd." with the dot in the accent. The logo shows only when the sidebar is
-   folded to icons. */
+/* The wordmark "devdeck" on the offline screen (design/Splash.tsx), "deck" in the accent. */
 :root [data-ui="wordmark-neon"] {
   font-size: 26px;
   font-weight: 900;
@@ -163,10 +162,6 @@ html:root:not([data-effects="full"]) {
 
 :root [data-ui="wordmark-neon"] > span {
   color: var(--primary);
-}
-
-:root [data-slot="sidebar"][data-state="expanded"] [data-ui="logo"] {
-  display: none;
 }
 
 /* Rows: 36px, 14px text, no icon (icons stay when folded to icons). The rows and the group
@@ -387,22 +382,6 @@ html:root:not([data-effects="full"]) {
   bottom: 0;
   height: 2px;
   background: var(--primary);
-}
-
-/* --- The logo in the theme's accent, so a screen has one accent ------------------------- */
-/* The mark's three gradients (design/Logo.tsx: ids ending s, u, l) take the accent, from deep to
-   bright; CSS stop-color wins over the SVG's own stop colours. */
-:root [data-ui="logo"] linearGradient[id$="s"] stop:nth-child(1) {
-  stop-color: color-mix(in srgb, var(--primary) 30%, var(--bg));
-}
-:root [data-ui="logo"] linearGradient[id$="s"] stop:nth-child(n + 2) {
-  stop-color: var(--primary);
-}
-:root [data-ui="logo"] linearGradient[id$="u"] stop {
-  stop-color: color-mix(in srgb, var(--primary) 80%, var(--ink));
-}
-:root [data-ui="logo"] linearGradient[id$="l"] stop {
-  stop-color: color-mix(in srgb, var(--primary) 55%, var(--bg));
 }
 
 /* --- The folded rail's group initials ---------------------------------------------------- */

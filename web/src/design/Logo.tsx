@@ -1,9 +1,10 @@
 import { useId } from "react";
 
-// The devdeck mark (brand/logo-mark-dark.svg). The prompt and the cursor use
-// --mark-prompt / --mark-under so they follow the theme; a .mark-under rule
-// (see splash.css) can animate the cursor. index.html carries the same markup
-// for the boot splash, so keep the two in step.
+import { MARK_CHEVRON, MARK_CREASE, MARK_CURSOR, MARK_FOLD, MARK_GRADIENTS, MARK_RIBBON, MARK_STEM } from "./mark";
+
+// The devdeck mark (shapes in mark.ts, which the launch intro builds too). It is drawn in the
+// --mark-* tokens, the orb's blue-to-red shades; a .mark-under rule (see boot.css) can animate
+// the cursor. index.html carries the same markup for the boot splash, so keep the two in step.
 export function Logo({ className, title = "devdeck" }: { className?: string; title?: string }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
   return (
@@ -16,39 +17,25 @@ export function Logo({ className, title = "devdeck" }: { className?: string; tit
     >
       <title>{title}</title>
       <defs>
-        <linearGradient id={`${id}s`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#054d58" />
-          <stop offset=".42" stopColor="#02b3ae" />
-          <stop offset="1" stopColor="#02f1c9" />
-        </linearGradient>
-        <linearGradient id={`${id}u`} x1="12" y1="0" x2="320" y2="0" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#01d4d0" />
-          <stop offset=".45" stopColor="#23ecca" />
-          <stop offset=".8" stopColor="#68fbc9" />
-          <stop offset="1" stopColor="#71fbb6" />
-        </linearGradient>
-        <linearGradient id={`${id}l`} x1="12" y1="0" x2="320" y2="0" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#00efc7" />
-          <stop offset=".45" stopColor="#01c1ac" />
-          <stop offset=".72" stopColor="#048e8d" />
-          <stop offset=".88" stopColor="#05545d" />
-          <stop offset="1" stopColor="#0a6a70" />
-        </linearGradient>
-        <clipPath id={`${id}c`}>
-          <path d="M12 0H195Q215 0 229 15L298 90Q320 115 320 165C320 250 260 320 185 320H12L92 244H185C250 244 280 190 270 173L175 76H92Z" />
+        {Object.entries(MARK_GRADIENTS).map(([name, { line, stops }]) => (
+          <linearGradient key={name} id={`${id}${name}`} x1={line[0]} y1={line[1]} x2={line[2]} y2={line[3]} gradientUnits="userSpaceOnUse">
+            {stops.map(([at, shade]) => (
+              <stop key={at} offset={at} stopColor={`var(--mark-${shade})`} />
+            ))}
+          </linearGradient>
+        ))}
+        <clipPath id={`${id}clip`}>
+          <path d={MARK_RIBBON} />
         </clipPath>
       </defs>
-      <path d="M0 8L80 84V236L0 312Z" fill={`url(#${id}s)`} />
-      <path
-        d="M12 0H195Q215 0 229 15L298 90Q320 115 320 165C320 250 260 320 185 320H12L92 244H185C250 244 280 190 270 173L175 76H92Z"
-        fill={`url(#${id}u)`}
-      />
-      <g clipPath={`url(#${id}c)`}>
-        <path d="M0 212L262 168L320 138H340V340H0Z" fill={`url(#${id}l)`} />
-        <path d="M262 168L320 138" stroke="#ffffff" strokeOpacity=".28" strokeWidth="2" />
+      <path d={MARK_STEM} fill={`url(#${id}stem)`} />
+      <path d={MARK_RIBBON} fill={`url(#${id}upper)`} />
+      <g clipPath={`url(#${id}clip)`}>
+        <path d={MARK_FOLD} fill={`url(#${id}lower)`} />
+        <path d={MARK_CREASE} stroke="#ffffff" strokeOpacity=".28" strokeWidth="2" />
       </g>
-      <path d="M118 128L152 160L118 192" fill="none" stroke="var(--mark-prompt)" strokeWidth="17" strokeLinecap="square" />
-      <rect className="mark-under" x="166" y="186" width="54" height="16" rx="2" fill="var(--mark-under)" />
+      <path d={MARK_CHEVRON} fill="none" stroke="var(--mark-prompt)" strokeWidth="17" strokeLinecap="square" />
+      <rect className="mark-under" {...MARK_CURSOR} fill="var(--mark-under)" />
     </svg>
   );
 }

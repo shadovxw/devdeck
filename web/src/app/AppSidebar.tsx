@@ -335,14 +335,10 @@ export function AppSidebar() {
                   title="devdeck"
                   data-ui="logo"
                   onClick={() => setOpenMobile(false)}
-                  className="grid size-7 shrink-0 place-items-center"
+                  className="grid size-9 shrink-0 place-items-center group-data-[collapsible=icon]:size-7"
                 >
-                  <Logo className="size-6" />
+                  <Logo className="size-9 group-data-[collapsible=icon]:size-6" />
                 </NavLink>
-                {/* The wordmark: "dd." with the dot in the accent. */}
-                <span data-ui="wordmark-neon" className="group-data-[collapsible=icon]:hidden">
-                  dd<span>.</span>
-                </span>
               </div>
               <WorkspaceSwitcher />
             </SidebarHeader>
