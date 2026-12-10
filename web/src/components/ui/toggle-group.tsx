@@ -1,47 +1,39 @@
 import * as React from "react"
-import { type VariantProps } from "class-variance-authority"
-import { cn } from "@/lib/utils"
 import { ToggleGroup as ToggleGroupPrimitive } from "radix-ui"
 
-import { toggleVariants } from "@/components/ui/toggle"
+import { SlidingMark } from "@/design/SlidingMark"
+import { cn } from "@/lib/utils"
 
-const ToggleGroupContext = React.createContext<
-  VariantProps<typeof toggleVariants> & {
-    spacing?: number
-  }
->({
-  size: "default",
-  variant: "default",
-  spacing: 0,
-})
+type Choice = { value: string; mark: string }
+const ToggleGroupContext = React.createContext<Choice>({ value: "", mark: "" })
 
-function ToggleGroup({
-  className,
-  variant,
-  size,
-  spacing = 0,
-  children,
-  ...props
-}: React.ComponentProps<typeof ToggleGroupPrimitive.Root> &
-  VariantProps<typeof toggleVariants> & {
-    spacing?: number
-  }) {
+type Props<T extends string> = Omit<
+  React.ComponentProps<typeof ToggleGroupPrimitive.Root>,
+  "type" | "value" | "defaultValue" | "onValueChange"
+> & {
+  /** What is being chosen, said to screen readers ("Mode"). */
+  "aria-label": string
+  value: T
+  onValueChange: (value: T) => void
+}
+
+/**
+ * A short list of choices side by side, one of which is on (design/buttons.css). One choice is
+ * always on: pressing the chosen one again does nothing. The fill slides to the chosen item.
+ */
+function ToggleGroup<T extends string>({ className, value, onValueChange, children, ...props }: Readonly<Props<T>>) {
+  const mark = React.useId()
   return (
     <ToggleGroupPrimitive.Root
+      type="single"
       data-slot="toggle-group"
-      data-variant={variant}
-      data-size={size}
-      data-spacing={spacing}
-      style={{ "--gap": spacing } as React.CSSProperties}
-      className={cn(
-        "group/toggle-group flex w-fit items-center gap-[--spacing(var(--gap))] rounded-md data-[spacing=default]:data-[variant=outline]:shadow-xs",
-        className
-      )}
+      data-ui="segmented"
+      value={value}
+      onValueChange={(next) => next && onValueChange(next as T)}
+      className={cn("segmented", className)}
       {...props}
     >
-      <ToggleGroupContext.Provider value={{ variant, size, spacing }}>
-        {children}
-      </ToggleGroupContext.Provider>
+      <ToggleGroupContext.Provider value={{ value, mark }}>{children}</ToggleGroupContext.Provider>
     </ToggleGroupPrimitive.Root>
   )
 }
@@ -49,31 +41,14 @@ function ToggleGroup({
 function ToggleGroupItem({
   className,
   children,
-  variant,
-  size,
+  value,
   ...props
-}: React.ComponentProps<typeof ToggleGroupPrimitive.Item> &
-  VariantProps<typeof toggleVariants>) {
-  const context = React.useContext(ToggleGroupContext)
-
+}: React.ComponentProps<typeof ToggleGroupPrimitive.Item>) {
+  const choice = React.useContext(ToggleGroupContext)
   return (
-    <ToggleGroupPrimitive.Item
-      data-slot="toggle-group-item"
-      data-variant={context.variant || variant}
-      data-size={context.size || size}
-      data-spacing={context.spacing}
-      className={cn(
-        toggleVariants({
-          variant: context.variant || variant,
-          size: context.size || size,
-        }),
-        "w-auto min-w-0 shrink-0 px-3 focus:z-10 focus-visible:z-10",
-        "data-[spacing=0]:rounded-none data-[spacing=0]:shadow-none data-[spacing=0]:first:rounded-l-md data-[spacing=0]:last:rounded-r-md data-[spacing=0]:data-[variant=outline]:border-l-0 data-[spacing=0]:data-[variant=outline]:first:border-l",
-        className
-      )}
-      {...props}
-    >
+    <ToggleGroupPrimitive.Item data-slot="toggle-group-item" value={value} className={cn("segment", className)} {...props}>
       {children}
+      {choice.value === value && <SlidingMark id={choice.mark} ui="segment-fill" />}
     </ToggleGroupPrimitive.Item>
   )
 }

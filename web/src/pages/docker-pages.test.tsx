@@ -386,11 +386,11 @@ describe("a project's images", () => {
     // most commits since the last build first
     expect(screen.getAllByRole("region", { name: /^Image / }).map((r) => r.getAttribute("aria-label"))).toEqual(["Image acme/api", "Image acme/docs", "Image acme/web"]);
 
-    fireEvent.click(screen.getByRole("button", { name: /Uncommitted changes/ }));
+    fireEvent.click(screen.getByRole("radio", { name: /Uncommitted changes/ }));
     expect(screen.getAllByRole("region", { name: /^Image / })).toHaveLength(1);
-    fireEvent.click(screen.getByRole("button", { name: /Never built here/ }));
+    fireEvent.click(screen.getByRole("radio", { name: /Never built here/ }));
     expect(screen.getByRole("region", { name: "Image acme/docs" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: /^All/ }));
+    fireEvent.click(screen.getByRole("radio", { name: /^All/ }));
     fireEvent.change(screen.getByLabelText("Filter images"), { target: { value: "feature" } });
     expect(screen.getAllByRole("region", { name: /^Image / }).map((r) => r.getAttribute("aria-label"))).toEqual(["Image acme/web"]);
     fireEvent.change(screen.getByLabelText("Filter images"), { target: { value: "zzz" } });
