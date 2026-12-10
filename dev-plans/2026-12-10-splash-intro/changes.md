@@ -19,6 +19,13 @@ asked for the orb's blue-to-red shades and for the logo in place of `dd.`.
 - Home (`Launcher.tsx`) and the sidebar show the logo instead of `dd.`. The sidebar's accent
   recolour of the logo is removed.
 
-## Not changed
+## Icons and brand files
 
-`brand/`, the favicon and `build/appicon.*` are still the teal D.
+The owner then asked for these too: `brand/` (SVGs, PNGs, sheet), the favicon, `build/appicon.*` and
+`build/windows/icon.ico` are in the orb's shades.
+
+## No logo on the taskbar preview or Alt+Tab (fixed)
+
+`cmd/devdeck/rsrc_windows_amd64.syso` held the icon as resource 2, but Wails loads the window's icon
+as resource 3 (and the large one as 32512), so the window had none. `scripts/make-syso.mjs` now builds the file with the right
+numbers (`make-icons.mjs` runs it), and `cmd/devdeck/icon_test.go` checks them.

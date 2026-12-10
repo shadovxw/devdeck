@@ -6,8 +6,8 @@ Keep the new splash (a band of particles sweeps together into the D) but build t
 (stem, folded ribbon, `>_`) with the polish it has on `dev`: a 3D bevelled mark, lights and a light
 sweep. Show that logo at the top left instead of `dd.`, on Home and in the sidebar.
 
-The flat blue/purple D goes away. `brand/`, the favicon and `build/appicon.*` were never changed,
-so they need no work.
+The flat blue/purple D goes away. Added later by the owner: `brand/`, the favicon and the app icon
+in the same shades, and the missing taskbar and Alt+Tab icon (see `changes.md`).
 
 ## Stays as it is
 
