@@ -1,6 +1,8 @@
 # Launch: website, download and marketing video (plan)
 
-Status: **parked until the product is stable** (owner, 2026-12-10). Plan only, nothing built.
+Status: **parked until the product is stable** (owner, 2026-12-10). A mockup of the landing page is
+created ([`mockup/index.html`](mockup/index.html)); the real site, video and downloads page are not
+built.
 
 **When picking this up:** the facts below are from 2026-12-10, so check them again, above all the
 latest version, what ships, the signing terms and the DevDeck name. The licence is not decided.
@@ -81,6 +83,12 @@ Message: *One click starts your whole stack. Logs, git and Docker in one window.
 ## Step 3: website
 
 Plain HTML and CSS in `site/`, hosted free on GitHub Pages. No framework: it is one page.
+
+**Mockup (done, 2026-12-10):** [`mockup/index.html`](mockup/index.html), opened in a browser. The D
+is the centrepiece: it turns in 3D and changes side as you scroll, with Stacks, Logs, Git, Docker and
+hosts, and Claude Code sections, ending on the download button. Its panels are drawings with made-up
+data, to be replaced by real screenshots and the video. It reads the fonts from `web/node_modules`
+where the browser allows it, so the real site still needs its own copies.
 
 Sections: hero (loop and Download) → three or four features with real screenshots → full video →
 how to install, including the SmartScreen warning → privacy (local only, what the update check sends)
