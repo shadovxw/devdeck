@@ -160,6 +160,11 @@ func New(o Options) (_ *Tracker, err error) {
 func (t *Tracker) Register(e *echo.Echo) {
 	h := echo.WrapHandler(t.handler)
 	e.Any(Prefix+"/*", h)
+	// The web app reads the single-user token here and keeps it as its session
+	// token, which its WebSocket needs. Same origin only, like every devdeck route.
+	e.GET(Prefix+"/token", func(c echo.Context) error {
+		return c.JSON(http.StatusOK, map[string]string{"token": t.token})
+	})
 }
 
 // Token is the single-user token. HTTP requests through devdeck get it added; the

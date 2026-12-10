@@ -8,7 +8,9 @@ const api = "http://127.0.0.1:7070";
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  resolve: { alias: { "@": "/src" } },
+  // The tracker's SCSS (ported from Focalboard) uses older Sass syntax; stage 3 rewrites it.
+  css: { preprocessorOptions: { scss: { silenceDeprecations: ["import", "global-builtin", "color-functions", "slash-div"] } } },
+  resolve: { alias: { "@": "/src", "@tracker": "/src/tracker/devdeck.tsx" } },
   server: {
     host: "127.0.0.1",
     port: 5174,

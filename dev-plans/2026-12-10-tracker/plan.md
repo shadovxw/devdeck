@@ -80,8 +80,60 @@ At start-up the service ensures one user (`local`) and one team (`0`, as Focalbo
 - **Template archive** may contain demo text with names or links; check it against the "keep the product generic" rule before committing.
 - **Security scans** may flag old dependencies; update them where it does not change behaviour.
 
+## Stage 2: web app
+
+Port Focalboard's `webapp/src` into devdeck's `web/` so the tracker is a devdeck page at `/tracker`, with Focalboard's look and behaviour unchanged. Restyling is stage 3.
+
+### What is there
+
+- ~370 source files, 173 SCSS files, 265 Jest test files.
+- React 17, Redux Toolkit + react-redux 7, react-router 5, react-intl, webpack, SCSS, draft-js (card text editor), react-dnd (board drag and drop), react-beautiful-dnd (sidebar drag), FullCalendar 5, Jest.
+- devdeck's `web/` is React 19, react-router 8, Vite, Vitest, Tailwind.
+
+### Where it goes
+
+- `web/src/tracker/`: Focalboard's `src/` as is, with its folder layout, SCSS, svg, fonts and all its translations.
+- One devdeck route, `/tracker/*`, renders the tracker's root component inside devdeck's shell, lazy-loaded so the rest of devdeck does not pay for it.
+- The tracker's SCSS is scoped under a `.tracker` wrapper class so its global styles do not leak into devdeck's pages, and devdeck's Tailwind base does not change the tracker.
+
+### Changes needed to run on React 19 (behaviour stays the same)
+
+| Area | Change |
+|---|---|
+| React 17 → 19 | `ReactDOM.render` → `createRoot`; fix types (`children` no longer implicit in `React.FC`, `JSX` namespace). |
+| react-redux 7 → 9 | Same hooks API; drop the old typings package. |
+| react-router 5 | Kept as the tracker's own router inside devdeck's `/tracker/*` route (works on React 19, behaviour unchanged). Moving to devdeck's react-router 8 is stage 3. |
+| react-beautiful-dnd | Swap for `@hello-pangea/dnd`, its maintained drop-in fork with React 19 support (same API; 3 sidebar files). |
+| draft-js | Not maintained; it calls `findDOMNode`, removed in React 19. First try it as is under React 19; if it breaks, patch the few `findDOMNode` calls (patch-package) so the editor keeps working unchanged. Replacing the editor is a stage 4 option. |
+| FullCalendar 5 → 6 | Same calendar; v6 supports React 18/19. |
+| react-intl, react-dnd, react-select, emoji-mart | Bump to versions with React 19 peer support where needed. |
+| webpack → Vite | Drop webpack configs; SCSS via Vite's `sass` support; svg/images as Vite assets. |
+| Jest → Vitest | Tests run under devdeck's Vitest (mostly `jest.` → `vi.`); snapshots regenerated once and reviewed. |
+
+### Wiring to the backend
+
+- `octoClient` base URL → `/api/tracker`; WebSocket URL → `/api/tracker/ws`.
+- Single-user mode: the client gets the token from a new `GET /api/tracker/token` endpoint (same-origin, guarded like the rest) and uses it for the WebSocket, as Focalboard's single-user build does.
+- Login, register, change-password, sharing, telemetry, onboarding tour and cloud-limit screens are removed or hidden: devdeck has one local user.
+- No Mattermost or Focalboard names or logos in the UI (trademark): product name "Tracker"; Mattermost-hosted links (help, docs) removed.
+
+### Steps
+
+1. **Copy and build:** copy `src/` into `web/src/tracker/`, add the dependencies, fix the build (types, imports, Vite assets) until `npm run build` passes. No behaviour changes.
+2. **Router and entry:** `/tracker/*` route, entry component, scoped SCSS, token endpoint, API and WebSocket URLs. Single-user screens removed.
+3. **React 19 fixes:** dnd swap, draft-js, FullCalendar 6; run it in the browser and fix what breaks.
+4. **Check by hand in the browser:** boards, all four views, drag and drop, card editor, comments, templates, import/export, live updates across two tabs.
+5. **Tests:** move the Jest tests to Vitest and get them passing.
+6. `changes.md`, CI (lint, typecheck, scans).
+
+### Risks
+
+- **Size:** a few hundred files at once in a strict TypeScript project. Mitigation: the tracker folder may get its own looser `tsconfig` and ESLint overrides for stage 2, tightened later.
+- **draft-js on React 19** is the biggest unknown; checked first in step 3.
+- **SCSS clashes** with Tailwind and devdeck's tokens; the `.tracker` scope handles most.
+- **Bundle size:** the tracker is lazy-loaded.
+
 ## Next stages
 
-- **Stage 2, web app:** port `webapp/src` into `web/` (React 17 → 19, Redux Toolkit, webpack → Vite, SCSS kept), pointed at `/api/tracker`, same look.
-- **Stage 3, UI:** restyle to Neon.
+- **Stage 3, UI:** restyle the tracker to Neon.
 - **Stage 4, features:** PR property with live GitHub status, relations, Gantt, recurring tasks, ECHO action-item import, devdeck features board.

@@ -135,7 +135,7 @@ describe("Neon Home, the launcher", () => {
     press("ArrowUp");
     press("ArrowUp");
     expect(selected()).toBe("Settings"); // round from the top
-    press("4");
+    press("5");
     expect(selected()).toBe("Remote hosts");
     press("5", { ctrlKey: true }); // a browser shortcut, not ours
     expect(selected()).toBe("Remote hosts");

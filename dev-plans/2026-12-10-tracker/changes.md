@@ -41,6 +41,41 @@
 - Removed: `ws/helpers_test.go` and `ws/mocks/mockpluginapi.go` (plugin adapter, already removed) and `services/store/sqlstore/migrationstests` (tests migrating inside a Mattermost server database).
 - **Bug fixed, Windows:** `app/files.go` built storage paths with `filepath.Join`, so on Windows they had backslashes and were saved that way in `file_info`. They now use `path.Join` (forward slashes on every OS); `localFiles` converts them for the disk. The file tests' expected paths use forward slashes too.
 
+## Stage 2, web app: steps 1–3 (2026-12-10)
+
+**Copied** Focalboard's `webapp/src` into `web/src/tracker/` (369 files), with its translations (`i18n-data/`, all languages kept) and the images it imports (`static/`). Its Jest tests are parked outside the repo for step 5. Removed `components/blocksEditor/devmain.tsx` (a dev-only page).
+
+**Packages** (`web/package.json`): Redux Toolkit 2 + react-redux 9, react-intl 12, react-router-dom 5 + history 4 (the tracker's own router), react-dnd 14 (the version Focalboard used; accepts React 19), `@hello-pangea/dnd` (maintained drop-in fork of react-beautiful-dnd, for the sidebar), draft-js 0.11.7 + draft-js plugins, FullCalendar 6, react-select 5, react-day-picker 7, emoji-mart 3, tippy, marked 4, moment, lodash, sass, and their types. Three old packages declare React ≤ 18 peers (react-dnd-scrolling, react-day-picker, emoji-mart): `overrides` in package.json lets each use devdeck's React, instead of turning peer checks off for the whole project.
+
+**Changes to run on React 19 and Vite** (behaviour unchanged)
+- `tsconfig.tracker.json`: the tracker is type-checked with Focalboard's own settings (strict, without devdeck's unused-code and import-syntax rules). `react-router` types point at v5 for it. The main `tsconfig.json` excludes `src/tracker`; `npm run build` and `npm run typecheck` run both. ESLint ignores `src/tracker` until stage 3.
+- `types/jsx.d.ts`: maps the global `JSX` namespace (gone in React 19's types) to React's.
+- 47 type-only re-exports marked `type` (Vite compiles each file alone and needs to know).
+- ~16 callback parameters that React 17's types left implicitly `any` are now explicitly `any`; refs typed `RefObject<T | null>`; react-dnd connectors wrapped in ref callbacks.
+- `injectIntl.tsx`: replaces `injectIntl`, removed from react-intl, for the two components that use it.
+- `momentLocale.ts`: loads moment locales with `import.meta.glob` instead of webpack's `require`.
+- `globalShim.ts`: draft-js reads Node's `global`, which webpack provided; without it the card editor crashed on first keystroke.
+- FullCalendar 6 types imported from `@fullcalendar/core`; one telemetry import path fixed.
+- `main.tsx` exports the root component instead of rendering into its own page.
+- `styles/_typography.scss`: the global `h1`–`h3`/`.title` font rule is scoped to `.focalboard-body`, so devdeck's headings keep their font.
+- `vite.config.ts`: Sass deprecation warnings for the old SCSS silenced (stage 3 rewrites it); `@tracker` alias.
+
+**Wiring**
+- `src/tracker/devdeck.tsx` (new): sets `window.baseURL = '/api/tracker'` and `window.frontendBaseURL = '/tracker'` (Focalboard's own settings for being hosted under a path), fetches the single-user token from `GET /api/tracker/token` (new, in `internal/tracker/tracker.go`) and keeps it as the session token for the WebSocket, renders the app inside `.focalboard-body` / `#focalboard-app` with the `#focalboard-root-portal` element for dialogs, and sizes it to fill the window below its top edge.
+- `src/pages/TrackerPage.tsx` (new): lazy-loads the tracker through `@tracker`; `src/types/tracker.d.ts` is the stub devdeck's typecheck sees.
+- `src/app/nav.ts`: **Tracker** page in the Work group; routes `/tracker` and `/tracker/*`. Nav tests updated for the shifted menu numbers.
+
+**Plan changes**
+- The tracker keeps its own react-router 5 inside devdeck's `/tracker/*` route rather than being moved to devdeck's router now: it works on React 19 and keeps behaviour unchanged. Moving it is stage 3 work.
+- react-dnd stays at 14 (Focalboard's version), not 16.
+- All translations are kept (small, and the app picks the browser's language).
+
+**Checked in the browser** (test server on 7071, Vite on 5183): the tracker opens in devdeck's shell at `/tracker`; templates listed; board created from a template; board, table and calendar views; card dialog; comment typed in the draft-js editor with live markdown and saved; card dragged between columns; a card renamed through the API appears in the open page over the WebSocket. Production build passes; devdeck's web tests (1144) pass; lint clean.
+
 **Open**
+- Remove or hide single-user-irrelevant screens (login, register, change password, share, onboarding tour, "Give feedback", cloud limits) and Focalboard/Mattermost branding (sidebar logo and version, page title, help links).
+- `immutable` 3.7 (a draft-js dependency) has a high-severity advisory (prototype pollution in `fromJS`/`merge`); trivy will flag it. draft-js cannot move off it; replacing the editor is a stage 4 option.
+- Gallery view and sidebar drag (the `@hello-pangea/dnd` swap) not yet checked by hand.
+- Step 5: Jest tests to Vitest.
 - CI scans (gitleaks, semgrep, trivy, CodeQL) on the new code.
-- The web app needs the token for its WebSocket: add a small endpoint for it in stage 2.
+- `GET /api/tracker/limits` 404s (cloud-only); harmless.

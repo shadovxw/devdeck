@@ -4,7 +4,9 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist", "coverage"] },
+  // src/tracker is ported from Focalboard and keeps its own style until stage 3
+  // of the tracker plan (dev-plans/2026-12-10-tracker); tsconfig.tracker.json checks its types.
+  { ignores: ["dist", "coverage", "src/tracker"] },
   {
     files: ["**/*.{ts,tsx}"],
     extends: [js.configs.recommended, ...tseslint.configs.recommended, reactHooks.configs.flat.recommended],

@@ -156,6 +156,16 @@ const GROUPS: GroupDef[] = [
           cta: { label: "Open workspaces", to: "/workspaces" },
         },
       },
+      {
+        path: "/tracker",
+        label: "Tracker",
+        hint: "boards for notes, plans and work",
+        icon: LayoutDashboard,
+        empty: {
+          headline: "No boards yet",
+          text: "Start a board from a template or from scratch to track notes, plans and work.",
+        },
+      },
     ],
   },
   {

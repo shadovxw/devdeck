@@ -77,7 +77,7 @@ describe("the number in the breadcrumb", () => {
     ["/overview", "00"],
     ["/workspaces", "01"],
     ["/workspaces/acme", "01"],
-    ["/connections/github", "06"],
+    ["/connections/github", "07"],
     ["/", undefined],
     ["/nowhere", undefined],
   ])("is the menu's own for %s", (path, number) => {

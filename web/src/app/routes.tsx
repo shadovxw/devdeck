@@ -19,6 +19,7 @@ import { PluginsPage } from "../pages/PluginsPage";
 import { HostsPage } from "../pages/HostsPage";
 import { ReposPage } from "../pages/ReposPage";
 import { SettingsPage } from "../pages/SettingsPage";
+import { TrackerPage } from "../pages/TrackerPage";
 import { OldPageRedirect } from "../pages/project/OldPageRedirect";
 import { WorkspacesPage } from "../pages/WorkspacesPage";
 import { WorkspaceEditPage } from "../pages/workspace-edit/WorkspaceEditPage";
@@ -43,6 +44,7 @@ const built: Record<string, ReactElement> = {
   "/docs": <DocsPage />,
   "/settings": <SettingsPage />,
   "/features": <FeaturesPage />,
+  "/tracker": <TrackerPage />,
 };
 
 function NotFound() {
@@ -83,6 +85,8 @@ export const routes: RouteObject[] = [
           { path: "/workspaces/:id/edit", element: <WorkspaceEditPage /> },
           { path: "/features/:workspace/:name", element: <FeaturePage /> },
           { path: "/docs/:id", element: <DocsPage /> },
+          // The tracker has its own router for the pages below /tracker.
+          { path: "/tracker/*", element: <TrackerPage /> },
           { path: "*", element: <NotFound /> },
         ],
       },
