@@ -105,3 +105,6 @@ Result: 812 tracker tests and 1144 devdeck tests pass; both typechecks, lint and
 - Step 5: Jest tests to Vitest.
 - CI scans (gitleaks, semgrep, trivy, CodeQL) on the new code.
 - `GET /api/tracker/limits` 404s (cloud-only); harmless.
+
+**Credit restored** (see `credit-plan.md`)
+- Root `LICENSE` (AGPL-3.0) back, with the licence line in `README.md`; Focalboard's notices, file headers and "Changed for devdeck" notes kept.

@@ -54,4 +54,6 @@ Vrishank Warrier
 
 ## License
 
-The tracker backend (`internal/tracker/`) is ported from Focalboard, © 2015-present Mattermost, Inc., used under AGPL-3.0. Its original licence and notices are in [`third_party/focalboard/`](third_party/focalboard/). Files taken from it keep that copyright; changed files say so.
+devdeck is licensed under the GNU Affero General Public License v3.0 ([`LICENSE`](LICENSE)).
+
+The tracker (`internal/tracker/`, `web/src/tracker/`) is ported from Focalboard, © 2015-present Mattermost, Inc., used under AGPL-3.0. Its original licence and notices are in [`third_party/focalboard/`](third_party/focalboard/). Files taken from it keep that copyright; changed files say so.
