@@ -1,0 +1,67 @@
+// Copyright (c) 2015-present Mattermost, Inc. All Rights Reserved.
+// See LICENSE.txt for license information.
+import {vi, describe, it, expect} from 'vitest'
+import '@testing-library/jest-dom/vitest'
+import {render} from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import React from 'react'
+
+import {MemberRole} from '../blocks/board'
+
+import {wrapDNDIntl} from '../testUtils'
+import {IUser} from '../user'
+
+import ConfirmAddUserForNotifications from './confirmAddUserForNotifications'
+
+describe('/components/confirmAddUserForNotifications', () => {
+    it('should match snapshot', async () => {
+        const result = render(
+            wrapDNDIntl(
+                <ConfirmAddUserForNotifications
+                    allowManageBoardRoles={true}
+                    minimumRole={MemberRole.Editor}
+                    user={{id: 'fake-user-id', username: 'fake-username'} as IUser}
+                    onConfirm={vi.fn()}
+                    onClose={vi.fn()}
+                />,
+            ),
+        )
+        expect(result.container).toMatchSnapshot()
+    })
+
+    it('confirm button click, run onConfirm Function once', () => {
+        const onConfirm = vi.fn()
+
+        const result = render(
+            wrapDNDIntl(
+                <ConfirmAddUserForNotifications
+                    allowManageBoardRoles={true}
+                    minimumRole={MemberRole.Editor}
+                    user={{id: 'fake-user-id', username: 'fake-username'} as IUser}
+                    onConfirm={onConfirm}
+                    onClose={vi.fn()}
+                />,
+            ),
+        )
+        userEvent.click(result.getByTitle('Add to board'))
+        expect(onConfirm).toBeCalledTimes(1)
+    })
+
+    it('cancel button click runs onClose function', () => {
+        const onClose = vi.fn()
+
+        const result = render(
+            wrapDNDIntl(
+                <ConfirmAddUserForNotifications
+                    allowManageBoardRoles={true}
+                    minimumRole={MemberRole.Editor}
+                    user={{id: 'fake-user-id', username: 'fake-username'} as IUser}
+                    onConfirm={vi.fn()}
+                    onClose={onClose}
+                />,
+            ),
+        )
+        userEvent.click(result.getByTitle('Cancel'))
+        expect(onClose).toBeCalledTimes(1)
+    })
+})

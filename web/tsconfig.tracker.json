@@ -15,7 +15,7 @@
     "isolatedModules": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "types": ["vite/client", "node"],
+    "types": ["vite/client", "node", "vitest/globals"],
     // react-router-dom 5 needs react-router 5 types, not devdeck's react-router 8.
     "paths": { "react-router": ["./node_modules/@types/react-router"] }
   },

@@ -24,18 +24,22 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
-    setupFiles: ["./src/test/setup.ts"],
     css: false,
     testTimeout: 15_000,
     // codemirror-json-schema ships ES modules with extensionless imports, which Node can't load; Vite can.
     server: { deps: { inline: ["codemirror-json-schema"] } },
+    projects: [
+      { extends: true, test: { name: "devdeck", setupFiles: ["./src/test/setup.ts"], exclude: ["src/tracker/**", "node_modules/**"] } },
+      // The tracker's tests, ported from Focalboard's Jest suite, with its own setup.
+      { extends: true, test: { name: "tracker", globals: true, environmentOptions: { jsdom: { url: "http://localhost/" } }, setupFiles: ["./src/tracker/test/setup.ts"], include: ["src/tracker/**/*.test.{ts,tsx}"] } },
+    ],
     // `npm run test:coverage` writes coverage/lcov.info, which the Sonar workflow reads.
     // Not counted: tests themselves, the copied shadcn components, the entry file.
     coverage: {
       provider: "v8",
       reporter: ["lcov", "text-summary"],
       include: ["src/**/*.{ts,tsx}"],
-      exclude: ["src/**/*.test.{ts,tsx}", "src/test/**", "src/components/ui/**", "src/main.tsx", "src/**/*.d.ts"],
+      exclude: ["src/**/*.test.{ts,tsx}", "src/test/**", "src/tracker/**", "src/components/ui/**", "src/main.tsx", "src/**/*.d.ts"],
     },
   },
 });

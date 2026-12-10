@@ -1,0 +1,48 @@
+// Copyright (c) 2015-present Mattermost, Inc. All Rights Reserved.
+// See LICENSE.txt for license information.
+import {vi, describe, test, expect} from 'vitest'
+
+import React from 'react'
+import {render} from '@testing-library/react'
+import '@testing-library/jest-dom/vitest'
+
+import {wrapDNDIntl} from '../../testUtils'
+
+import {TestBlockFactory} from '../../test/testBlockFactory'
+
+import {ColumnResizeProvider} from './tableColumnResizeContext'
+import TableHeader from './tableHeader'
+
+describe('components/table/TableHeaderMenu', () => {
+    const board = TestBlockFactory.createBoard()
+    const view = TestBlockFactory.createBoardView(board)
+
+    const view2 = TestBlockFactory.createBoardView(board)
+    view2.fields.sortOptions = []
+
+    test('should match snapshot, title column', async () => {
+        const onAutoSizeColumn = vi.fn()
+        const component = wrapDNDIntl(
+            <ColumnResizeProvider
+                columnWidths={{}}
+                onResizeColumn={vi.fn()}
+            >
+                <TableHeader
+                    readonly={false}
+                    sorted={'none'}
+                    name={'my Name'}
+                    board={board}
+                    activeView={view}
+                    cards={[]}
+                    views={[view, view2]}
+                    template={board.cardProperties[0]}
+                    onDrop={vi.fn()}
+                    onAutoSizeColumn={onAutoSizeColumn}
+                />
+            </ColumnResizeProvider>,
+        )
+
+        const {container} = render(component)
+        expect(container).toMatchSnapshot()
+    })
+})

@@ -1,0 +1,15 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`widgets/guestBadge > should match the snapshot on show 1`] = `
+<div>
+  <div
+    class="GuestBadge"
+  >
+    <div
+      class="GuestBadge__box"
+    >
+      Guest
+    </div>
+  </div>
+</div>
+`;

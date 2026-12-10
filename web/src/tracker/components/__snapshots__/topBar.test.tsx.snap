@@ -1,0 +1,5 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`src/components/topBar > should match snapshot for focalboardPlugin 1`] = `<div />`;
+
+exports[`src/components/topBar > should match snapshot for none focalboardPlugin 1`] = `<div />`;

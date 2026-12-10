@@ -86,6 +86,19 @@
 
 Checked in the browser: sidebar reads "Tracker", no Focalboard/Mattermost text or links on the page, no `/limits` requests, devdeck's favicon kept, Settings menu shows Import (archive), Export archive, language, theme, random icons. Typecheck, build and web tests (1144) pass.
 
+## Stage 2, step 5: web tests on Vitest (2026-12-10)
+
+- Focalboard's 137 Jest test files (with `testUtils.tsx` and `test/` helpers) are back in `src/tracker/`, running as a separate Vitest project `tracker` (`vite.config.ts`): globals on (as in Jest, which also gives Testing Library its automatic cleanup), jsdom URL `http://localhost/` (Jest's default), setup `src/tracker/test/setup.ts` (draft-js shim, jest-dom matchers, a one-call `jest` bridge so Testing Library's `waitFor` advances Vitest's fake timers). devdeck's own tests are the `devdeck` project. Coverage excludes `src/tracker`.
+- Dev packages: `@testing-library/user-event` 13 (Focalboard's version; 14 is async and would mean rewriting 64 files), `@testing-library/jest-dom` 6, `redux-mock-store` + types.
+- Mechanical changes: `jest.*` → `vi.*`, `mocked` → `vi.mocked`, `requireActual` → `await vi.importActual` (async factories), `act` from `react`, `{thunk}` from redux-thunk 3, `react-beautiful-dnd` → `@hello-pangea/dnd`, `react-router` → `react-router-dom` in tests (here `react-router` is devdeck's v8), mock factories return `default` where the module is a default export, `isomorphic-fetch` dropped (Node has fetch), React 18 typing (`FC` children, implicit `any`).
+- React 19 commits a render only when the `act()` around it ends, so tests that rendered and then queried inside one `act()` now use two.
+- **Deleted:** `pages/welcome` test (page removed).
+- **Rewritten for changed behaviour:** `boardTemplateSelector` — choosing the welcome template does not start the tour; `sidebarSettingsMenu` / `globalHeaderSettingsMenu` — Import shows Import archive and no Trello/Asana/… entries.
+- **Corrected:** `select` "can create new option" expected `option-3`, which only passed because under React 17 Enter picked the highlighted option; it now checks the card gets the newly created option. `shareBoard` "Switch without sharing" no longer counts `createGuid` (React 17 timing: the switch was clicked before sharing info had loaded).
+- **Snapshots** regenerated (452). Compared with Focalboard's: 331 identical apart from Vitest's notation, 34 differ only in react-select/emotion class names and drag-and-drop attributes, 87 in markup from newer libraries (FullCalendar 6, react-select 5, `@hello-pangea/dnd`), the removed branding (logo, top bar links) and image paths. The regenerated snapshots guard against future changes; they prove nothing about the port by themselves — the behaviour assertions and the browser checks do.
+
+Result: 812 tracker tests and 1144 devdeck tests pass; both typechecks, lint and build clean.
+
 **Open**
 - `immutable` 3.7 (a draft-js dependency) has a high-severity advisory (prototype pollution in `fromJS`/`merge`); trivy will flag it. draft-js cannot move off it; replacing the editor is a stage 4 option.
 - Gallery view and sidebar drag (the `@hello-pangea/dnd` swap) not yet checked by hand.

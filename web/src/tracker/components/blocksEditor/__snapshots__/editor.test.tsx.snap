@@ -1,0 +1,82 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`components/blocksEditor/editor > should match snapshot 1`] = `
+<div>
+  <div
+    class="Editor"
+  >
+    <div
+      class="TextContent"
+      data-testid="text"
+    >
+      <div
+        class="MarkdownEditor octo-editor  active"
+      />
+    </div>
+  </div>
+</div>
+`;
+
+exports[`components/blocksEditor/editor > should match snapshot on empty 1`] = `
+<div>
+  <div
+    class="Editor"
+  >
+    <div
+      class="RootInput css-b62m3t-container"
+    >
+      <span
+        class="css-1f43avz-a11yText-A11yText"
+        id="react-select-2-live-region"
+      />
+      <span
+        aria-atomic="false"
+        aria-live="polite"
+        aria-relevant="additions text"
+        class="css-1f43avz-a11yText-A11yText"
+        role="log"
+      />
+      <div
+        class="css-1haocjs-control"
+      >
+        <div
+          class="css-1neafsd"
+        >
+          <div
+            class="css-1jqq78o-placeholder"
+            id="react-select-2-placeholder"
+          >
+            Introduce your text or your slash command
+          </div>
+          <div
+            class="css-x14nly"
+            data-value=""
+          >
+            <input
+              aria-activedescendant=""
+              aria-autocomplete="list"
+              aria-describedby="react-select-2-placeholder"
+              aria-expanded="false"
+              aria-haspopup="true"
+              autocapitalize="none"
+              autocomplete="off"
+              autocorrect="off"
+              class=""
+              id="react-select-2-input"
+              role="combobox"
+              spellcheck="false"
+              style="color: inherit; background: 0px center; opacity: 1; width: 100%; grid-area: 1 / 2; font: inherit; min-width: 2px; border: 0px; margin: 0px; outline: 0px; padding: 0px;"
+              tabindex="0"
+              type="text"
+              value=""
+            />
+          </div>
+        </div>
+        <div
+          class="css-1wy0on6"
+        />
+      </div>
+    </div>
+  </div>
+</div>
+`;

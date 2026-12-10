@@ -1,0 +1,43 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`components/markdownEditor > should match snapshot 1`] = `
+<div>
+  <div
+    class="MarkdownEditor octo-editor classname-test "
+  >
+    <div
+      class="octo-editor-preview octo-placeholder"
+      data-testid="preview-element"
+    />
+  </div>
+</div>
+`;
+
+exports[`components/markdownEditor > should match snapshot with initial text 1`] = `
+<div>
+  <div
+    class="MarkdownEditor octo-editor classname-test "
+  >
+    <div
+      class="octo-editor-preview"
+      data-testid="preview-element"
+    />
+  </div>
+</div>
+`;
+
+exports[`components/markdownEditor > should match snapshot with on click on preview element 1`] = `
+<div>
+  <div
+    class="MarkdownEditor octo-editor classname-test active"
+  />
+</div>
+`;
+
+exports[`components/markdownEditor > should match snapshot with on click on preview element and then click out of it 1`] = `
+<div>
+  <div
+    class="MarkdownEditor octo-editor classname-test active"
+  />
+</div>
+`;
