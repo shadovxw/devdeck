@@ -7,6 +7,7 @@ import { workspaceLabel } from "../../app/WorkspaceSwitcher";
 import { DotLens } from "../../design/DotLens";
 import { EmptyArt } from "../../design/EmptyArt";
 import { EmptyOrb } from "../../design/EmptyOrb";
+import { Logo } from "../../design/Logo";
 import { stagger } from "../../lib/motion";
 import { useRuns, useWorkspaces } from "../../lib/queries";
 import { useLink } from "../../lib/use-server-link";
@@ -187,8 +188,8 @@ export function Launcher() {
       {/* A little later than the rest, so the intro's mark has left the corner first. */}
       <header data-ui="launcher-head" className="enter" {...introPart(3, "fade", stagger(0))}>
         <div className="flex flex-col gap-2">
-          <span data-ui="launcher-mark" aria-label="devdeck">
-            dd<span>.</span>
+          <span data-ui="launcher-mark">
+            <Logo className="size-full" />
           </span>
           <span data-ui="kicker">
             {workspaces.data?.length === 0 ? "No project yet" : `Project · ${workspaceLabel(workspaces.data)}`} · {shortDate(date)}

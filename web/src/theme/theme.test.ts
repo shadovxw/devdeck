@@ -83,7 +83,7 @@ describe("Paper Dark, an older base", () => {
     expect(dark["color-scheme"]).toBe("dark");
     expect(dark["--bg"]).toBe("#0d0d0d");
     expect(contrast(dark["--ink"], dark["--bg"])).toBeGreaterThan(15);
-    expect(dark["--mark-prompt"]).toBe("#4ee8b5");
+    expect(dark["--mark-prompt"]).toBe("color-mix(in lab, var(--orb-primary) 25%, white)");
     expect(dark["--shadow-float"]).toContain("0.5");
   });
 

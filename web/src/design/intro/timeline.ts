@@ -1,6 +1,6 @@
 /**
  * The launch intro's timeline (dev-plans/2026-11-21-portfolio-look §8b, P9b), from the owner's
- * design: the D assembles, the lockup forms, then it hands off to the app and its particles
+ * design: the particle band sweeps into the D (dev-plans/2026-12-10-splash-intro), the lockup forms, then it hands off to the app and its particles
  * stream into an orb. Starting on Home (dev-plans/2026-11-28-home-split-index, H2), the orb forms
  * in the centre, moves left into its place, and Home fades in a part at a time. Plain numbers
  * only, so it is tested; scene.ts draws them and Intro.tsx moves the DOM parts.
@@ -10,40 +10,53 @@ export const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 export const outCubic = (x: number) => 1 - (1 - x) ** 3;
 export const inCubic = (x: number) => x ** 3;
 export const inOut = (x: number) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
-/** Ends a little past 1 and settles back: the ribbon's small overshoot as it swings shut. */
-export const outBack = (x: number) => {
-  const c1 = 1.5;
-  const c3 = c1 + 1;
-  return 1 + c3 * (x - 1) ** 3 + c1 * (x - 1) ** 2;
-};
-
 /** How far through a span [start, start + length] time t is, from 0 to 1. */
 const span = (t: number, start: number, length: number) => clamp01((t - start) / length);
+
+/**
+ * How much longer the particle build of the D (dev-plans/2026-12-10-splash-intro) takes than the
+ * old assembly did: everything after the D is formed runs this much later.
+ */
+export const BUILD = 1.0;
+
+/** The particle build of the D, from the owner's approved preview (variant B). */
+export const D = {
+  /** The particles start to sweep from the band into the D (plus each one's own delay, up to 0.62). */
+  build: 0.3,
+  /** How long one particle takes to reach its place in the D. */
+  fly: 1.1,
+  /** The D fills in under the particles. */
+  fill: 1.9,
+  /** The `>` draws on. */
+  prompt: 2.15,
+  /** The `_` cursor starts to blink. */
+  cursor: 2.55,
+} as const;
 
 /** The moments that matter, in seconds. */
 export const AT = {
   /** The app mounts under the stage (if the server answered), so Home's orb slot can be measured. */
-  app: 2.6,
+  app: 2.6 + BUILD,
   /** The lockup is complete; without the server yet, time holds here. */
-  hold: 2.95,
+  hold: 2.95 + BUILD,
   /** The hand-off starts: the mark flies to the sidebar, the particles stream to the orb. */
-  exit: 3.0,
+  exit: 3.0 + BUILD,
   /** The intro is over and takes itself away (not starting on Home). */
-  end: 4.2,
+  end: 4.2 + BUILD,
   /** The intro's particles are an orb in place: Home's own orb takes over (not starting on Home). */
-  land: 3.9,
+  land: 3.9 + BUILD,
 } as const;
 
 /** Starting on Home: the orb forms in the centre, then moves to its place on the left. */
 export const HOME = {
   /** The orb, formed in the centre, sets off. */
-  travel: 4.15,
+  travel: 4.15 + BUILD,
   /** The page's parts start to fade in, as the orb arrives. */
-  reveal: 4.7,
+  reveal: 4.7 + BUILD,
   /** The orb is in its place: Home's own orb takes over. */
-  land: 5.05,
+  land: 5.05 + BUILD,
   /** Over: late enough for the last part to have faded in (pieces.css, intro-arrive). */
-  end: 5.8,
+  end: 5.8 + BUILD,
 } as const;
 
 /** The moments that differ by where the app starts. */
@@ -72,27 +85,28 @@ export const WORD = "devdeck";
 
 /** One frame of the intro. Opacities and progress run from 0 to 1. */
 export type IntroFrame = {
-  /** Particles: scattered → ring around the lockup. */
+  /** The band of particles drifting in. */
+  band: number;
+  /** The D's particles: fading as the D fills in under them. */
+  build: number;
+  /** The D filling in. */
+  fill: number;
+  /** The `>` drawing on. */
+  prompt: number;
+  /** Whether the `_` cursor shows (it blinks, then stays). */
+  cursor: boolean;
+  /** The band's particles: band → ring around the lockup. */
   gather: number;
   /** Particles: ring → Home's orb. */
   stream: number;
   particles: number;
-  /** The stem flying in from depth. */
-  stem: number;
-  /** The ribbon swinging shut (may pass 1 a little). */
-  ribbon: number;
-  ribbonOpacity: number;
-  /** The `>` popping (may pass 1 a little). */
-  prompt: number;
-  /** Whether the `_` cursor shows (it blinks, then stays). */
-  cursor: boolean;
-  /** The mark turning to face you and moving left. */
+  /** The D settling and moving left to make room for the wordmark. */
   turn: number;
-  /** The mark flying to the sidebar. */
+  /** The mark flying to the page's logo. */
   exit: number;
-  /** The whole mark's opacity: 1, fading out as it lands in the sidebar. */
+  /** The whole mark's opacity: 1, fading out as it lands. */
   mark: number;
-  /** The light sweeping across, 0 when off. */
+  /** The light sweeping across the mark, 0 when off. */
   sweep: number;
   /** Each letter of the wordmark rising in. */
   letters: number[];
@@ -110,28 +124,29 @@ export type IntroFrame = {
 
 /** The intro at time t (seconds). */
 export function introAt(t: number, toHome = false): IntroFrame {
-  const turn = inOut(span(t, 1.35, 0.6));
+  const B = BUILD;
+  const turn = inOut(span(t, 1.35 + B, 0.6));
   const exit = inCubic(span(t, AT.exit, 0.42));
-  const wordOut = 1 - span(t, 3.05, 0.15);
+  const wordOut = 1 - span(t, 3.05 + B, 0.15);
   return {
-    gather: outCubic(span(t, 0, 1.1)),
+    band: span(t, 0, 0.7),
+    build: 1 - span(t, 2.2, 0.45),
+    fill: outCubic(span(t, D.fill, 0.55)),
+    prompt: outCubic(span(t, D.prompt, 0.35)),
+    cursor: t >= D.cursor && (t > 2.3 + B || Math.floor((t - D.cursor) / 0.21) % 2 === 0),
+    gather: outCubic(span(t, 2.0, 1.1)),
     stream: span(t, AT.exit, 1.0),
     particles: span(t, 0, 0.3),
-    stem: outCubic(span(t, 0.35, 0.6)),
-    ribbon: outBack(span(t, 0.55, 0.8)),
-    ribbonOpacity: clamp01(span(t, 0.55, 0.8) * 2.5),
-    prompt: Math.max(0.001, outBack(span(t, 1.15, 0.3))),
-    cursor: t >= 1.4 && (t > 2.3 || Math.floor((t - 1.4) / 0.16) % 2 === 0),
     turn,
     exit,
     // On Home the mark waits in the corner until the page's own mark fades in there.
-    mark: toHome ? 1 - span(t, HOME.reveal, 0.25) : 1 - span(t, 3.35, 0.12),
-    sweep: t > 2.2 && t < 2.8 ? Math.sin(span(t, 2.2, 0.6) * Math.PI) : 0,
-    letters: [...WORD].map((_, i) => outCubic(span(t, 1.85 + i * 0.05, 0.42))),
+    mark: toHome ? 1 - span(t, HOME.reveal, 0.25) : 1 - span(t, 3.35 + B, 0.12),
+    sweep: t > 2.2 + B && t < 2.8 + B ? Math.sin(span(t, 2.2 + B, 0.6) * Math.PI) : 0,
+    letters: [...WORD].map((_, i) => outCubic(span(t, 1.85 + B + i * 0.05, 0.42))),
     word: (1 - exit) * wordOut,
-    tagline: span(t, 2.3, 0.4) * (1 - span(t, 2.9, 0.2)),
-    glow: span(t, 1.0, 0.8) * (1 - exit),
-    backdrop: 1 - outCubic(span(t, toHome ? HOME.travel + 0.05 : 3.1, 0.4)),
+    tagline: span(t, 2.3 + B, 0.4) * (1 - span(t, 2.9 + B, 0.2)),
+    glow: span(t, 1.2, 1.0) * (1 - exit),
+    backdrop: 1 - outCubic(span(t, toHome ? HOME.travel + 0.05 : 3.1 + B, 0.4)),
     canvas: 1 - span(t, timesFor(toHome).land, 0.3),
     travel: toHome ? inOut(span(t, HOME.travel, HOME.land - HOME.travel)) : 0,
   };

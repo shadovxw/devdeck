@@ -113,17 +113,23 @@
   --dur-bounce: 520ms;
   --ease-bounce: linear(0, 0.28 9%, 0.72 20%, 1.02 31%, 1.09 41%, 1.05 52%, 0.99 66%, 0.99 74%, 1.01 85%, 1);
 
-  /* Brand colours (brand/README.md). Deliberately separate from the accent: the logo,
+  /* Brand colours: the orb's. Separate from the accent: the logo,
      wordmark and loader keep these. */
-  --brand: #1fe8bf;
+  --brand: var(--orb-primary);
   --brand-dev: #f4f8f9;
-  --brand-deck-from: #13c8cc;
-  --brand-deck-to: #1fe8bf;
-  --mark-prompt: #4ee8b5;
-  --mark-under: #2aeab4;
+  --brand-deck-from: var(--orb-primary);
+  --brand-deck-to: var(--orb-critical);
+  --mark-prompt: color-mix(in lab, var(--orb-primary) 25%, white);
+  --mark-under: var(--orb-critical);
+  /* The D's shades, the orb's: blue at the top running to red (design/mark.ts mixes the same). */
+  --mark-stem: color-mix(in lab, var(--orb-primary) 40%, black);
+  --mark-from: var(--orb-primary);
+  --mark-mid: color-mix(in lab, var(--orb-primary) 40%, var(--orb-critical));
+  --mark-to: var(--orb-critical);
+  --mark-deep: color-mix(in lab, var(--orb-critical) 50%, black);
 
-  /* What the orb, the launch intro, the sidebar logo and the "dd." mark draw with: they keep
-     these colours under Cyber (design/orb/model.ts, design/looks.css). */
+  /* What the orb, the launch intro and the logo draw with: they keep these colours under Cyber
+     (design/orb/model.ts, design/mark.ts, design/looks.css). */
   --orb-primary: #c27aff;
   --orb-critical: #f87171;
   --orb-good: #4ade80;
