@@ -32,9 +32,9 @@ Done on one branch, one component at a time. The tracker (`web/src/tracker`) is 
 - [x] Raw `<table>` → `table`, PR 2: remote hosts (`HostsPage`, `HostVersions`)
 - [x] Raw `<table>` → `table`, PR 3: project, docs and overview pages (`StackCard`, `images/History`,
       `OverviewPage`, `docs/Markdown`, `ClaudePage`)
-- [ ] Raw `<table>` → `table`, PR 4: Features (`Overview`, `Reviews`, which need a spaced-row variant). The GitHub and
-      Docker Hub tables wait for the Connections redesign below, which rebuilds those pages. `HostActions.tsx` has
-      its own `RowActions`; alias one.
+- [x] Raw `<table>` → `table`, PR 4: Features (`Overview`, `Reviews`) on a `spaced` variant of `Table`
+- [ ] Raw `<table>` → `table`, last: the GitHub and Docker Hub tables, with the Connections redesign below
+      (it rebuilds those pages). `HostActions.tsx` has its own `RowActions`; alias one.
 - [ ] Raw `<input>` → `Input` (10 files), raw `<select>` → `Select` (5 files)
 - [ ] Raw `<button>` → `Button` (52 files; check each one's own classes and sizes; the biggest step)
 - [ ] Move the custom parts with no shadcn version into `components/ui/`: `PageHeader`,

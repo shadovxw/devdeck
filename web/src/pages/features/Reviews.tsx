@@ -3,6 +3,7 @@ import { pill, pillSmall } from "../../design/pills";
 import { activeRun, type FeatureDetail, type FeaturePr, type ReviewControls, type ReviewRun, type ReviewStatus, type ReviewView, type ToolInfo } from "../../lib/features";
 import { ago } from "../../lib/time";
 import { useNow } from "../../lib/use-now";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { StateChip } from "./StateChip";
 
 const TONE: Record<ReviewStatus, Tone> = { pass: "good", warn: "warning", fail: "critical", error: "serious", skip: "neutral" };
@@ -178,40 +179,40 @@ export function ChecksTab({ d, c }: Readonly<{ d: FeatureDetail; c: ReviewContro
   return (
     <div className="flex flex-col gap-5">
       <div className="overflow-x-auto bg-inset p-3">
-        <table aria-label="Reviews of every PR" className="w-full min-w-[720px] border-separate border-spacing-y-0.5 text-sm">
-          <thead>
-            <tr className="text-left text-sm font-medium text-ink-3">
-              <th className="px-2 py-1 font-medium">PR</th>
-              <th className="px-2 py-1 font-medium">State</th>
+        <Table variant="spaced" aria-label="Reviews of every PR" className="min-w-[720px]">
+          <TableHeader>
+            <TableRow className="text-left text-sm font-medium text-ink-3">
+              <TableHead className="px-2 py-1 font-medium">PR</TableHead>
+              <TableHead className="px-2 py-1 font-medium">State</TableHead>
               {d.tools.map((t) => (
-                <th key={t.id} className="px-2 py-1 font-medium" title={t.about}>
+                <TableHead key={t.id} className="px-2 py-1 font-medium" title={t.about}>
                   {t.name}
-                </th>
+                </TableHead>
               ))}
-              <th className="px-2 py-1 font-medium">GitHub checks</th>
-            </tr>
-          </thead>
-          <tbody>
+              <TableHead className="px-2 py-1 font-medium">GitHub checks</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {d.pr_list.map((pr) => (
-              <tr key={pr.id} className="bg-bg">
-                <td className="whitespace-nowrap px-2 py-2">
+              <TableRow key={pr.id} className="bg-bg">
+                <TableCell className="whitespace-nowrap px-2 py-2">
                   <b className="font-mono text-sm font-medium">{pr.id}</b> <span className="text-ink-3">{pr.repo}</span>
-                </td>
-                <td className="px-2 py-2">
+                </TableCell>
+                <TableCell className="px-2 py-2">
                   <StateChip state={pr.state} />
-                </td>
+                </TableCell>
                 {d.tools.map((t) => (
-                  <td key={t.id} className="px-2 py-2">
+                  <TableCell key={t.id} className="px-2 py-2">
                     <ResultCell run={activeRun(c.runs, pr.id, t.id)} saved={pr.reviews?.[t.id]} c={c} now={now} />
-                  </td>
+                  </TableCell>
                 ))}
-                <td className="px-2 py-2">
+                <TableCell className="px-2 py-2">
                   <ChecksCell pr={pr} />
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
         <p className="m-0 mt-2 px-1 text-sm text-ink-3">A dot after a result means the branch has new commits since it ran. Click a result to read it.</p>
       </div>
 

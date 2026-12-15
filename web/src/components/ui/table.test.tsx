@@ -69,3 +69,23 @@ describe("RowActions", () => {
     expect(button.tabIndex).toBe(0);
   });
 });
+
+describe("Table, spaced variant", () => {
+  it("is a table of its own look: no stylesheet hook, rows apart, and the page's classes on top", () => {
+    render(
+      <Table variant="spaced" aria-label="Grid" className="min-w-[720px]">
+        <TableBody>
+          <TableRow className="bg-bg">
+            <TableCell>x</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>,
+    );
+    const table = screen.getByRole("table", { name: "Grid" });
+    expect(table.getAttribute("data-ui")).toBe("table-spaced");
+    expect(table.className).toContain("border-separate");
+    expect(table.className).not.toContain("border-collapse");
+    expect(table.className).toContain("min-w-[720px]");
+    expect(screen.getByRole("row").className).toContain("bg-bg");
+  });
+});

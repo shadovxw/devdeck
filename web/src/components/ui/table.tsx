@@ -4,6 +4,12 @@ import { cn } from "@/lib/utils"
 type TableProps = Omit<React.ComponentProps<"table">, "aria-label"> & {
   /** The table's accessible name. */
   "aria-label": string
+  /**
+   * `default` is the one table, drawn by the stylesheet. `spaced` is a compact matrix whose rows are
+   * separate tinted bars with a 2px gap (the Features grids): the page styles its own rows and cells,
+   * so it carries no `data-ui="table"` look.
+   */
+  variant?: "default" | "spaced"
 }
 
 /**
@@ -16,10 +22,16 @@ type TableProps = Omit<React.ComponentProps<"table">, "aria-label"> & {
  * A row with `data-muted` is one that is not there (a repository not cloned yet).
  * Wide tables scroll sideways inside the wrapper.
  */
-function Table({ className, ...props }: TableProps) {
+function Table({ className, variant = "default", ...props }: TableProps) {
+  const spaced = variant === "spaced"
   return (
     <div data-slot="table-container" data-ui="table-wrap" className="min-w-0 overflow-x-auto">
-      <table data-slot="table" data-ui="table" className={cn("w-full border-collapse", className)} {...props} />
+      <table
+        data-slot="table"
+        data-ui={spaced ? "table-spaced" : "table"}
+        className={cn("w-full", spaced ? "border-separate border-spacing-y-0.5 text-sm" : "border-collapse", className)}
+        {...props}
+      />
     </div>
   )
 }

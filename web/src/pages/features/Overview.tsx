@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { StatusDot, toneColor } from "../../design/StatusDot";
 import type { FeatureDetail, FeaturePr, ReviewControls } from "../../lib/features";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { PrPanel } from "./PrPanel";
 import { StateChip } from "./StateChip";
 import { hasBranch, layerName, overBudget, STATE_LABEL, STATE_ORDER, STATE_TONE } from "./state";
@@ -68,14 +69,14 @@ function NextUp({ d, onPick }: Readonly<{ d: FeatureDetail; onPick: (id: string)
 function LayerCell({ pr, touches, label }: Readonly<{ pr: FeaturePr; touches: boolean; label: string }>) {
   if (!touches) {
     return (
-      <td className="px-1 py-2 text-center">
+      <TableCell className="px-1 py-2 text-center">
         <span className="sr-only">{pr.id} doesn’t change {label}</span>
-      </td>
+      </TableCell>
     );
   }
   const color = toneColor[STATE_TONE[pr.state]];
   return (
-    <td className="px-1 py-2 text-center">
+    <TableCell className="px-1 py-2 text-center">
       <span
         title={`${pr.id} changes ${label}`}
         className="inline-block h-3.5 w-3.5 align-middle"
@@ -83,7 +84,7 @@ function LayerCell({ pr, touches, label }: Readonly<{ pr: FeaturePr; touches: bo
       >
         <span className="sr-only">{pr.id} changes {label}</span>
       </span>
-    </td>
+    </TableCell>
   );
 }
 
@@ -100,26 +101,26 @@ function RepoGrid({ d, repo, selected, onPick }: Readonly<{ d: FeatureDetail; re
         </span>
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full border-separate border-spacing-y-0.5 text-sm tabular-nums">
-          <thead>
-            <tr className="text-left text-sm font-medium text-ink-3">
-              <th className="px-2 py-1 font-medium">PR</th>
+        <Table variant="spaced" aria-label={`PRs of ${repo.id} by layer`} className="tabular-nums">
+          <TableHeader>
+            <TableRow className="text-left text-sm font-medium text-ink-3">
+              <TableHead className="px-2 py-1 font-medium">PR</TableHead>
               {repo.layers.map((l) => (
-                <th key={l.id} className="px-1 py-1 text-center font-medium" title={l.name || l.id}>
+                <TableHead key={l.id} className="px-1 py-1 text-center font-medium" title={l.name || l.id}>
                   {l.name || l.id}
-                </th>
+                </TableHead>
               ))}
-              <th className="px-2 py-1 font-medium">State</th>
-              <th className="px-2 py-1 font-medium">Size</th>
-              <th className="px-2 py-1 font-medium">Steps</th>
-            </tr>
-          </thead>
-          <tbody>
+              <TableHead className="px-2 py-1 font-medium">State</TableHead>
+              <TableHead className="px-2 py-1 font-medium">Size</TableHead>
+              <TableHead className="px-2 py-1 font-medium">Steps</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {prs.map((pr) => {
               const over = overBudget(pr, d.budget);
               return (
-                <tr key={pr.id} className={pr.id === selected ? "bg-accent-soft" : "bg-bg hover:bg-fill-hover"} onClick={() => onPick(pr.id)}>
-                  <td className="px-2 py-2">
+                <TableRow key={pr.id} className={pr.id === selected ? "bg-accent-soft" : "bg-bg hover:bg-fill-hover"} onClick={() => onPick(pr.id)}>
+                  <TableCell className="px-2 py-2">
                     <button type="button" aria-pressed={pr.id === selected} onClick={() => onPick(pr.id)} className="flex min-w-[10rem] cursor-pointer flex-col text-left">
                       <span className="text-ink">
                         <b className="font-mono text-sm font-medium">{pr.id}</b> {pr.title}
@@ -128,14 +129,14 @@ function RepoGrid({ d, repo, selected, onPick }: Readonly<{ d: FeatureDetail; re
                         {pr.github ? `#${pr.github.number}` : pr.state === "waiting" ? `after ${(pr.after ?? []).join(", ")}` : "no PR yet"}
                       </span>
                     </button>
-                  </td>
+                  </TableCell>
                   {repo.layers.map((l) => (
                     <LayerCell key={l.id} pr={pr} touches={pr.layers.includes(l.id)} label={layerName(repo.layers, l.id)} />
                   ))}
-                  <td className="px-2 py-2">
+                  <TableCell className="px-2 py-2">
                     <StateChip state={pr.state} />
-                  </td>
-                  <td className="whitespace-nowrap px-2 py-2 text-ink-2">
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap px-2 py-2 text-ink-2">
                     {pr.size ? (
                       <>
                         <span className="text-good">+{pr.size.added}</span> <span className="text-critical">−{pr.size.deleted}</span>
@@ -144,15 +145,15 @@ function RepoGrid({ d, repo, selected, onPick }: Readonly<{ d: FeatureDetail; re
                     ) : (
                       <span className="text-ink-3">—</span>
                     )}
-                  </td>
-                  <td className="whitespace-nowrap px-2 py-2 text-ink-2">
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap px-2 py-2 text-ink-2">
                     {pr.steps_done}/{pr.steps.length}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               );
             })}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
       {repo.layers.length === 0 && <p className="m-0 px-1 text-sm text-ink-3">This repo has no layers in workspace.yaml, so the columns are empty. Add layers to see which parts of it each PR changes.</p>}
     </section>

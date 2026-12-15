@@ -61,3 +61,7 @@
   `th`/`td` classes and row rules are gone. `StackCard`'s wrapper got `px-4` because the table now sits flush
   to its container, and its "Up for" and port cells stay on one line. `OverviewPage`'s own `Table` helper
   became `UsageTable`; it keeps its `usage-table` hook (the compact look, visually hidden for screen readers).
+- Features grids (`features/Overview.tsx` per-repo layers, `features/Reviews.tsx`) → `Table` and its parts,
+  on a new `variant="spaced"`: no `data-ui="table"` look, `border-separate` with 2px between rows, and the
+  pages keep their own row tints, the selected-row highlight and cell classes. Each Overview grid is now named
+  ("PRs of <repo> by layer"). The variant is covered in `table.test.tsx`.
