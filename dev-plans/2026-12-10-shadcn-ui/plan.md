@@ -27,7 +27,7 @@ Done on one branch, one component at a time. The tracker (`web/src/tracker`) is 
 
 - [x] `empty` re-skinned; `QuietEmpty` and `NoResults` → `empty` (`components/ui/quiet-empty.tsx`, `no-results.tsx`)
 - [x] `EmptyState` (the orb one) → `empty` (`components/ui/empty-state.tsx`; the mini orb and `EmptyArt` stay as they are)
-- [ ] `ErrorView` → `alert`
+- [x] `ErrorView` → `alert` (`components/ui/error-view.tsx`, on `Alert`)
 - [ ] `DataTable` and raw `<table>` → `table` (12 files)
 - [ ] Raw `<input>` → `Input` (10 files), raw `<select>` → `Select` (5 files)
 - [ ] Raw `<button>` → `Button` (52 files; check each one's own classes and sizes; the biggest step)
@@ -94,3 +94,6 @@ The frozen brand parts: `Logo`, `Splash`, `BootSequence`, the orbs, `Intro`, `Ca
 - A fine-line texture remains on the project graph nodes (`pieces.css`), and the `--scanline`
   token is still in the theme code; remove them if the lines are not wanted there.
 - Pages show no dots except Home (Home draws its own, `design/DotLens.tsx`).
+- About 58 places draw their own `role="alert"` message (a `<p>` or `<div>`). They could use `Alert` too; that is
+  a separate sweep, best done with the raw-`<button>` and `<input>` passes since the same files change.
+- An `Alert` shrinks any `svg` that is its direct child to 16px; wrap art or a logo in a `div` (see `error-view.tsx`).

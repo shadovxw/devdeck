@@ -39,3 +39,9 @@
   mini orb and `EmptyArt` are untouched (frozen). It is still a labelled region with a level 2
   heading; the action is a `Button` (a link, or disabled with the phase in its tooltip until the page
   handles it). `design/EmptyState.tsx` deleted. Tests added to `components/ui/empty.test.tsx`.
+- `alert` (`components/ui/alert.tsx`) re-skinned to Neon: no border, no rounded corners, theme tokens.
+  `ErrorView` → `components/ui/error-view.tsx` on `Alert`, `AlertTitle` and `AlertDescription`; its
+  buttons are `Button`s. Same screen as before: a level 1 heading when standalone, level 2 inside a
+  page; the art and logo sit in a `div`, because an alert shrinks a direct `svg` child to 16px.
+  `design/ErrorView.tsx` deleted; `ErrorPages` and its test import the new file; new
+  `error-view.test.tsx`.
