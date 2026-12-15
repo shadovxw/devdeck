@@ -39,3 +39,4 @@ ThreeUI `LaserCollection` (variant `matrix-field`, default props) is the wallpap
 - Project pictures (local data under `.devdeck/data/workspaces/*/poster.svg`, not in git): the background gradient is removed from all five, so only the logo shows (acme: the four layers and the diamond; projects: the sunset, cut at the horizon; the others keep their scene). Originals are copied to the session scratchpad.
 - `pieces.css`: the project cards have the Overview's soft black shadow (Effects Full).
 - `pieces.css`: a card with no picture has no dot grid behind its initials; it is just the transparent card.
+- `pieces.css`: the sidebar's current-page highlight (`nav-pill`) uses the Overview glass (black gradient, blur 14px + saturate, black shadow with Effects Full) instead of the grey tint.

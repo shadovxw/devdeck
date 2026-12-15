@@ -2564,3 +2564,17 @@
 :root[data-effects="full"]:not([data-motion="reduced"]) [data-ui="overview"] [data-alert="critical"] {
   --alert-tone: var(--critical);
 }
+
+/* The sidebar's current-page highlight is the same glass as the Overview cards (see above): a black-tinted
+   gradient, blur and saturate over the wallpaper, no edge; the black shadow only with Effects on. */
+:root [data-slot="sidebar"] [data-ui="nav-pill"] {
+  background:
+    linear-gradient(150deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.5) 60%, rgba(0, 0, 0, 0.4)),
+    rgba(0, 0, 0, 0.3);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+}
+
+:root[data-effects="full"] [data-slot="sidebar"] [data-ui="nav-pill"] {
+  box-shadow: 0 0 32px 4px rgba(0, 0, 0, 0.7);
+}
