@@ -45,3 +45,8 @@
   page; the art and logo sit in a `div`, because an alert shrinks a direct `svg` child to 16px.
   `design/ErrorView.tsx` deleted; `ErrorPages` and its test import the new file; new
   `error-view.test.tsx`.
+- `DataTable` → `Table` (`components/ui/table.tsx`). The shadcn `table` lost its stock borders, `text-sm`
+  and padding: its parts carry no look, and `design/pieces.css` (`data-ui="table"`) draws the table as
+  before. `Table` takes a required `aria-label` instead of `label`; `RowActions` moved into the same file.
+  `PluginsPage` and `ReposPage` use `Table`, `TableHeader`, `TableRow`, `TableHead` and `TableCell`.
+  `design/DataTable.tsx` deleted; its test moved to `components/ui/table.test.tsx`.

@@ -1,7 +1,7 @@
 import { RotateCw } from "lucide-react";
 
 import { navByPath } from "../app/nav";
-import { DataTable, RowActions } from "../design/DataTable";
+import { RowActions, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { PageHeader } from "../design/PageHeader";
 import { Card, CardAction, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -20,22 +20,22 @@ function Row({ plugin }: { plugin: Plugin }) {
   const check = useCheckPlugin();
   const busy = check.isPending && check.variables === plugin.id;
   return (
-    <tr title={plugin.description}>
-      <td>
+    <TableRow title={plugin.description}>
+      <TableCell>
         <StatusBadge state={plugin.status.state} title={installHint(plugin)} />
-      </td>
-      <td data-cell="name" className="whitespace-nowrap">
+      </TableCell>
+      <TableCell data-cell="name" className="whitespace-nowrap">
         {plugin.name}
         <span className="ms-2 font-mono text-sm font-normal text-ink-3">{plugin.id}</span>
-      </td>
-      <td className="hidden text-ink-3 lg:table-cell">{plugin.category}</td>
-      <td data-cell="meta" className="whitespace-nowrap tabular-nums">
+      </TableCell>
+      <TableCell className="hidden text-ink-3 lg:table-cell">{plugin.category}</TableCell>
+      <TableCell data-cell="meta" className="whitespace-nowrap tabular-nums">
         {plugin.status.version ?? ""}
-      </td>
-      <td className="hidden max-w-[34ch] truncate text-ink-3 lg:table-cell" title={plugin.status.detail}>
+      </TableCell>
+      <TableCell className="hidden max-w-[34ch] truncate text-ink-3 lg:table-cell" title={plugin.status.detail}>
         {plugin.status.detail}
-      </td>
-      <td className="text-end">
+      </TableCell>
+      <TableCell className="text-end">
         <RowActions>
           <button
             type="button"
@@ -48,8 +48,8 @@ function Row({ plugin }: { plugin: Plugin }) {
             <RotateCw size={15} className={busy ? "animate-spin" : undefined} />
           </button>
         </RowActions>
-      </td>
-    </tr>
+      </TableCell>
+    </TableRow>
   );
 }
 
@@ -86,25 +86,25 @@ export function PluginsPage() {
         )}
         {isError && <p className="m-0 py-4 text-ink-3">Could not load plugins.</p>}
         {data && (
-          <DataTable label="Plugins">
-            <thead>
-              <tr>
-                <th>Status</th>
-                <th>Plugin</th>
-                <th className="hidden lg:table-cell">Category</th>
-                <th>Version</th>
-                <th className="hidden lg:table-cell">Detail</th>
-                <th>
+          <Table aria-label="Plugins">
+            <TableHeader>
+              <TableRow>
+                <TableHead>Status</TableHead>
+                <TableHead>Plugin</TableHead>
+                <TableHead className="hidden lg:table-cell">Category</TableHead>
+                <TableHead>Version</TableHead>
+                <TableHead className="hidden lg:table-cell">Detail</TableHead>
+                <TableHead>
                   <span className="sr-only">Actions</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {data.map((p) => (
                 <Row key={p.id} plugin={p} />
               ))}
-            </tbody>
-          </DataTable>
+            </TableBody>
+          </Table>
         )}
       </Card>
     </>

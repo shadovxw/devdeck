@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 
 import { navByPath } from "../app/nav";
-import { DataTable, RowActions } from "../design/DataTable";
+import { RowActions, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "../design/PageHeader";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
@@ -130,18 +130,18 @@ function Row({ r }: { r: GitRepo }) {
   );
 
   return (
-    <tr className="align-top" data-muted={r.state === "missing" ? "" : undefined}>
-      <td data-cell="name">
+    <TableRow className="align-top" data-muted={r.state === "missing" ? "" : undefined}>
+      <TableCell data-cell="name">
         <div title={r.remote || undefined}>{r.repo}</div>
         <div className="text-sm font-normal text-ink-3">{r.workspace_name}</div>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <Where r={r} />
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         {r.connection ? <span className="rounded-ctl bg-fill px-2 py-0.5 font-mono text-sm text-ink">{r.connection}</span> : <span className="text-ink-3">—</span>}
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <StateMark state={r.state} />
         {r.state === "wrong-identity" && (
           <div className="mt-1 font-mono text-sm text-ink-3">
@@ -166,8 +166,8 @@ function Row({ r }: { r: GitRepo }) {
         {output !== "" && !op.isPending && !op.error && (
           <pre className="m-0 mt-1 max-h-24 max-w-[26rem] overflow-auto whitespace-pre-wrap break-words font-mono text-label text-ink-3">{output}</pre>
         )}
-      </td>
-      <td className="text-end">
+      </TableCell>
+      <TableCell className="text-end">
         <RowActions>
           {r.work && (
             <>
@@ -208,8 +208,8 @@ function Row({ r }: { r: GitRepo }) {
             busy={op.isPending}
           />
         )}
-      </td>
-    </tr>
+      </TableCell>
+    </TableRow>
   );
 }
 
@@ -360,24 +360,24 @@ export function ReposPage() {
         <BulkBar repos={repos.data} />
       </div>
       <Card aria-label="Repositories" className="enter mt-3" style={stagger(2)}><CardHeader><CardTitle>Repositories</CardTitle></CardHeader>
-        <DataTable label="Repositories">
-          <thead>
-            <tr>
-              <th>Repository</th>
-              <th>Branch</th>
-              <th>Account</th>
-              <th>Status</th>
-              <th>
+        <Table aria-label="Repositories">
+          <TableHeader>
+            <TableRow>
+              <TableHead>Repository</TableHead>
+              <TableHead>Branch</TableHead>
+              <TableHead>Account</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>
                 <span className="sr-only">Actions</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {repos.data.map((r) => (
               <Row key={`${r.workspace}/${r.repo}`} r={r} />
             ))}
-          </tbody>
-        </DataTable>
+          </TableBody>
+        </Table>
       </Card>
     </>
   );
