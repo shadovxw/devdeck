@@ -13,6 +13,7 @@ import { History } from "./images/History";
 import { blockerOf, ImageRowView, listGrid } from "./images/ImageRowView";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 
 const chips: Array<{ chip: ImageFilter["chip"]; label: string }> = [
   { chip: "all", label: "All" },
@@ -121,12 +122,10 @@ export function ImagesView({ workspace }: Readonly<{ workspace: string }>) {
 
           <div className="mt-3 flex flex-col gap-px">
             <div className={`${listGrid} px-4 pb-1 text-sm text-ink-3 max-lg:hidden`}>
-              <input
-                type="checkbox"
+              <Checkbox
                 aria-label="Select every image shown"
                 checked={rows.length > 0 && rows.every((r) => selected.has(imageKey(r)))}
-                onChange={(e) => setSelected(e.target.checked ? new Set(rows.map(imageKey)) : new Set())}
-                className="size-4 accent-[var(--primary)]"
+                onCheckedChange={(on) => setSelected(on === true ? new Set(rows.map(imageKey)) : new Set())}
               />
               <span>Image</span>
               <span>Source on this PC</span>

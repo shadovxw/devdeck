@@ -270,7 +270,7 @@ describe("a project's Logs tab", () => {
     fireEvent.keyDown(box, { key: "Enter" });
     await waitFor(() => expect(lastGet("/logs?")).toContain(new URLSearchParams({ mute: "(?i)slow render" }).toString()));
     await waitFor(() => expect(lastGet("/histogram")).toContain("mute="));
-    expect((noise.getByRole("checkbox", { name: "slow render" }) as HTMLInputElement).checked).toBe(true);
+    expect(noise.getByRole("checkbox", { name: "slow render" }).getAttribute("aria-checked")).toBe("true");
     expect(localStorage.getItem("devdeck.log-mutes.demo.full")).toContain("slow render");
 
     fireEvent.click(noise.getByRole("checkbox", { name: "slow render" }));
@@ -299,7 +299,7 @@ describe("a project's Logs tab", () => {
 
     fireEvent.click(services.getByRole("checkbox", { name: /api/ }));
     await waitFor(() => expect(lastGet("/logs?")).toContain("service=api"));
-    expect((services.getByRole("checkbox", { name: /api/ }) as HTMLInputElement).checked).toBe(true);
+    expect(services.getByRole("checkbox", { name: /api/ }).getAttribute("aria-checked")).toBe("true");
 
     fireEvent.click(services.getByRole("button", { name: "all" }));
     await waitFor(() => expect(lastGet("/logs?")).not.toContain("service="));

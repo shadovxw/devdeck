@@ -8,6 +8,7 @@ import { collapseRepeats, plainRows } from "../../lib/log-collapse";
 import { messageOf } from "../../lib/log-query";
 import type { LogEntry } from "../../lib/types";
 import { buttonVariants } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 
 const overscan = 8;
 const defaultViewHeight = 420;
@@ -195,15 +196,15 @@ export function LogList({ entries, label, selected, onSelect, follow, hasOlder, 
           </TabsList>
         </Tabs>
         <label className={check} title="Two lines for each row">
-          <input type="checkbox" checked={wrap} onChange={(e) => setWrap(e.target.checked)} className="size-3 cursor-pointer" />
+          <Checkbox checked={wrap} onCheckedChange={(on) => setWrap(on === true)} />
           <span>Wrap</span>
         </label>
         <label className={check} title="Show times in UTC instead of your own time zone">
-          <input type="checkbox" checked={utc} onChange={(e) => setUtc(e.target.checked)} className="size-3 cursor-pointer" />
+          <Checkbox checked={utc} onCheckedChange={(on) => setUtc(on === true)} />
           <span>UTC</span>
         </label>
         <label className={check} title="Show a run of the same line once, with how many times it came">
-          <input type="checkbox" checked={collapse} onChange={(e) => setCollapse(e.target.checked)} className="size-3 cursor-pointer" />
+          <Checkbox checked={collapse} onCheckedChange={(on) => setCollapse(on === true)} />
           <span>Collapse repeats</span>
         </label>
       </div>

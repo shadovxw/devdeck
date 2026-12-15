@@ -6,6 +6,7 @@ import { parseMuteInput } from "../../lib/log-mutes";
 import { displayOfPattern } from "../../lib/log-tokens";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 
 type Props = {
   mutes: Mute[];
@@ -92,7 +93,7 @@ export function MutedNoise({ mutes, onAdd, onToggle, onRemove, muted }: Readonly
         {mutes.map((m) => (
           <li key={m.pattern} className="group flex items-center hover:bg-fill">
             <label className={`flex min-w-0 flex-1 cursor-pointer items-center gap-2 px-1.5 py-1 text-sm ${m.on ? "text-ink" : "text-ink-3"}`}>
-              <input type="checkbox" checked={m.on} onChange={() => onToggle(m.pattern)} className="size-3 shrink-0 cursor-pointer" />
+              <Checkbox checked={m.on} onCheckedChange={() => onToggle(m.pattern)} />
               <span className="truncate font-mono" title={displayOfPattern(m.pattern)}>
                 {displayOfPattern(m.pattern)}
               </span>

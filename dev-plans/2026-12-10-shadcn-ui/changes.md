@@ -84,3 +84,9 @@
   corners and focus rings are gone; pages keep width and the mono font. `ThemeGallery`'s `sr-only` file picker
   and the checkboxes stay raw (checkboxes are the next PR). `pillInput` now only has the GitHub and Docker Hub
   pages as users.
+- `Checkbox` re-skinned: a square 16px `--fill` box, no border, the accent and a tick once checked, the global
+  focus outline. It is a Radix button with `role="checkbox"`, so `onCheckedChange` gets a boolean and tests read
+  `aria-checked` (not `.checked`); a wrapping `<label>` or an `aria-label` names it. The 9 raw checkboxes
+  (`LogList` Wrap, UTC and Collapse repeats, `MutedNoise`, `ServiceFacet`, `ImageRowView`, `ImagesPage` select-all,
+  `FormView` local only, `NewProject` include) use it; the 12px logs boxes are 16px now (`ServiceFacet`'s first
+  column grew from 14 to 16px) and the `new-repo` checkbox rule in `pieces.css` is gone. `checkbox.test.tsx` is new.

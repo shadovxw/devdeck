@@ -8,6 +8,7 @@ import { ago } from "../../lib/time";
 import { Mark, Output, short } from "./parts";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 
 /** Why an image can't be built right now, in words; undefined when it can. */
 export function blockerOf(row: ImageRow): string | undefined {
@@ -244,7 +245,7 @@ export function ImageRowView(p: Readonly<RowProps>) {
   return (
     <section aria-label={`Image ${row.repository}`} className={`flex flex-col ${p.open || p.selected ? "bg-fill" : "bg-surface-2"}`}>
       <div className={`${listGrid} p-4`}>
-        <input type="checkbox" checked={p.selected} onChange={(e) => p.onSelect(e.target.checked)} aria-label={`Select ${row.repository}`} className="mt-1 size-4 accent-[var(--primary)]" />
+        <Checkbox checked={p.selected} onCheckedChange={(on) => p.onSelect(on === true)} aria-label={`Select ${row.repository}`} className="mt-1" />
         <div className="min-w-0">
           <h3 className="m-0 truncate text-base font-semibold text-ink">{row.image}</h3>
           <p className="m-0 truncate font-mono text-sm text-ink-3" title={row.repository}>

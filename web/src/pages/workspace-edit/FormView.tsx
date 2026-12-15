@@ -4,6 +4,7 @@ import { addRepo, formValues, removeRepo, setRepoField, setTopLevel } from "../.
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Checkbox } from "@/components/ui/checkbox";
 
 // The same file as the YAML view, as fields. Every change goes through the yaml Document, so comments,
 // blank lines and the order of keys stay as they were written.
@@ -76,7 +77,7 @@ export function FormView({ text, onChange, readOnly }: Readonly<{ text: string; 
               </NativeSelect>
               <div className="flex items-center gap-3">
                 <label className="inline-flex items-center gap-1.5 text-sm text-ink-3" title="Not meant to be a git repository: stops the warning about a missing .git">
-                  <input type="checkbox" checked={r.localOnly} disabled={readOnly} aria-label={`Repo ${r.index + 1} local only`} onChange={(e) => onChange(setRepoField(text, r.index, "local_only", e.target.checked))} />
+                  <Checkbox checked={r.localOnly} disabled={readOnly} aria-label={`Repo ${r.index + 1} local only`} onCheckedChange={(on) => onChange(setRepoField(text, r.index, "local_only", on === true))} />
                   <span>local only</span>
                 </label>
                 <button

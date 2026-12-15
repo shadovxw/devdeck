@@ -1,6 +1,7 @@
 import { Sparkline } from "../../design/Sparkline";
 import { StatusDot } from "../../design/StatusDot";
 import type { ServiceStat } from "../../lib/log-services";
+import { Checkbox } from "@/components/ui/checkbox";
 
 type Props = {
   stats: ServiceStat[];
@@ -52,8 +53,8 @@ export function ServiceFacet({ stats, picked, onToggle, onClear, onOnlyErrors }:
           const dim = picked.length > 0 && !on;
           return (
             <li key={s.name}>
-              <label className={`grid cursor-pointer grid-cols-[14px_1fr_48px_2.25rem] items-center gap-2 px-1.5 py-1 text-base hover:bg-fill ${dim ? "text-ink-3" : "text-ink"}`}>
-                <input type="checkbox" checked={on} onChange={() => onToggle(s.name)} className="size-3 cursor-pointer" />
+              <label className={`grid cursor-pointer grid-cols-[16px_1fr_48px_2.25rem] items-center gap-2 px-1.5 py-1 text-base hover:bg-fill ${dim ? "text-ink-3" : "text-ink"}`}>
+                <Checkbox checked={on} onCheckedChange={() => onToggle(s.name)} />
                 <span className="flex min-w-0 items-center gap-2">
                   <StatusDot tone={s.tone} />
                   <span className="truncate font-mono text-sm">{s.name}</span>

@@ -9,6 +9,7 @@ import { useCreateWorkspace, usePickFolder, useScanFolder, useValidateWorkspace 
 import type { ScanResult } from "../../lib/types";
 import { useDebounced } from "../../lib/use-debounced";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 
 /** A numbered step of the form, framed like the design's board. */
 function Step({ n, title, children }: Readonly<{ n: string; title: string; children: React.ReactNode }>) {
@@ -127,7 +128,7 @@ export function NewProject({ onCreated }: Readonly<{ onCreated: (id: string) => 
                 {found.repos.map((r) => (
                   <li key={r.id}>
                     <label data-ui="new-repo" className="flex cursor-pointer items-center gap-3 px-2 py-1.5">
-                      <input type="checkbox" checked={!off.has(r.id)} onChange={() => toggle(r.id)} aria-label={`Include ${r.id}`} />
+                      <Checkbox checked={!off.has(r.id)} onCheckedChange={() => toggle(r.id)} aria-label={`Include ${r.id}`} />
                       <span className="min-w-0 flex-1 truncate text-base text-ink">{r.id}</span>
                       {r.type && <span data-ui="new-repo-type">{r.type}</span>}
                       <span className="hidden max-w-[45%] truncate font-mono text-sm text-ink-3 sm:block">{r.remote ?? "no remote"}</span>

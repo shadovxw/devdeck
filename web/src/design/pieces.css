@@ -1928,12 +1928,6 @@ img[data-ui="project-art"] ~ [data-ui="project-foot"] {
   background: var(--fill);
 }
 
-[data-ui="new-repo"] input[type="checkbox"] {
-  width: 16px;
-  height: 16px;
-  accent-color: var(--link);
-}
-
 [data-ui="new-repo-type"] {
   padding: 1px 6px;
   font-family: var(--font-code);
