@@ -19,10 +19,10 @@ Done on one branch, one component at a time. The tracker (`web/src/tracker`) is 
 - [x] Add all shadcn components (`calendar` left out: it needs react-day-picker 9+, the tracker needs 7)
 - [x] `Panel` → `card`
 - [x] `Segmented` → `toggle-group` (items are now `radio` in a `radiogroup`)
+- [x] `Tabs`, `FamilyTabs` → `tabs`
 
 ## To do
 
-- [ ] `Tabs`, `FamilyTabs` → `tabs` (about 3 pages)
 - [ ] `Menu` → `dropdown-menu` (about 2 pages)
 - [ ] `Tag`, `StatusPill` → `badge`
 - [ ] `EmptyState`, `QuietEmpty`, `NoResults` → `empty` (11 pages)

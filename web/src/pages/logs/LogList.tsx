@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNod
 
 import { LevelMark } from "../../design/LevelMark";
 import { Menu, type MenuItem } from "../../design/Menu";
-import { Tabs } from "../../design/Tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { collapseRepeats, plainRows } from "../../lib/log-collapse";
 import { messageOf } from "../../lib/log-query";
 import type { LogEntry } from "../../lib/types";
@@ -188,7 +188,12 @@ export function LogList({ entries, label, selected, onSelect, follow, hasOlder, 
   return (
     <div className="flex min-w-0 flex-col gap-2">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-        <Tabs label="Line view" value={view} onChange={setView} items={[{ value: "parsed", label: "Parsed" }, { value: "raw", label: "Raw" }]} />
+        <Tabs value={view} onValueChange={setView}>
+          <TabsList aria-label="Line view">
+            <TabsTrigger value="parsed">Parsed</TabsTrigger>
+            <TabsTrigger value="raw">Raw</TabsTrigger>
+          </TabsList>
+        </Tabs>
         <label className={check} title="Two lines for each row">
           <input type="checkbox" checked={wrap} onChange={(e) => setWrap(e.target.checked)} className="size-3 cursor-pointer" />
           <span>Wrap</span>

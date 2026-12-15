@@ -333,7 +333,7 @@ html:root:not([data-effects="full"]) {
   background: radial-gradient(120% 80% at 50% 0%, transparent 60%, var(--vignette) 100%);
 }
 
-/* --- Tabs (design/Tabs.tsx and FamilyTabs.tsx): mono, upper case, the accent under the open one */
+/* --- Tabs (components/ui/tabs.tsx, FamilyTabs.tsx): mono, upper case, the accent under the open one */
 [data-ui="tab"] {
   position: relative;
   display: inline-flex;
@@ -349,15 +349,15 @@ html:root:not([data-effects="full"]) {
   transition: color var(--dur-quick) var(--ease-out);
 }
 
-[data-ui="tab"]:not([aria-disabled="true"]):hover {
+[data-ui="tab"]:not(:disabled):hover {
   color: var(--ink-2);
 }
 
-[data-ui="tab"][data-selected] {
+[data-ui="tab"][data-state="active"] {
   color: var(--primary);
 }
 
-:root[data-effects="full"] [data-ui="tab"][data-selected] {
+:root[data-effects="full"] [data-ui="tab"][data-state="active"] {
   text-shadow: 0 0 8px color-mix(in srgb, var(--primary) 60%, transparent);
 }
 

@@ -8,7 +8,7 @@ import { EmptyState } from "../../design/EmptyState";
 import { IssueList } from "../../design/IssueList";
 import { PageHeader } from "../../design/PageHeader";
 import { StatusMark } from "../../design/StatusMark";
-import { Tabs } from "../../design/Tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ApiError } from "../../lib/api";
 import { useFeature, useRefreshFeature, useReviews, type FeatureDetail } from "../../lib/features";
 import { activityOf, claudePrompt } from "./state";
@@ -117,18 +117,19 @@ export function FeaturePage() {
           </ul>
         )}
 
-        <Tabs
-          label="Feature sections"
-          value={tab}
-          onChange={setTab}
-          items={[
-            { value: "overview", label: "Overview" },
-            { value: "checks", label: "Reviews and checks" },
-            { value: "activity", label: "Activity", count: activityOf(d).length },
-            { value: "files", label: "Files", count: d.files.length },
-            { value: "terminal", label: "Terminal" },
-          ]}
-        />
+        <Tabs value={tab} onValueChange={setTab}>
+          <TabsList aria-label="Feature sections">
+            <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="checks">Reviews and checks</TabsTrigger>
+            <TabsTrigger value="activity">
+              Activity <span className="text-ink-3">{activityOf(d).length}</span>
+            </TabsTrigger>
+            <TabsTrigger value="files">
+              Files <span className="text-ink-3">{d.files.length}</span>
+            </TabsTrigger>
+            <TabsTrigger value="terminal">Terminal</TabsTrigger>
+          </TabsList>
+        </Tabs>
         <div role="tabpanel" aria-label={tab}>
           {tab === "overview" && (d.pr_list.length > 0 ? <Overview d={d} c={reviews} /> : <p className="m-0 text-base text-ink-3">feature.yaml has errors, so its PRs can’t be shown. Fix the problems above.</p>)}
           {tab === "checks" && <ChecksTab d={d} c={reviews} />}

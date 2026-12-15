@@ -35,7 +35,7 @@ import { readLine } from "../lib/log-line";
 import { stagger } from "../lib/motion";
 import { ActionOutput, ConfirmAction, RowActions, StackActions } from "./HostActions";
 import { HostVersions, type Deploy } from "./HostVersions";
-import { Tabs } from "../design/Tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 // A state is never colour alone: each has its own shape and a word.
 type Shape = "dot" | "ring" | "triangle" | "square";
@@ -284,7 +284,15 @@ function StackPanel({ host, stack, deploy }: Readonly<{ host: HostView; stack: A
             {stack.allow_write ? "writes allowed on the host" : "read-only"}
           </span>
         </div>
-        <Tabs label={`Views of ${stack.name}`} items={VIEWS} value={view} onChange={setView} />
+        <Tabs value={view} onValueChange={setView}>
+          <TabsList aria-label={`Views of ${stack.name}`}>
+            {VIEWS.map((v) => (
+              <TabsTrigger key={v.value} value={v.value}>
+                {v.label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
       </div>
       {writes && view === "services" && <StackActions busy={writes.busy} onPick={writes.onPick} />}
       {confirm && (
