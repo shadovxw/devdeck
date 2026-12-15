@@ -1423,14 +1423,15 @@
      see-through tint, so the frame would show through it and the fades would fade nothing. */
   --poster-surface: color-mix(in srgb, var(--primary) 4%, var(--bg));
   position: relative;
-  padding: 1px;
+  /* No accent edge: the poster fills the card. */
+  padding: 0;
   border: 0;
   cursor: pointer;
   color: inherit;
-  /* The accent, bright at two corners. Solid too: cards lie over each other, and a see-through edge would not part them. */
-  background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 30%, var(--bg)) 35%, color-mix(in srgb, var(--primary) 20%, var(--bg)) 60%, color-mix(in srgb, var(--primary) 60%, var(--bg)));
-  /* Cut at the top left, which a covered card in the fan still shows, and at the bottom right. */
-  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  background: none;
+  /* Rounded, as in the tiled row of cards (dev-plans/2026-12-15-matrix-backdrop). */
+  border-radius: 16px;
+  overflow: hidden;
   transition: transform var(--dur-move) var(--ease-out), filter var(--dur-move) var(--ease-out);
 }
 
@@ -1452,8 +1453,9 @@
   position: relative;
   height: 100%;
   box-sizing: border-box;
-  background: var(--poster-surface);
-  clip-path: inherit;
+  /* No fill: the page wallpaper shows through the card. */
+  background: transparent;
+  border-radius: inherit;
 }
 
 [data-ui="project-art"] {
@@ -1463,15 +1465,15 @@
   height: 100%;
   object-fit: cover;
   pointer-events: none;
+  /* The picture sits back, so the words over it read and the card is calmer. */
+  /* opacity: 100; */
 }
 
-/* No picture: the initials, large, on the dot grid. */
+/* No picture: the initials, large, on the bare card. */
 [data-ui="project-art"][data-fallback] {
   display: grid;
   place-items: center;
   container-type: inline-size;
-  background-image: radial-gradient(color-mix(in srgb, var(--ink) 14%, transparent) 1px, transparent 1px);
-  background-size: 14px 14px;
 }
 
 [data-ui="project-initials"] {
@@ -1492,14 +1494,7 @@
   position: relative;
 }
 
-/* Over a picture, a fade from the card's own colour keeps the words readable on any image. */
-img[data-ui="project-art"] ~ [data-ui="project-top"] {
-  background: linear-gradient(to bottom, var(--poster-surface), color-mix(in srgb, var(--poster-surface) 90%, transparent) 55%, transparent);
-}
-
-img[data-ui="project-art"] ~ [data-ui="project-foot"] {
-  background: linear-gradient(to top, var(--poster-surface), color-mix(in srgb, var(--poster-surface) 92%, transparent) 62%, transparent);
-}
+/* The picture is faint and the card has no fill, so there is no fade behind the words (it was a fade from the card's colour). */
 
 [data-ui="project-kicker"] {
   font-family: var(--font-code);
@@ -1588,22 +1583,17 @@ img[data-ui="project-art"] ~ [data-ui="project-foot"] {
   position: relative;
 }
 
-/* In the fan the pointer is read by the hit areas over it (CardFan), never by the cards. */
-[data-ui="fan"][data-layout="fan"] [data-ui="fan-card"] {
-  pointer-events: none;
-}
-
 [data-ui="fan"][data-layout="strip"] [data-ui="fan-card"] {
   cursor: pointer;
 }
 
 /* A card that closes comes down through the stack instead of dropping under its neighbour at once. The one
    that opens jumps straight to the top. */
-[data-ui="fan"][data-layout="fan"] [data-ui="fan-card"] {
+[data-ui="fan"][data-layout="tiles"] [data-ui="fan-card"] {
   transition: z-index var(--dur-move) linear;
 }
 
-[data-ui="fan"][data-layout="fan"] [data-ui="fan-card"][data-expanded] {
+[data-ui="fan"][data-layout="tiles"] [data-ui="fan-card"][data-expanded] {
   transition: none;
 }
 
@@ -1620,34 +1610,22 @@ img[data-ui="project-art"] ~ [data-ui="project-foot"] {
   }
 }
 
-/* The glow is its own layer that only fades: a filter on a moving card would be painted again every frame. */
-:root[data-effects="full"] [data-ui="fan-pose"]::before {
-  content: "";
-  position: absolute;
-  inset: -9%;
-  box-shadow: 0 0 30px color-mix(in srgb, var(--primary) 45%, transparent);
-  opacity: 0;
-  transition: opacity var(--dur-move) var(--ease-out);
-}
-
-:root[data-effects="full"] [data-ui="fan-card"][data-expanded] [data-ui="fan-pose"]::before {
-  opacity: 1;
-}
-
 :root[data-effects="full"] [data-ui="fan"] [data-ui="project-card"] {
   filter: none;
+  /* The same soft black shadow as the Overview cards. */
+  box-shadow: 0 0 32px 4px rgba(0, 0, 0, 0.7);
 }
 
 /* Sizes inside the fan are the expanded card's; at rest the pose scales them down. */
-[data-ui="fan"][data-layout="fan"] [data-ui="project-name"] {
+[data-ui="fan"][data-layout="tiles"] [data-ui="project-name"] {
   font-size: 22px;
 }
 
-[data-ui="fan"][data-layout="fan"] :is([data-ui="project-kicker"], [data-ui="project-state"]) {
+[data-ui="fan"][data-layout="tiles"] :is([data-ui="project-kicker"], [data-ui="project-state"]) {
   font-size: 12.5px;
 }
 
-[data-ui="fan"][data-layout="fan"] [data-ui="project-shape"] {
+[data-ui="fan"][data-layout="tiles"] [data-ui="project-shape"] {
   font-size: 13px;
 }
 

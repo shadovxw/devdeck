@@ -29,3 +29,13 @@ ThreeUI `LaserCollection` (variant `matrix-field`, default props) is the wallpap
   - `Board.tsx`, `pieces.css`: the Needs attention card glows once (warning or critical colour) when something needs you, only with Effects Full and no reduced motion. It is the page's only motion.
 - `pieces.css`: the Overview cards use a black-tinted version of the Vitra glass look (black gradient fill, `blur(14px) saturate(160%)`, no edge, a faint top-left sheen; a black `box-shadow` round it only with Effects on). Not taken from Vitra: the water ripple filter, tilt, spinning rim and glare.
 - The Overview cards are square again (radius 0).
+- `pieces.css`: the project cards (Projects page fan) lose their cyan accent edge (`padding: 0`, no gradient frame); the cut corners stay.
+- Projects page: the overlapping fan is now tiled rows (`design/fan/CardFan.tsx`; supersedes the fan of `2026-11-28-project-posters` §4). Same card size as before (180–260 px wide, 1.45 tall), a gap of 0.16 card widths between them so none overlaps, up to six to a row (then a new row), level with the middle of the page. Each rests straight; hover or keyboard focus lifts and grows one card into the gap and slides its details sheet up. Narrow pages keep the scrolling strip.
+  - `pieces.css`: project cards are rounded (16px) instead of cut-cornered; the hover glow round the open card is gone; fan rules now key on `data-layout="tiles"`.
+  - `CardFan.test.tsx` is rewritten for the tiled layout (the fan's hit areas, overlap and reach no longer exist).
+- The carousel idea (`dev-plans/2026-12-15-project-carousel/plan.md`) is not going ahead; the cards just rest straight now (no tilt or drop), so `poseFor` no longer takes a place.
+- `pieces.css`: the project card pictures are at 10% opacity (`[data-ui="project-art"]`); the words and the card are not.
+- `pieces.css`: the project cards have no fill (`project-card-in` is transparent, and the fades behind the top and foot words are gone), so the wallpaper shows through.
+- Project pictures (local data under `.devdeck/data/workspaces/*/poster.svg`, not in git): the background gradient is removed from all five, so only the logo shows (acme: the four layers and the diamond; projects: the sunset, cut at the horizon; the others keep their scene). Originals are copied to the session scratchpad.
+- `pieces.css`: the project cards have the Overview's soft black shadow (Effects Full).
+- `pieces.css`: a card with no picture has no dot grid behind its initials; it is just the transparent card.
