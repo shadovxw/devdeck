@@ -2525,16 +2525,31 @@ img[data-ui="project-art"] ~ [data-ui="project-foot"] {
   background: var(--primary);
 }
 
-/* Overview: the cards are a faint glass step above the page, so the wallpaper (components/threeui) still
-   shows through and the cards separate from it. */
+/* Overview: the cards are glass over the page wallpaper (components/threeui), after Vitra's glass cards:
+   a black-tinted gradient, a blur that saturates what is behind, and no edge or border. A very faint sheen sits over the top left. */
 :root [data-ui="overview"] [data-ui="panel"] {
-  background: color-mix(in srgb, var(--surface-float) 40%, transparent);
-  border-radius: 10px;
+  border-radius: 0;
+  background:
+    linear-gradient(150deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.5) 60%, rgba(0, 0, 0, 0.4)),
+    rgba(0, 0, 0, 0.3);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.35);
 }
 
-/* A soft black shadow round each card; glow is the only shadow, and only with Effects on. */
+:root [data-ui="overview"] [data-ui="panel"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(70% 34% at 18% 0%, rgba(255, 255, 255, 0.05), transparent 70%);
+}
+
+/* The black shadow round the glass is an effect: only with Effects on. */
 :root[data-effects="full"] [data-ui="overview"] [data-ui="panel"] {
-  box-shadow: 0 0 32px 4px color-mix(in srgb, black 70%, transparent);
+  box-shadow: 0 0 32px 4px rgba(0, 0, 0, 0.7);
 }
 
 /* No accent tick at the top left of the Overview cards. */

@@ -11,8 +11,8 @@ ThreeUI `LaserCollection` (variant `matrix-field`, default props) is the wallpap
 
 - `matrix-field.html`: removed the Tailwind, iconify and GSAP CDN scripts, the Google Fonts links, the Supabase image overlay and the GSAP reveal script. Only `#glcanvas` is shown by the effect, so nothing visible changes; the WebGL script is untouched. The page makes no external requests (CI's no-CDN rule).
 - `web/src/design/looks.css`: the top bar is transparent with a `blur(16px)` backdrop so the wallpaper runs behind it, and the solid fade edge under it is removed.
-- The backdrop is blurred (`blur-xl`) and oversized by 32px per side so the blur has no soft edges.
-- `web/src/design/pieces.css`: on Overview (`data-ui="overview"`) the cards have a transparent background, a 10px radius and, with Effects on, a soft black shadow (`box-shadow`).
+- The backdrop is blurred (`blur-sm`, 8px) and oversized by 32px per side so the blur has no soft edges.
+- `web/src/design/pieces.css`: on Overview (`data-ui="overview"`) the cards have a transparent background and, with Effects on, a soft black shadow (`box-shadow`).
 - `OverviewPage.tsx`, `overview/Board.tsx`: the card rows are `auto-fit` grids with a minimum card width (24rem for pairs, 14rem for the Machine columns), so cards wrap instead of squeezing.
 - `web/src/design/pieces.css`: the Overview cards lose their accent tick (top left).
 - Overview review fixes (UI only; the server side is in `todo.md`):
@@ -27,3 +27,5 @@ ThreeUI `LaserCollection` (variant `matrix-field`, default props) is the wallpap
   - `NeuformBatchEffects.tsx`: the injected script takes a `devdeck-motion` message that holds or releases `requestAnimationFrame`.
   - `looks.css`: the body is transparent on every page but Home, so the wallpaper shows with Effects off (it was painted over before).
   - `Board.tsx`, `pieces.css`: the Needs attention card glows once (warning or critical colour) when something needs you, only with Effects Full and no reduced motion. It is the page's only motion.
+- `pieces.css`: the Overview cards use a black-tinted version of the Vitra glass look (black gradient fill, `blur(14px) saturate(160%)`, no edge, a faint top-left sheen; a black `box-shadow` round it only with Effects on). Not taken from Vitra: the water ripple filter, tilt, spinning rim and glare.
+- The Overview cards are square again (radius 0).

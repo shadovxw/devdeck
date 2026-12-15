@@ -80,7 +80,7 @@ export function LaserBackdrop() {
   }, [moving]);
 
   return (
-    <div ref={host} aria-hidden="true" className="pointer-events-none fixed -inset-8 -z-10 opacity-40 blur-xl">
+    <div ref={host} aria-hidden="true" className="pointer-events-none fixed -inset-8 -z-10 opacity-40 blur-sm">
       <LaserCollection speed={DRIFT_SPEED} size={1} length={1} density={1} opacity={1} hue={0} saturation={1} brightness={1} />
     </div>
   );
