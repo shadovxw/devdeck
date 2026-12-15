@@ -6,9 +6,7 @@ import { pill, pillDanger } from "../design/pills";
 import { ago, callResult, useClaude, useClaudeCalls, useClearClaudeCalls, useSetClaudeAccess, type ClaudeArea, type ClaudeCall } from "../lib/claude";
 import { stagger } from "../lib/motion";
 import { useNow } from "../lib/use-now";
-
-const th = "px-4 py-2 text-start text-sm font-medium text-ink-3";
-const td = "px-4 py-2 align-top";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 const installCommand = "devdeck mcp install";
 
@@ -63,32 +61,32 @@ function Calls({ calls }: Readonly<{ calls: ClaudeCall[] }>) {
   if (calls.length === 0) return <p className="m-0 text-sm text-ink-3">Claude hasn’t asked for anything yet.</p>;
   return (
     <div className="max-h-[26rem] overflow-auto">
-      <table className="w-full border-collapse text-base">
-        <thead>
-          <tr>
-            <th className={th}>When</th>
-            <th className={th}>Tool</th>
-            <th className={th}>Asked for</th>
-            <th className={th}>Result</th>
-            <th className={th}>Size</th>
-          </tr>
-        </thead>
-        <tbody>
+      <Table aria-label="What Claude asked for">
+        <TableHeader>
+          <TableRow>
+            <TableHead>When</TableHead>
+            <TableHead>Tool</TableHead>
+            <TableHead>Asked for</TableHead>
+            <TableHead>Result</TableHead>
+            <TableHead>Size</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {calls.map((c) => (
-            <tr key={c.id} className="border-t border-line">
-              <td className={`${td} whitespace-nowrap text-base text-ink-2`}>{new Date(c.at).toLocaleTimeString()}</td>
-              <td className={`${td} font-mono text-sm text-ink`}>{c.tool || "—"}</td>
-              <td className={`${td} max-w-[26rem] truncate font-mono text-sm text-ink-2`} title={`${c.method} ${asked(c)}`}>
+            <TableRow key={c.id}>
+              <TableCell className="whitespace-nowrap text-base text-ink-2">{new Date(c.at).toLocaleTimeString()}</TableCell>
+              <TableCell className="font-mono text-sm text-ink">{c.tool || "—"}</TableCell>
+              <TableCell className="max-w-[26rem] truncate font-mono text-sm text-ink-2" title={`${c.method} ${asked(c)}`}>
                 {asked(c)}
-              </td>
-              <td className={`${td} whitespace-nowrap text-base ${c.status >= 400 ? "text-ink" : "text-ink-2"}`} title={`HTTP ${c.status}`}>
+              </TableCell>
+              <TableCell className={`whitespace-nowrap text-base ${c.status >= 400 ? "text-ink" : "text-ink-2"}`} title={`HTTP ${c.status}`}>
                 {callResult(c.status)}
-              </td>
-              <td className={`${td} whitespace-nowrap text-sm text-ink-3`}>{c.bytes > 0 ? `${c.bytes.toLocaleString()} B` : "—"}</td>
-            </tr>
+              </TableCell>
+              <TableCell className="whitespace-nowrap text-sm text-ink-3">{c.bytes > 0 ? `${c.bytes.toLocaleString()} B` : "—"}</TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }

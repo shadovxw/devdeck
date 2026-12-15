@@ -3,6 +3,7 @@ import ReactMarkdown from "react-markdown";
 import { Link } from "react-router";
 import remarkGfm from "remark-gfm";
 
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { CodeBlock } from "../../design/CodeBlock";
 import { docLink } from "../../lib/docs";
 
@@ -40,12 +41,15 @@ export default function Markdown({ text, ids }: Readonly<{ text: string; ids: st
           code: ({ children, className }: ComponentProps<"code">) =>
             className ? <code className={className}>{children}</code> : <code className="bg-fill px-1 py-px font-mono text-sm text-ink">{children}</code>,
           table: ({ children }) => (
-            <div className="my-3 overflow-x-auto">
-              <table className="w-full border-collapse text-base">{children}</table>
+            <div className="my-3">
+              <Table aria-label="Table in this guide">{children}</Table>
             </div>
           ),
-          th: ({ children }) => <th className="px-3 py-2 text-start text-sm font-medium text-ink-3">{children}</th>,
-          td: ({ children }) => <td className="border-t border-line px-3 py-2 align-top">{children}</td>,
+          thead: ({ children }) => <TableHeader>{children}</TableHeader>,
+          tbody: ({ children }) => <TableBody>{children}</TableBody>,
+          tr: ({ children }) => <TableRow>{children}</TableRow>,
+          th: ({ children }) => <TableHead>{children}</TableHead>,
+          td: ({ children }) => <TableCell className="align-top">{children}</TableCell>,
           a: ({ href, children }) => {
             const l = docLink(href, ids);
             if (l.kind === "doc") return <Link to={l.to} className="text-ink underline underline-offset-2">{children}</Link>;

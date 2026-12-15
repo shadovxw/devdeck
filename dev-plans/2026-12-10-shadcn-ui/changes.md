@@ -55,3 +55,9 @@
   those are gone, so they now look like every other table: mono head, 48px rows, faint rules, hover.
   Cell content classes (mono, truncate, `text-end`) stay. The `th`/`td` constants and the
   `columnHead` imports were removed from both files. Rows are now centred, not top-aligned.
+- Project, docs and overview tables → `Table` and its parts: the project's stack services (`StackCard`),
+  the image build history, the Claude access calls, and the tables in the docs guides (`Markdown` maps
+  `table`, `thead`, `tbody`, `tr`, `th` and `td` to the parts; cells keep `align-top`). Their hand-made
+  `th`/`td` classes and row rules are gone. `StackCard`'s wrapper got `px-4` because the table now sits flush
+  to its container, and its "Up for" and port cells stay on one line. `OverviewPage`'s own `Table` helper
+  became `UsageTable`; it keeps its `usage-table` hook (the compact look, visually hidden for screen readers).

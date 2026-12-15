@@ -7,6 +7,7 @@ import { quietButton } from "../design/buttons";
 import { PageHeader } from "../design/PageHeader";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { SectionLabel } from "../design/SectionLabel";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useHosts } from "../lib/hosts";
 import { stagger } from "../lib/motion";
 import { NeedsAttention, WorkInFlight } from "./overview/Board";
@@ -122,29 +123,30 @@ function Machine() {
   );
 }
 
-function Table({ label, head, rows }: Readonly<{ label: string; head: string[]; rows: string[][] }>) {
+function UsageTable({ label, head, rows }: Readonly<{ label: string; head: string[]; rows: string[][] }>) {
   return (
     <div className="min-w-0 overflow-x-auto">
-      <table data-ui="usage-table" aria-label={label} className="w-full border-collapse">
-        <thead>
-          <tr>
+      {/* Its own hook (data-ui) keeps the compact look of the usage tables. */}
+      <Table data-ui="usage-table" aria-label={label}>
+        <TableHeader>
+          <TableRow>
             {head.map((h) => (
-              <th key={h} scope="col">
+              <TableHead key={h} scope="col">
                 {h}
-              </th>
+              </TableHead>
             ))}
-          </tr>
-        </thead>
-        <tbody>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {rows.map((cells) => (
-            <tr key={cells[0]}>
+            <TableRow key={cells[0]}>
               {cells.map((c, i) => (
-                <td key={head[i]}>{c}</td>
+                <TableCell key={head[i]}>{c}</TableCell>
               ))}
-            </tr>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }
@@ -172,7 +174,7 @@ function DockerBody({ d }: Readonly<{ d: DockerUsage }>) {
             </Graph>
             {/* The same numbers as a table, for screen readers. */}
             <div className="sr-only">
-              <Table label="Memory by container" head={["Container", "Memory", "CPU"]} rows={d.containers.map((c) => [c.name, c.memory, c.cpu])} />
+              <UsageTable label="Memory by container" head={["Container", "Memory", "CPU"]} rows={d.containers.map((c) => [c.name, c.memory, c.cpu])} />
             </div>
           </div>
         ) : (
@@ -185,7 +187,7 @@ function DockerBody({ d }: Readonly<{ d: DockerUsage }>) {
             {d.disk_error}
           </p>
         ) : (
-          <Table label="Docker disk space" head={["On disk", "Count", "Size", "Can free"]} rows={d.disk.map((u) => [u.type, u.count, u.size, u.reclaimable])} />
+          <UsageTable label="Docker disk space" head={["On disk", "Count", "Size", "Can free"]} rows={d.disk.map((u) => [u.type, u.count, u.size, u.reclaimable])} />
         )}
       </div>
     </div>

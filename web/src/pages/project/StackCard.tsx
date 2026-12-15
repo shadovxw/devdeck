@@ -18,6 +18,7 @@ import { StackEditor } from "../StackEditor";
 import { StackLogs } from "../StackLogs";
 import { startButton, stopButton } from "./stack-buttons";
 import { buttonVariants } from "@/components/ui/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 /** How a whole stack is shown: the same shapes as a service. */
 const runLook: Record<RunState | "none", { state: ServiceState; text: string }> = {
@@ -57,8 +58,6 @@ function StartProblem({ error, workspace, stack }: { error: Error; workspace: st
   );
 }
 
-const th = "px-4 py-2 text-start text-sm font-medium text-ink-3";
-
 type Controls = {
   onRestart: (service: string) => void;
   onStart: (service: string) => void;
@@ -69,26 +68,26 @@ type Controls = {
 
 function ServiceRows({ run, now, controls }: { run: RunStatus; now: number; controls: Controls }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-base">
-        <thead>
-          <tr>
-            <th className={th}>State</th>
-            <th className={th}>Service</th>
-            <th className={th}>Port</th>
-            <th className={th}>Up for</th>
-            <th className={th}>Restarts</th>
-            <th className={th}>
+    <div className="overflow-x-auto px-4">
+      <Table aria-label={`Services of ${run.stack}`}>
+        <TableHeader>
+          <TableRow>
+            <TableHead>State</TableHead>
+            <TableHead>Service</TableHead>
+            <TableHead>Port</TableHead>
+            <TableHead className="whitespace-nowrap">Up for</TableHead>
+            <TableHead>Restarts</TableHead>
+            <TableHead>
               <span className="sr-only">Actions</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {run.services.map((s) => (
             <ServiceRow key={s.id} service={s} now={now} controls={controls} logsTo={`/workspaces/${encodeURIComponent(run.workspace)}?tab=logs&stack=${encodeURIComponent(run.stack)}&service=${encodeURIComponent(s.id)}`} />
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }
@@ -103,18 +102,18 @@ function ServiceRow({ service: s, now, controls, logsTo }: { service: RunStatus[
   const upFor = s.state === "ready" && s.ready_at ? formatUptime(now - Date.parse(s.ready_at)) : "";
   return (
     <>
-      <tr className="border-t border-line">
-        <td className="whitespace-nowrap px-4 py-2.5">
+      <TableRow>
+        <TableCell className="whitespace-nowrap">
           <ServiceStateMark state={s.state} />
-        </td>
-        <td className="px-4 py-2.5 font-medium">
+        </TableCell>
+        <TableCell className="font-medium">
           {name}
           {s.optional && <span className="ms-2 text-sm font-normal text-ink-3">optional</span>}
-        </td>
-        <td className="px-4 py-2.5 font-mono text-xs tabular-nums text-ink-2">{s.ports?.length ? s.ports.join(", ") : (s.port ?? "")}</td>
-        <td className="px-4 py-2.5 tabular-nums text-ink-2">{upFor}</td>
-        <td className="px-4 py-2.5 tabular-nums text-ink-2">{s.restarts > 0 ? s.restarts : ""}</td>
-        <td className="px-3 py-1 text-end">
+        </TableCell>
+        <TableCell className="whitespace-nowrap font-mono text-xs tabular-nums text-ink-2">{s.ports?.length ? s.ports.join(", ") : (s.port ?? "")}</TableCell>
+        <TableCell className="whitespace-nowrap tabular-nums text-ink-2">{upFor}</TableCell>
+        <TableCell className="tabular-nums text-ink-2">{s.restarts > 0 ? s.restarts : ""}</TableCell>
+        <TableCell className="text-end">
           <span className="inline-flex items-center gap-1">
             {!isCompose && (
               <Link viewTransition to={logsTo} title="Open this service’s logs" aria-label={`Logs of ${name}`} className={rowButton}>
@@ -154,15 +153,15 @@ function ServiceRow({ service: s, now, controls, logsTo }: { service: RunStatus[
               </button>
             )}
           </span>
-        </td>
-      </tr>
+        </TableCell>
+      </TableRow>
       {s.last_error && (
-        <tr>
-          <td />
-          <td colSpan={5} className="break-words px-4 pb-3 text-sm text-ink-3">
+        <TableRow>
+          <TableCell />
+          <TableCell colSpan={5} className="break-words px-4 pb-3 text-sm text-ink-3">
             {s.last_error}
-          </td>
-        </tr>
+          </TableCell>
+        </TableRow>
       )}
     </>
   );
