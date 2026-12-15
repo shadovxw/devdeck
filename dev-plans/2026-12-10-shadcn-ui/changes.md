@@ -95,3 +95,7 @@
   `data-slot` hooks) and defaults to `type="button"` (not on `asChild`, so links stay clean), so a button in a form never
   submits by accident; submit buttons say `type="submit"`. `button-component.test.tsx` is new. First PR of the raw
   `<button>` → `Button` move; the other five are listed in `plan.md`.
+
+- Raw `<button>` → `Button`, PR 2 (shell): `WindowControls` (ghost icon buttons, 32px not 36; Close keeps its red hover),
+  the `AppSidebar` collapsed-rail initial and the `SidebarRail` (both `variant="plain"`, they keep their own classes),
+  and `CheckRow`'s copy button.

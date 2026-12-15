@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useId, useRef, useState } from "r
 import { Popover } from "radix-ui";
 import { Link, NavLink, useLocation, useNavigate } from "react-router";
 
+import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
   Sidebar,
@@ -203,8 +204,8 @@ function RailFlyout({ name, items, initial }: Readonly<{ name: string; items: Na
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger asChild>
-        <button
-          type="button"
+        <Button
+          variant="plain"
           data-ui="rail-initial"
           aria-label={`${name} pages`}
           onPointerEnter={show}
@@ -212,7 +213,7 @@ function RailFlyout({ name, items, initial }: Readonly<{ name: string; items: Na
           className="mx-auto hidden h-5 w-8 items-center justify-center whitespace-nowrap font-mono text-label uppercase text-ink-3 hover:text-ink group-data-[collapsible=icon]:flex"
         >
           {initial}
-        </button>
+        </Button>
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content

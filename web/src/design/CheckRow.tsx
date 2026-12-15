@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import type { DoctorCheck } from "../lib/types";
 import { StatusMark } from "./StatusMark";
-import { buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 
 /** A command or a link is shown as code; a sentence is shown as text. */
 const looksLikeCommand = /^(git|winget|npm|npx|go|docker|brew|scoop|apt|python|pip|copy|cp|cd)\s/;
@@ -32,15 +32,15 @@ export function FixLine({ text }: { text: string }) {
   return (
     <span className="flex items-center gap-2">
       <code className="min-w-0 flex-1 break-all rounded-ctl bg-inset px-2 py-1 font-mono text-xs text-ink-2">{text}</code>
-      <button
-        type="button"
+      <Button
+        variant="ghost"
+        size="icon-sm"
         onClick={copy}
         title={copied ? "Copied" : "Copy"}
         aria-label={`Copy: ${text}`}
-        className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
       >
         <Copy size={14} aria-hidden />
-      </button>
+      </Button>
     </span>
   );
 }
