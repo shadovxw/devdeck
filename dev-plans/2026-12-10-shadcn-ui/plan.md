@@ -29,7 +29,8 @@ Done on one branch, one component at a time. The tracker (`web/src/tracker`) is 
 - [x] `EmptyState` (the orb one) → `empty` (`components/ui/empty-state.tsx`; the mini orb and `EmptyArt` stay as they are)
 - [x] `ErrorView` → `alert` (`components/ui/error-view.tsx`, on `Alert`)
 - [x] `DataTable` → `table` (PR 1: `components/ui/table.tsx` carries the look, `RowActions` moved with it; Plugins and Repos)
-- [ ] Raw `<table>` → `table`, in three more PRs: remote hosts (`HostsPage`, `HostVersions`); project, docs and
+- [x] Raw `<table>` → `table`, PR 2: remote hosts (`HostsPage`, `HostVersions`)
+- [ ] Raw `<table>` → `table`, two more PRs: project, docs and
       overview pages (`StackCard`, `images/History`, `OverviewPage`, `docs/Markdown`, `ClaudePage`); Features
       (`Overview`, `Reviews`, which need a spaced-row variant). The GitHub and Docker Hub tables wait for the
       Connections redesign below, which rebuilds those pages. `HostActions.tsx` has its own `RowActions`; alias one.

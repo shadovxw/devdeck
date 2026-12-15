@@ -10,7 +10,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { CodeBlock } from "../design/CodeBlock";
 import { PageHeader } from "../design/PageHeader";
 import { Card, CardAction, CardHeader, CardTitle } from "@/components/ui/card";
-import { SectionLabel, columnHead } from "../design/SectionLabel";
+import { SectionLabel } from "../design/SectionLabel";
 import { StatusDot, type Tone } from "../design/StatusDot";
 import { pill, pillInput, pillPrimary, pillSelect, pillSmall } from "../design/pills";
 import {
@@ -36,6 +36,7 @@ import { stagger } from "../lib/motion";
 import { ActionOutput, ConfirmAction, RowActions, StackActions } from "./HostActions";
 import { HostVersions, type Deploy } from "./HostVersions";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 // A state is never colour alone: each has its own shape and a word.
 type Shape = "dot" | "ring" | "triangle" | "square";
@@ -69,9 +70,6 @@ function ports(c: RemoteContainer): string {
   return [...seen].sort((a, b) => a - b).join(", ");
 }
 
-const th = columnHead;
-const td = "px-4 py-2 align-top";
-
 type Writes = Readonly<{ busy: boolean; onPick: (a: HostAction) => void }>;
 
 function Services({ host, stack, onLogs, writes }: Readonly<{ host: HostView; stack: string; onLogs: (service: string) => void; writes?: Writes }>) {
@@ -81,42 +79,42 @@ function Services({ host, stack, onLogs, writes }: Readonly<{ host: HostView; st
   if (q.data.length === 0) return <p className="m-0 text-sm text-ink-3">No container of this stack exists on the host. It hasn’t been brought up.</p>;
   return (
     <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-base">
-        <thead>
-          <tr className="border-b border-line-strong">
-            <th className={th}>Service</th>
-            <th className={th}>State</th>
-            <th className={th}>Image</th>
-            <th className={th}>Ports</th>
-            <th className={th}>
+      <Table aria-label={`Services of ${stack}`}>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Service</TableHead>
+            <TableHead>State</TableHead>
+            <TableHead>Image</TableHead>
+            <TableHead>Ports</TableHead>
+            <TableHead>
               <span className="sr-only">Actions</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {q.data.map((c) => (
-            <tr key={c.Name} className="border-t border-line">
-              <td className={td}>
+            <TableRow key={c.Name}>
+              <TableCell>
                 <div className="font-medium text-ink">{c.Service}</div>
                 <div className="font-mono text-sm text-ink-3">{c.Name}</div>
-              </td>
-              <td className={td}>{containerMark(c)}</td>
-              <td className={`${td} max-w-[22rem] truncate font-mono text-sm text-ink-2`} title={c.Image}>
+              </TableCell>
+              <TableCell>{containerMark(c)}</TableCell>
+              <TableCell className="max-w-[22rem] truncate font-mono text-sm text-ink-2" title={c.Image}>
                 {c.Image}
-              </td>
-              <td className={`${td} font-mono text-sm text-ink-2`}>{ports(c) || "—"}</td>
-              <td className="px-3 py-1.5 text-end">
+              </TableCell>
+              <TableCell className="font-mono text-sm text-ink-2">{ports(c) || "—"}</TableCell>
+              <TableCell className="text-end">
                 <span className="inline-flex gap-1.5">
                   {writes && <RowActions c={c} busy={writes.busy} onPick={writes.onPick} />}
                   <button type="button" className={pillSmall} onClick={() => onLogs(c.Service)} aria-label={`Logs of ${c.Service}`}>
                     Logs
                   </button>
                 </span>
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }
@@ -128,39 +126,39 @@ function Compose({ host, stack }: Readonly<{ host: HostView; stack: string }>) {
   return (
     <div className="overflow-x-auto">
       <p className="m-0 mb-2 text-sm text-ink-3">Environment variables are shown by name only; their values never leave the host.</p>
-      <table className="w-full border-collapse text-base">
-        <thead>
-          <tr className="border-b border-line-strong">
-            <th className={th}>Service</th>
-            <th className={th}>Image</th>
-            <th className={th}>Waits for</th>
-            <th className={th}>Health check</th>
-            <th className={th}>Ports</th>
-            <th className={th}>Env</th>
-          </tr>
-        </thead>
-        <tbody>
+      <Table aria-label={`Compose services of ${stack}`}>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Service</TableHead>
+            <TableHead>Image</TableHead>
+            <TableHead>Waits for</TableHead>
+            <TableHead>Health check</TableHead>
+            <TableHead>Ports</TableHead>
+            <TableHead>Env</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {q.data.services.map((s) => (
-            <tr key={s.name} className="border-t border-line">
-              <td className={`${td} font-medium text-ink`}>{s.name}</td>
-              <td className={`${td} font-mono text-sm text-ink-2`}>
+            <TableRow key={s.name}>
+              <TableCell className="font-medium text-ink">{s.name}</TableCell>
+              <TableCell className="font-mono text-sm text-ink-2">
                 {s.image ?? "—"}
                 {s.build && <span className="ms-2 text-ink-3">(built)</span>}
-              </td>
-              <td className={`${td} text-base text-ink-2`}>
+              </TableCell>
+              <TableCell className="text-base text-ink-2">
                 {waitsFor(s)}
-              </td>
-              <td className={`${td} max-w-[16rem] truncate font-mono text-sm text-ink-3`} title={s.healthcheck?.test}>
+              </TableCell>
+              <TableCell className="max-w-[16rem] truncate font-mono text-sm text-ink-3" title={s.healthcheck?.test}>
                 {healthText(s)}
-              </td>
-              <td className={`${td} font-mono text-sm text-ink-2`}>{s.ports.join(", ") || "—"}</td>
-              <td className={`${td} text-base text-ink-2`} title={s.env.join("\n")}>
+              </TableCell>
+              <TableCell className="font-mono text-sm text-ink-2">{s.ports.join(", ") || "—"}</TableCell>
+              <TableCell className="text-base text-ink-2" title={s.env.join("\n")}>
                 {s.env.length}
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }

@@ -50,3 +50,8 @@
   before. `Table` takes a required `aria-label` instead of `label`; `RowActions` moved into the same file.
   `PluginsPage` and `ReposPage` use `Table`, `TableHeader`, `TableRow`, `TableHead` and `TableCell`.
   `design/DataTable.tsx` deleted; its test moved to `components/ui/table.test.tsx`.
+- Remote hosts tables (`HostsPage`: services and compose; `HostVersions`: history and image tags) →
+  `Table` and its parts. They were styled by hand (`th`/`td` class constants, rules on every row);
+  those are gone, so they now look like every other table: mono head, 48px rows, faint rules, hover.
+  Cell content classes (mono, truncate, `text-end`) stay. The `th`/`td` constants and the
+  `columnHead` imports were removed from both files. Rows are now centred, not top-aligned.

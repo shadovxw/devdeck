@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { pill, pillInput, pillPrimary, pillSmall } from "../design/pills";
-import { columnHead } from "../design/SectionLabel";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
   useHostVersionHistory,
   useHostVersions,
@@ -17,8 +17,6 @@ import {
 import { ago } from "../lib/time";
 import { useNow } from "../lib/use-now";
 
-const th = columnHead;
-const td = "px-3 py-2 align-top";
 const tagPattern = /^\w[\w.-]{0,127}$/;
 
 /** What a build left to deploy: its Docker Hub repository and the tag that was pushed. */
@@ -153,42 +151,42 @@ function History({ events, writable, busy, onRollback }: Readonly<{ events: Vers
   if (events.length === 0) return <p className="m-0 text-sm text-ink-3">No tag has been changed from devdeck on this host yet.</p>;
   return (
     <div className="max-h-72 overflow-auto">
-      <table className="w-full border-collapse text-base">
-        <thead>
-          <tr className="border-b border-line-strong">
-            <th className={th}>When</th>
-            <th className={th}>Service</th>
-            <th className={th}>Change</th>
-            <th className={th}>By</th>
-            <th className={th}>Result</th>
-            <th className={th}>
+      <Table aria-label="Tag changes">
+        <TableHeader>
+          <TableRow>
+            <TableHead>When</TableHead>
+            <TableHead>Service</TableHead>
+            <TableHead>Change</TableHead>
+            <TableHead>By</TableHead>
+            <TableHead>Result</TableHead>
+            <TableHead>
               <span className="sr-only">Roll back</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {events.map((e, i) => (
-            <tr key={`${e.at}-${e.service}-${i}`} className="border-t border-line">
-              <td className={`${td} whitespace-nowrap text-base text-ink-2`}>{ago(e.at, now)}</td>
-              <td className={`${td} font-mono text-base text-ink`}>{e.service}</td>
-              <td className={`${td} font-mono text-sm text-ink-2`}>
+            <TableRow key={`${e.at}-${e.service}-${i}`} className="border-t border-line">
+              <TableCell className="whitespace-nowrap text-base text-ink-2">{ago(e.at, now)}</TableCell>
+              <TableCell className="font-mono text-base text-ink">{e.service}</TableCell>
+              <TableCell className="font-mono text-sm text-ink-2">
                 {e.old} → {e.new}
-              </td>
-              <td className={`${td} text-base text-ink-2`}>{e.by || "—"}</td>
-              <td className={td} title={e.detail}>
+              </TableCell>
+              <TableCell className="text-base text-ink-2">{e.by || "—"}</TableCell>
+              <TableCell title={e.detail}>
                 <Outcome event={e} />
-              </td>
-              <td className={`${td} text-end`}>
+              </TableCell>
+              <TableCell className="text-end">
                 {writable && e.old !== e.new && (
                   <button type="button" className={pillSmall} disabled={busy} onClick={() => onRollback(e)} aria-label={`Roll back ${e.service} to ${e.old}`}>
                     Roll back
                   </button>
                 )}
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }
@@ -250,29 +248,29 @@ export function HostVersions({ host, stack, deploy }: Readonly<{ host: HostView;
       )}
 
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-base">
-          <thead>
-            <tr className="border-b border-line-strong">
-              <th className={th}>Service</th>
-              <th className={th}>Image</th>
-              <th className={th}>In the file</th>
-              <th className={th}>Running</th>
-              <th className={th}>State</th>
-              <th className={th}>New tag</th>
-              <th className={th}>
+        <Table aria-label="Image tags">
+          <TableHeader>
+            <TableRow>
+              <TableHead>Service</TableHead>
+              <TableHead>Image</TableHead>
+              <TableHead>In the file</TableHead>
+              <TableHead>Running</TableHead>
+              <TableHead>State</TableHead>
+              <TableHead>New tag</TableHead>
+              <TableHead>
                 <span className="sr-only">Redeploy</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {entries.map((e) => (
-              <tr key={e.service} className="border-t border-line">
-                <td className={`${td} font-medium text-ink`}>{e.service}</td>
-                <td className={`${td} max-w-[16rem] truncate font-mono text-sm text-ink-2`} title={e.note ?? e.repository}>
+              <TableRow key={e.service}>
+                <TableCell className="font-medium text-ink">{e.service}</TableCell>
+                <TableCell className="max-w-[16rem] truncate font-mono text-sm text-ink-2" title={e.note ?? e.repository}>
                   {e.repository ?? "—"}
-                </td>
-                <td className={`${td} font-mono text-base text-ink`}>{e.editable ? e.file_tag || "latest" : (e.file_tag ?? "—")}</td>
-                <td className={`${td} font-mono text-base text-ink-2`}>
+                </TableCell>
+                <TableCell className="font-mono text-base text-ink">{e.editable ? e.file_tag || "latest" : (e.file_tag ?? "—")}</TableCell>
+                <TableCell className="font-mono text-base text-ink-2">
                   {e.running_tag !== undefined ? e.running_tag || "latest" : "—"}
                   {e.differs && (
                     <span className="ms-2 inline-flex" title="The file says one tag and another one runs: a change that was saved but not deployed, or made by hand on the host.">
@@ -281,9 +279,9 @@ export function HostVersions({ host, stack, deploy }: Readonly<{ host: HostView;
                       </Mark>
                     </span>
                   )}
-                </td>
-                <td className={td}>{stateMark(e)}</td>
-                <td className={td}>
+                </TableCell>
+                <TableCell>{stateMark(e)}</TableCell>
+                <TableCell>
                   {e.editable ? (
                     <input
                       aria-label={`New tag for ${e.service}`}
@@ -301,8 +299,8 @@ export function HostVersions({ host, stack, deploy }: Readonly<{ host: HostView;
                       can’t be changed here
                     </span>
                   )}
-                </td>
-                <td className={`${td} text-end`}>
+                </TableCell>
+                <TableCell className="text-end">
                   {writable && e.editable && (
                     <button
                       type="button"
@@ -315,11 +313,11 @@ export function HostVersions({ host, stack, deploy }: Readonly<{ host: HostView;
                       Redeploy
                     </button>
                   )}
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
 
       {bad.length > 0 && <p className="m-0 text-sm text-ink-3">A tag has letters, digits, dots, dashes and underscores (128 at most): {bad.map((b) => b.service).join(", ")}.</p>}
