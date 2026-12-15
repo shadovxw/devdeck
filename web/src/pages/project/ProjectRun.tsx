@@ -1,11 +1,11 @@
 import { Plus } from "lucide-react";
 import { useState } from "react";
 
+import { Button } from "@/components/ui/button";
 import { QuietEmpty } from "@/components/ui/quiet-empty";
 import type { RunStatus, WorkspaceDetail } from "../../lib/types";
 import { useNow } from "../../lib/use-now";
 import { StackEditor, stackTemplate } from "../StackEditor";
-import { startButton } from "./stack-buttons";
 import { StackCard } from "./StackCard";
 
 const SAMPLE_WHY = "Example projects can’t be changed. Add your own project to add stacks.";
@@ -24,10 +24,10 @@ export function ProjectRun({ project, runs }: Readonly<{ project: WorkspaceDetai
         <span className="text-sm text-ink-3">
           {count} stack{count === 1 ? "" : "s"}
         </span>
-        <button type="button" onClick={() => setAdding(true)} disabled={sample} title={sample ? SAMPLE_WHY : "Add a stack to this project"} className={`${startButton} ms-auto`}>
+        <Button variant="secondary" onClick={() => setAdding(true)} disabled={sample} title={sample ? SAMPLE_WHY : "Add a stack to this project"} className="ms-auto">
           <Plus size={16} aria-hidden />
           Add stack
-        </button>
+        </Button>
       </div>
 
       {count === 0 && <QuietEmpty line="No stacks yet · add one to run this project" />}

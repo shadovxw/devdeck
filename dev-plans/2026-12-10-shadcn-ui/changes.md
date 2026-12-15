@@ -105,3 +105,8 @@
   rows, toggles and text links that set their own classes (error groups, histogram levels, tag rows, "+ add", the
   launcher search chip) use `variant="plain"`. `type="button"` is no longer written out; submit buttons keep `type="submit"`.
   `logs/styles.ts` is gone (nothing used it). `LogDetail`'s buttons stay ghost, as before.
+
+- Raw `<button>` → `Button`, PR 4 (Project, Features, `StackEditor`): 41 buttons in 13 files, the same way as PR 3 (the old class
+  names became `variant` and `size`; rows and text links that set their own classes are `variant="plain"`). `StackCard`'s row
+  and header buttons are ghost and secondary icon buttons; `project/stack-buttons.ts` is gone and `ProjectOverview`'s
+  `nodeButton` too. `StackCard` keeps `rowButton` for its logs link.

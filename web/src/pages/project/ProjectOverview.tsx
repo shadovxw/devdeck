@@ -4,7 +4,7 @@ import { Controls, Handle, MarkerType, Panel, Position, ReactFlow, type Edge, ty
 import { Box, FolderGit2, Play, RotateCw, Square } from "lucide-react";
 import { useState } from "react";
 
-import { buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { useGitRepos } from "../../lib/git";
 import { layoutGraph, projectGraph, type GraphNode } from "../../lib/project-graph";
@@ -29,7 +29,6 @@ export type Controls = { running: boolean; busy: string | undefined; act: (node:
 type CardData = GraphNode & { controls: Controls };
 type CardNode = Node<CardData, "card">;
 
-const nodeButton = buttonVariants({ variant: "ghost", size: "icon-sm" });
 
 const is = (list: ServiceState[], state: string) => list.includes(state as ServiceState);
 
@@ -53,13 +52,13 @@ export function NodeActions({ node, controls }: Readonly<{ node: GraphNode; cont
   };
   return (
     <span data-ui="flow-actions" className="nodrag nopan">
-      <button type="button" onClick={on(toggle)} disabled={off || !canToggle} title={why ?? (stopping ? "Stop it and leave it stopped" : "Start it")} aria-label={`${stopping ? "Stop" : "Start"} ${node.label}`} className={nodeButton}>
+      <Button variant="ghost" size="icon-sm" onClick={on(toggle)} disabled={off || !canToggle} title={why ?? (stopping ? "Stop it and leave it stopped" : "Start it")} aria-label={`${stopping ? "Stop" : "Start"} ${node.label}`}>
         {stopping ? <Square size={12} fill="currentColor" aria-hidden /> : <Play size={12} fill="currentColor" aria-hidden />}
-      </button>
+      </Button>
       {canRestart && (
-        <button type="button" onClick={on("restart")} disabled={off} title={why ?? "Restart only this"} aria-label={`Restart ${node.label}`} className={nodeButton}>
+        <Button variant="ghost" size="icon-sm" onClick={on("restart")} disabled={off} title={why ?? "Restart only this"} aria-label={`Restart ${node.label}`}>
           <RotateCw size={13} className={busy && !paused ? "animate-spin" : undefined} aria-hidden />
-        </button>
+        </Button>
       )}
     </span>
   );

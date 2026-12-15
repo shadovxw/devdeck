@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { StatusDot, toneColor } from "../../design/StatusDot";
 import type { FeatureDetail, FeaturePr, ReviewControls } from "../../lib/features";
+import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { PrPanel } from "./PrPanel";
 import { StateChip } from "./StateChip";
@@ -52,11 +53,11 @@ function NextUp({ d, onPick }: Readonly<{ d: FeatureDetail; onPick: (id: string)
         <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
           {d.next_up.map((n) => (
             <li key={n.pr}>
-              <button type="button" onClick={() => onPick(n.pr)} className="grid w-full cursor-pointer grid-cols-[36px_minmax(0,1fr)_auto] items-baseline gap-3 px-1.5 py-1 text-left text-base hover:bg-fill-hover">
+              <Button variant="plain" onClick={() => onPick(n.pr)} className="grid w-full cursor-pointer grid-cols-[36px_minmax(0,1fr)_auto] items-baseline gap-3 px-1.5 py-1 text-left text-base hover:bg-fill-hover">
                 <span className="font-mono text-sm text-ink-3">{n.pr}</span>
                 <span className="text-ink">{n.text}</span>
                 <span className="text-sm text-ink-3">{n.who}</span>
-              </button>
+              </Button>
             </li>
           ))}
         </ul>
@@ -121,14 +122,14 @@ function RepoGrid({ d, repo, selected, onPick }: Readonly<{ d: FeatureDetail; re
               return (
                 <TableRow key={pr.id} className={pr.id === selected ? "bg-accent-soft" : "bg-bg hover:bg-fill-hover"} onClick={() => onPick(pr.id)}>
                   <TableCell className="px-2 py-2">
-                    <button type="button" aria-pressed={pr.id === selected} onClick={() => onPick(pr.id)} className="flex min-w-[10rem] cursor-pointer flex-col text-left">
+                    <Button variant="plain" aria-pressed={pr.id === selected} onClick={() => onPick(pr.id)} className="flex min-w-[10rem] cursor-pointer flex-col text-left">
                       <span className="text-ink">
                         <b className="font-mono text-sm font-medium">{pr.id}</b> {pr.title}
                       </span>
                       <span className="text-sm text-ink-3">
                         {pr.github ? `#${pr.github.number}` : pr.state === "waiting" ? `after ${(pr.after ?? []).join(", ")}` : "no PR yet"}
                       </span>
-                    </button>
+                    </Button>
                   </TableCell>
                   {repo.layers.map((l) => (
                     <LayerCell key={l.id} pr={pr} touches={pr.layers.includes(l.id)} label={layerName(repo.layers, l.id)} />

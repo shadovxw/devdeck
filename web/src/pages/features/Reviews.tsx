@@ -1,8 +1,8 @@
 import { StatusDot, type Tone } from "../../design/StatusDot";
-import { pill, pillSmall } from "../../design/pills";
 import { activeRun, type FeatureDetail, type FeaturePr, type ReviewControls, type ReviewRun, type ReviewStatus, type ReviewView, type ToolInfo } from "../../lib/features";
 import { ago } from "../../lib/time";
 import { useNow } from "../../lib/use-now";
+import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { StateChip } from "./StateChip";
 
@@ -43,9 +43,9 @@ function ToolLine({ run, saved, tool, c, now }: Readonly<{ run?: ReviewRun; save
         <span className="text-ink-2">{saved.summary || WORD[saved.status]}</span>
         <span className="text-ink-3"> · {ago(saved.ran, now)}</span>
         {saved.stale && <span className="text-warning" title="The branch has new commits since this ran"> · older commit</span>}{" "}
-        <button type="button" onClick={() => c.openFile(saved.file)} className="text-link hover:underline" title={`Open ${saved.file}`}>
+        <Button variant="plain" onClick={() => c.openFile(saved.file)} className="text-link hover:underline" title={`Open ${saved.file}`}>
           {saved.file}
-        </button>
+        </Button>
       </>
     );
   }
@@ -57,18 +57,18 @@ function ToolLine({ run, saved, tool, c, now }: Readonly<{ run?: ReviewRun; save
 function ToolButton({ d, pr, tool, c, run, rerun }: RowProps & Readonly<{ run?: ReviewRun; rerun: boolean }>) {
   if (run) {
     return (
-      <button type="button" onClick={() => c.cancel(run.id)} className={pillSmall}>
+      <Button variant="secondary" size="sm" onClick={() => c.cancel(run.id)}>
         Cancel
-      </button>
+      </Button>
     );
   }
   if (!tool.usable) return null;
   const why = cannotRun(d);
   const word = rerun ? "Re-run" : "Run";
   return (
-    <button type="button" disabled={Boolean(why) || c.starting} onClick={() => c.start(pr.id, tool.id)} className={pillSmall} aria-label={`${word} ${tool.name}`} title={why || tool.about}>
+    <Button variant="secondary" size="sm" disabled={Boolean(why) || c.starting} onClick={() => c.start(pr.id, tool.id)} aria-label={`${word} ${tool.name}`} title={why || tool.about}>
       {word}
-    </button>
+    </Button>
   );
 }
 
@@ -103,9 +103,9 @@ export function ReviewSection({ d, pr, c }: Readonly<{ d: FeatureDetail; pr: Fea
     <section aria-label="Code review on this branch" className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
         <h3 className="m-0 text-sm font-medium uppercase tracking-wide text-ink-3">Code review on this branch</h3>
-        <button type="button" disabled={Boolean(why) || !anyUsable || c.starting} onClick={() => c.start(pr.id)} className={pillSmall} title={why || "Runs every installed tool on this branch, except the Claude review, which has its own button"}>
+        <Button variant="secondary" size="sm" disabled={Boolean(why) || !anyUsable || c.starting} onClick={() => c.start(pr.id)} title={why || "Runs every installed tool on this branch, except the Claude review, which has its own button"}>
           Run all
-        </button>
+        </Button>
       </div>
       <p className="m-0 text-sm text-ink-3">
         Runs on <code className="break-all font-mono">{pr.branch}</code> in a separate checkout. Each result is saved in the plan’s reviews folder.
@@ -126,9 +126,9 @@ export function ReviewAllButton({ d, c }: Readonly<{ d: FeatureDetail; c: Review
   const any = d.pr_list.some(reviewable) && d.tools.some(runsWithAll);
   const title = why || (any ? "Runs every installed tool on every branch that isn’t merged or closed (not the Claude review, which has its own button)" : "No PR has a branch to review yet");
   return (
-    <button type="button" disabled={Boolean(why) || !any || c.starting} onClick={() => c.start()} className={pill} title={title}>
+    <Button variant="secondary" disabled={Boolean(why) || !any || c.starting} onClick={() => c.start()} title={title}>
       Review all changed branches
-    </button>
+    </Button>
   );
 }
 
@@ -165,11 +165,11 @@ function ResultCell({ run, saved, c, now }: Readonly<{ run?: ReviewRun; saved?: 
   }
   if (!saved) return <span className="text-ink-3">—</span>;
   return (
-    <button type="button" onClick={() => c.openFile(saved.file)} title={`${saved.summary} · ${ago(saved.ran, now)}${saved.stale ? " · older commit" : ""}`} className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap text-ink hover:underline">
+    <Button variant="plain" onClick={() => c.openFile(saved.file)} title={`${saved.summary} · ${ago(saved.ran, now)}${saved.stale ? " · older commit" : ""}`} className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap text-ink hover:underline">
       <StatusDot tone={TONE[saved.status]} ring={saved.status === "skip"} />
       {WORD[saved.status]}
       {saved.stale && <span className="text-warning">·</span>}
-    </button>
+    </Button>
   );
 }
 

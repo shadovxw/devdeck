@@ -1,8 +1,8 @@
 import { Play } from "lucide-react";
 import { useState } from "react";
 
+import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { primaryButton, quietButton } from "../../design/buttons";
 import { QuietEmpty } from "@/components/ui/quiet-empty";
 import { askText, runSummary, stepLabel, useRunScript, useScriptRun, useScripts, whereItRuns, type Script, type ScriptRun } from "../../lib/scripts";
 import { PAUSED_TITLE } from "../../lib/server-link";
@@ -35,10 +35,10 @@ function ScriptCard({ script, example, onRun }: Readonly<{ script: Script; examp
         <span data-ui="script-last" data-state={script.last?.state}>
           {script.last ? runSummary(script.last) : whereItRuns(script)}
         </span>
-        <button type="button" onClick={onRun} disabled={Boolean(why)} title={why ?? `Run ${name(script)}`} aria-label={`Run ${name(script)}`} className={quietButton}>
+        <Button variant="secondary" onClick={onRun} disabled={Boolean(why)} title={why ?? `Run ${name(script)}`} aria-label={`Run ${name(script)}`}>
           <Play size={13} fill="currentColor" aria-hidden />
           Run
-        </button>
+        </Button>
       </div>
     </li>
   );
@@ -108,20 +108,20 @@ function RunSheet({ workspace, script, onClose }: Readonly<{ workspace: string; 
             <div data-ui="run-ask" className="flex flex-col gap-3 p-4">
               <p className="m-0 text-base leading-6 text-ink-2">{askText(script)}</p>
               <div className="flex gap-2">
-                <button type="button" onClick={go} className={primaryButton}>
+                <Button onClick={go}>
                   Run it
-                </button>
-                <button type="button" onClick={onClose} className={quietButton}>
+                </Button>
+                <Button variant="secondary" onClick={onClose}>
                   Cancel
-                </button>
+                </Button>
               </div>
             </div>
           )}
           {!script.writes && !runId && !start.isPending && !start.error && (
-            <button type="button" onClick={go} className={`${primaryButton} self-start`}>
+            <Button onClick={go} className="self-start">
               <Play size={13} fill="currentColor" aria-hidden />
               Run
-            </button>
+            </Button>
           )}
           {start.error && (
             <p role="alert" className="m-0 text-base text-critical">

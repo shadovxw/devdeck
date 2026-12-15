@@ -3,7 +3,6 @@ import { useState } from "react";
 import { Link } from "react-router";
 
 import { BootSequence } from "../../design/BootSequence";
-import { quietButton } from "../../design/buttons";
 import { CheckRow } from "../../design/CheckRow";
 import { ServiceStateMark } from "../../design/ServiceStateMark";
 import { ApiError } from "../../lib/api";
@@ -16,8 +15,7 @@ import type { DoctorReport, RunState, RunStatus, ServiceState, StackDef, Workspa
 import { useWritesPaused } from "../../lib/use-server-link";
 import { StackEditor } from "../StackEditor";
 import { StackLogs } from "../StackLogs";
-import { startButton, stopButton } from "./stack-buttons";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 /** How a whole stack is shown: the same shapes as a service. */
@@ -120,37 +118,34 @@ function ServiceRow({ service: s, now, controls, logsTo }: { service: RunStatus[
                 <FileText size={14} aria-hidden />
               </Link>
             )}
-            <button
-              type="button"
+            <Button
+              variant="ghost" size="icon-sm"
               onClick={() => controls.onStop(s.id)}
               disabled={busy || !stoppable.includes(s.state)}
               title={paused ? PAUSED_TITLE : "Stop it and leave it stopped"}
               aria-label={`Stop ${name}`}
-              className={rowButton}
             >
               <Square size={13} fill="currentColor" aria-hidden />
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="ghost" size="icon-sm"
               onClick={() => controls.onStart(s.id)}
               disabled={busy || !startable.includes(s.state)}
               title={paused ? PAUSED_TITLE : "Start it"}
               aria-label={`Start ${name}`}
-              className={rowButton}
             >
               <Play size={13} fill="currentColor" aria-hidden />
-            </button>
+            </Button>
             {!isCompose && (
-              <button
-                type="button"
+              <Button
+                variant="ghost" size="icon-sm"
                 onClick={() => controls.onRestart(s.id)}
                 disabled={busy}
                 title={paused ? PAUSED_TITLE : s.state === "failed" || s.state === "blocked" ? "Try again" : "Restart"}
                 aria-label={`Restart ${name}`}
-                className={rowButton}
               >
                 <RotateCw size={15} className={busy && !paused ? "animate-spin" : undefined} aria-hidden />
-              </button>
+              </Button>
             )}
           </span>
         </TableCell>
@@ -214,16 +209,15 @@ export function StackCard({ workspace, stack, run, now, index }: { workspace: Wo
         >
           <Stethoscope size={17} aria-hidden />
         </Link>
-        <button
-          type="button"
+        <Button
+          variant="secondary" size="icon"
           onClick={() => setShowLogs((v) => !v)}
           aria-expanded={showLogs}
           title={showLogs ? "Hide the logs" : "Show the logs"}
           aria-label={`Logs of ${stack.name}`}
-          className={buttonVariants({ variant: "secondary", size: "icon" })}
         >
           <FileText size={16} aria-hidden />
-        </button>
+        </Button>
         {!sample && stack.file === "project.yaml" && (
           <Link
             to={`/workspaces/${encodeURIComponent(workspace.id)}/edit`}
@@ -237,38 +231,36 @@ export function StackCard({ workspace, stack, run, now, index }: { workspace: Wo
         )}
         {!sample && stack.file !== "project.yaml" && (
           <>
-            <button
-              type="button"
+            <Button
+              variant="secondary" size="icon"
               onClick={() => setEditing(true)}
               disabled={Boolean(run)}
               title={run ? "Stop the stack before editing it" : "Edit this stack"}
               aria-label={`Edit ${stack.name}`}
-              className={buttonVariants({ variant: "secondary", size: "icon" })}
             >
               <Pencil size={16} aria-hidden />
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="secondary" size="icon"
               onClick={() => setConfirming(true)}
               disabled={Boolean(run)}
               title={run ? "Stop the stack before deleting it" : "Delete this stack"}
               aria-label={`Delete ${stack.name}`}
-              className={buttonVariants({ variant: "secondary", size: "icon" })}
             >
               <Trash2 size={16} aria-hidden />
-            </button>
+            </Button>
           </>
         )}
         {run ? (
-          <button type="button" onClick={() => stop.mutate(ref)} disabled={stopping || paused} title={paused ? PAUSED_TITLE : undefined} className={stopButton}>
+          <Button variant="secondary" onClick={() => stop.mutate(ref)} disabled={stopping || paused} title={paused ? PAUSED_TITLE : undefined}>
             <Square size={14} fill="currentColor" aria-hidden />
             {stopping ? "Stopping…" : "Stop"}
-          </button>
+          </Button>
         ) : (
-          <button type="button" onClick={() => start.mutate(ref)} disabled={start.isPending || Boolean(blockedWhy) || paused} title={paused ? PAUSED_TITLE : blockedWhy} className={startButton}>
+          <Button variant="secondary" onClick={() => start.mutate(ref)} disabled={start.isPending || Boolean(blockedWhy) || paused} title={paused ? PAUSED_TITLE : blockedWhy}>
             <Play size={14} fill="currentColor" aria-hidden />
             {start.isPending ? "Checking…" : "Start"}
-          </button>
+          </Button>
         )}
       </div>
 
@@ -283,25 +275,23 @@ export function StackCard({ workspace, stack, run, now, index }: { workspace: Wo
             </p>
           )}
           <div className="flex items-center gap-2">
-            <button
-              type="button"
+            <Button
+              variant="destructive"
               onClick={() => del.mutate(stack.name, { onSuccess: () => setConfirming(false) })}
               disabled={del.isPending}
-              className={buttonVariants({ variant: "destructive" })}
             >
               {del.isPending ? "Deleting…" : "Delete"}
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="secondary"
               onClick={() => {
                 setConfirming(false);
                 del.reset();
               }}
               disabled={del.isPending}
-              className={quietButton}
             >
               Cancel
-            </button>
+            </Button>
           </div>
         </div>
       )}

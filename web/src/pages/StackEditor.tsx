@@ -1,8 +1,8 @@
 import { Plus, Save, Upload } from "lucide-react";
 import { useRef, useState, type ChangeEvent } from "react";
 
+import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { primaryButton, quietButton } from "../design/buttons";
 import { Textarea } from "@/components/ui/textarea";
 import { IssueList } from "../design/IssueList";
 import { ApiError } from "../lib/api";
@@ -95,10 +95,10 @@ export function StackEditor({ workspace, stack, template, onClose }: Props) {
         <div className="flex flex-col gap-4 px-4 pb-6">
           <div className="flex flex-wrap items-center gap-3">
             <input ref={picker} type="file" accept=".yaml,.yml,text/yaml" onChange={upload} className="sr-only" aria-label="Stack file" tabIndex={-1} />
-            <button type="button" onClick={() => picker.current?.click()} className={quietButton}>
+            <Button variant="secondary" onClick={() => picker.current?.click()}>
               <Upload size={17} aria-hidden />
               {editing ? "Replace from a file…" : "Upload a .yaml file…"}
-            </button>
+            </Button>
             {uploadError && (
               <p role="alert" className="m-0 text-base text-critical">
                 {uploadError}
@@ -137,18 +137,15 @@ export function StackEditor({ workspace, stack, template, onClose }: Props) {
           )}
 
           <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => save.mutate(text, { onSuccess: onClose })}
+            <Button onClick={() => save.mutate(text, { onSuccess: onClose })}
               disabled={blocked}
-              className={primaryButton}
             >
               {editing ? <Save size={18} aria-hidden /> : <Plus size={18} aria-hidden />}
               {save.isPending ? "Saving…" : editing ? "Save changes" : "Add stack"}
-            </button>
-            <button type="button" onClick={onClose} className={quietButton}>
+            </Button>
+            <Button variant="secondary" onClick={onClose}>
               Cancel
-            </button>
+            </Button>
           </div>
         </div>
       </SheetContent>

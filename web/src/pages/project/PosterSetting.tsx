@@ -1,7 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { primaryButton, quietButton } from "../../design/buttons";
 import { ApiError } from "../../lib/api";
 import { keys } from "../../lib/queries";
 import { PAUSED_TITLE } from "../../lib/server-link";
@@ -10,6 +9,7 @@ import { useDebounced } from "../../lib/use-debounced";
 import { useWritesPaused } from "../../lib/use-server-link";
 import { conflictOf, fileNameOf, useCheckWorkspaceText, useSaveWorkspaceFile, useWorkspaceFile, type WorkspaceFile } from "../../lib/workspace-file";
 import { formValues, setPoster } from "../../lib/yaml-doc";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 /** A pasted path as it is meant: Windows' "Copy as path" puts quotes round it. */
@@ -111,13 +111,13 @@ function Form({ id, project, file }: Props & Readonly<{ file: WorkspaceFile }>) 
           {refusal && <p className="m-0 text-critical">{refusal}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button type="submit" disabled={!dirty || blocked} title={paused ? PAUSED_TITLE : `Writes the poster line in ${fileName}`} className={primaryButton}>
+          <Button type="submit" disabled={!dirty || blocked} title={paused ? PAUSED_TITLE : `Writes the poster line in ${fileName}`}>
             {save.isPending ? "Saving…" : "Save"}
-          </button>
+          </Button>
           {saved && (
-            <button type="button" onClick={() => write("")} disabled={blocked} title={paused ? PAUSED_TITLE : `Removes the poster line from ${fileName}. The picture stays.`} className={quietButton}>
+            <Button variant="secondary" onClick={() => write("")} disabled={blocked} title={paused ? PAUSED_TITLE : `Removes the poster line from ${fileName}. The picture stays.`}>
               Remove
-            </button>
+            </Button>
           )}
           <span className="font-mono text-sm text-ink-3">writes {fileName}</span>
         </div>
