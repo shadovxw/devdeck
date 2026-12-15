@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { useUi } from "../store/ui";
@@ -81,16 +81,6 @@ describe("the empty-state kinds", () => {
     useUi.setState({ effects: null });
     const { container } = render(<MiniOrb variant="logs" fallback={art} webgl />);
     expect(container.querySelector('[data-ui="mini-orb"]')!.getAttribute("data-variant")).toBe("logs");
-  });
-
-  it("kind 3: no orb, the count and a way to clear it", async () => {
-    const { NoResults } = await import("./EmptyState");
-    const clear = vi.fn();
-    const { container } = render(<NoResults query="postgres" onClear={clear} />);
-    expect(screen.getByText("0 results for “postgres”")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Clear filter" }));
-    expect(clear).toHaveBeenCalledOnce();
-    expect(container.querySelector("canvas, [data-ui='mini-orb']")).toBeNull();
   });
 });
 

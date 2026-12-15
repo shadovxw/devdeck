@@ -1,28 +1,28 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { StatusPill } from "./StatusPill";
+import { StatusBadge } from "./status-badge";
 
 afterEach(cleanup);
 
-describe("StatusPill", () => {
+describe("StatusBadge", () => {
   it("does not flash on first render", () => {
-    const { container } = render(<StatusPill state="ok" />);
+    const { container } = render(<StatusBadge state="ok" />);
     expect(screen.getByText("Ready")).toBeTruthy();
     expect(container.querySelector(".flash")).toBeNull();
   });
 
   it("flashes once when the state changes, and not when it re-renders unchanged", () => {
-    const { container, rerender } = render(<StatusPill state="degraded" />);
+    const { container, rerender } = render(<StatusBadge state="degraded" />);
     expect(container.querySelector(".flash")).toBeNull();
 
-    rerender(<StatusPill state="ok" />);
+    rerender(<StatusBadge state="ok" />);
     expect(screen.getByText("Ready")).toBeTruthy();
     expect(container.querySelector(".flash")).not.toBeNull();
 
     // the same state again keeps the same element (a new key would restart the animation)
     const el = container.querySelector(".flash");
-    rerender(<StatusPill state="ok" title="again" />);
+    rerender(<StatusBadge state="ok" title="again" />);
     expect(container.querySelector(".flash")).toBe(el);
   });
 
@@ -33,7 +33,7 @@ describe("StatusPill", () => {
       ["outdated", "Outdated"],
       ["missing", "Missing"],
     ] as const) {
-      const { unmount } = render(<StatusPill state={state} />);
+      const { unmount } = render(<StatusBadge state={state} />);
       expect(screen.getByText(label)).toBeTruthy();
       unmount();
     }

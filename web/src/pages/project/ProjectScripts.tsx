@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { primaryButton, quietButton } from "../../design/buttons";
-import { QuietEmpty } from "../../design/EmptyState";
+import { QuietEmpty } from "@/components/ui/quiet-empty";
 import { askText, runSummary, stepLabel, useRunScript, useScriptRun, useScripts, whereItRuns, type Script, type ScriptRun } from "../../lib/scripts";
 import { PAUSED_TITLE } from "../../lib/server-link";
 import { useWritesPaused } from "../../lib/use-server-link";

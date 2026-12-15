@@ -21,11 +21,12 @@ Done on one branch, one component at a time. The tracker (`web/src/tracker`) is 
 - [x] `Segmented` → `toggle-group` (items are now `radio` in a `radiogroup`)
 - [x] `Tabs`, `FamilyTabs` → `tabs`
 - [x] `Menu` → `dropdown-menu` (as `MoreMenu`, `components/ui/more-menu.tsx`)
+- [x] `Tag`, `StatusPill` → `badge` (`Badge tone`, and `StatusBadge` in `components/ui/status-badge.tsx`)
 
 ## To do
 
-- [ ] `Tag`, `StatusPill` → `badge`
-- [ ] `EmptyState`, `QuietEmpty`, `NoResults` → `empty` (11 pages)
+- [x] `empty` re-skinned; `QuietEmpty` and `NoResults` → `empty` (`components/ui/quiet-empty.tsx`, `no-results.tsx`)
+- [ ] `EmptyState` (the orb one) → `empty` (11 pages; the mini orb and `EmptyArt` stay as they are)
 - [ ] `ErrorView` → `alert`
 - [ ] `DataTable` and raw `<table>` → `table` (12 files)
 - [ ] Raw `<input>` → `Input` (10 files), raw `<select>` → `Select` (5 files)

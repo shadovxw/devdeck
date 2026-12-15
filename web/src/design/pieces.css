@@ -205,8 +205,8 @@
   letter-spacing: 0.05em;
 }
 
-/* Tag: the word in a thin box of its status colour. */
-:root [data-ui="tag"] {
+/* Badge with a tone (components/ui/badge.tsx): the word in a thin box of its status colour. */
+:root [data-slot="badge"][data-tone] {
   padding: 2px 8px;
   font-family: var(--font-code);
   font-size: 11px;
@@ -216,13 +216,13 @@
   box-shadow: inset 0 0 0 1px var(--tag);
 }
 
-[data-ui="tag"][data-tone="good"] { --tag: var(--good); }
-[data-ui="tag"][data-tone="warning"] { --tag: var(--warning); }
-[data-ui="tag"][data-tone="serious"] { --tag: var(--serious); }
-[data-ui="tag"][data-tone="critical"] { --tag: var(--critical); }
-[data-ui="tag"][data-tone="neutral"] { --tag: var(--neutral); }
-[data-ui="tag"][data-tone="primary"] { --tag: var(--primary); }
-[data-ui="tag"]:is([data-tone="ink"], [data-tone="ink-2"], [data-tone="ink-3"]) { --tag: var(--ink-2); }
+[data-slot="badge"][data-tone="good"] { --tag: var(--good); }
+[data-slot="badge"][data-tone="warning"] { --tag: var(--warning); }
+[data-slot="badge"][data-tone="serious"] { --tag: var(--serious); }
+[data-slot="badge"][data-tone="critical"] { --tag: var(--critical); }
+[data-slot="badge"][data-tone="neutral"] { --tag: var(--neutral); }
+[data-slot="badge"][data-tone="primary"] { --tag: var(--primary); }
+[data-slot="badge"]:is([data-tone="ink"], [data-tone="ink-2"], [data-tone="ink-3"]) { --tag: var(--ink-2); }
 
 /* --- Home's greeting (pages/home/Launcher.tsx) --------------------------------------- */
 :root [data-ui="kicker"] {
@@ -1398,19 +1398,6 @@
   font-size: 12px;
   letter-spacing: 0.08em;
   color: var(--ink-3);
-}
-
-[data-ui="no-results-clear"] {
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-  font: inherit;
-  color: var(--link);
-  background: none;
-}
-
-[data-ui="no-results-clear"]:hover {
-  text-decoration: underline;
 }
 
 /* Good news (Findings, Notifications) is never the accent: the line is in the success colour. */

@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 
 import { InTopBar, InTopBarEnd } from "../app/crumb-slot";
 import { navByPath } from "../app/nav";
-import { QuietEmpty } from "../design/EmptyState";
+import { QuietEmpty } from "@/components/ui/quiet-empty";
 import { useCurrentProject } from "../lib/current-project";
 import { useGitRepos } from "../lib/git";
 import { stagger } from "../lib/motion";

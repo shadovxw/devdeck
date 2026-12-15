@@ -2,7 +2,7 @@ import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 
-import { QuietEmpty } from "../design/EmptyState";
+import { QuietEmpty } from "@/components/ui/quiet-empty";
 import { pill } from "../design/pills";
 import { useAllImageTags, useBuildJobs, useBuilds, useImages, type ImageRow, type ImageTags } from "../lib/docker";
 import { useHosts } from "../lib/hosts";

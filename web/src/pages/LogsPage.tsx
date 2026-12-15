@@ -1,7 +1,8 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 
-import { NoResults, QuietEmpty } from "../design/EmptyState";
+import { NoResults } from "@/components/ui/no-results";
+import { QuietEmpty } from "@/components/ui/quiet-empty";
 import { levelOrder } from "../design/LevelMark";
 import type { MenuItem } from "@/components/ui/more-menu";
 import { StatusDot } from "../design/StatusDot";

@@ -23,3 +23,14 @@
   a `destructive` item for "Remove…". Items are now `div role="menuitem"` with `aria-disabled`, not
   buttons. `design/Menu.tsx` deleted; its test moved to `components/ui/more-menu.test.tsx`. The test
   setup gained a `PointerEvent` stand-in for jsdom.
+- `Tag` → `Badge` with a `tone` prop (`components/ui/badge.tsx`): the word in a thin box of its status
+  colour, styled by `[data-slot="badge"][data-tone]` in `pieces.css`. Nothing but a test used `Tag`.
+  `StatusPill` → `StatusBadge` (`components/ui/status-badge.tsx`, on `Badge`; Plugins page): same dot,
+  word and one-time flash. `design/Tag.tsx` and `design/StatusPill.tsx` deleted; their tests moved to
+  `badge.test.tsx` and `status-badge.test.tsx`.
+- Fixed a test missed in the Tabs step: the family tabs are a `tablist` of `tab` links now (`pages.test.tsx`).
+- `empty` (`components/ui/empty.tsx`) re-skinned to Neon: no dashed edge, no rounded corners, title and
+  description in the theme's ink colours. `QuietEmpty` and `NoResults` (kinds 2 and 3) now sit on it
+  (`components/ui/quiet-empty.tsx`, `no-results.tsx`; five pages and Logs). "Clear filter" is a
+  `Button` link, so the `no-results-clear` CSS is gone. Tests in `components/ui/empty.test.tsx`.
+  `EmptyState` (kind 1) stays in `design/EmptyState.tsx` until the next PR.

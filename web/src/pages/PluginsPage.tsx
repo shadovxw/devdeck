@@ -4,7 +4,7 @@ import { navByPath } from "../app/nav";
 import { DataTable, RowActions } from "../design/DataTable";
 import { PageHeader } from "../design/PageHeader";
 import { Card, CardAction, CardHeader, CardTitle } from "@/components/ui/card";
-import { StatusPill } from "../design/StatusPill";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { stagger } from "../lib/motion";
 import { useCheckPlugin, usePlugins } from "../lib/queries";
 import type { Plugin } from "../lib/types";
@@ -22,7 +22,7 @@ function Row({ plugin }: { plugin: Plugin }) {
   return (
     <tr title={plugin.description}>
       <td>
-        <StatusPill state={plugin.status.state} title={installHint(plugin)} />
+        <StatusBadge state={plugin.status.state} title={installHint(plugin)} />
       </td>
       <td data-cell="name" className="whitespace-nowrap">
         {plugin.name}

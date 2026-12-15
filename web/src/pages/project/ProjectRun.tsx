@@ -1,7 +1,7 @@
 import { Plus } from "lucide-react";
 import { useState } from "react";
 
-import { QuietEmpty } from "../../design/EmptyState";
+import { QuietEmpty } from "@/components/ui/quiet-empty";
 import type { RunStatus, WorkspaceDetail } from "../../lib/types";
 import { useNow } from "../../lib/use-now";
 import { StackEditor, stackTemplate } from "../StackEditor";

@@ -5,7 +5,6 @@ import { Card, CardAction, CardHeader, CardTitle } from "@/components/ui/card";
 import { SectionHeader } from "./SectionHeader";
 import { StageRail } from "./StageRail";
 import { StatusStrip } from "./StatusStrip";
-import { Tag } from "./Tag";
 
 afterEach(cleanup);
 
@@ -111,14 +110,5 @@ describe("StageRail", () => {
     expect(screen.getAllByText(/Migrate/)).toHaveLength(2); // the label and the screen-reader text ("Migrate: not yet")
     rerender(<StageRail stages={STAGES} done={1} compact />);
     expect(screen.getAllByText(/Migrate/)).toHaveLength(1);
-  });
-});
-
-describe("Tag", () => {
-  it("says its word and carries its tone", () => {
-    const { container } = render(<Tag tone="warning">WARN</Tag>);
-    const tag = container.querySelector('[data-ui="tag"]')!;
-    expect(tag.textContent).toBe("WARN");
-    expect(tag.getAttribute("data-tone")).toBe("warning");
   });
 });
