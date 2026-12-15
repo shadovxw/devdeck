@@ -77,3 +77,10 @@
   `StackLogs` pattern box; `StackEditor`'s `<textarea>` → `Textarea`. They lose their own heights (30, 32, 36
   and 40px are all 34px now), `bg-inset`, rounded corners and focus rings; pages keep only width and the mono
   font. The hidden file picker in `StackEditor` stays raw (it is `sr-only`; a button opens it).
+- Text inputs → `Input` in the workspace form (`FormView`: name, root, description, repo id, path and remote),
+  `NewProject` (folder and name), the theme name in `EditorBar`, the Home `Launcher` search (transparent inside
+  its own bar, like `QueryBar`), the remote host token box and `HostVersions`' new-tag field. Their `input` and
+  `field` class constants, `pillInput`, heights (32, 34 and 40px are all 34px now), `bg-inset`/`bg-bg`, rounded
+  corners and focus rings are gone; pages keep width and the mono font. `ThemeGallery`'s `sr-only` file picker
+  and the checkboxes stay raw (checkboxes are the next PR). `pillInput` now only has the GitHub and Docker Hub
+  pages as users.

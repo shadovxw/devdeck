@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-import { pill, pillInput, pillPrimary, pillSmall } from "../design/pills";
+import { pill, pillPrimary, pillSmall } from "../design/pills";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
   useHostVersionHistory,
@@ -16,6 +16,7 @@ import {
 } from "../lib/hosts";
 import { ago } from "../lib/time";
 import { useNow } from "../lib/use-now";
+import { Input } from "@/components/ui/input";
 
 const tagPattern = /^\w[\w.-]{0,127}$/;
 
@@ -283,7 +284,7 @@ export function HostVersions({ host, stack, deploy }: Readonly<{ host: HostView;
                 <TableCell>{stateMark(e)}</TableCell>
                 <TableCell>
                   {e.editable ? (
-                    <input
+                    <Input
                       aria-label={`New tag for ${e.service}`}
                       value={inputs[e.service] ?? ""}
                       onChange={(ev) => setInputs((cur) => ({ ...cur, [e.service]: ev.target.value }))}
@@ -292,7 +293,7 @@ export function HostVersions({ host, stack, deploy }: Readonly<{ host: HostView;
                       placeholder={writable ? "tag" : "read-only"}
                       spellCheck={false}
                       autoComplete="off"
-                      className={`${pillInput} w-36 font-mono`}
+                      className="w-36 font-mono"
                     />
                   ) : (
                     <span className="text-sm text-ink-3" title={e.note}>

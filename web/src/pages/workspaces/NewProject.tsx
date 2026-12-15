@@ -8,8 +8,7 @@ import { NAME_PATTERN, nameFrom, projectYaml, rootOf } from "../../lib/new-proje
 import { useCreateWorkspace, usePickFolder, useScanFolder, useValidateWorkspace } from "../../lib/queries";
 import type { ScanResult } from "../../lib/types";
 import { useDebounced } from "../../lib/use-debounced";
-
-const field = "h-10 w-full min-w-0 bg-inset px-3 text-base text-ink placeholder:text-ink-3 outline-none focus-visible:ring-2 focus-visible:ring-accent";
+import { Input } from "@/components/ui/input";
 
 /** A numbered step of the form, framed like the design's board. */
 function Step({ n, title, children }: Readonly<{ n: string; title: string; children: React.ReactNode }>) {
@@ -84,7 +83,7 @@ export function NewProject({ onCreated }: Readonly<{ onCreated: (id: string) => 
         <form onSubmit={submitScan} className="flex flex-wrap items-end gap-3">
           <label className="flex min-w-[220px] flex-1 flex-col gap-1.5 text-sm text-ink-3">
             One repo, or the folder that holds several
-            <input value={root} onChange={(e) => setRoot(e.target.value)} placeholder="~/code" spellCheck={false} autoComplete="off" className={`${field} font-mono`} />
+            <Input value={root} onChange={(e) => setRoot(e.target.value)} placeholder="~/code" spellCheck={false} autoComplete="off" className="font-mono" />
           </label>
           <button type="button" onClick={browse} disabled={pick.isPending || scan.isPending} title="Choose the folder in a window" className={quietButton}>
             <FolderOpen size={17} aria-hidden />
@@ -142,7 +141,7 @@ export function NewProject({ onCreated }: Readonly<{ onCreated: (id: string) => 
           <Step n="03" title="Name it">
             <label className="flex flex-col gap-1.5 text-sm text-ink-3">
               Name
-              <input value={name} onChange={(e) => setName(e.target.value)} spellCheck={false} autoComplete="off" aria-invalid={!nameOk} className={`${field} font-mono`} />
+              <Input value={name} onChange={(e) => setName(e.target.value)} spellCheck={false} autoComplete="off" aria-invalid={!nameOk} className="font-mono" />
             </label>
             {!nameOk && <p className="m-0 text-sm text-warning">Lower case letters, digits and dashes, starting with a letter.</p>}
             <div aria-live="polite">{issues.length > 0 && <IssueList issues={issues} />}</div>

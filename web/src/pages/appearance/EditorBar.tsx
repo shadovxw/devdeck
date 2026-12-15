@@ -2,6 +2,7 @@ import { Lock } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 type Props = {
   name: string;
@@ -38,12 +39,12 @@ export function EditorBar({ name, builtIn, dirty, onRename, onSave, onDiscard, o
       <label className="sr-only" htmlFor="theme-name">
         Theme name
       </label>
-      <input
+      <Input
         id="theme-name"
         value={name}
         maxLength={40}
         onChange={(e) => onRename(e.target.value)}
-        className="h-8 w-60 bg-bg px-3 text-base font-semibold text-ink outline-none"
+        className="w-60 font-semibold"
       />
       {deleting ? (
         <span className="ms-auto flex items-center gap-2 text-base text-ink">

@@ -12,7 +12,7 @@ import { PageHeader } from "../design/PageHeader";
 import { Card, CardAction, CardHeader, CardTitle } from "@/components/ui/card";
 import { SectionLabel } from "../design/SectionLabel";
 import { StatusDot, type Tone } from "../design/StatusDot";
-import { pill, pillInput, pillPrimary, pillSmall } from "../design/pills";
+import { pill, pillPrimary, pillSmall } from "../design/pills";
 import {
   needsAwsSignIn,
   useAwsSignIn,
@@ -36,6 +36,7 @@ import { stagger } from "../lib/motion";
 import { ActionOutput, ConfirmAction, RowActions, StackActions } from "./HostActions";
 import { HostVersions, type Deploy } from "./HostVersions";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
@@ -369,7 +370,7 @@ function TokenForm({ host }: Readonly<{ host: HostView }>) {
         Run <code className="font-mono">devdeck agent token</code> on the host (it is in its token file) and paste it here. It is kept in your OS keychain and never shown again.
       </p>
       <div className="flex flex-wrap items-center gap-2">
-        <input id={id} type="password" autoComplete="off" spellCheck={false} value={value} onChange={(e) => setValue(e.target.value)} className={`${pillInput} w-[28rem] max-w-full`} />
+        <Input id={id} type="password" autoComplete="off" spellCheck={false} value={value} onChange={(e) => setValue(e.target.value)} className="w-[28rem] max-w-full" />
         <button type="submit" className={pillPrimary} disabled={value.trim() === "" || save.isPending}>
           Save token
         </button>

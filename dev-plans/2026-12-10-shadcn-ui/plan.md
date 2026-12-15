@@ -40,8 +40,9 @@ Done on one branch, one component at a time. The tracker (`web/src/tracker`) is 
 - [x] Raw `<input>` → `Input`, PR 2: logs, images, project (`QueryBar`, `SaveFilterForm`, `MutedNoise`, `ImagesPage`,
       `ImageRowView`, `PosterSetting`, `StackLogs`) and `StackEditor`'s `<textarea>` → `Textarea`, re-skinned. The
       hidden file picker in `StackEditor` stays a raw `<input type="file">` (it is `sr-only`, a button opens it).
-- [ ] Raw `<input>` → `Input`, PR 3: forms and settings (`FormView`, `NewProject`, `EditorBar`, `ThemeGallery`,
-      `Launcher`, `HostsPage`, `HostVersions`)
+- [x] Raw `<input>` → `Input`, PR 3: forms and settings (`FormView`, `NewProject`, `EditorBar`, `Launcher`,
+      `HostsPage` token box, `HostVersions`). `ThemeGallery`'s `sr-only` file picker stays raw. Left: the GitHub
+      and Docker Hub inputs, with the Connections redesign.
 - [ ] Raw checkbox → `Checkbox`, PR 4 (`LogList`, `MutedNoise`, `ServiceFacet`, `ImageRowView`, `FormView`,
       `NewProject`); tests move from `.checked` to `aria-checked`
 - [ ] `pillInput`/`pillSelect` in `design/pills.ts` go once the GitHub and Docker Hub pages are rebuilt
