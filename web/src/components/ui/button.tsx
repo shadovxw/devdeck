@@ -33,15 +33,22 @@ const buttonVariants = cva("btn", {
   },
 })
 
+// "plain" is a button with no button look: a clickable row, a tab-like label or a text link that
+// sets its own classes. It still gets the type, the data hooks and the disabled handling.
+type ButtonVariant = NonNullable<VariantProps<typeof buttonVariants>["variant"]> | "plain"
+
 function Button({
   className,
   variant = "default",
   size = "default",
   asChild = false,
+  type,
   ...props
-}: React.ComponentProps<"button"> &
-  VariantProps<typeof buttonVariants> & {
+}: Omit<React.ComponentProps<"button">, "type"> &
+  Omit<VariantProps<typeof buttonVariants>, "variant"> & {
+    variant?: ButtonVariant
     asChild?: boolean
+    type?: "button" | "submit" | "reset"
   }) {
   const Comp = asChild ? Slot.Root : "button"
 
@@ -49,8 +56,10 @@ function Button({
     <Comp
       data-slot="button"
       data-variant={variant}
-      data-size={size}
-      className={cn(buttonVariants({ variant, size, className }))}
+      data-size={variant === "plain" ? undefined : size}
+      // A button in a form must not submit it by accident: say "submit" where it should.
+      {...(asChild ? {} : { type: type ?? "button" })}
+      className={variant === "plain" ? className : cn(buttonVariants({ variant, size, className }))}
       {...props}
     />
   )

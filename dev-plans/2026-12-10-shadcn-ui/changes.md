@@ -90,3 +90,8 @@
   (`LogList` Wrap, UTC and Collapse repeats, `MutedNoise`, `ServiceFacet`, `ImageRowView`, `ImagesPage` select-all,
   `FormView` local only, `NewProject` include) use it; the 12px logs boxes are 16px now (`ServiceFacet`'s first
   column grew from 14 to 16px) and the `new-repo` checkbox rule in `pieces.css` is gone. `checkbox.test.tsx` is new.
+
+- `Button` gets `variant="plain"` (no button look: a clickable row or text link that sets its own classes; keeps the
+  `data-slot` hooks) and defaults to `type="button"` (not on `asChild`, so links stay clean), so a button in a form never
+  submits by accident; submit buttons say `type="submit"`. `button-component.test.tsx` is new. First PR of the raw
+  `<button>` → `Button` move; the other five are listed in `plan.md`.
