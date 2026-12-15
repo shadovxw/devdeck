@@ -2,6 +2,7 @@ import { Code2, Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 
+import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { isTyping } from "../../app/shortcuts";
@@ -16,10 +17,10 @@ const td = "px-3 py-2 align-middle";
 
 function Chip({ on, onClick, children, count }: Readonly<{ on: boolean; onClick: () => void; children: React.ReactNode; count: number }>) {
   return (
-    <button type="button" aria-pressed={on} onClick={onClick} data-ui="repo-chip">
+    <Button variant="plain" aria-pressed={on} onClick={onClick} data-ui="repo-chip">
       {children}
       <span data-ui="repo-chip-count">{count}</span>
-    </button>
+    </Button>
   );
 }
 
@@ -141,9 +142,9 @@ export function RepoTable({ workspace, repos, git, root }: Readonly<{ workspace:
           Behind
         </Chip>
         {filterActive(filter) && (
-          <button type="button" onClick={() => setFilter(noFilter)} data-ui="repo-clear">
+          <Button variant="plain" onClick={() => setFilter(noFilter)} data-ui="repo-clear">
             Clear
-          </button>
+          </Button>
         )}
         </div>
       </div>

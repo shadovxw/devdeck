@@ -115,3 +115,9 @@
   and 4. `HostsPage`'s "Forget" is a small destructive button (it had `btn-danger` added by hand). Left as they are: the
   hand-made on/off switch in `ClaudePage` (`variant="plain"`; it should become the shadcn `Switch` in its own step), and the
   `ThemeGallery` cards and `RoleRow` colour swatch, which are `plain` buttons that draw their own look.
+
+- Raw `<button>` → `Button`, PR 6 (Workspaces and the workspace editor): 28 buttons in 10 files (`NewProject`, `WorkspaceDetail`,
+  `RepoTable`, `WorkspaceCards`, `WorkspacesPage`, `EditDialogs`, `WorkspaceEditPage`, `Outline`, `Inspector`, `FormView`). The
+  repo chips, project cards, outline rows and issue rows are `variant="plain"`. The only raw `<button>`s left are the
+  GitHub and Docker Hub pages (Connections redesign) and the frozen `Splash`. `pills.ts` and `buttons.ts` stay: links
+  (`<a className={pill}>`) and those two pages still use the names.

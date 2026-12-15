@@ -1,7 +1,7 @@
 import { Plus, Trash2 } from "lucide-react";
 
 import { addRepo, formValues, removeRepo, setRepoField, setTopLevel } from "../../lib/yaml-doc";
-import { buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -53,14 +53,13 @@ export function FormView({ text, onChange, readOnly }: Readonly<{ text: string; 
       <section className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
           <h3 className="m-0 text-base font-medium text-ink-2">Repos · {form.repos.length}</h3>
-          <button
-            type="button"
+          <Button
+            variant="secondary" size="sm"
             disabled={readOnly}
             onClick={() => onChange(addRepo(text))}
-            className={buttonVariants({ variant: "secondary", size: "sm" })}
           >
             <Plus size={14} aria-hidden /> Add repo
-          </button>
+          </Button>
         </div>
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
           {form.repos.map((r) => (
@@ -80,16 +79,15 @@ export function FormView({ text, onChange, readOnly }: Readonly<{ text: string; 
                   <Checkbox checked={r.localOnly} disabled={readOnly} aria-label={`Repo ${r.index + 1} local only`} onCheckedChange={(on) => onChange(setRepoField(text, r.index, "local_only", on === true))} />
                   <span>local only</span>
                 </label>
-                <button
-                  type="button"
+                <Button
+                  variant="ghost" size="icon-sm"
                   disabled={readOnly}
                   aria-label={`Remove repo ${r.id || r.index + 1}`}
                   title="Remove this repo from the file"
                   onClick={() => onChange(removeRepo(text, r.index))}
-                  className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
                 >
                   <Trash2 size={14} aria-hidden />
-                </button>
+                </Button>
               </div>
               <Input
                 value={r.remote ?? ""}

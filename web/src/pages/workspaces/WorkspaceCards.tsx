@@ -6,6 +6,7 @@ import { ServiceStateMark, stateLabel } from "../../design/ServiceStateMark";
 import type { RunStatus, ServiceStatus, WorkspaceSummary } from "../../lib/types";
 import { effectiveEffects, useUi } from "../../store/ui";
 import { projectShape, projectState, type ProjectState } from "./project-state";
+import { Button } from "@/components/ui/button";
 
 // Ink at falling strengths, so the mix reads in every theme (Paper is monochrome) without a palette of its own.
 const SHADES = ["var(--ink)", "color-mix(in srgb, var(--ink) 62%, var(--bg))", "color-mix(in srgb, var(--ink) 36%, var(--bg))", "color-mix(in srgb, var(--ink) 16%, var(--bg))"];
@@ -119,7 +120,7 @@ function Card({ w, index, state, runs }: Readonly<{ w: WorkspaceSummary; index: 
   const dossier = useId();
   const services = (runs ?? []).filter((r) => r.workspace === w.id).flatMap((r) => r.services.map((s) => ({ ...s, key: `${r.stack}/${s.id}` })));
   return (
-    <button type="button" data-ui="project-card" aria-label={`Project ${w.name}`} aria-describedby={dossier} title={`Open ${w.name}`} className="h-full w-full text-start">
+    <Button variant="plain" data-ui="project-card" aria-label={`Project ${w.name}`} aria-describedby={dossier} title={`Open ${w.name}`} className="h-full w-full text-start">
       <span data-ui="project-card-in" className="flex min-h-44 flex-col justify-between">
         {/* First, so the fades of the two blocks after it can tell a picture from the initials. */}
         <Art name={w.name} url={w.poster_url} />
@@ -149,7 +150,7 @@ function Card({ w, index, state, runs }: Readonly<{ w: WorkspaceSummary; index: 
         </span>
         <Dossier id={dossier} w={w} tone={state.tone} services={services} />
       </span>
-    </button>
+    </Button>
   );
 }
 

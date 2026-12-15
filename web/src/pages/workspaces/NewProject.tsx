@@ -1,13 +1,13 @@
 import { FileCode, FolderOpen, FolderSearch, Plus } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
-import { primaryButton, quietButton } from "../../design/buttons";
 import { IssueList } from "../../design/IssueList";
 import { ApiError } from "../../lib/api";
 import { NAME_PATTERN, nameFrom, projectYaml, rootOf } from "../../lib/new-project";
 import { useCreateWorkspace, usePickFolder, useScanFolder, useValidateWorkspace } from "../../lib/queries";
 import type { ScanResult } from "../../lib/types";
 import { useDebounced } from "../../lib/use-debounced";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 
@@ -86,14 +86,14 @@ export function NewProject({ onCreated }: Readonly<{ onCreated: (id: string) => 
             One repo, or the folder that holds several
             <Input value={root} onChange={(e) => setRoot(e.target.value)} placeholder="~/code" spellCheck={false} autoComplete="off" className="font-mono" />
           </label>
-          <button type="button" onClick={browse} disabled={pick.isPending || scan.isPending} title="Choose the folder in a window" className={quietButton}>
+          <Button variant="secondary" onClick={browse} disabled={pick.isPending || scan.isPending} title="Choose the folder in a window">
             <FolderOpen size={17} aria-hidden />
             {pick.isPending ? "Waiting for you…" : "Browse…"}
-          </button>
-          <button type="submit" disabled={!root.trim() || scan.isPending || pick.isPending} className={quietButton}>
+          </Button>
+          <Button variant="secondary" type="submit" disabled={!root.trim() || scan.isPending || pick.isPending}>
             <FolderSearch size={17} aria-hidden />
             {scan.isPending ? "Scanning…" : "Scan folder"}
-          </button>
+          </Button>
         </form>
         {pick.isPending && (
           <p role="status" className="m-0 text-sm text-ink-3">
@@ -152,14 +152,14 @@ export function NewProject({ onCreated }: Readonly<{ onCreated: (id: string) => 
               </p>
             )}
             <div className="flex flex-wrap items-center gap-2">
-              <button type="button" onClick={() => create.mutate(yaml, { onSuccess: (sum) => onCreated(sum.id) })} disabled={blocked} className={primaryButton}>
+              <Button onClick={() => create.mutate(yaml, { onSuccess: (sum) => onCreated(sum.id) })} disabled={blocked}>
                 <Plus size={18} aria-hidden />
                 Create project
-              </button>
-              <button type="button" onClick={() => setShowFile((v) => !v)} aria-expanded={showFile} className={quietButton}>
+              </Button>
+              <Button variant="secondary" onClick={() => setShowFile((v) => !v)} aria-expanded={showFile}>
                 <FileCode size={15} aria-hidden />
                 {showFile ? "Hide the file" : "Show the file"}
-              </button>
+              </Button>
             </div>
             {showFile && (
               <pre data-ui="new-file" aria-label="workspace.yaml" className="m-0 overflow-x-auto p-3 font-mono text-sm leading-5 text-ink-2">

@@ -3,7 +3,7 @@ import { StatusMark } from "../../design/StatusMark";
 import type { GitRepo } from "../../lib/git";
 import type { Issue, IssueFix } from "../../lib/types";
 import { repoAtLine, type Outline } from "../../lib/yaml-doc";
-import { buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 
 const label = "m-0 pb-1.5 text-label font-medium uppercase tracking-wide text-ink-3";
 
@@ -112,8 +112,8 @@ export function Inspector({
                   <Mark severity={i.severity} />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <button
-                    type="button"
+                  <Button
+                    variant="plain"
                     disabled={!i.line}
                     onClick={() => i.line && onGo(i.line)}
                     className="block w-full text-start text-ink-2 enabled:hover:text-ink enabled:hover:underline"
@@ -121,18 +121,17 @@ export function Inspector({
                     <span className="sr-only">{i.severity === "error" ? "Error: " : "Warning: "}</span>
                     {i.line ? <span className="me-1.5 font-mono tabular-nums text-ink-3">{i.line}</span> : null}
                     {i.message}
-                  </button>
+                  </Button>
                   {(i.fixes ?? []).length > 0 && (
                     <div className="mt-1 flex flex-wrap gap-1.5">
                       {i.fixes?.map((f) => (
-                        <button
+                        <Button
+                          variant="secondary" size="sm"
                           key={f.id}
-                          type="button"
                           onClick={() => onFix(i, f)}
-                          className={buttonVariants({ variant: "secondary", size: "sm" })}
                         >
                           {f.label}
-                        </button>
+                        </Button>
                       ))}
                     </div>
                   )}

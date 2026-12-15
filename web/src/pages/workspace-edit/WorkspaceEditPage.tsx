@@ -3,7 +3,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useBlocker, useParams, useSearchParams } from "react-router";
 
 import { PageHeader } from "../../design/PageHeader";
-import { primaryButton, quietButton } from "../../design/buttons";
+import { quietButton } from "../../design/buttons";
 import { useGitRepos } from "../../lib/git";
 import { useWorkspace } from "../../lib/queries";
 import type { Issue, IssueFix } from "../../lib/types";
@@ -15,6 +15,7 @@ import { Inspector } from "./Inspector";
 import { Outline } from "./Outline";
 import { useWorkspaceEditor } from "./useWorkspaceEditor";
 import type { Cursor, EditorHandle } from "./YamlEditor";
+import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 // CodeMirror is the biggest thing in the app and only this page needs it.
@@ -163,18 +164,15 @@ export function WorkspaceEditPage() {
                 <ExternalLink size={14} aria-hidden /> VS Code
               </a>
             )}
-            <button type="button" disabled={!ed.dirty} onClick={ed.discard} className={quietButton}>
+            <Button variant="secondary" disabled={!ed.dirty} onClick={ed.discard}>
               <Undo2 size={14} aria-hidden /> Discard
-            </button>
-            <button
-              type="button"
-              disabled={!ed.dirty || readOnly}
+            </Button>
+            <Button disabled={!ed.dirty || readOnly}
               onClick={() => setReviewing(true)}
               title="Review the changes, then save (Ctrl or ⌘ + S)"
-              className={primaryButton}
             >
               <Save size={14} aria-hidden /> Review &amp; save
-            </button>
+            </Button>
           </>
         }
       />
@@ -188,12 +186,12 @@ export function WorkspaceEditPage() {
           {ed.changedOnDisk && (
             <div role="alert" className="flex flex-wrap items-center gap-3 bg-fill px-4 py-2 text-base text-ink">
               <span className="min-w-0 flex-1">{fileName} changed on disk after you opened it.</span>
-              <button type="button" onClick={() => setComparing(true)} className={quietButton}>
+              <Button variant="secondary" onClick={() => setComparing(true)}>
                 Compare
-              </button>
-              <button type="button" onClick={ed.reload} className={quietButton} title="Take the file as it is on disk and drop your edits">
+              </Button>
+              <Button variant="secondary" onClick={ed.reload} title="Take the file as it is on disk and drop your edits">
                 Reload
-              </button>
+              </Button>
             </div>
           )}
           <div className="min-h-0 flex-1">

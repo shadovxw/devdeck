@@ -2,14 +2,13 @@
 import { useState } from "react";
 import { Link } from "react-router";
 
-import { quietButton } from "../../design/buttons";
 import { Mark } from "../../design/IssueList";
 import { useDeleteWorkspace } from "../../lib/queries";
 import type { Issue, WorkspaceDetail as Detail } from "../../lib/types";
 import { ConvertCard } from "../project/ConvertCard";
 import { PosterSetting } from "../project/PosterSetting";
 import { useWorkspaceFile } from "../../lib/workspace-file";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 
 
 const editUrl = (id: string, line?: number) => {
@@ -85,9 +84,9 @@ export function Settings({ id, d, mine, onDeleted }: Readonly<{ id: string; d: D
           <p className="m-0 text-sm leading-5 text-ink-3">Its files move to a trash folder inside your workspaces folder. Your repositories aren’t touched.</p>
           {!confirming ? (
             <div>
-              <button type="button" onClick={() => setConfirming(true)} className={quietButton}>
+              <Button variant="secondary" onClick={() => setConfirming(true)}>
                 Delete {d.name}…
-              </button>
+              </Button>
             </div>
           ) : (
             <fieldset aria-label={`Confirm deleting ${d.name}`} className="m-0 flex min-w-0 flex-col gap-2.5 border-0 p-0">
@@ -98,25 +97,23 @@ export function Settings({ id, d, mine, onDeleted }: Readonly<{ id: string; d: D
                 </p>
               )}
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
+                <Button
+                  variant="destructive"
                   onClick={() => del.mutate(id, { onSuccess: onDeleted })}
                   disabled={del.isPending}
-                  className={buttonVariants({ variant: "destructive" })}
                 >
                   {del.isPending ? "Deleting…" : "Delete"}
-                </button>
-                <button
-                  type="button"
+                </Button>
+                <Button
+                  variant="secondary"
                   disabled={del.isPending}
                   onClick={() => {
                     setConfirming(false);
                     del.reset();
                   }}
-                  className={quietButton}
                 >
                   Cancel
-                </button>
+                </Button>
               </div>
             </fieldset>
           )}

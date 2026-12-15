@@ -46,14 +46,15 @@ Done on one branch, one component at a time. The tracker (`web/src/tracker`) is 
 - [x] Raw checkbox → `Checkbox`, PR 4 (`LogList` ×3, `MutedNoise`, `ServiceFacet`, `ImageRowView`, `ImagesPage`,
       `FormView`, `NewProject`); tests moved from `.checked` to `aria-checked`
 - [ ] `pillInput`/`pillSelect` in `design/pills.ts` go once the GitHub and Docker Hub pages are rebuilt
-- [ ] Raw `<button>` → `Button` (about 60 files; the biggest step), in six PRs. GitHub and Docker Hub pages stay raw
-      until the Connections redesign.
+- [x] Raw `<button>` → `Button` (about 60 files; the biggest step), in six PRs. GitHub and Docker Hub pages stay raw
+      until the Connections redesign (they and `design/Splash.tsx`, which is frozen, are the only raw buttons left).
+      The `pill*`, `quietButton` and `primaryButton` names stay for links and those two pages; delete them with the redesign.
   - [x] PR 1: `Button` gets a `plain` variant and a `type="button"` default, with tests
   - [x] PR 2: shell and shared parts (`WindowControls`, `AppSidebar`, `sidebar`, `CheckRow`)
   - [x] PR 3: Home, Logs, Images and `StackLogs` (about 55 buttons)
   - [x] PR 4: Project, Features and `StackEditor` (about 40)
   - [x] PR 5: Hosts, Claude, Repos, Plugins, Doctor, Appearance (about 40)
-  - [ ] PR 6: Workspaces and the workspace editor (about 30), then delete the leftover button classes
+  - [x] PR 6: Workspaces and the workspace editor (28)
 - [ ] Move the custom parts with no shadcn version into `components/ui/`: `PageHeader`,
       `SectionLabel`, `StatusDot` and the other marks, `CodeBlock`, `Sparkline`, `CheckRow`,
       `IssueList`
