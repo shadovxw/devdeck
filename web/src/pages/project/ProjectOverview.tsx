@@ -5,6 +5,7 @@ import { Box, FolderGit2, Play, RotateCw, Square } from "lucide-react";
 import { useState } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { useGitRepos } from "../../lib/git";
 import { layoutGraph, projectGraph, type GraphNode } from "../../lib/project-graph";
 import { useRestartService, useStartService, useStopService } from "../../lib/queries";
@@ -165,13 +166,13 @@ export function ProjectOverview({ project, runs, onOpen }: Readonly<{ project: W
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <label data-ui="project-mode" className="flex items-center gap-2">
             <span data-ui="project-mode-label">Showing</span>
-            <select value={mode} onChange={(e) => setPicked(e.target.value)} aria-label="Run mode on the canvas" className="h-[30px] min-w-28 bg-fill px-2 text-base text-ink outline-none">
+            <NativeSelect value={mode} onChange={(e) => setPicked(e.target.value)} aria-label="Run mode on the canvas" wrapperClassName="min-w-28">
               {modes.map((m) => (
-                <option key={m} value={m}>
+                <NativeSelectOption key={m} value={m}>
                   {m}
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
+            </NativeSelect>
           </label>
         </div>
       )}

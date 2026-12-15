@@ -35,7 +35,15 @@ Done on one branch, one component at a time. The tracker (`web/src/tracker`) is 
 - [x] Raw `<table>` → `table`, PR 4: Features (`Overview`, `Reviews`) on a `spaced` variant of `Table`
 - [ ] Raw `<table>` → `table`, last: the GitHub and Docker Hub tables, with the Connections redesign below
       (it rebuilds those pages). `HostActions.tsx` has its own `RowActions`; alias one.
-- [ ] Raw `<input>` → `Input` (10 files), raw `<select>` → `Select` (5 files)
+- [x] Raw `<select>` → `NativeSelect`, PR 1 (not the Radix `Select`: it renders its own popup, and the tests and
+      phones drive the real `<select>`). `NativeSelect` re-skinned. GitHub and Docker Hub wait for the redesign.
+- [ ] Raw `<input>` → `Input`, PR 2: logs, images, project (`QueryBar`, `SaveFilterForm`, `MutedNoise`, `ImagesPage`,
+      `ImageRowView`, `PosterSetting`, `StackLogs`, `StackEditor` + `<textarea>` → `Textarea`)
+- [ ] Raw `<input>` → `Input`, PR 3: forms and settings (`FormView`, `NewProject`, `EditorBar`, `ThemeGallery`,
+      `Launcher`, `HostsPage`, `HostVersions`)
+- [ ] Raw checkbox → `Checkbox`, PR 4 (`LogList`, `MutedNoise`, `ServiceFacet`, `ImageRowView`, `FormView`,
+      `NewProject`); tests move from `.checked` to `aria-checked`
+- [ ] `pillInput`/`pillSelect` in `design/pills.ts` go once the GitHub and Docker Hub pages are rebuilt
 - [ ] Raw `<button>` → `Button` (52 files; check each one's own classes and sizes; the biggest step)
 - [ ] Move the custom parts with no shadcn version into `components/ui/`: `PageHeader`,
       `SectionLabel`, `StatusDot` and the other marks, `CodeBlock`, `Sparkline`, `CheckRow`,

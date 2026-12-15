@@ -5,6 +5,7 @@ import { navByPath } from "../app/nav";
 import { defaultDoctorWorkspace } from "../app/nav-status";
 import { CheckRow } from "../design/CheckRow";
 import { EmptyState } from "@/components/ui/empty-state";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { PageHeader } from "../design/PageHeader";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { SectionLabel } from "../design/SectionLabel";
@@ -24,10 +25,6 @@ const GROUPS: Array<{ id: DoctorCheck["group"]; label: string }> = [
   { id: "hosts", label: "Remote hosts" },
   { id: "claude", label: "Claude Code" },
 ];
-
-const select =
-  "h-8 max-w-[16rem] rounded-ctl bg-inset px-3 text-base text-ink outline-none " +
-  "focus-visible:ring-2 focus-visible:ring-accent";
 
 function Summary({ report }: { report: DoctorReport }) {
   const part = (level: "ok" | "warn" | "fail", n: number, title: string) =>
@@ -122,38 +119,38 @@ export function DoctorPage() {
           <label className="sr-only" htmlFor="doctor-workspace">
             Workspace
           </label>
-          <select
+          <NativeSelect
             id="doctor-workspace"
-            className={select}
+            wrapperClassName="max-w-[16rem]"
             value={workspace ?? ""}
             onChange={(e) => choose({ workspace: e.target.value, stack: undefined })}
             disabled={list.length === 0}
           >
             {list.map((w) => (
-              <option key={w.id} value={w.id}>
+              <NativeSelectOption key={w.id} value={w.id}>
                 {w.name}
-              </option>
+              </NativeSelectOption>
             ))}
-          </select>
+          </NativeSelect>
 
           <label className="sr-only" htmlFor="doctor-stack">
             Stack
           </label>
-          <select
+          <NativeSelect
             id="doctor-stack"
-            className={select}
+            wrapperClassName="max-w-[16rem]"
             value={stack ?? ""}
             onChange={(e) => choose({ stack: e.target.value || undefined })}
             disabled={!detail.data}
             title="Check one stack, or the whole workspace"
           >
-            <option value="">Whole workspace</option>
+            <NativeSelectOption value="">Whole workspace</NativeSelectOption>
             {detail.data?.stacks.map((s) => (
-              <option key={s.name} value={s.name}>
+              <NativeSelectOption key={s.name} value={s.name}>
                 {s.name}
-              </option>
+              </NativeSelectOption>
             ))}
-          </select>
+          </NativeSelect>
 
           <span className="flex-1" />
           {doctor.data && <Summary report={doctor.data} />}

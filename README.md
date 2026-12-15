@@ -34,6 +34,7 @@ The Go server listens on `127.0.0.1:7070` and the web app on `http://127.0.0.1:5
 | Edit workspace.yaml (form or YAML, with checks and a review before saving) | [`docs/workspace-editor.md`](docs/workspace-editor.md) |
 | Build and push Docker images with several Docker Hub accounts | [`docs/docker-builds.md`](docs/docker-builds.md) |
 | Change image tags on a remote host and redeploy, with roll back | [`docs/remote-versions.md`](docs/remote-versions.md) |
+| The whole path from a tag to a running container (build, push, deploy) | [`docs/release-flow.md`](docs/release-flow.md) |
 | Setting devdeck up on your own machine, and a prompt for your Claude | [`docs/teammate-setup.md`](docs/teammate-setup.md) |
 
 To view the mockup, serve the folder and open `http://localhost:7071/sitemap.html`:

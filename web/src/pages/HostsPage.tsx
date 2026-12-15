@@ -12,7 +12,7 @@ import { PageHeader } from "../design/PageHeader";
 import { Card, CardAction, CardHeader, CardTitle } from "@/components/ui/card";
 import { SectionLabel } from "../design/SectionLabel";
 import { StatusDot, type Tone } from "../design/StatusDot";
-import { pill, pillInput, pillPrimary, pillSelect, pillSmall } from "../design/pills";
+import { pill, pillInput, pillPrimary, pillSmall } from "../design/pills";
 import {
   needsAwsSignIn,
   useAwsSignIn,
@@ -36,6 +36,7 @@ import { stagger } from "../lib/motion";
 import { ActionOutput, ConfirmAction, RowActions, StackActions } from "./HostActions";
 import { HostVersions, type Deploy } from "./HostVersions";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 // A state is never colour alone: each has its own shape and a word.
@@ -198,14 +199,14 @@ function Logs({ host, stack, services, service, setService }: Readonly<{ host: H
         <label htmlFor={`logs-${host.id}-${stack}`} className="text-base text-ink-2">
           Service
         </label>
-        <select id={`logs-${host.id}-${stack}`} className={cn(pillSelect, "w-auto min-w-[12rem]")} value={service} onChange={(e) => setService(e.target.value)}>
-          <option value="">All services</option>
+        <NativeSelect id={`logs-${host.id}-${stack}`} wrapperClassName="min-w-[12rem]" value={service} onChange={(e) => setService(e.target.value)}>
+          <NativeSelectOption value="">All services</NativeSelectOption>
           {services.map((s) => (
-            <option key={s} value={s}>
+            <NativeSelectOption key={s} value={s}>
               {s}
-            </option>
+            </NativeSelectOption>
           ))}
-        </select>
+        </NativeSelect>
         <output className="text-sm text-ink-3">{logStatus(error, live, lines.length)}</output>
       </div>
       {error && (

@@ -5,6 +5,7 @@ import type { LogQuery } from "../../lib/log-query";
 import type { RunStatus, WorkspaceDetail } from "../../lib/types";
 import { LogsView, paramsOfQuery, queryOfParams } from "../LogsPage";
 import { defaultMode } from "./ProjectHeader";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
 /** One stack's view, its filters read from the address and written back to it. */
 function AddressedLogs({ workspace, stack, sample, selectors }: Readonly<{ workspace: string; stack: string; sample: boolean; selectors: ReactNode }>) {
@@ -31,18 +32,18 @@ export function ProjectLogs({ project, runs }: Readonly<{ project: WorkspaceDeta
       <label className="sr-only" htmlFor="project-logs-stack">
         Stack
       </label>
-      <select
+      <NativeSelect
         id="project-logs-stack"
         value={stack}
         onChange={(e) => setParams(paramsOfQuery({ tab: "logs", stack: e.target.value }, {}), { replace: true })}
-        className="h-[34px] min-w-28 bg-fill px-2 text-base text-ink outline-none"
+        wrapperClassName="min-w-28"
       >
         {modes.map((m) => (
-          <option key={m} value={m}>
+          <NativeSelectOption key={m} value={m}>
             {m}
-          </option>
+          </NativeSelectOption>
         ))}
-      </select>
+      </NativeSelect>
     </>
   );
 

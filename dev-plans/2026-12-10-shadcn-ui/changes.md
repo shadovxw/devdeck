@@ -65,3 +65,9 @@
   on a new `variant="spaced"`: no `data-ui="table"` look, `border-separate` with 2px between rows, and the
   pages keep their own row tints, the selected-row highlight and cell classes. Each Overview grid is now named
   ("PRs of <repo> by layer"). The variant is covered in `table.test.tsx`.
+- `NativeSelect` re-skinned to match `Input`: fill background, no border or radius, 34px (`size="sm"` 32px), one
+  chevron in `--ink-3`, the global focus outline. `wrapperClassName` sets the width (the box around the select),
+  `className` goes on the select. The 8 raw selects (`DoctorPage` ×2, `FormView`, `ProjectOverview`,
+  `ProjectLogs`, `FilterBar`, `StackLogs`, `HostsPage`) use it and lose their own heights, rounded corners and
+  focus rings; `FilterBar` keeps its calendar icon but no longer draws a second chevron. `native-select.test.tsx`
+  is new. The GitHub and Docker Hub selects stay raw until the Connections redesign.

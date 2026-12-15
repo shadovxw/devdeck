@@ -2,6 +2,7 @@ import { Plus, Trash2 } from "lucide-react";
 
 import { addRepo, formValues, removeRepo, setRepoField, setTopLevel } from "../../lib/yaml-doc";
 import { buttonVariants } from "@/components/ui/button";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
 // The same file as the YAML view, as fields. Every change goes through the yaml Document, so comments,
 // blank lines and the order of keys stay as they were written.
@@ -67,14 +68,14 @@ export function FormView({ text, onChange, readOnly }: Readonly<{ text: string; 
             <li key={r.index} className="grid grid-cols-[1fr_1.4fr_7rem_auto] items-center gap-2 max-md:grid-cols-2" aria-label={`Repo ${r.id || r.index + 1}`}>
               <input value={r.id} disabled={readOnly} placeholder="id" aria-label={`Repo ${r.index + 1} id`} onChange={(e) => onChange(setRepoField(text, r.index, "id", e.target.value))} className={`${input} font-mono`} />
               <input value={r.path} disabled={readOnly} placeholder="path" aria-label={`Repo ${r.index + 1} path`} onChange={(e) => onChange(setRepoField(text, r.index, "path", e.target.value))} className={`${input} font-mono`} />
-              <select value={r.type ?? ""} disabled={readOnly} aria-label={`Repo ${r.index + 1} type`} onChange={(e) => onChange(setRepoField(text, r.index, "type", e.target.value))} className={input}>
-                <option value="">type</option>
+              <NativeSelect value={r.type ?? ""} disabled={readOnly} aria-label={`Repo ${r.index + 1} type`} onChange={(e) => onChange(setRepoField(text, r.index, "type", e.target.value))} wrapperClassName="w-full">
+                <NativeSelectOption value="">type</NativeSelectOption>
                 {REPO_TYPES.map((t) => (
-                  <option key={t} value={t}>
+                  <NativeSelectOption key={t} value={t}>
                     {t}
-                  </option>
+                  </NativeSelectOption>
                 ))}
-              </select>
+              </NativeSelect>
               <div className="flex items-center gap-3">
                 <label className="inline-flex items-center gap-1.5 text-sm text-ink-3" title="Not meant to be a git repository: stops the warning about a missing .git">
                   <input type="checkbox" checked={r.localOnly} disabled={readOnly} aria-label={`Repo ${r.index + 1} local only`} onChange={(e) => onChange(setRepoField(text, r.index, "local_only", e.target.checked))} />

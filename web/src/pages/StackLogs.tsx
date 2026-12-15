@@ -4,13 +4,12 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { quietButton } from "../design/buttons";
 import { useCaptures, useResetCapture, useSetCapture, useStackLogs } from "../lib/logs";
 import type { CaptureInfo, LogEntry } from "../lib/types";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
 const rowHeight = 20;
 const viewHeight = 320;
 const overscan = 8;
 
-const select =
-  "h-9 max-w-[18rem] rounded-ctl bg-inset px-3 text-base text-ink outline-none focus-visible:ring-2 focus-visible:ring-accent";
 const small = quietButton;
 
 /** 14:03:22.481, in the viewer's own time zone. */
@@ -176,14 +175,14 @@ export function StackLogs({ workspace, stack, canControl }: { workspace: string;
         <label className="sr-only" htmlFor={`logs-service-${stack}`}>
           Service
         </label>
-        <select id={`logs-service-${stack}`} className={select} value={service ?? ""} onChange={(e) => setService(e.target.value || undefined)}>
-          <option value="">All services</option>
+        <NativeSelect id={`logs-service-${stack}`} wrapperClassName="max-w-[18rem]" value={service ?? ""} onChange={(e) => setService(e.target.value || undefined)}>
+          <NativeSelectOption value="">All services</NativeSelectOption>
           {names.map((n) => (
-            <option key={n} value={n}>
+            <NativeSelectOption key={n} value={n}>
               {n}
-            </option>
+            </NativeSelectOption>
           ))}
-        </select>
+        </NativeSelect>
         <button type="button" onClick={() => pause(!paused)} aria-pressed={paused} className={small}>
           {paused ? <Play size={14} aria-hidden /> : <Pause size={14} aria-hidden />}
           {paused ? "Resume" : "Pause"}

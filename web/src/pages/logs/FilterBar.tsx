@@ -1,8 +1,8 @@
-import { Calendar, ChevronDown } from "lucide-react";
+import { Calendar } from "lucide-react";
+
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
 import type { LogQuery } from "../../lib/log-query";
-
-const box = "h-[34px] bg-fill text-base text-ink outline-none placeholder:text-ink-3 hover:bg-fill-hover";
 
 export const sinceChoices: { value: string; label: string }[] = [
   { value: "", label: "Any time" },
@@ -28,20 +28,19 @@ export function SinceSelect({ value, onChange }: Readonly<Props>) {
       <label className="sr-only" htmlFor="log-since">
         Time range
       </label>
-      <select
+      <NativeSelect
         id="log-since"
-        className={`${box} appearance-none ps-9 pe-9`}
+        className="ps-9"
         value={value.since ?? ""}
         onChange={(e) => onChange({ ...value, since: e.target.value || undefined, until: undefined })}
       >
         {sinceChoices.map((c) => (
-          <option key={c.value} value={c.value}>
+          <NativeSelectOption key={c.value} value={c.value}>
             {c.label}
-          </option>
+          </NativeSelectOption>
         ))}
-        {!known && <option value={value.since}>A chosen stretch</option>}
-      </select>
-      <ChevronDown size={15} aria-hidden className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-ink-3" />
+        {!known && <NativeSelectOption value={value.since}>A chosen stretch</NativeSelectOption>}
+      </NativeSelect>
     </span>
   );
 }
