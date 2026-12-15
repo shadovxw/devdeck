@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { Mute } from "../../lib/log-mutes";
 import { parseMuteInput } from "../../lib/log-mutes";
 import { displayOfPattern } from "../../lib/log-tokens";
-import { buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 
@@ -56,9 +56,9 @@ export function MutedNoise({ mutes, onAdd, onToggle, onRemove, muted }: Readonly
         <span>Muted noise</span>
         <span className="ms-auto flex gap-3 text-sm normal-case tracking-normal">
           {muted ? <span className="font-mono text-ink-3">{muted.toLocaleString()} hidden</span> : null}
-          <button type="button" onClick={() => setAdding((v) => !v)} aria-expanded={adding} className="text-ink-3 hover:text-ink hover:underline">
+          <Button variant="plain" onClick={() => setAdding((v) => !v)} aria-expanded={adding} className="text-ink-3 hover:text-ink hover:underline">
             + add
-          </button>
+          </Button>
         </span>
       </h2>
       {adding && (
@@ -98,14 +98,14 @@ export function MutedNoise({ mutes, onAdd, onToggle, onRemove, muted }: Readonly
                 {displayOfPattern(m.pattern)}
               </span>
             </label>
-            <button
-              type="button"
+            <Button
+              variant="ghost" size="icon-sm"
               aria-label={`Remove the muted pattern ${displayOfPattern(m.pattern)}`}
               onClick={() => onRemove(m.pattern)}
-              className={`${buttonVariants({ variant: "ghost", size: "icon-sm" })} opacity-0 focus-visible:opacity-100 group-hover:opacity-100`}
+              className="opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
             >
               <X size={12} aria-hidden />
-            </button>
+            </Button>
           </li>
         ))}
       </ul>

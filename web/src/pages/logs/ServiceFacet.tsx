@@ -1,6 +1,7 @@
 import { Sparkline } from "../../design/Sparkline";
 import { StatusDot } from "../../design/StatusDot";
 import type { ServiceStat } from "../../lib/log-services";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 
 type Props = {
@@ -35,14 +36,14 @@ export function ServiceFacet({ stats, picked, onToggle, onClear, onOnlyErrors }:
         <span>Services</span>
         <span className="ms-auto flex gap-3">
           {anyError && (
-            <button type="button" onClick={onOnlyErrors} className={link}>
+            <Button variant="plain" onClick={onOnlyErrors} className={link}>
               only errors
-            </button>
+            </Button>
           )}
           {picked.length > 0 && (
-            <button type="button" onClick={onClear} className={link}>
+            <Button variant="plain" onClick={onClear} className={link}>
               all
-            </button>
+            </Button>
           )}
         </span>
       </h2>

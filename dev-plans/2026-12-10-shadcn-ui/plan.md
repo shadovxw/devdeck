@@ -50,7 +50,7 @@ Done on one branch, one component at a time. The tracker (`web/src/tracker`) is 
       until the Connections redesign.
   - [x] PR 1: `Button` gets a `plain` variant and a `type="button"` default, with tests
   - [x] PR 2: shell and shared parts (`WindowControls`, `AppSidebar`, `sidebar`, `CheckRow`)
-  - [ ] PR 3: Home, Logs, Images and `StackLogs` (about 55 buttons)
+  - [x] PR 3: Home, Logs, Images and `StackLogs` (about 55 buttons)
   - [ ] PR 4: Project, Features and `StackEditor` (about 40)
   - [ ] PR 5: Hosts, Claude, Repos, Plugins, Doctor, Appearance (about 40)
   - [ ] PR 6: Workspaces and the workspace editor (about 30), then delete the leftover button classes

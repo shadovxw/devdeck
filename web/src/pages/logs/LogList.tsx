@@ -2,12 +2,12 @@ import { ChevronDown, ChevronRight, Copy, Download } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 import { LevelMark } from "../../design/LevelMark";
+import { Button } from "@/components/ui/button";
 import { MoreMenu, type MenuItem } from "@/components/ui/more-menu";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { collapseRepeats, plainRows } from "../../lib/log-collapse";
 import { messageOf } from "../../lib/log-query";
 import type { LogEntry } from "../../lib/types";
-import { buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 
 const overscan = 8;
@@ -209,10 +209,10 @@ export function LogList({ entries, label, selected, onSelect, follow, hasOlder, 
         </label>
       </div>
       {hasOlder && (
-        <button type="button" onClick={onLoadOlder} className="inline-flex items-center gap-2 self-start px-1 py-1 text-base text-link hover:underline">
+        <Button variant="plain" onClick={onLoadOlder} className="inline-flex items-center gap-2 self-start px-1 py-1 text-base text-link hover:underline">
           <ChevronDown size={16} aria-hidden />
           Load older lines
-        </button>
+        </Button>
       )}
       <div className="flex min-w-0 flex-col overflow-hidden">
         <div aria-hidden className={`${columns} h-7 items-center px-3 font-mono text-label uppercase tracking-[0.06em] text-ink-3`}>
@@ -289,13 +289,13 @@ export function LogList({ entries, label, selected, onSelect, follow, hasOlder, 
           </div>
         </div>
         <div className="flex items-center justify-end gap-1 pt-1">
-          <button type="button" onClick={copyAll} disabled={entries.length === 0} title="Copy the loaded lines" aria-label="Copy the loaded lines" className={buttonVariants({ variant: "ghost", size: "sm" })}>
+          <Button variant="ghost" size="sm" onClick={copyAll} disabled={entries.length === 0} title="Copy the loaded lines" aria-label="Copy the loaded lines">
             <Copy size={14} aria-hidden />
             {copied ? "Copied" : ""}
-          </button>
-          <button type="button" onClick={download} disabled={entries.length === 0} title="Download the loaded lines" aria-label="Download the loaded lines" className={buttonVariants({ variant: "ghost", size: "icon-sm" })}>
+          </Button>
+          <Button variant="ghost" size="icon-sm" onClick={download} disabled={entries.length === 0} title="Download the loaded lines" aria-label="Download the loaded lines">
             <Download size={14} aria-hidden />
-          </button>
+          </Button>
         </div>
       </div>
     </div>

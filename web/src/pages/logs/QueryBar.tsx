@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 
 import type { LogQuery } from "../../lib/log-query";
 import { applyInput, tokensOf, withoutToken } from "../../lib/log-tokens";
-import { buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 type Props = {
@@ -63,9 +63,9 @@ export function QueryBar({ value, onChange }: Readonly<Props>) {
               <li key={`${t.kind}:${t.key}${t.value}`} className="inline-flex items-center bg-bg font-mono text-sm">
                 <span className={`ps-2 ${t.not ? "text-critical" : "text-ink-3"}`}>{t.key}</span>
                 <span className={`pe-1 text-ink ${t.key ? "ps-px" : "ps-2"}`}>{t.value}</span>
-                <button type="button" aria-label={t.remove} onClick={() => onChange(withoutToken(value, t))} className={buttonVariants({ variant: "ghost", size: "icon-sm" })}>
+                <Button variant="ghost" size="icon-sm" aria-label={t.remove} onClick={() => onChange(withoutToken(value, t))}>
                   <X size={12} aria-hidden />
-                </button>
+                </Button>
               </li>
             ))}
           </ul>

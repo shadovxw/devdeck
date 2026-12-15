@@ -2,6 +2,7 @@ import { useRef, useState, type PointerEvent } from "react";
 
 import { LevelShape, levelLook, levelOrder } from "../../design/LevelMark";
 import type { LogHistogram, LogLevel } from "../../lib/types";
+import { Button } from "@/components/ui/button";
 
 const width = 600;
 const height = 80;
@@ -140,8 +141,8 @@ export function Histogram({ data, onBrush, levels = [], onToggleLevel, onClearLe
             const dim = levels.length > 0 && !picked;
             return (
               <li key={level}>
-                <button
-                  type="button"
+                <Button
+                  variant="plain"
                   aria-pressed={picked}
                   onClick={() => onToggleLevel?.(level)}
                   className={`grid w-full grid-cols-[10px_1fr_auto] items-center gap-2 px-2 py-0.5 text-start transition-colors ${picked ? "bg-fill-hover" : "hover:bg-fill"} ${dim ? "text-ink-3" : "text-ink"}`}
@@ -149,15 +150,15 @@ export function Histogram({ data, onBrush, levels = [], onToggleLevel, onClearLe
                   <LevelShape level={level} />
                   <span>{levelLook[level].label}</span>
                   <span className="font-mono text-sm tabular-nums">{total.toLocaleString()}</span>
-                </button>
+                </Button>
               </li>
             );
           })}
         </ul>
         {levels.length > 0 && (
-          <button type="button" onClick={onClearLevels} className="mt-1 px-2 text-sm text-ink-3 hover:text-ink hover:underline">
+          <Button variant="plain" onClick={onClearLevels} className="mt-1 px-2 text-sm text-ink-3 hover:text-ink hover:underline">
             All levels
-          </button>
+          </Button>
         )}
       </figcaption>
     </figure>

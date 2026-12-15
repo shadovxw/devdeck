@@ -99,3 +99,9 @@
 - Raw `<button>` → `Button`, PR 2 (shell): `WindowControls` (ghost icon buttons, 32px not 36; Close keeps its red hover),
   the `AppSidebar` collapsed-rail initial and the `SidebarRail` (both `variant="plain"`, they keep their own classes),
   and `CheckRow`'s copy button.
+
+- Raw `<button>` → `Button`, PR 3 (Home, Logs, Images, `StackLogs`): 53 buttons in 18 files. The `pill`, `pillSmall`,
+  `pillDanger`, `pillPrimary`, `small`, `primary` and `buttonVariants(...)` class names became `variant` and `size` props;
+  rows, toggles and text links that set their own classes (error groups, histogram levels, tag rows, "+ add", the
+  launcher search chip) use `variant="plain"`. `type="button"` is no longer written out; submit buttons keep `type="submit"`.
+  `logs/styles.ts` is gone (nothing used it). `LogDetail`'s buttons stay ghost, as before.

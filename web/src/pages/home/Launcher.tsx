@@ -15,6 +15,7 @@ import { useUi } from "../../store/ui";
 import { introPart } from "./intro-part";
 import { orbStatus, searchPages } from "./launch";
 import { LaunchMenu } from "./LaunchMenu";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 /** "Good morning" before noon, "Good afternoon" until six, "Good evening" after. */
@@ -196,9 +197,9 @@ export function Launcher() {
             {workspaces.data?.length === 0 ? "No project yet" : `Project · ${workspaceLabel(workspaces.data)}`} · {shortDate(date)}
           </span>
         </div>
-        <button ref={chip} type="button" data-ui="launcher-search" onClick={() => setSearching(true)} title="Find a page by name" aria-keyshortcuts="Control+K">
+        <Button variant="plain" ref={chip} data-ui="launcher-search" onClick={() => setSearching(true)} title="Find a page by name" aria-keyshortcuts="Control+K">
           Ctrl K
-        </button>
+        </Button>
       </header>
 
       {searching && (

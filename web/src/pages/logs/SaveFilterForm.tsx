@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 
 import { useSaveFilter } from "../../lib/log-api";
 import { filterId, type LogQuery, type SavedLogFilter } from "../../lib/log-query";
-import { small } from "./styles";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 type Props = {
@@ -53,12 +53,12 @@ export function SaveFilterForm({ workspace, stack, query, onDone }: Readonly<Pro
         autoComplete="off"
         className="w-64 max-w-full"
       />
-      <button type="submit" disabled={!name.trim() || save.isPending} className={small}>
+      <Button variant="secondary" size="sm" type="submit" disabled={!name.trim() || save.isPending}>
         Save
-      </button>
-      <button type="button" onClick={onDone} className={small}>
+      </Button>
+      <Button variant="secondary" size="sm" onClick={onDone}>
         Cancel
-      </button>
+      </Button>
       {save.error && (
         <span role="alert" className="text-base text-critical">
           {save.error.message}

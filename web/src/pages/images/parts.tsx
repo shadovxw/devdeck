@@ -1,7 +1,7 @@
 import { Check, Copy } from "lucide-react";
 import { useState, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
 
-import { pillSmall } from "../../design/pills";
 
 export const short = (sha?: string) => (sha ? sha.slice(0, 7) : "");
 
@@ -40,10 +40,10 @@ export function Output({ lines }: Readonly<{ lines: string[] }>) {
         <span className="text-sm text-ink-3">
           Build output · {lines.length} {lines.length === 1 ? "line" : "lines"}
         </span>
-        <button type="button" className={pillSmall} onClick={copy}>
+        <Button variant="secondary" size="sm" onClick={copy}>
           {copied ? <Check size={13} aria-hidden /> : <Copy size={13} aria-hidden />}
           {copied ? "Copied" : "Copy log"}
-        </button>
+        </Button>
       </div>
       <pre aria-label="Build output" role="log" className="m-0 max-h-[24rem] overflow-auto rounded-ctl bg-bg p-3 font-mono text-sm leading-5 text-ink-2">
         {lines.join("\n")}

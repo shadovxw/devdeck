@@ -1,8 +1,9 @@
 import { useState } from "react";
 
-import { pill, pillPrimary, pillSmall } from "../../design/pills";
+import { pillSmall } from "../../design/pills";
 import type { BuildJob } from "../../lib/docker";
 import { took } from "../../lib/time";
+import { Button } from "@/components/ui/button";
 
 const STEPS = ["Build", "Push"] as const;
 
@@ -80,9 +81,9 @@ export function BuildDock({ jobs, now }: Readonly<{ jobs: BuildJob[]; now: numbe
         <a href="#build-history" className={pillSmall}>
           History
         </a>
-        <button type="button" className={pillSmall} aria-expanded={!collapsed} onClick={() => setCollapsed((c) => !c)}>
+        <Button variant="secondary" size="sm" aria-expanded={!collapsed} onClick={() => setCollapsed((c) => !c)}>
           {collapsed ? "Expand" : "Collapse"}
-        </button>
+        </Button>
       </div>
       {!collapsed && (
         <>
@@ -125,12 +126,12 @@ export function BatchBar({
         <b className="text-ink">{count} selected</b>
         <span>each is built with the tag typed in its box, one after another</span>
         <span className="flex-1" />
-        <button type="button" className={pill} onClick={onClear}>
+        <Button variant="secondary" onClick={onClear}>
           Clear
-        </button>
-        <button type="button" className={pillPrimary} disabled={ready.length === 0} onClick={onAsk}>
+        </Button>
+        <Button disabled={ready.length === 0} onClick={onAsk}>
           Build &amp; push selected
-        </button>
+        </Button>
       </div>
       {skipped.length > 0 && <p className="m-0 text-sm text-ink-3">Left out: {skipped.join("; ")}.</p>}
       {asking && (
@@ -142,12 +143,12 @@ export function BatchBar({
             ))}
           </ul>
           <div className="flex items-center gap-2">
-            <button type="button" className={pillPrimary} onClick={onConfirm}>
+            <Button onClick={onConfirm}>
               Build and push
-            </button>
-            <button type="button" className={pill} onClick={onCancel}>
+            </Button>
+            <Button variant="secondary" onClick={onCancel}>
               Cancel
-            </button>
+            </Button>
           </div>
         </div>
       )}

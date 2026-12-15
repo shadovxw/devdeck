@@ -1,10 +1,10 @@
 import { useState } from "react";
 
-import { pill, pillDanger } from "../../design/pills";
 import { useClearBuilds, type BuildRecord } from "../../lib/docker";
 import { ago, took } from "../../lib/time";
 import { useNow } from "../../lib/use-now";
 import { Mark, short } from "./parts";
+import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 /** The builds that finished, newest first, with a way to clear the list. */
@@ -20,24 +20,23 @@ export function History({ builds, workspace }: Readonly<{ builds: BuildRecord[];
           (sure ? (
             <span className="flex items-center gap-2 text-base text-ink-2">
               Clear this project’s list?
-              <button
-                type="button"
-                className={pillDanger}
+              <Button
+                variant="destructive"
                 onClick={() => {
                   clear.mutate(workspace);
                   setSure(false);
                 }}
               >
                 Clear
-              </button>
-              <button type="button" className={pill} onClick={() => setSure(false)}>
+              </Button>
+              <Button variant="secondary" onClick={() => setSure(false)}>
                 Keep
-              </button>
+              </Button>
             </span>
           ) : (
-            <button type="button" className={pill} onClick={() => setSure(true)}>
+            <Button variant="secondary" onClick={() => setSure(true)}>
               Clear list
-            </button>
+            </Button>
           ))}
       </div>
       {builds.length === 0 ? (
