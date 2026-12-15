@@ -60,7 +60,7 @@ describe("EmptyOrb", () => {
 describe("the empty-state kinds", () => {
   it("kind 1: the mini orb in its variant, the mono line, headline, action and command", async () => {
     const { MemoryRouter } = await import("react-router");
-    const { EmptyState } = await import("./EmptyState");
+    const { EmptyState } = await import("@/components/ui/empty-state");
     const { Layers } = await import("lucide-react");
     useUi.setState({ effects: null });
     const { container } = render(
@@ -87,7 +87,7 @@ describe("the empty-state kinds", () => {
 describe("good news", () => {
   it("marks Findings' and Notifications' empties so their line is green, not the accent", async () => {
     const { MemoryRouter } = await import("react-router");
-    const { EmptyState } = await import("./EmptyState");
+    const { EmptyState } = await import("@/components/ui/empty-state");
     const { Bell } = await import("lucide-react");
     const { container } = render(
       <MemoryRouter>

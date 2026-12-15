@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 import { navByPath } from "../app/nav";
 import { LevelMark } from "../design/LevelMark";
-import { EmptyState } from "../design/EmptyState";
+import { EmptyState } from "@/components/ui/empty-state";
 import { CodeBlock } from "../design/CodeBlock";
 import { PageHeader } from "../design/PageHeader";
 import { Card, CardAction, CardHeader, CardTitle } from "@/components/ui/card";

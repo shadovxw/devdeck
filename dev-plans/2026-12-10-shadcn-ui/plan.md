@@ -26,7 +26,7 @@ Done on one branch, one component at a time. The tracker (`web/src/tracker`) is 
 ## To do
 
 - [x] `empty` re-skinned; `QuietEmpty` and `NoResults` → `empty` (`components/ui/quiet-empty.tsx`, `no-results.tsx`)
-- [ ] `EmptyState` (the orb one) → `empty` (11 pages; the mini orb and `EmptyArt` stay as they are)
+- [x] `EmptyState` (the orb one) → `empty` (`components/ui/empty-state.tsx`; the mini orb and `EmptyArt` stay as they are)
 - [ ] `ErrorView` → `alert`
 - [ ] `DataTable` and raw `<table>` → `table` (12 files)
 - [ ] Raw `<input>` → `Input` (10 files), raw `<select>` → `Select` (5 files)

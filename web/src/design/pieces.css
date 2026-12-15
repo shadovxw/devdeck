@@ -1363,7 +1363,7 @@
   right: var(--cut);
 }
 
-/* --- Empty pages: the mini-orb pattern and the quieter kinds (design/EmptyState.tsx, §8d) --- */
+/* --- Empty pages: the mini-orb pattern and the quieter kinds (components/ui/empty-state.tsx, §8d) --- */
 [data-ui="empty-kicker"] {
   font-family: var(--label-font);
   font-size: var(--text-label);

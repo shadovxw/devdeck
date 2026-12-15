@@ -34,3 +34,8 @@
   (`components/ui/quiet-empty.tsx`, `no-results.tsx`; five pages and Logs). "Clear filter" is a
   `Button` link, so the `no-results-clear` CSS is gone. Tests in `components/ui/empty.test.tsx`.
   `EmptyState` (kind 1) stays in `design/EmptyState.tsx` until the next PR.
+- `EmptyState` (kind 1, the mini orb) → `components/ui/empty-state.tsx` on `Empty`, `EmptyMedia`,
+  `EmptyHeader`, `EmptyTitle`, `EmptyDescription` and `EmptyContent` (11 pages and `routes.tsx`). The
+  mini orb and `EmptyArt` are untouched (frozen). It is still a labelled region with a level 2
+  heading; the action is a `Button` (a link, or disabled with the phase in its tooltip until the page
+  handles it). `design/EmptyState.tsx` deleted. Tests added to `components/ui/empty.test.tsx`.

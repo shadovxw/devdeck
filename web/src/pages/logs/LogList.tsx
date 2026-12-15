@@ -55,7 +55,7 @@ type Props = {
   follow: boolean;
   hasOlder: boolean;
   onLoadOlder: () => void;
-  /** What shows with no lines: a short text, or one of the quieter empties (design/EmptyState). */
+  /** What shows with no lines: a short text, or one of the quieter empties (components/ui/quiet-empty, no-results). */
   empty: ReactNode;
   /** What the "more" button of a row offers. */
   rowActions: (e: LogEntry) => MenuItem[];

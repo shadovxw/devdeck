@@ -1,7 +1,7 @@
 import { Terminal } from "lucide-react";
 
 import type { NavItem } from "../app/nav";
-import { EmptyState } from "../design/EmptyState";
+import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "../design/PageHeader";
 
 // Stands in for a page that a later phase builds.

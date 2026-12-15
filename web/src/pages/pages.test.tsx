@@ -100,10 +100,14 @@ describe("pages", () => {
     renderAt("/connections/github");
     await screen.findByRole("heading", { level: 1, name: "GitHub" });
     expect(screen.getByRole("navigation", { name: "Breadcrumb" }).textContent).toBe("06System/Connections/GitHub");
-    const tabs = within(screen.getByRole("navigation", { name: "Connections pages" }));
-    expect(tabs.getByRole("link", { name: "GitHub" }).getAttribute("aria-current")).toBe("page");
-    expect(tabs.getByRole("link", { name: "Connections" }).getAttribute("aria-current")).toBeNull();
-    expect(tabs.getByRole("link", { name: "Claude access" })).toBeTruthy();
+    // The tabs are links (each keeps its href); the page changes on click or Enter.
+    const tabs = within(screen.getByRole("tablist", { name: "Connections pages" }));
+    expect(tabs.getByRole("tab", { name: "GitHub" }).getAttribute("aria-selected")).toBe("true");
+    expect(tabs.getByRole("tab", { name: "GitHub" }).getAttribute("aria-current")).toBe("page");
+    expect(tabs.getByRole("tab", { name: "Connections" }).getAttribute("aria-selected")).toBe("false");
+    expect(tabs.getByRole("tab", { name: "Connections" }).getAttribute("aria-current")).toBeNull();
+    expect(tabs.getByRole("tab", { name: "Docker Hub" }).getAttribute("href")).toBe("/connections/docker");
+    expect(tabs.getByRole("tab", { name: "Claude access" })).toBeTruthy();
   });
 
   it("lists only built pages in the sidebar, the rest under Coming soon", async () => {

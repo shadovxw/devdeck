@@ -4,7 +4,7 @@ import { useSearchParams } from "react-router";
 import { navByPath } from "../app/nav";
 import { defaultDoctorWorkspace } from "../app/nav-status";
 import { CheckRow } from "../design/CheckRow";
-import { EmptyState } from "../design/EmptyState";
+import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "../design/PageHeader";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { SectionLabel } from "../design/SectionLabel";

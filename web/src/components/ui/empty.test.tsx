@@ -2,7 +2,10 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { Layers } from "lucide-react";
+
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "./empty";
+import { EmptyState } from "./empty-state";
 import { NoResults } from "./no-results";
 import { QuietEmpty } from "./quiet-empty";
 
@@ -63,5 +66,43 @@ describe("NoResults (kind 3)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Clear filter" }));
     expect(clear).toHaveBeenCalledOnce();
     expect(container.querySelector("canvas, [data-ui='mini-orb']")).toBeNull();
+  });
+});
+
+describe("EmptyState (kind 1)", () => {
+  const copy = { headline: "No stacks yet", text: "Why it is empty", kicker: "00 $ Stacks", cta: { label: "New stack" } };
+  const renderIt = (props: Partial<Parameters<typeof EmptyState>[0]> = {}) =>
+    render(
+      <MemoryRouter>
+        <EmptyState icon={Layers} empty={copy} {...props} />
+      </MemoryRouter>,
+    );
+
+  it("is a labelled region with a level 2 heading, and keeps its description for screen readers", () => {
+    const { container } = renderIt();
+    expect(screen.getByRole("region", { name: "No stacks yet" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 2, name: "No stacks yet" })).toBeTruthy();
+    expect(container.querySelector(".sr-only")!.textContent).toBe("Why it is empty");
+  });
+
+  it("disables an action that has no link and no handler, and says when it comes", () => {
+    renderIt({ phase: "Phase 4" });
+    const button = screen.getByRole("button", { name: /New stack/ }) as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    expect(button.title).toBe("Available in Phase 4");
+  });
+
+  it("runs the page's own handler", () => {
+    const onCta = vi.fn();
+    renderIt({ onCta });
+    fireEvent.click(screen.getByRole("button", { name: /New stack/ }));
+    expect(onCta).toHaveBeenCalledOnce();
+  });
+
+  it("opens the docs link in a new tab, safely", () => {
+    renderIt({ empty: { ...copy, secondary: { label: "Read the guide", href: "https://example.com/guide" } } });
+    const link = screen.getByRole("link", { name: "Read the guide" });
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toBe("noreferrer noopener");
   });
 });

@@ -2,7 +2,7 @@ import { BookOpen } from "lucide-react";
 import { lazy, Suspense } from "react";
 import { Link, useParams } from "react-router";
 
-import { EmptyState } from "../design/EmptyState";
+import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "../design/PageHeader";
 import { useDoc, useDocs } from "../lib/docs";
 

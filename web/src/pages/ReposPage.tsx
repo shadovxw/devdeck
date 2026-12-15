@@ -4,7 +4,7 @@ import { Link } from "react-router";
 
 import { navByPath } from "../app/nav";
 import { DataTable, RowActions } from "../design/DataTable";
-import { EmptyState } from "../design/EmptyState";
+import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "../design/PageHeader";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { pill, pillPrimary, pillSmall } from "../design/pills";

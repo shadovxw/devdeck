@@ -4,7 +4,7 @@ import { useParams } from "react-router";
 
 import { navByPath } from "../../app/nav";
 import { pill, pillPrimary } from "../../design/pills";
-import { EmptyState } from "../../design/EmptyState";
+import { EmptyState } from "@/components/ui/empty-state";
 import { IssueList } from "../../design/IssueList";
 import { PageHeader } from "../../design/PageHeader";
 import { StatusMark } from "../../design/StatusMark";

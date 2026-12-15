@@ -12,7 +12,7 @@ import { PAUSED_TITLE } from "../lib/server-link";
 import { useWritesPaused } from "../lib/use-server-link";
 import { NewProject } from "./workspaces/NewProject";
 import { WorkspaceCards } from "./workspaces/WorkspaceCards";
-import { EmptyState } from "../design/EmptyState";
+import { EmptyState } from "@/components/ui/empty-state";
 import { carryCard } from "../lib/carry-card";
 
 export function WorkspacesPage() {

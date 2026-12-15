@@ -1,7 +1,7 @@
 import { Database, Table2, TerminalSquare } from "lucide-react";
 
 import { quietButton } from "../../design/buttons";
-import { EmptyState } from "../../design/EmptyState";
+import { EmptyState } from "@/components/ui/empty-state";
 import { ENGINE, useProjectDatabases, usedByText, type ProjectDatabase } from "../../lib/databases";
 
 /** One database, as on the design's board: name and state, then ENGINE / RUNS / PORT / USED BY, then the explorer and console (Phase 6). */
