@@ -71,3 +71,9 @@
   `ProjectLogs`, `FilterBar`, `StackLogs`, `HostsPage`) use it and lose their own heights, rounded corners and
   focus rings; `FilterBar` keeps its calendar icon but no longer draws a second chevron. `native-select.test.tsx`
   is new. The GitHub and Docker Hub selects stay raw until the Connections redesign.
+- `Textarea` re-skinned to match `Input` (fill background, no border or radius, global focus outline, `resize-y`);
+  `textarea.test.tsx` is new. Text inputs → `Input` in `QueryBar` (inside its own fill bar, so transparent and
+  unpadded), `MutedNoise`, `SaveFilterForm`, `ImagesPage` search, `ImageRowView` tag, `PosterSetting` and the
+  `StackLogs` pattern box; `StackEditor`'s `<textarea>` → `Textarea`. They lose their own heights (30, 32, 36
+  and 40px are all 34px now), `bg-inset`, rounded corners and focus rings; pages keep only width and the mono
+  font. The hidden file picker in `StackEditor` stays raw (it is `sr-only`; a button opens it).

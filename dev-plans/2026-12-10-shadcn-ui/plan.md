@@ -37,8 +37,9 @@ Done on one branch, one component at a time. The tracker (`web/src/tracker`) is 
       (it rebuilds those pages). `HostActions.tsx` has its own `RowActions`; alias one.
 - [x] Raw `<select>` → `NativeSelect`, PR 1 (not the Radix `Select`: it renders its own popup, and the tests and
       phones drive the real `<select>`). `NativeSelect` re-skinned. GitHub and Docker Hub wait for the redesign.
-- [ ] Raw `<input>` → `Input`, PR 2: logs, images, project (`QueryBar`, `SaveFilterForm`, `MutedNoise`, `ImagesPage`,
-      `ImageRowView`, `PosterSetting`, `StackLogs`, `StackEditor` + `<textarea>` → `Textarea`)
+- [x] Raw `<input>` → `Input`, PR 2: logs, images, project (`QueryBar`, `SaveFilterForm`, `MutedNoise`, `ImagesPage`,
+      `ImageRowView`, `PosterSetting`, `StackLogs`) and `StackEditor`'s `<textarea>` → `Textarea`, re-skinned. The
+      hidden file picker in `StackEditor` stays a raw `<input type="file">` (it is `sr-only`, a button opens it).
 - [ ] Raw `<input>` → `Input`, PR 3: forms and settings (`FormView`, `NewProject`, `EditorBar`, `ThemeGallery`,
       `Launcher`, `HostsPage`, `HostVersions`)
 - [ ] Raw checkbox → `Checkbox`, PR 4 (`LogList`, `MutedNoise`, `ServiceFacet`, `ImageRowView`, `FormView`,

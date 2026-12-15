@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { LogQuery } from "../../lib/log-query";
 import { applyInput, tokensOf, withoutToken } from "../../lib/log-tokens";
 import { buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 type Props = {
   value: LogQuery;
@@ -72,7 +73,7 @@ export function QueryBar({ value, onChange }: Readonly<Props>) {
         <label className="sr-only" htmlFor="log-search">
           Search
         </label>
-        <input
+        <Input
           id="log-search"
           ref={input}
           value={text}
@@ -86,7 +87,7 @@ export function QueryBar({ value, onChange }: Readonly<Props>) {
           aria-describedby={error ? "log-search-problem" : undefined}
           spellCheck={false}
           autoComplete="off"
-          className="min-w-40 flex-1 bg-transparent font-mono text-sm text-ink outline-none placeholder:text-ink-3"
+          className="h-auto min-w-40 flex-1 bg-transparent p-0 font-mono text-sm hover:bg-transparent"
         />
         <kbd aria-hidden className="bg-bg px-1.5 font-mono text-label text-ink-3">
           /

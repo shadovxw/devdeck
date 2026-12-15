@@ -1,12 +1,13 @@
 import { ChevronDown, ExternalLink } from "lucide-react";
 import { Link } from "react-router";
 
-import { pill, pillDanger, pillInput, pillPrimary, pillSmall } from "../../design/pills";
+import { pill, pillDanger, pillPrimary, pillSmall } from "../../design/pills";
 import type { BuildJob, ImageRow, ImageTags } from "../../lib/docker";
 import { buildCommand, formatBytes, tagPattern } from "../../lib/images";
 import { ago } from "../../lib/time";
 import { Mark, Output, short } from "./parts";
 import { buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 /** Why an image can't be built right now, in words; undefined when it can. */
 export function blockerOf(row: ImageRow): string | undefined {
@@ -267,7 +268,7 @@ export function ImageRowView(p: Readonly<RowProps>) {
           </label>
           <div className="flex items-center gap-1.5">
             <span className="font-mono text-sm text-ink-3">:</span>
-            <input
+            <Input
               id={id}
               value={tag}
               onChange={(e) => p.onTag(e.target.value)}
@@ -275,7 +276,7 @@ export function ImageRowView(p: Readonly<RowProps>) {
               spellCheck={false}
               autoComplete="off"
               disabled={Boolean(blocker) || active}
-              className={`${pillInput} w-full min-w-0 font-mono`}
+              className="font-mono"
             />
           </div>
           {tag !== "" && !validTag && <p className="m-0 mt-1 text-sm text-ink-3">Letters, digits, dots, dashes and underscores.</p>}

@@ -3,6 +3,7 @@ import { useRef, useState, type ChangeEvent } from "react";
 
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { primaryButton, quietButton } from "../design/buttons";
+import { Textarea } from "@/components/ui/textarea";
 import { IssueList } from "../design/IssueList";
 import { ApiError } from "../lib/api";
 import { useCreateStack, useStackFile, useUpdateStack, useValidateStack } from "../lib/queries";
@@ -113,7 +114,7 @@ export function StackEditor({ workspace, stack, template, onClose }: Props) {
 
           <label className="flex flex-col gap-1.5 text-sm text-ink-3">
             Stack file
-            <textarea
+            <Textarea
               value={text}
               onChange={(e) => {
                 setDraft(e.target.value);
@@ -122,7 +123,7 @@ export function StackEditor({ workspace, stack, template, onClose }: Props) {
               disabled={editing && file.isPending}
               rows={Math.min(24, Math.max(10, text.split("\n").length + 1))}
               spellCheck={false}
-              className="w-full resize-y rounded-ctl bg-inset p-3 font-mono text-base leading-5 text-ink outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="py-3 font-mono leading-5"
             />
           </label>
 

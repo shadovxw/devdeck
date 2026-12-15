@@ -5,6 +5,7 @@ import { quietButton } from "../design/buttons";
 import { useCaptures, useResetCapture, useSetCapture, useStackLogs } from "../lib/logs";
 import type { CaptureInfo, LogEntry } from "../lib/types";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Input } from "@/components/ui/input";
 
 const rowHeight = 20;
 const viewHeight = 320;
@@ -129,14 +130,14 @@ function CaptureRow({ info, workspace, stack }: { info: CaptureInfo; workspace: 
           <label className="sr-only" htmlFor={`pattern-${info.service}`}>
             Pattern for {info.service}
           </label>
-          <input
+          <Input
             id={`pattern-${info.service}`}
             value={pattern}
             onChange={(e) => setPattern(e.target.value)}
             placeholder="(?i)error|warn"
             spellCheck={false}
             autoComplete="off"
-            className="h-9 w-72 max-w-full rounded-ctl bg-inset px-3 font-mono text-base text-ink outline-none placeholder:text-ink-3 focus-visible:ring-2 focus-visible:ring-accent"
+            className="w-72 max-w-full font-mono"
           />
           <button type="submit" disabled={busy || !pattern.trim()} className={small}>
             Save

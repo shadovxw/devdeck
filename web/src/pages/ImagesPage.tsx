@@ -12,6 +12,7 @@ import { BatchBar, BuildDock } from "./images/BuildDock";
 import { History } from "./images/History";
 import { blockerOf, ImageRowView, listGrid } from "./images/ImageRowView";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Input } from "@/components/ui/input";
 
 const chips: Array<{ chip: ImageFilter["chip"]; label: string }> = [
   { chip: "all", label: "All" },
@@ -97,13 +98,13 @@ export function ImagesView({ workspace }: Readonly<{ workspace: string }>) {
           <div className="mt-5 flex flex-wrap items-center gap-2">
             <label className="relative">
               <Search size={14} aria-hidden className="pointer-events-none absolute start-2.5 top-1/2 -translate-y-1/2 text-ink-3" />
-              <input
+              <Input
                 type="search"
                 value={filter.text}
                 onChange={(e) => setFilter((f) => ({ ...f, text: e.target.value }))}
                 placeholder="Filter images"
                 aria-label="Filter images"
-                className="h-7 w-56 bg-inset ps-8 pe-2 text-base text-ink outline-none placeholder:text-ink-3 focus-visible:ring-2 focus-visible:ring-accent"
+                className="w-56 ps-8 pe-2"
               />
             </label>
             <ToggleGroup aria-label="Show" value={filter.chip} onValueChange={(chip) => setFilter((f) => ({ ...f, chip }))}>

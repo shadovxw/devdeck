@@ -5,6 +5,7 @@ import type { Mute } from "../../lib/log-mutes";
 import { parseMuteInput } from "../../lib/log-mutes";
 import { displayOfPattern } from "../../lib/log-tokens";
 import { buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 type Props = {
   mutes: Mute[];
@@ -64,7 +65,7 @@ export function MutedNoise({ mutes, onAdd, onToggle, onRemove, muted }: Readonly
           <label className="sr-only" htmlFor="mute-input">
             Text or /pattern/ to hide
           </label>
-          <input
+          <Input
             id="mute-input"
             ref={input}
             value={text}
@@ -77,7 +78,7 @@ export function MutedNoise({ mutes, onAdd, onToggle, onRemove, muted }: Readonly
             aria-invalid={error !== undefined}
             spellCheck={false}
             autoComplete="off"
-            className="h-8 w-full bg-fill px-2.5 font-mono text-sm text-ink outline-none placeholder:text-ink-3 hover:bg-fill-hover"
+            className="font-mono text-sm"
           />
           {error && (
             <span role="alert" className="absolute top-9 text-sm text-critical">
