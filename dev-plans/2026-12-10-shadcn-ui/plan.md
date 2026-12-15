@@ -20,10 +20,10 @@ Done on one branch, one component at a time. The tracker (`web/src/tracker`) is 
 - [x] `Panel` → `card`
 - [x] `Segmented` → `toggle-group` (items are now `radio` in a `radiogroup`)
 - [x] `Tabs`, `FamilyTabs` → `tabs`
+- [x] `Menu` → `dropdown-menu` (as `MoreMenu`, `components/ui/more-menu.tsx`)
 
 ## To do
 
-- [ ] `Menu` → `dropdown-menu` (about 2 pages)
 - [ ] `Tag`, `StatusPill` → `badge`
 - [ ] `EmptyState`, `QuietEmpty`, `NoResults` → `empty` (11 pages)
 - [ ] `ErrorView` → `alert`
@@ -35,6 +35,52 @@ Done on one branch, one component at a time. The tracker (`web/src/tracker`) is 
       `IssueList`
 - [ ] Rebuild the page-specific cards (`StackCard`, `HostCard`, `ConvertCard`, `WorkspaceCards`) on `card`
 - [ ] Delete what is left in `design/` and update `CLAUDE.md` (UI section) and the design docs
+
+## Connections pages: redesign from the design canvas
+
+A Claude design canvas, "devdeck GitHub connections redesign", has two boards: GitHub and Docker Hub
+(each shown with its side sheet open). Build it on the shadcn parts above, after `table`,
+`Input`, `Select` and `Button` have moved (it needs all of them). Use the theme tokens and the Neon
+look; **do not copy the canvas's hex colours or its Geist font** (the project uses Inter and
+JetBrains Mono, tokens only). Its sample names, emails and orgs are real, so use `acme` and
+`example.com` in tests, fixtures and docs.
+
+Both pages share one layout:
+
+- Breadcrumb `System / Connections / <page>`, then the title and one line of status
+  (a dot and text, such as "1 account ready", plus counts) with **one primary button** on the right.
+- Tables with upper-case mono column labels, no card edges, a quiet hover row, and a **"more
+  actions" menu** on each row (`dropdown-menu`; the last item, "Remove…", is the destructive one).
+- Adding or editing happens in a **right-hand `sheet`**, not an inline form: labelled fields
+  (`Input`, `Select`), a hint under a field when needed, **Cancel** and one primary at the bottom.
+
+GitHub page:
+
+- Header: "gh signed in · N accounts", profile and rule counts; primary **New profile**.
+- **Accounts**: cards in two columns (account name, "gh default" and the scopes). Read only.
+- **Profiles** table: Profile, Account, Commits as, Status. Row menu: Edit, Check access, Remove….
+- **Routing rules** table: pattern → profile, row menu; **Test URL** input beside the title;
+  "+ Add rule" as a quiet button under the table.
+- A status line for the git credential helper, with a Details link.
+- New profile sheet: Name, GitHub account (select), Commit name, Commit email, a hint to run
+  `gh auth login` for another account; Cancel, Save profile.
+
+Docker Hub page:
+
+- Header: "N account ready" and a build secrets count; primary **Add account**.
+- **Accounts** table: Name, Username, Pushes to, Token (dot and "In keychain"). Row menu: Edit,
+  Test login, Replace token, Forget token, Remove….
+- **Build secrets**: **Add secret** as a secondary button, and an `empty` state that says what they
+  are (`RUN --mount=type=secret`, kept in the keychain).
+- Add account sheet: Name, Username, Organisations (optional), Access token (masked, with the hint
+  on where to make one), Cancel, Test and save.
+
+Notes for the build:
+
+- Secret values stay masked and never go to Claude or MCP (CLAUDE.md, Security).
+- The row menus use `MoreMenu`, which already takes a destructive item.
+- This is more than one PR: GitHub page first, Docker Hub second, and the shared header, table row and
+  sheet-form pieces before both.
 
 ## Stays as it is
 

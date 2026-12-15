@@ -1,6 +1,6 @@
 import { Bookmark, Eraser, List, Pause, Play, ZoomOut } from "lucide-react";
 
-import { Menu, type MenuItem } from "../../design/Menu";
+import { MoreMenu, type MenuItem } from "@/components/ui/more-menu";
 import { primary, small } from "./styles";
 
 type Props = {
@@ -52,7 +52,7 @@ export function ViewToolbar({ live, paused, onPause, onBackToLive, onZoomOut, sa
         <List size={15} aria-hidden />
         <span role="status">{status}</span>
       </span>
-      <Menu label="More actions" items={menu} />
+      <MoreMenu label="More actions" items={menu} />
     </div>
   );
 }

@@ -15,3 +15,11 @@
   moves, as Radix does. `design/Tabs.tsx` deleted; its test moved to `components/ui/tabs.test.tsx`.
 - `FamilyTabs` is built on the same parts. Each tab is still a `NavLink` (`asChild`), so it keeps its
   `href` and the page changes on click or Enter; the roles are now `tab` in a `tablist`.
+- Plan: added the Connections pages redesign (GitHub and Docker Hub boards of the design canvas) as a work item after the part swaps.
+- `Menu` → `MoreMenu` (`components/ui/more-menu.tsx`) on the shadcn `dropdown-menu` (Logs page row
+  menus and the toolbar's More actions). The menu is re-skinned to the Neon look (float surface, glow,
+  no border, square corners). It opens in a portal on pointer down, so it is not cut off by a
+  scrolling parent. Clicks and keys inside it stop at the menu so a table row does not react. New:
+  a `destructive` item for "Remove…". Items are now `div role="menuitem"` with `aria-disabled`, not
+  buttons. `design/Menu.tsx` deleted; its test moved to `components/ui/more-menu.test.tsx`. The test
+  setup gained a `PointerEvent` stand-in for jsdom.

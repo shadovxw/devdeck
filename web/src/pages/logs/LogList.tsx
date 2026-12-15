@@ -2,7 +2,7 @@ import { ChevronDown, ChevronRight, Copy, Download } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 import { LevelMark } from "../../design/LevelMark";
-import { Menu, type MenuItem } from "../../design/Menu";
+import { MoreMenu, type MenuItem } from "@/components/ui/more-menu";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { collapseRepeats, plainRows } from "../../lib/log-collapse";
 import { messageOf } from "../../lib/log-query";
@@ -276,7 +276,7 @@ export function LogList({ entries, label, selected, onSelect, follow, hasOlder, 
                       </span>
                     )}
                   </span>
-                  <Menu label={`More for the line at ${clock(e.time, utc)}`} items={rowActions(e)} />
+                  <MoreMenu label={`More for the line at ${clock(e.time, utc)}`} items={rowActions(e)} />
                 </div>
               );
             })}
