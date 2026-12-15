@@ -55,7 +55,15 @@ export function NeedsAttention() {
   const a = attention({ repos, doctor });
   const hosts = Array.isArray(hostsQ.data) ? hostsQ.data.length : 0;
 
-  if (a.loading) return <div role="status" aria-label="Checking what needs you…" className="skeleton h-16 w-full" />;
+  // A quiet line, not a grey box, while the first answers come in. Repositories can take seconds.
+  if (a.loading && a.counters.length === 0) {
+    return (
+      <p role="status" data-ui="quiet-line" className="m-0 flex items-center gap-2">
+        <StatusDot tone="neutral" />
+        Checking what needs you…
+      </p>
+    );
+  }
   if (a.unknown.length > 0) {
     return (
       <p role="status" data-ui="quiet-line" className="m-0">
@@ -72,13 +80,19 @@ export function NeedsAttention() {
       </p>
     );
   }
+  // data-alert: the card glows once when something needs you (design/pieces.css), the page's only motion.
   return (
-    <Card aria-label="Needs attention"><CardHeader><CardTitle>Needs attention</CardTitle></CardHeader>
+    <Card aria-label="Needs attention" data-alert={a.counters.some((c) => c.tone === "critical") ? "critical" : "warning"}><CardHeader><CardTitle>Needs attention</CardTitle></CardHeader>
       <ul data-ui="counters" className="m-0 grid list-none gap-x-6 gap-y-4 p-0">
         {a.counters.map((c) => (
           <CounterLink key={c.id} c={c} />
         ))}
       </ul>
+      {a.loading && (
+        <p role="status" data-ui="quiet-line" className="m-0 mt-4">
+          Still checking repositories…
+        </p>
+      )}
     </Card>
   );
 }
@@ -100,9 +114,9 @@ const MAX_BRANCHES = 6;
 function ActiveFeatures() {
   const q = useFeatures();
   const list = (Array.isArray(q.data?.features) ? q.data.features : []).filter(inFlight);
-  let body = <p data-ui="usage-facts" className="m-0">Nothing in flight</p>;
-  if (q.isPending) body = <div role="status" aria-label="Loading features…" className="skeleton h-16 w-full" />;
-  else if (q.isError) body = <p data-ui="usage-facts" className="m-0">Features couldn’t be read</p>;
+  let body = <p className="m-0 text-base text-ink-2">Nothing in flight</p>;
+  if (q.isPending) body = <p role="status" className="m-0 text-base text-ink-2">Loading features…</p>;
+  else if (q.isError) body = <p className="m-0 text-base text-ink-2">Features couldn’t be read</p>;
   else if (list.length > 0) {
     body = (
       <ul className="m-0 flex list-none flex-col gap-4 p-0">
@@ -133,9 +147,9 @@ function Branches() {
   const q = useGitRepos();
   const spread = branchSpread(Array.isArray(q.data) ? q.data : []);
   const repos = spread.reduce((n, b) => n + b.repos, 0);
-  let body = <p data-ui="usage-facts" className="m-0">No cloned repositories</p>;
-  if (q.isPending) body = <div role="status" aria-label="Loading branches…" className="skeleton h-16 w-full" />;
-  else if (q.isError) body = <p data-ui="usage-facts" className="m-0">Repositories couldn’t be read</p>;
+  let body = <p className="m-0 text-base text-ink-2">No cloned repositories</p>;
+  if (q.isPending) body = <p role="status" className="m-0 text-base text-ink-2">Reading repositories…</p>;
+  else if (q.isError) body = <p className="m-0 text-base text-ink-2">Repositories couldn’t be read</p>;
   else if (spread.length > 0) {
     body = (
       <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
@@ -161,7 +175,7 @@ function Branches() {
 /** Work in flight: the features under way, and where the repositories are. */
 export function WorkInFlight() {
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-2">
+    <div className="grid items-stretch gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,24rem),1fr))]">
       <ActiveFeatures />
       <Branches />
     </div>

@@ -51,8 +51,8 @@ function RunningStrip({ runs }: Readonly<{ runs: RunStatus[] }>) {
 function DiskRing({ name, space }: Readonly<{ name: string; space: Space }>) {
   return (
     <li className="flex min-w-0 items-center gap-4">
-      <Graph className="size-28 shrink-0 rounded-full">
-        <Donut label={name} percent={percentOf(space)} />
+      <Graph className="size-44 shrink-0 rounded-full">
+        <Donut label={name} percent={percentOf(space)} size={176} />
       </Graph>
       <div data-ui="usage-facts" className="flex min-w-0 flex-col gap-1">
         <span className="truncate text-ink" title={name}>
@@ -82,9 +82,9 @@ function Machine() {
   const cpu = Math.round(m.cpu_percent);
   const now = m.history[m.history.length - 1].at;
   return (
-    <div className="enter" style={stagger(4)}>
-      <Card aria-label="Machine"><CardHeader><CardTitle>Machine</CardTitle></CardHeader>
-        <div className="grid items-start gap-x-8 gap-y-6 lg:grid-cols-3">
+    <div className="enter h-full" style={stagger(4)}>
+      <Card aria-label="Machine" className="h-full"><CardHeader><CardTitle>Machine</CardTitle></CardHeader>
+        <div className="grid items-start gap-x-8 gap-y-6 grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))]">
           <div className="min-w-0">
             <SectionLabel>CPU</SectionLabel>
             <p data-ui="usage-big" className="m-0 mt-2">
@@ -154,9 +154,12 @@ function UsageTable({ label, head, rows }: Readonly<{ label: string; head: strin
 function DockerBody({ d }: Readonly<{ d: DockerUsage }>) {
   if (d.state !== "on") {
     return (
-      <p data-ui="usage-facts" className="m-0">
-        {d.state === "missing" ? "Docker isn’t installed" : "Docker isn’t running"}
-      </p>
+      <div className="flex flex-col items-start gap-3">
+        <p className="m-0 text-base text-ink-2">{d.state === "missing" ? "Docker isn’t installed" : "Docker isn’t running"}</p>
+        <Link to="/doctor" viewTransition className={quietButton}>
+          Check in Health
+        </Link>
+      </div>
     );
   }
   return (
@@ -200,7 +203,7 @@ function Docker() {
   if (docker.data) body = <DockerBody d={docker.data} />;
   else if (docker.isError) body = <Failed what="Docker’s usage" />;
   return (
-    <Card aria-label="Docker"><CardHeader><CardTitle>Docker</CardTitle></CardHeader>{body}</Card>
+    <Card aria-label="Docker" className="flex-1"><CardHeader><CardTitle>Docker</CardTitle></CardHeader>{body}</Card>
   );
 }
 
@@ -213,13 +216,13 @@ function Stack({ running }: Readonly<{ running: number }>) {
   const row = (label: string, value: string | undefined) => (
     <li className="flex items-baseline justify-between gap-4">
       <span className="text-ink-2">{label}</span>
-      <span data-ui="usage-facts" className="tabular-nums">
+      <span data-ui="usage-facts" className="tabular-nums" title={value === undefined ? "Not known: Docker isn’t running, or still being asked" : undefined}>
         {value ?? "–"}
       </span>
     </li>
   );
   return (
-    <Card aria-label="Stack"><CardHeader><CardTitle>Stack</CardTitle></CardHeader>
+    <Card aria-label="Stack" className="flex-1"><CardHeader><CardTitle>Stack</CardTitle></CardHeader>
       <ul className="m-0 flex list-none flex-col gap-2 p-0">
         {row("Stacks running", String(running))}
         {row("Containers up", containers === undefined ? undefined : String(containers))}
@@ -236,7 +239,7 @@ export function OverviewPage() {
   return (
     <>
       <PageHeader title={item.label} group={item.group} description="What needs you, the work in flight, and how this computer is doing." />
-      <div className="mt-6 flex flex-col gap-4">
+      <div data-ui="overview" className="mt-6 flex flex-col gap-4">
         <div className="enter" style={stagger(1)}>
           <NeedsAttention />
         </div>
@@ -244,11 +247,14 @@ export function OverviewPage() {
         <div className="enter" style={stagger(2)}>
           <WorkInFlight />
         </div>
-        <div className="enter grid items-start gap-4 lg:grid-cols-2" style={stagger(3)}>
-          <Stack running={runs.length} />
-          <Docker />
+        {/* Stack and Docker stacked at the left, Machine beside them: the page fills the screen. */}
+        <div className="enter grid items-stretch gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,28rem),1fr))]" style={stagger(3)}>
+          <div className="flex min-w-0 flex-col gap-4">
+            <Stack running={runs.length} />
+            <Docker />
+          </div>
+          <Machine />
         </div>
-        <Machine />
       </div>
     </>
   );

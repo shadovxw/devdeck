@@ -77,7 +77,9 @@ html:root:not([data-effects="full"]) {
 /* --- Top bar: on the page, taller, quiet controls --------------------------------- */
 :root [data-ui="topbar"] {
   height: 72px;
-  background: var(--bg);
+  /* Transparent and blurred, so the page wallpaper (components/threeui) runs behind it and what scrolls under it stays soft. */
+  background: transparent;
+  backdrop-filter: blur(16px);
 }
 
 :root [data-ui="quiet"] {
@@ -269,18 +271,6 @@ html:root:not([data-effects="full"]) {
 
 /* The two rules below change the page for the world's sake, so neither reaches Home, where the
    world is out of sight. */
-/* The top bar stays solid, or what scrolls under it would show through. A soft edge hangs
-   below it, no taller than the page's own top space, so the world doesn't start at a hard line. */
-:root[data-world]:not([data-home-bare]) [data-ui="topbar"]::after {
-  content: "";
-  position: absolute;
-  top: 100%;
-  inset-inline: 0;
-  height: 12px;
-  pointer-events: none;
-  background: linear-gradient(to bottom, var(--bg), transparent);
-}
-
 /* While the world is there its grid is the page's, in place of the page's own. */
 :root[data-world]:not([data-home-bare]) .page-area {
   background-image: none;
@@ -321,6 +311,12 @@ html:root:not([data-effects="full"]) {
 /* The desktop sidebar is the page's colour too: painted, it would show as an edge beside the
    vignetted page. Nothing scrolls under it. */
 :root[data-effects="full"] [data-slot="sidebar-inner"] {
+  background: transparent;
+}
+
+/* The wallpaper (components/threeui) sits behind the page on every page but Home, in any Effects
+   setting, so <html> paints the colour and the body lets it through. */
+:root:not([data-home-bare]) body {
   background: transparent;
 }
 

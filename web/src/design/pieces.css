@@ -2524,3 +2524,50 @@ img[data-ui="project-art"] ~ [data-ui="project-foot"] {
   height: 100%;
   background: var(--primary);
 }
+
+/* Overview: the cards are a faint glass step above the page, so the wallpaper (components/threeui) still
+   shows through and the cards separate from it. */
+:root [data-ui="overview"] [data-ui="panel"] {
+  background: color-mix(in srgb, var(--surface-float) 40%, transparent);
+  border-radius: 10px;
+}
+
+/* A soft black shadow round each card; glow is the only shadow, and only with Effects on. */
+:root[data-effects="full"] [data-ui="overview"] [data-ui="panel"] {
+  box-shadow: 0 0 32px 4px color-mix(in srgb, black 70%, transparent);
+}
+
+/* No accent tick at the top left of the Overview cards. */
+:root [data-ui="overview"] [data-ui="panel"]::before {
+  display: none;
+}
+
+/* Overview labels one step brighter than the page default, to read on the dark glass. */
+:root [data-ui="overview"] :is([data-ui="panel-head"] h2, [data-ui="section-label"]) {
+  color: var(--ink-2);
+}
+
+/* The Overview's disk ring is larger, so its number is too. */
+:root [data-ui="overview"] [data-ui="donut"] > span {
+  font-size: 22px;
+}
+
+/* Motion as a signal: the Needs attention card glows once when something needs you, and only with
+   Effects on and no reduced-motion setting. The wallpaper behind it is still. */
+@keyframes alert-glow {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--alert-tone) 60%, transparent);
+  }
+  to {
+    box-shadow: 0 0 36px 8px color-mix(in srgb, var(--alert-tone) 0%, transparent);
+  }
+}
+
+:root[data-effects="full"]:not([data-motion="reduced"]) [data-ui="overview"] [data-alert] {
+  --alert-tone: var(--warning);
+  animation: alert-glow 1.8s ease-out 1;
+}
+
+:root[data-effects="full"]:not([data-motion="reduced"]) [data-ui="overview"] [data-alert="critical"] {
+  --alert-tone: var(--critical);
+}
