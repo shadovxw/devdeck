@@ -52,7 +52,7 @@ Done on one branch, one component at a time. The tracker (`web/src/tracker`) is 
   - [x] PR 2: shell and shared parts (`WindowControls`, `AppSidebar`, `sidebar`, `CheckRow`)
   - [x] PR 3: Home, Logs, Images and `StackLogs` (about 55 buttons)
   - [x] PR 4: Project, Features and `StackEditor` (about 40)
-  - [ ] PR 5: Hosts, Claude, Repos, Plugins, Doctor, Appearance (about 40)
+  - [x] PR 5: Hosts, Claude, Repos, Plugins, Doctor, Appearance (about 40)
   - [ ] PR 6: Workspaces and the workspace editor (about 30), then delete the leftover button classes
 - [ ] Move the custom parts with no shadcn version into `components/ui/`: `PageHeader`,
       `SectionLabel`, `StatusDot` and the other marks, `CodeBlock`, `Sparkline`, `CheckRow`,

@@ -2,10 +2,10 @@ import { useState } from "react";
 
 import { navByPath } from "../app/nav";
 import { PageHeader } from "../design/PageHeader";
-import { pill, pillDanger } from "../design/pills";
 import { ago, callResult, useClaude, useClaudeCalls, useClearClaudeCalls, useSetClaudeAccess, type ClaudeArea, type ClaudeCall } from "../lib/claude";
 import { stagger } from "../lib/motion";
 import { useNow } from "../lib/use-now";
+import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 const installCommand = "devdeck mcp install";
@@ -14,8 +14,8 @@ const installCommand = "devdeck mcp install";
 function AreaRow({ area, busy, onChange }: Readonly<{ area: ClaudeArea; busy: boolean; onChange: (on: boolean) => void }>) {
   return (
     <li className="flex items-center gap-3 py-2">
-      <button
-        type="button"
+      <Button
+        variant="plain"
         role="switch"
         aria-checked={area.on}
         aria-label={area.label}
@@ -24,7 +24,7 @@ function AreaRow({ area, busy, onChange }: Readonly<{ area: ClaudeArea; busy: bo
         className="inline-flex h-6 w-10 shrink-0 items-center rounded-full bg-fill px-0.5 transition disabled:opacity-45 aria-checked:bg-accent focus-visible:ring-2 focus-visible:ring-accent"
       >
         <span className={`size-5 rounded-full bg-surface-2 transition ${area.on ? "translate-x-4" : ""}`} aria-hidden />
-      </button>
+      </Button>
       <span className="flex-1 text-base text-ink" title={area.description}>
         {area.label}
       </span>
@@ -39,16 +39,15 @@ function Connect() {
     <div className="flex flex-wrap items-center gap-2" title="Run it in a terminal. It runs “claude mcp add” for you; Claude Code has to be installed.">
       <span className="text-base text-ink-2">Connect Claude Code</span>
       <code className="rounded-ctl bg-inset px-3 py-2 font-mono text-sm text-ink">{installCommand}</code>
-      <button
-        type="button"
-        className={pill}
+      <Button
+        variant="secondary"
         onClick={() => {
           void navigator.clipboard?.writeText(installCommand);
           setCopied(true);
         }}
       >
         {copied ? "Copied" : "Copy"}
-      </button>
+      </Button>
     </div>
   );
 }
@@ -136,24 +135,23 @@ export function ClaudePage() {
             (sure ? (
               <span className="flex items-center gap-2 text-base text-ink-2">
                 Clear the whole list?
-                <button
-                  type="button"
-                  className={pillDanger}
+                <Button
+                  variant="destructive"
                   onClick={() => {
                     clear.mutate();
                     setSure(false);
                   }}
                 >
                   Clear
-                </button>
-                <button type="button" className={pill} onClick={() => setSure(false)}>
+                </Button>
+                <Button variant="secondary" onClick={() => setSure(false)}>
                   Keep
-                </button>
+                </Button>
               </span>
             ) : (
-              <button type="button" className={pill} onClick={() => setSure(true)}>
+              <Button variant="secondary" onClick={() => setSure(true)}>
                 Clear list
-              </button>
+              </Button>
             ))}
         </div>
         {calls.isError ? (

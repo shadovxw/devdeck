@@ -2,7 +2,7 @@ import { Server } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 
-import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 import { navByPath } from "../app/nav";
 import { LevelMark } from "../design/LevelMark";
@@ -12,7 +12,6 @@ import { PageHeader } from "../design/PageHeader";
 import { Card, CardAction, CardHeader, CardTitle } from "@/components/ui/card";
 import { SectionLabel } from "../design/SectionLabel";
 import { StatusDot, type Tone } from "../design/StatusDot";
-import { pill, pillPrimary, pillSmall } from "../design/pills";
 import {
   needsAwsSignIn,
   useAwsSignIn,
@@ -108,9 +107,9 @@ function Services({ host, stack, onLogs, writes }: Readonly<{ host: HostView; st
               <TableCell className="text-end">
                 <span className="inline-flex gap-1.5">
                   {writes && <RowActions c={c} busy={writes.busy} onPick={writes.onPick} />}
-                  <button type="button" className={pillSmall} onClick={() => onLogs(c.Service)} aria-label={`Logs of ${c.Service}`}>
+                  <Button variant="secondary" size="sm" onClick={() => onLogs(c.Service)} aria-label={`Logs of ${c.Service}`}>
                     Logs
-                  </button>
+                  </Button>
                 </span>
               </TableCell>
             </TableRow>
@@ -339,12 +338,12 @@ function TokenForm({ host }: Readonly<{ host: HostView }>) {
         <div className="flex flex-wrap items-center gap-3 text-base text-ink-2">
           <span>Agent token saved in your OS keychain.</span>
           <span className="inline-flex gap-2">
-            <button type="button" className={pillSmall} onClick={() => setEditing(true)}>
+            <Button variant="secondary" size="sm" onClick={() => setEditing(true)}>
               Replace token
-            </button>
-            <button type="button" className={cn(pillSmall, "btn-danger")} disabled={forget.isPending} onClick={() => forget.mutate()}>
+            </Button>
+            <Button variant="destructive" size="sm" disabled={forget.isPending} onClick={() => forget.mutate()}>
               Forget token
-            </button>
+            </Button>
           </span>
         </div>
       </div>
@@ -371,13 +370,13 @@ function TokenForm({ host }: Readonly<{ host: HostView }>) {
       </p>
       <div className="flex flex-wrap items-center gap-2">
         <Input id={id} type="password" autoComplete="off" spellCheck={false} value={value} onChange={(e) => setValue(e.target.value)} className="w-[28rem] max-w-full" />
-        <button type="submit" className={pillPrimary} disabled={value.trim() === "" || save.isPending}>
+        <Button type="submit" disabled={value.trim() === "" || save.isPending}>
           Save token
-        </button>
+        </Button>
         {host.token_set && (
-          <button type="button" className={pill} onClick={() => setEditing(false)}>
+          <Button variant="secondary" onClick={() => setEditing(false)}>
             Cancel
-          </button>
+          </Button>
         )}
       </div>
       {save.error && (
@@ -418,9 +417,8 @@ function HostCard({ host, deploy }: Readonly<{ host: HostView; deploy?: Deploy |
         <div className="flex flex-wrap items-center gap-3">
           {status}
           {host.token_set && !info.data && (
-            <button
-              type="button"
-              className={pill}
+            <Button
+              variant="secondary"
               disabled={info.isFetching}
               onClick={() => {
                 if (connect) void info.refetch();
@@ -428,12 +426,11 @@ function HostCard({ host, deploy }: Readonly<{ host: HostView; deploy?: Deploy |
               }}
             >
               {info.isError ? "Try again" : "Connect"}
-            </button>
+            </Button>
           )}
           {info.data && (
-            <button
-              type="button"
-              className={pill}
+            <Button
+              variant="secondary"
               disabled={disconnect.isPending}
               onClick={() => {
                 setConnect(false);
@@ -441,7 +438,7 @@ function HostCard({ host, deploy }: Readonly<{ host: HostView; deploy?: Deploy |
               }}
             >
               Disconnect
-            </button>
+            </Button>
           )}
         </div>
       }</CardAction></CardHeader>
@@ -457,15 +454,14 @@ function HostCard({ host, deploy }: Readonly<{ host: HostView; deploy?: Deploy |
       )}
       {host.type === "aws-ssm" && (needsAwsSignIn(info.error?.message) || signIn.isPending || signIn.isError) && (
         <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            className={pill}
+          <Button
+            variant="secondary"
             disabled={signIn.isPending}
             title="Runs the AWS sign-in for this host's profile and opens its page in your browser. devdeck never sees or keeps your password."
             onClick={() => signIn.mutate()}
           >
             {signIn.isPending ? "Waiting for the browser…" : "Sign in to AWS"}
-          </button>
+          </Button>
           {signIn.isPending && <output className="text-sm text-ink-3">Finish signing in in the browser window that opened, then allow the request.</output>}
           {signIn.isError && (
             <p role="alert" className="m-0 text-base text-critical">

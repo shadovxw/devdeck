@@ -3,7 +3,7 @@ import { useState } from "react";
 import { HexColorInput, HexColorPicker } from "react-colorful";
 
 import { gradeOf, type Check } from "../../theme/checks";
-import { buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 
 type Props = {
   label: string;
@@ -40,8 +40,8 @@ export function RoleRow({ label, hint, color, changed, readOnly, checks, onChang
   return (
     <li className="group flex flex-col gap-2 py-1.5 hover:bg-fill">
       <div className="flex items-center gap-4">
-        <button
-          type="button"
+        <Button
+          variant="plain"
           aria-label={`${label}: change colour`}
           aria-expanded={open}
           disabled={readOnly}
@@ -63,16 +63,15 @@ export function RoleRow({ label, hint, color, changed, readOnly, checks, onChang
           spellCheck={false}
           className="h-8 w-24 bg-fill px-2.5 font-mono text-sm uppercase text-ink outline-none hover:bg-fill-hover group-hover:bg-bg"
         />
-        <button
-          type="button"
+        <Button
+          variant="ghost" size="icon-sm"
           aria-label={`${label}: back to the base colour`}
           title="Back to the base colour"
           disabled={!changed || readOnly}
           onClick={onReset}
-          className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
         >
           <RotateCcw size={14} aria-hidden />
-        </button>
+        </Button>
       </div>
       {open && !readOnly && (
         <div className="ps-[50px]">

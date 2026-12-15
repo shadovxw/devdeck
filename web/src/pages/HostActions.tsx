@@ -1,5 +1,6 @@
-import { pill, pillDanger, pillPrimary, pillSmall } from "../design/pills";
+import { pillDanger, pillPrimary } from "../design/pills";
 import type { ActionState, HostAction, RemoteContainer } from "../lib/hosts";
+import { Button } from "@/components/ui/button";
 
 const verbs: Record<HostAction["name"], string> = {
   start: "Start",
@@ -41,9 +42,9 @@ const dangerous = (a: HostAction) => a.name === "stop" || a.name === "down";
 /** The actions of a whole stack. Shown only when the stack allows writes. */
 export function StackActions({ busy, onPick }: Readonly<{ busy: boolean; onPick: (a: HostAction) => void }>) {
   const btn = (a: HostAction, danger = false) => (
-    <button key={actionLabel(a)} type="button" className={danger ? pillDanger : pill} disabled={busy} onClick={() => onPick(a)}>
+    <Button variant={danger ? "destructive" : "secondary"} key={actionLabel(a)} disabled={busy} onClick={() => onPick(a)}>
       {actionLabel(a)}
-    </button>
+    </Button>
   );
   return (
     <div role="group" aria-label="Stack actions" className="flex flex-wrap items-center gap-2">
@@ -60,9 +61,9 @@ export function StackActions({ busy, onPick }: Readonly<{ busy: boolean; onPick:
 export function RowActions({ c, busy, onPick }: Readonly<{ c: RemoteContainer; busy: boolean; onPick: (a: HostAction) => void }>) {
   const running = c.State === "running" || c.State === "restarting";
   const one = (name: "start" | "stop" | "restart") => (
-    <button key={name} type="button" className={pillSmall} disabled={busy} onClick={() => onPick({ name, service: c.Service })} aria-label={`${verbs[name]} ${c.Service}`}>
+    <Button variant="secondary" size="sm" key={name} disabled={busy} onClick={() => onPick({ name, service: c.Service })} aria-label={`${verbs[name]} ${c.Service}`}>
       {verbs[name]}
-    </button>
+    </Button>
   );
   return (
     <span className="inline-flex gap-1.5">
@@ -79,12 +80,12 @@ export function ConfirmAction({ action, stack, onConfirm, onCancel }: Readonly<{
     <div role="alertdialog" aria-label={`Confirm ${title}`} className="flex flex-wrap items-center gap-3 rounded-ctl bg-sidebar px-4 py-3">
       <p className="m-0 text-base text-ink">{question(action, stack)}</p>
       <span className="ms-auto flex gap-2">
-        <button type="button" className={dangerous(action) ? pillDanger : pillPrimary} onClick={onConfirm}>
+        <Button variant="plain" className={dangerous(action) ? pillDanger : pillPrimary} onClick={onConfirm}>
           {title}
-        </button>
-        <button type="button" className={pill} onClick={onCancel}>
+        </Button>
+        <Button variant="secondary" onClick={onCancel}>
           Cancel
-        </button>
+        </Button>
       </span>
     </div>
   );
@@ -101,9 +102,9 @@ export function ActionOutput({ state, onDismiss }: Readonly<{ state: ActionState
       <div className="flex items-center justify-between gap-3">
         <output className="text-base font-medium text-ink">{status}</output>
         {!state.running && (
-          <button type="button" className={pillSmall} onClick={onDismiss}>
+          <Button variant="secondary" size="sm" onClick={onDismiss}>
             Dismiss
-          </button>
+          </Button>
         )}
       </div>
       {state.result && !state.result.ok && (

@@ -4,6 +4,7 @@ import { useSearchParams } from "react-router";
 import { navByPath } from "../app/nav";
 import { defaultDoctorWorkspace } from "../app/nav-status";
 import { CheckRow } from "../design/CheckRow";
+import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { PageHeader } from "../design/PageHeader";
@@ -15,7 +16,6 @@ import { pickProject, useCurrentProject } from "../lib/current-project";
 import { stagger } from "../lib/motion";
 import { useDoctor, useWorkspace, useWorkspaces } from "../lib/queries";
 import type { DoctorCheck, DoctorReport } from "../lib/types";
-import { buttonVariants } from "@/components/ui/button";
 
 const GROUPS: Array<{ id: DoctorCheck["group"]; label: string }> = [
   { id: "tools", label: "Tools" },
@@ -154,16 +154,15 @@ export function DoctorPage() {
 
           <span className="flex-1" />
           {doctor.data && <Summary report={doctor.data} />}
-          <button
-            type="button"
+          <Button
+            variant="secondary"
             onClick={() => void doctor.refetch()}
             disabled={!workspace || doctor.isFetching}
             title="Check again"
-            className={buttonVariants({ variant: "secondary" })}
           >
             <RotateCw size={15} className={doctor.isFetching ? "animate-spin" : undefined} aria-hidden />
             Check again
-          </button>
+          </Button>
         </div>
 
         {(workspaces.isPending || doctor.isFetching) && !doctor.data && (

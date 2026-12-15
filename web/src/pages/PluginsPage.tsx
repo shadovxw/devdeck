@@ -1,6 +1,7 @@
 import { RotateCw } from "lucide-react";
 
 import { navByPath } from "../app/nav";
+import { Button } from "@/components/ui/button";
 import { RowActions, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { PageHeader } from "../design/PageHeader";
 import { Card, CardAction, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,7 +9,6 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { stagger } from "../lib/motion";
 import { useCheckPlugin, usePlugins } from "../lib/queries";
 import type { Plugin } from "../lib/types";
-import { buttonVariants } from "@/components/ui/button";
 
 function installHint(p: Plugin): string | undefined {
   if (p.status.state !== "missing") return p.status.detail || p.description;
@@ -37,16 +37,15 @@ function Row({ plugin }: { plugin: Plugin }) {
       </TableCell>
       <TableCell className="text-end">
         <RowActions>
-          <button
-            type="button"
+          <Button
+            variant="ghost" size="icon-sm"
             onClick={() => check.mutate(plugin.id)}
             disabled={busy}
             title="Check again"
             aria-label={`Check ${plugin.name} again`}
-            className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
           >
             <RotateCw size={15} className={busy ? "animate-spin" : undefined} />
-          </button>
+          </Button>
         </RowActions>
       </TableCell>
     </TableRow>
@@ -62,16 +61,15 @@ export function PluginsPage() {
       <PageHeader title={item.label} group={item.group} description="The tools devdeck checks for: what each is, which version is installed, and how to get it." />
 
       <Card aria-label="Plugins" className="enter mt-4" style={stagger(1)}><CardHeader><CardTitle>{data ? `Plugins · ${data.length}` : "Plugins"}</CardTitle><CardAction>{
-          <button
-            type="button"
+          <Button
+            variant="secondary" size="sm"
             onClick={() => void refetch()}
             disabled={isFetching}
             title="Run every plugin’s check again"
-            className={buttonVariants({ variant: "secondary", size: "sm" })}
           >
             <RotateCw size={15} className={isFetching ? "animate-spin" : undefined} aria-hidden />
             Check all
-          </button>
+          </Button>
         }</CardAction></CardHeader>
         {isPending && (
           <div role="status" aria-label="Loading plugins…" className="flex flex-col gap-4 pt-2">

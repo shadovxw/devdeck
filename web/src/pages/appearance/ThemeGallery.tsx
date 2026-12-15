@@ -5,6 +5,7 @@ import { DEFAULT_BASE, tokensOf } from "../../theme/builtins";
 import { builtInTheme, schemeOf } from "../../theme/store";
 import type { ThemeData } from "../../theme/types";
 import { ThemeThumb } from "./ThemeThumb";
+import { Button } from "@/components/ui/button";
 
 type Props = {
   custom: ThemeData[];
@@ -39,7 +40,7 @@ export function ThemeGallery({ custom, activeId, lightId, darkId, onSelect, onNe
           const builtIn = !custom.some((c) => c.id === t.id);
           return (
             <li key={t.id}>
-              <button type="button" aria-label={t.name} aria-pressed={active} onClick={() => onSelect(t.id)} className="flex w-full flex-col gap-2 text-start">
+              <Button variant="plain" aria-label={t.name} aria-pressed={active} onClick={() => onSelect(t.id)} className="flex w-full flex-col gap-2 text-start">
                 <span className={`block ${active ? "shadow-[0_0_0_2px_var(--selected)]" : "shadow-[0_0_0_1px_color-mix(in_srgb,var(--ink)_15%,transparent)] hover:shadow-[0_0_0_1px_var(--ink-3)]"}`}>
                   <ThemeThumb tokens={tokensOf(t)} />
                 </span>
@@ -48,12 +49,12 @@ export function ThemeGallery({ custom, activeId, lightId, darkId, onSelect, onNe
                   {builtIn && <span className="shrink-0 bg-fill px-1.5 font-mono text-label font-normal text-ink-3">built in</span>}
                   <span className="ms-auto shrink-0 font-mono text-label font-normal text-ink-3">{tagOf(t, active, lightId, darkId)}</span>
                 </span>
-              </button>
+              </Button>
             </li>
           );
         })}
         <li>
-          <button type="button" aria-label="New theme" onClick={onNew} className="flex w-full flex-col gap-2 text-start">
+          <Button variant="plain" aria-label="New theme" onClick={onNew} className="flex w-full flex-col gap-2 text-start">
             <span className="grid aspect-[16/10] place-items-center bg-fill text-base text-ink-2 hover:bg-fill-hover hover:text-ink">
               <span className="inline-flex items-center gap-1.5">
                 <Plus size={14} aria-hidden />
@@ -61,7 +62,7 @@ export function ThemeGallery({ custom, activeId, lightId, darkId, onSelect, onNe
               </span>
             </span>
             <span className="text-sm text-ink-3">Start from the one in use</span>
-          </button>
+          </Button>
         </li>
       </ul>
       <div className="flex flex-wrap items-center gap-3">

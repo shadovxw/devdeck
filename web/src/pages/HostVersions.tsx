@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-import { pill, pillPrimary, pillSmall } from "../design/pills";
+import { pill, pillPrimary } from "../design/pills";
+import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
   useHostVersionHistory,
@@ -81,12 +82,12 @@ function Confirm({ pending, onConfirm, onCancel }: Readonly<{ pending: Pending; 
           : "Only the file on the host changes. Nothing is pulled or restarted."}
       </p>
       <span className="flex gap-2">
-        <button type="button" className={request.apply ? pillPrimary : pill} onClick={onConfirm}>
+        <Button variant="plain" className={request.apply ? pillPrimary : pill} onClick={onConfirm}>
           {pending.title}
-        </button>
-        <button type="button" className={pill} onClick={onCancel}>
+        </Button>
+        <Button variant="secondary" onClick={onCancel}>
           Cancel
-        </button>
+        </Button>
       </span>
     </div>
   );
@@ -121,9 +122,9 @@ function Output({ state, onDismiss }: Readonly<{ state: VersionsRunState; onDism
       <div className="flex items-center justify-between gap-3">
         <output className="text-base font-medium text-ink">{status}</output>
         {!state.running && (
-          <button type="button" className={pillSmall} onClick={onDismiss}>
+          <Button variant="secondary" size="sm" onClick={onDismiss}>
             Dismiss
-          </button>
+          </Button>
         )}
       </div>
       {state.result && !state.result.ok && (
@@ -179,9 +180,9 @@ function History({ events, writable, busy, onRollback }: Readonly<{ events: Vers
               </TableCell>
               <TableCell className="text-end">
                 {writable && e.old !== e.new && (
-                  <button type="button" className={pillSmall} disabled={busy} onClick={() => onRollback(e)} aria-label={`Roll back ${e.service} to ${e.old}`}>
+                  <Button variant="secondary" size="sm" disabled={busy} onClick={() => onRollback(e)} aria-label={`Roll back ${e.service} to ${e.old}`}>
                     Roll back
-                  </button>
+                  </Button>
                 )}
               </TableCell>
             </TableRow>
@@ -303,16 +304,15 @@ export function HostVersions({ host, stack, deploy }: Readonly<{ host: HostView;
                 </TableCell>
                 <TableCell className="text-end">
                   {writable && e.editable && (
-                    <button
-                      type="button"
-                      className={pillSmall}
+                    <Button
+                      variant="secondary" size="sm"
                       disabled={busy}
                       aria-label={`Redeploy ${e.service}`}
                       title="Pull this tag again and recreate the container, for example after the tag was pushed again."
                       onClick={() => ask(`Redeploy ${e.service}`, [{ service: e.service, tag: e.file_tag || "latest" }], true)}
                     >
                       Redeploy
-                    </button>
+                    </Button>
                   )}
                 </TableCell>
               </TableRow>
@@ -324,12 +324,12 @@ export function HostVersions({ host, stack, deploy }: Readonly<{ host: HostView;
       {bad.length > 0 && <p className="m-0 text-sm text-ink-3">A tag has letters, digits, dots, dashes and underscores (128 at most): {bad.map((b) => b.service).join(", ")}.</p>}
       {writable && (
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" className={pillPrimary} disabled={busy || typed.length === 0 || bad.length > 0} onClick={() => ask("Deploy", typedChanges(), true)}>
+          <Button disabled={busy || typed.length === 0 || bad.length > 0} onClick={() => ask("Deploy", typedChanges(), true)}>
             {typed.length > 1 ? `Deploy ${typed.length} changes` : "Deploy"}
-          </button>
-          <button type="button" className={pill} disabled={busy || typed.length === 0 || bad.length > 0} onClick={() => ask("Save only", typedChanges(), false)} title="Change the file on the host without pulling or restarting anything, to deploy later with its up script.">
+          </Button>
+          <Button variant="secondary" disabled={busy || typed.length === 0 || bad.length > 0} onClick={() => ask("Save only", typedChanges(), false)} title="Change the file on the host without pulling or restarting anything, to deploy later with its up script.">
             Save only
-          </button>
+          </Button>
         </div>
       )}
 

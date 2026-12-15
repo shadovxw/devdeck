@@ -110,3 +110,8 @@
   names became `variant` and `size`; rows and text links that set their own classes are `variant="plain"`). `StackCard`'s row
   and header buttons are ghost and secondary icon buttons; `project/stack-buttons.ts` is gone and `ProjectOverview`'s
   `nodeButton` too. `StackCard` keeps `rowButton` for its logs link.
+
+- Raw `<button>` → `Button`, PR 5 (Hosts, Claude, Repos, Plugins, Doctor, Appearance): 41 buttons in 9 files, the same way as PR 3
+  and 4. `HostsPage`'s "Forget" is a small destructive button (it had `btn-danger` added by hand). Left as they are: the
+  hand-made on/off switch in `ClaudePage` (`variant="plain"`; it should become the shadcn `Switch` in its own step), and the
+  `ThemeGallery` cards and `RoleRow` colour swatch, which are `plain` buttons that draw their own look.
