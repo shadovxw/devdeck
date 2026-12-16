@@ -138,7 +138,7 @@
   text-transform: uppercase;
 }
 
-/* A dot that needs a look glows a little, with Effects Full (design/StatusDot.tsx). */
+/* A dot that needs a look glows a little, with Effects Full (components/ui/status-dot.tsx). */
 :root[data-effects="full"] [data-ui="status-dot"]:is([data-tone="warning"], [data-tone="critical"]) {
   filter: drop-shadow(0 0 6px currentColor);
   overflow: visible;
@@ -1319,7 +1319,7 @@
   [data-ui="where-to-layer"] { top: 80px; }
 }
 
-/* --- Code: every block, and the one made for copying (design/CodeBlock.tsx) -------------- */
+/* --- Code: every block, and the one made for copying (components/ui/code-block.tsx) -------------- */
 /* Each is set in, with its top right corner cut (in the background, so nothing is clipped). */
 :root main pre {
   background: linear-gradient(225deg, transparent calc(var(--cut) * 0.707), var(--inset) 0);

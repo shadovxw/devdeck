@@ -1,7 +1,7 @@
 import { useState } from "react"
 
 import { Badge } from "@/components/ui/badge"
-import { StatusDot, type Tone } from "@/design/StatusDot"
+import { StatusDot, type Tone } from "@/components/ui/status-dot"
 import type { ToolState } from "@/lib/types"
 
 // Status is a round dot plus a word, never colour alone (dev-plans/02-frontend-design-system.md

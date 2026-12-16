@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { SectionLabel, columnHead } from "./SectionLabel";
+import { SectionLabel, columnHead } from "@/components/ui/section-label";
 
 describe("SectionLabel", () => {
   it("is a block with the label hook by default", () => {

@@ -1,7 +1,7 @@
 import { FileCode, FolderOpen, FolderSearch, Plus } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
-import { IssueList } from "../../design/IssueList";
+import { IssueList } from "@/components/ui/issue-list";
 import { ApiError } from "../../lib/api";
 import { NAME_PATTERN, nameFrom, projectYaml, rootOf } from "../../lib/new-project";
 import { useCreateWorkspace, usePickFolder, useScanFolder, useValidateWorkspace } from "../../lib/queries";

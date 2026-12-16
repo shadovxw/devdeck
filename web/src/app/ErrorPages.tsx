@@ -2,7 +2,7 @@ import { Component, type ReactNode } from "react";
 import { useRouteError } from "react-router";
 
 import { ErrorView } from "@/components/ui/error-view";
-import { PageHeader } from "../design/PageHeader";
+import { PageHeader } from "@/components/ui/page-header";
 
 /** A page crashed. The sidebar and top bar are still there, so the user can go elsewhere. */
 export function PageError() {

@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router";
 
-import { InTopBar } from "../app/crumb-slot";
-import { familyOf } from "../app/nav";
-import { menuNumber } from "../pages/home/launch";
-import { stagger } from "../lib/motion";
-import { FamilyTabs } from "./FamilyTabs";
-import { ScrambleTitle } from "./ScrambleTitle";
+import { InTopBar } from "@/app/crumb-slot";
+import { familyOf } from "@/app/nav";
+import { menuNumber } from "@/pages/home/launch";
+import { stagger } from "@/lib/motion";
+import { FamilyTabs } from "@/design/FamilyTabs";
+import { ScrambleTitle } from "@/design/ScrambleTitle";
 
 type Props = {
   title: string;

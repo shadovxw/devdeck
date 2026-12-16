@@ -1,4 +1,4 @@
-import { StatusDot } from "../../design/StatusDot";
+import { StatusDot } from "@/components/ui/status-dot";
 import type { PrState } from "../../lib/features";
 import { STATE_LABEL, STATE_TONE } from "./state";
 

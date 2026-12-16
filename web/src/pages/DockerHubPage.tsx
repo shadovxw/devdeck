@@ -1,7 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 
 import { navByPath } from "../app/nav";
-import { PageHeader } from "../design/PageHeader";
+import { PageHeader } from "@/components/ui/page-header";
 import { pill, pillDanger, pillInput, pillPrimary } from "../design/pills";
 import {
   useCheckDockerAccount,

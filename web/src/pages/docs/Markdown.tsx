@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import remarkGfm from "remark-gfm";
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { CodeBlock } from "../../design/CodeBlock";
+import { CodeBlock } from "@/components/ui/code-block";
 import { docLink } from "../../lib/docs";
 
 /** The text inside a node, for copying a code block. */

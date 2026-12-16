@@ -55,7 +55,7 @@ Done on one branch, one component at a time. The tracker (`web/src/tracker`) is 
   - [x] PR 4: Project, Features and `StackEditor` (about 40)
   - [x] PR 5: Hosts, Claude, Repos, Plugins, Doctor, Appearance (about 40)
   - [x] PR 6: Workspaces and the workspace editor (28)
-- [ ] Move the custom parts with no shadcn version into `components/ui/`: `PageHeader`,
+- [x] Move the custom parts with no shadcn version into `components/ui/`: `PageHeader`,
       `SectionLabel`, `StatusDot` and the other marks, `CodeBlock`, `Sparkline`, `CheckRow`,
       `IssueList`
 - [ ] Rebuild the page-specific cards (`StackCard`, `HostCard`, `ConvertCard`, `WorkspaceCards`) on `card`

@@ -1,6 +1,6 @@
 import { BellOff, Bot, Code2, Copy, X } from "lucide-react";
 
-import { LevelMark } from "../../design/LevelMark";
+import { LevelMark } from "@/components/ui/level-mark";
 import { useWhere } from "../../lib/log-api";
 import { vscodeLink } from "../../lib/log-query";
 import type { LogEntry } from "../../lib/types";

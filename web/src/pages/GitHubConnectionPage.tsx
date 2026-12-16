@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { navByPath } from "../app/nav";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
-import { PageHeader } from "../design/PageHeader";
+import { PageHeader } from "@/components/ui/page-header";
 import { pill, pillDanger, pillInput, pillPrimary, pillSelect, squareAdd } from "../design/pills";
 import { stagger } from "../lib/motion";
 import {

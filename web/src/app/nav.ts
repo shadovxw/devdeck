@@ -403,7 +403,7 @@ const GROUPS: GroupDef[] = [
 ];
 
 // Families: a page and the pages that belong to it. The sidebar lists only the first; all of
-// them show as tabs under the page title (design/PageHeader). Every one is still its own route.
+// them show as tabs under the page title (components/ui/page-header). Every one is still its own route.
 // A family stays inside one group.
 const FAMILIES: Record<string, string[]> = {
   "/databases": ["/migrations", "/sql", "/scripts"],

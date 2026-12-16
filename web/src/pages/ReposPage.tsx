@@ -6,7 +6,7 @@ import { navByPath } from "../app/nav";
 import { Button } from "@/components/ui/button";
 import { RowActions, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { EmptyState } from "@/components/ui/empty-state";
-import { PageHeader } from "../design/PageHeader";
+import { PageHeader } from "@/components/ui/page-header";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { pillSmall } from "../design/pills";
 import { stagger } from "../lib/motion";

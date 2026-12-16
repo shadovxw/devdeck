@@ -1,7 +1,7 @@
 import { ChevronDown, ChevronRight, Copy, Download } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
-import { LevelMark } from "../../design/LevelMark";
+import { LevelMark } from "@/components/ui/level-mark";
 import { Button } from "@/components/ui/button";
 import { MoreMenu, type MenuItem } from "@/components/ui/more-menu";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";

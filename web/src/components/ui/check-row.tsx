@@ -1,8 +1,8 @@
 import { Copy } from "lucide-react";
 import { useState } from "react";
 
-import type { DoctorCheck } from "../lib/types";
-import { StatusMark } from "./StatusMark";
+import type { DoctorCheck } from "@/lib/types";
+import { StatusMark } from "@/components/ui/status-mark";
 import { Button } from "@/components/ui/button";
 
 /** A command or a link is shown as code; a sentence is shown as text. */

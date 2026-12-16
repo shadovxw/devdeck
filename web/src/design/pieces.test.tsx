@@ -2,9 +2,9 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { Card, CardAction, CardHeader, CardTitle } from "@/components/ui/card";
-import { SectionHeader } from "./SectionHeader";
-import { StageRail } from "./StageRail";
-import { StatusStrip } from "./StatusStrip";
+import { SectionHeader } from "@/components/ui/section-header";
+import { StageRail } from "@/components/ui/stage-rail";
+import { StatusStrip } from "@/components/ui/status-strip";
 
 afterEach(cleanup);
 

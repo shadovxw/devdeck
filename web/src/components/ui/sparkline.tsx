@@ -1,4 +1,4 @@
-import { downsample, sparkPoints } from "../lib/sparkline";
+import { downsample, sparkPoints } from "@/lib/sparkline";
 
 type Props = {
   counts: number[];

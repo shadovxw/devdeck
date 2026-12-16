@@ -1,4 +1,4 @@
-import { StatusDot, type Tone } from "../../design/StatusDot";
+import { StatusDot, type Tone } from "@/components/ui/status-dot";
 import { activeRun, type FeatureDetail, type FeaturePr, type ReviewControls, type ReviewRun, type ReviewStatus, type ReviewView, type ToolInfo } from "../../lib/features";
 import { ago } from "../../lib/time";
 import { useNow } from "../../lib/use-now";

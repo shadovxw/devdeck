@@ -3,7 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 import { Slot } from "radix-ui"
 
-import type { Tone } from "@/design/StatusDot"
+import type { Tone } from "@/components/ui/status-dot"
 
 // Square and borderless (dev-plans/02-frontend-design-system.md): the pill look is gone,
 // only status dots are round. pills.ts builds the action buttons on these variants.

@@ -2,7 +2,7 @@ import { useId, useState } from "react";
 
 import { CardFan, type CardMotion } from "../../design/fan/CardFan";
 import { prefersReducedMotion } from "../../design/EmptyOrb";
-import { ServiceStateMark, stateLabel } from "../../design/ServiceStateMark";
+import { ServiceStateMark, stateLabel } from "@/components/ui/service-state-mark";
 import type { RunStatus, ServiceStatus, WorkspaceSummary } from "../../lib/types";
 import { effectiveEffects, useUi } from "../../store/ui";
 import { projectShape, projectState, type ProjectState } from "./project-state";

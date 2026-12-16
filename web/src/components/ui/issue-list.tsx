@@ -1,5 +1,5 @@
-import { StatusMark } from "./StatusMark";
-import type { Issue } from "../lib/types";
+import { StatusMark } from "@/components/ui/status-mark";
+import type { Issue } from "@/lib/types";
 
 /** Same shapes as the status pills: an error is a square, a warning a triangle. */
 export function Mark({ severity }: { severity: Issue["severity"] }) {

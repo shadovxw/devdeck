@@ -1,4 +1,4 @@
-import { StatusDot, type Tone } from "./StatusDot";
+import { StatusDot, type Tone } from "@/components/ui/status-dot";
 
 export type Level = "ok" | "warn" | "fail";
 

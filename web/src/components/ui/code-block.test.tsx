@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { CodeBlock } from "./CodeBlock";
+import { CodeBlock } from "@/components/ui/code-block";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 const wide = (content: number, room: number) => {

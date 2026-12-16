@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { navByPath } from "../app/nav";
-import { PageHeader } from "../design/PageHeader";
+import { PageHeader } from "@/components/ui/page-header";
 import { ago, callResult, useClaude, useClaudeCalls, useClearClaudeCalls, useSetClaudeAccess, type ClaudeArea, type ClaudeCall } from "../lib/claude";
 import { stagger } from "../lib/motion";
 import { useNow } from "../lib/use-now";

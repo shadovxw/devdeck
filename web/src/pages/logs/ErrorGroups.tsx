@@ -1,5 +1,5 @@
-import { LevelMark } from "../../design/LevelMark";
-import { Sparkline } from "../../design/Sparkline";
+import { LevelMark } from "@/components/ui/level-mark";
+import { Sparkline } from "@/components/ui/sparkline";
 import { rateOf } from "../../lib/sparkline";
 import type { LogGroup, LogSeries } from "../../lib/types";
 import { Button } from "@/components/ui/button";

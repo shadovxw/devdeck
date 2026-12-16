@@ -1,5 +1,5 @@
-import type { LogLevel } from "../lib/types";
-import { StatusDot, toneColor, type Tone } from "./StatusDot";
+import type { LogLevel } from "@/lib/types";
+import { StatusDot, toneColor, type Tone } from "@/components/ui/status-dot";
 
 // A level is a round dot plus a word. Trace and debug are empty rings, info a quiet grey
 // dot, warn amber, error red and fatal black (worse than red, like the strip's failing minute).

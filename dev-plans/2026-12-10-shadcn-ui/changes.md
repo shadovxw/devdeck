@@ -121,3 +121,9 @@
   repo chips, project cards, outline rows and issue rows are `variant="plain"`. The only raw `<button>`s left are the
   GitHub and Docker Hub pages (Connections redesign) and the frozen `Splash`. `pills.ts` and `buttons.ts` stay: links
   (`<a className={pill}>`) and those two pages still use the names.
+
+- The custom parts with no shadcn version moved from `design/` into `components/ui/`, file names in kebab-case, no logic changes:
+  `page-header`, `section-label`, `section-header`, `status-dot`, `status-mark`, `level-mark`, `service-state-mark`,
+  `status-strip`, `stage-rail`, `code-block`, `sparkline`, `check-row`, `issue-list`, and the tests of `StatusDot`, `CodeBlock`
+  and `SectionLabel` beside them. Every import now says `@/components/ui/...`; the moved files import the rest of the app
+  through `@/` too. `design/` keeps the CSS, the tokens, the orb, the intro, `Logo`, `EmptyOrb` and `Splash`.

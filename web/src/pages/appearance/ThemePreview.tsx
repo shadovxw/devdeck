@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-import { StatusDot } from "../../design/StatusDot";
+import { StatusDot } from "@/components/ui/status-dot";
 import type { Check } from "../../theme/checks";
 import type { TokenMap } from "../../theme/types";
 

@@ -3,9 +3,9 @@ import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { NoResults } from "@/components/ui/no-results";
 import { QuietEmpty } from "@/components/ui/quiet-empty";
-import { levelOrder } from "../design/LevelMark";
+import { levelOrder } from "@/components/ui/level-mark";
 import type { MenuItem } from "@/components/ui/more-menu";
-import { StatusDot } from "../design/StatusDot";
+import { StatusDot } from "@/components/ui/status-dot";
 import { useLogGroups, useLogHistogram, useLogTrends, useSavedFilters } from "../lib/log-api";
 import { filterSummary, messageOf, type LogQuery } from "../lib/log-query";
 import { serviceStats, servicesWithErrors } from "../lib/log-services";

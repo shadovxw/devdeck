@@ -4,7 +4,7 @@ import { useRef, useState, type ChangeEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
-import { IssueList } from "../design/IssueList";
+import { IssueList } from "@/components/ui/issue-list";
 import { ApiError } from "../lib/api";
 import { useCreateStack, useStackFile, useUpdateStack, useValidateStack } from "../lib/queries";
 import { useDebounced } from "../lib/use-debounced";

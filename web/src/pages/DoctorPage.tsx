@@ -3,14 +3,14 @@ import { useSearchParams } from "react-router";
 
 import { navByPath } from "../app/nav";
 import { defaultDoctorWorkspace } from "../app/nav-status";
-import { CheckRow } from "../design/CheckRow";
+import { CheckRow } from "@/components/ui/check-row";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { PageHeader } from "../design/PageHeader";
+import { PageHeader } from "@/components/ui/page-header";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
-import { SectionLabel } from "../design/SectionLabel";
-import { StatusMark } from "../design/StatusMark";
+import { SectionLabel } from "@/components/ui/section-label";
+import { StatusMark } from "@/components/ui/status-mark";
 import { ApiError } from "../lib/api";
 import { pickProject, useCurrentProject } from "../lib/current-project";
 import { stagger } from "../lib/motion";

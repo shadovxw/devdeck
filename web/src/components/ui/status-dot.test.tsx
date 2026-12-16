@@ -1,9 +1,9 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { LevelMark } from "./LevelMark";
-import { ServiceStateMark } from "./ServiceStateMark";
-import { StatusDot } from "./StatusDot";
+import { LevelMark } from "@/components/ui/level-mark";
+import { ServiceStateMark } from "@/components/ui/service-state-mark";
+import { StatusDot } from "@/components/ui/status-dot";
 
 afterEach(cleanup);
 

@@ -4,9 +4,9 @@ import { Link } from "react-router";
 
 import { navByPath } from "../app/nav";
 import { quietButton } from "../design/buttons";
-import { PageHeader } from "../design/PageHeader";
+import { PageHeader } from "@/components/ui/page-header";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
-import { SectionLabel } from "../design/SectionLabel";
+import { SectionLabel } from "@/components/ui/section-label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useHosts } from "../lib/hosts";
 import { stagger } from "../lib/motion";

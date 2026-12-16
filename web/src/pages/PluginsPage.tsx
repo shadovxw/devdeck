@@ -3,7 +3,7 @@ import { RotateCw } from "lucide-react";
 import { navByPath } from "../app/nav";
 import { Button } from "@/components/ui/button";
 import { RowActions, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { PageHeader } from "../design/PageHeader";
+import { PageHeader } from "@/components/ui/page-header";
 import { Card, CardAction, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { stagger } from "../lib/motion";

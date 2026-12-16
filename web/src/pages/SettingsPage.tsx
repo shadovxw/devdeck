@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 
 import { navByPath } from "../app/nav";
-import { PageHeader } from "../design/PageHeader";
+import { PageHeader } from "@/components/ui/page-header";
 import { stagger } from "../lib/motion";
 import { Appearance } from "./appearance/Appearance";
 import { About } from "./settings/About";

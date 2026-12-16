@@ -2,7 +2,7 @@ import { ExternalLink, Save, Undo2 } from "lucide-react";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useBlocker, useParams, useSearchParams } from "react-router";
 
-import { PageHeader } from "../../design/PageHeader";
+import { PageHeader } from "@/components/ui/page-header";
 import { quietButton } from "../../design/buttons";
 import { useGitRepos } from "../../lib/git";
 import { useWorkspace } from "../../lib/queries";

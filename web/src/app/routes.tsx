@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 import type { RouteObject } from "react-router";
 
 import { EmptyState } from "@/components/ui/empty-state";
-import { PageHeader } from "../design/PageHeader";
+import { PageHeader } from "@/components/ui/page-header";
 import { ClaudePage } from "../pages/ClaudePage";
 import { DockerHubPage } from "../pages/DockerHubPage";
 import { ConnectionsPage } from "../pages/ConnectionsPage";

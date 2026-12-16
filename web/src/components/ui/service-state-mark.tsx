@@ -1,5 +1,5 @@
-import type { ServiceState } from "../lib/types";
-import { StatusDot, type Tone } from "./StatusDot";
+import type { ServiceState } from "@/lib/types";
+import { StatusDot, type Tone } from "@/components/ui/status-dot";
 
 // A service's state is a round dot plus a word, never colour alone. Stopped and waiting
 // are an empty ring; working states (building, starting, stopping) are a turning arc.

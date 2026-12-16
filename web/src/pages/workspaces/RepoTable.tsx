@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { isTyping } from "../../app/shortcuts";
-import { StatusMark } from "../../design/StatusMark";
+import { StatusMark } from "@/components/ui/status-mark";
 import { vscodeRepo } from "../project/vscode-links";
 import type { GitRepo } from "../../lib/git";
 import type { Repo } from "../../lib/types";

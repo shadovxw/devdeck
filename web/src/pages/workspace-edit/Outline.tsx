@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 
-import { Mark } from "../../design/IssueList";
+import { Mark } from "@/components/ui/issue-list";
 import type { Issue } from "../../lib/types";
 import { repoAtLine, sectionAtLine, type Outline as OutlineData } from "../../lib/yaml-doc";
 import { Button } from "@/components/ui/button";

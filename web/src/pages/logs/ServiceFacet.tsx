@@ -1,5 +1,5 @@
-import { Sparkline } from "../../design/Sparkline";
-import { StatusDot } from "../../design/StatusDot";
+import { Sparkline } from "@/components/ui/sparkline";
+import { StatusDot } from "@/components/ui/status-dot";
 import type { ServiceStat } from "../../lib/log-services";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";

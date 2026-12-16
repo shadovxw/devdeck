@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
 
-import { Mark } from "../../design/IssueList";
+import { Mark } from "@/components/ui/issue-list";
 import { useDeleteWorkspace } from "../../lib/queries";
 import type { Issue, WorkspaceDetail as Detail } from "../../lib/types";
 import { ConvertCard } from "../project/ConvertCard";

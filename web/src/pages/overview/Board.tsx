@@ -4,8 +4,8 @@
 import { Link } from "react-router";
 
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
-import { SectionLabel } from "../../design/SectionLabel";
-import { StatusDot } from "../../design/StatusDot";
+import { SectionLabel } from "@/components/ui/section-label";
+import { StatusDot } from "@/components/ui/status-dot";
 import { attention, branchSpread, inFlight, type Counter, type Source } from "../../lib/attention";
 import { useFeatures } from "../../lib/features";
 import { useGitRepos, type GitRepo } from "../../lib/git";

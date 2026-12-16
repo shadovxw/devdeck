@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
 import { Logo } from "../design/Logo";
-import { StatusDot } from "../design/StatusDot";
+import { StatusDot } from "@/components/ui/status-dot";
 import { useInputMode } from "../lib/input-mode";
 import { springSnappy } from "../lib/motion";
 import { useUi } from "../store/ui";

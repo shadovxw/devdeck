@@ -1,6 +1,6 @@
 import { useRef, useState, type PointerEvent } from "react";
 
-import { LevelShape, levelLook, levelOrder } from "../../design/LevelMark";
+import { LevelShape, levelLook, levelOrder } from "@/components/ui/level-mark";
 import type { LogHistogram, LogLevel } from "../../lib/types";
 import { Button } from "@/components/ui/button";
 

@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { StatusDot, toneColor } from "../../design/StatusDot";
+import { StatusDot, toneColor } from "@/components/ui/status-dot";
 import type { FeatureDetail, FeaturePr, ReviewControls } from "../../lib/features";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";

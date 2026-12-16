@@ -1,5 +1,5 @@
-import { Mark } from "../../design/IssueList";
-import { StatusMark } from "../../design/StatusMark";
+import { Mark } from "@/components/ui/issue-list";
+import { StatusMark } from "@/components/ui/status-mark";
 import type { GitRepo } from "../../lib/git";
 import type { Issue, IssueFix } from "../../lib/types";
 import { repoAtLine, type Outline } from "../../lib/yaml-doc";

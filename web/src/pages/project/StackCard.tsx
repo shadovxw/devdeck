@@ -3,8 +3,8 @@ import { useState } from "react";
 import { Link } from "react-router";
 
 import { BootSequence } from "../../design/BootSequence";
-import { CheckRow } from "../../design/CheckRow";
-import { ServiceStateMark } from "../../design/ServiceStateMark";
+import { CheckRow } from "@/components/ui/check-row";
+import { ServiceStateMark } from "@/components/ui/service-state-mark";
 import { ApiError } from "../../lib/api";
 import { stagger } from "../../lib/motion";
 import { useDeleteStack, useRestartService, useStartService, useStartStack, useStopService, useStopStack } from "../../lib/queries";

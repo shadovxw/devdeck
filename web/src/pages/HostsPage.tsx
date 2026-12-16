@@ -5,13 +5,13 @@ import { useSearchParams } from "react-router";
 import { Button } from "@/components/ui/button";
 
 import { navByPath } from "../app/nav";
-import { LevelMark } from "../design/LevelMark";
+import { LevelMark } from "@/components/ui/level-mark";
 import { EmptyState } from "@/components/ui/empty-state";
-import { CodeBlock } from "../design/CodeBlock";
-import { PageHeader } from "../design/PageHeader";
+import { CodeBlock } from "@/components/ui/code-block";
+import { PageHeader } from "@/components/ui/page-header";
 import { Card, CardAction, CardHeader, CardTitle } from "@/components/ui/card";
-import { SectionLabel } from "../design/SectionLabel";
-import { StatusDot, type Tone } from "../design/StatusDot";
+import { SectionLabel } from "@/components/ui/section-label";
+import { StatusDot, type Tone } from "@/components/ui/status-dot";
 import {
   needsAwsSignIn,
   useAwsSignIn,
