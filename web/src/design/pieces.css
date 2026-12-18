@@ -2203,7 +2203,7 @@
 [data-ui="flow-canvas"] {
   /* The one accent of the HUD look. Everything else here is mixed from the theme's tokens. */
   --hud: #7fe3ff;
-  background: radial-gradient(ellipse 80% 60% at 50% 45%, color-mix(in srgb, var(--hud) 5%, transparent), transparent 70%), var(--bg);
+  background: transparent;
   --xy-background-color: transparent;
   --xy-background-color-default: transparent;
   --xy-edge-stroke-default: color-mix(in srgb, var(--hud) 35%, transparent);
@@ -2213,6 +2213,22 @@
   --xy-controls-button-color-default: var(--ink);
   --xy-controls-button-border-color-default: transparent;
   --xy-controls-box-shadow-default: none;
+}
+
+/* A project's page is one glass card over the wallpaper, the same glass as the Overview cards and the
+   Projects cards it opens from (design/motion.css grows the card into it and back). */
+:root [data-ui="project-page"] {
+  padding: var(--sp-5);
+  border-radius: 16px;
+  background:
+    linear-gradient(150deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.5) 60%, rgba(0, 0, 0, 0.4)),
+    rgba(0, 0, 0, 0.3);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+}
+
+:root[data-effects="full"] [data-ui="project-page"] {
+  box-shadow: 0 0 32px 4px rgba(0, 0, 0, 0.7);
 }
 
 [data-ui="flow-canvas"] .react-flow__node {

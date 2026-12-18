@@ -390,10 +390,30 @@
   animation-duration: var(--dur-close);
 }
 
-/* The panel: the surface, clipping what is inside it. Both pictures keep their own size. */
+/* The panel is a glass card like the page's (design/pieces.css, project-page): the blur and the black
+   shadow stay on it all the way, clipping what is inside it. Both pictures keep their own size. */
 :root:is([data-project-open], [data-project-close])::view-transition-group(project-card) {
   overflow: clip;
-  background-color: var(--surface-2);
+  border-radius: 16px;
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: 0 0 32px 4px rgba(0, 0, 0, 0.7);
+}
+
+/* Opening: the empty panel is tinted while it grows; the tint hands over to the page's own as it lands
+   (the second animation, after the browser's own one that moves and sizes the panel). */
+:root[data-project-open]::view-transition-group(project-card) {
+  background-color: rgba(0, 0, 0, 0.4);
+  animation-name: -ua-view-transition-group-anim-project-card, project-glass-off;
+  animation-duration: var(--dur-open), var(--dur-move);
+  animation-delay: 0s, var(--dur-open);
+  animation-fill-mode: both;
+}
+
+@keyframes project-glass-off {
+  to {
+    background-color: transparent;
+  }
 }
 
 :root:is([data-project-open], [data-project-close])::view-transition-old(project-card),
