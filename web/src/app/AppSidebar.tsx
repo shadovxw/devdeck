@@ -29,6 +29,7 @@ import { useUi } from "../store/ui";
 import { FOOTER_GROUP, HOME_GROUP, NAV, sidebarPathOf, type NavItem } from "./nav";
 import { useNavStatus, type NavStatus } from "./nav-status";
 import { shortcutKeys, useGoShortcuts } from "./shortcuts";
+import { ThemeToggle } from "./ThemeToggle";
 import { useUpdateAvailable } from "./UpdateNotice";
 import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
 
@@ -362,6 +363,7 @@ export function AppSidebar() {
                   {FOOTER.filter((i) => ICON_ROW.has(i.path)).map((item) => (
                     <IconPage key={item.path} item={item} />
                   ))}
+                  <ThemeToggle />
                 </SidebarMenu>
               </nav>
             </SidebarFooter>

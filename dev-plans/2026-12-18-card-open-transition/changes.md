@@ -47,3 +47,10 @@ Compared with the mockup page (`127.0.0.1:8765`, Projects tab): an empty panel r
 - **Tests:** the theme engine tests use the new ids; `appearance.test.tsx` is cut to the page's three rows and the Light/Dark switch.
 
 **Not done:** a pass over every page in Light (checked: Projects, Overview, a project's Overview canvas); the launch intro and Home's orb screen are not adapted to a light page.
+
+## Light beam, a toggle and the ink switch
+
+- **Light beam:** Light no longer hides the wallpaper. It is the same beam, flipped: \`mix-blend-mode: multiply\`, inverted and cooled (\`invert\`, \`hue-rotate\`, \`sepia\`) at 30% opacity, so it is a soft shadow on the off-white page (\`design/pieces.css\`, \`data-ui="wallpaper"\`). Not done: the paper-grain texture.
+- **Toggle:** a sun/moon icon at the end of the sidebar's icon row (\`app/ThemeToggle.tsx\`); the icon is the mode you would switch to. It sets Light or Dark in the existing store, so the choice is kept and synced as before (no \`data-theme\` or second storage; \`data-scheme\` is what the CSS reads).
+- **Ink:** with Effects Full and no reduced motion, \`lib/switch-mode.ts\` runs the change in a view transition and shows the new look through a growing ragged mask (\`public/ink.svg\`) from the button, 1 s. For that change every other view-transition name is off (\`design/motion.css\`, \`data-theme-switch\`), or the page area and sidebar would cross-fade by themselves. Effects Reduced, Off, reduced motion, and browsers without view transitions: a plain cut. Tests: \`lib/switch-mode.test.ts\`.
+- **Checked:** the mask grew from 0 to about 5000 px over about 1 s and was gone after; the toggle flipped Light and back.

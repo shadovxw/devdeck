@@ -480,3 +480,22 @@
 :root[data-scheme="light"][data-project-open]::view-transition-group(project-card) {
   background-color: rgba(255, 255, 255, 0.7);
 }
+
+/* --- Light <-> Dark: ink (lib/switch-mode.ts) ---------------------------------------------------
+   The new look is shown through a growing, ragged-edged mask that starts at the button; the old page
+   stays under it. For this change nothing else has its own layer, or the page area and the sidebar
+   would cross-fade on their own and ignore the mask. */
+:root[data-theme-switch] * {
+  view-transition-name: none !important;
+}
+
+:root[data-theme-switch]::view-transition-old(root),
+:root[data-theme-switch]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+:root[data-theme-switch]::view-transition-new(root) {
+  mask: url("/ink.svg") no-repeat;
+  mask-size: 0 0;
+}

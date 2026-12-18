@@ -2596,10 +2596,14 @@
 }
 
 /* --- Light scheme (theme/store.ts sets data-scheme on the page) ------------------------------------
-   The dark look is black glass over a dark wallpaper. On a light page there is no wallpaper (it is a dark
-   picture), the glass is white, and shadows are soft and faint, not black. */
+   The dark look is black glass over a dark wallpaper. On a light page the wallpaper is flipped to a soft
+   shadow, the glass is white, and shadows are soft and faint, not black. */
+/* The beam is the same picture, flipped: the dark one is light added on dark (it sits at 40% opacity),
+   the light one is a soft shadow on paper (inverted, multiplied into the page). */
 :root[data-scheme="light"] [data-ui="wallpaper"] {
-  display: none;
+  mix-blend-mode: multiply;
+  filter: invert(1) hue-rotate(180deg) sepia(0.3) blur(8px);
+  opacity: 0.3;
 }
 
 :root[data-scheme="light"] :is([data-ui="overview"] [data-ui="panel"], [data-ui="project-page"]) {
