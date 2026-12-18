@@ -36,3 +36,14 @@ Compared with the mockup page (`127.0.0.1:8765`, Projects tab): an empty panel r
 **Square corners:** the Projects cards (`pieces.css`, `project-card`), the project page's glass and the transition panel have `border-radius: 0`, so the card and the page it grows into match and agree with the Overview cards.
 
 **Run mode menu:** hovering the Run icon in the project's top bar drops down a shadcn hover card (`components/ui/hover-card.tsx`) listing the run modes; picking one (ticked) sets the mode for that project (`lib/run-mode.ts`) and the Overview canvas draws it. Run still starts the mode (or Stop stops the one running). The "Showing" select that sat at the top left of the canvas is gone. `defaultMode` takes the pick: running, else picked, else the file's default, else the first (table test).
+
+## Light mode and no custom themes (Appearance)
+
+- **Two built-in themes** (`theme/builtins.ts`): `neon`, named **Default** (dark; the colours of the old "Portfolio Neon" custom theme, cyan on near-black, on Paper Dark's rules so the orb follows it) and `neon-light`, **Default light** (Paper's rules, the same cyan deepened to #0e7490, page #f7f7f8). `SHIPPED` maps light and dark to them; Cyber stays only as a base for old themes.
+- **Custom themes off** (`theme/store.ts`, `CUSTOM_THEMES`, from `VITE_CUSTOM_THEMES`; the tests turn it on): the saved ones are not read or synced, and the store code is kept. **Settings → Appearance** is Mode (Light, Dark), Effects and Reduce motion; the gallery, editor, colour rows and preview are deleted (in git history).
+- **Always applied:** the default theme's tokens are now set on the page like any other (before, plain Cyber was what `tokens.css` showed). The page gets `data-scheme="light"|"dark"` (the store and the boot script in `index.html`).
+- **Light look** (`design/pieces.css`, `design/motion.css`): no wallpaper (`data-ui="wallpaper"`), white glass for the Overview cards, the project page and the transition panel, a tinted sidebar highlight, faint shadows, a light fade behind the card names.
+- **Server** (`internal/api/themes.go`): `neon` and `neon-light` are built-in ids (can be chosen, can't be taken by a saved theme) and valid bases; one Go test. The running server must be restarted: until then it answers 422 to the new ids and the choice does not stay across a reload.
+- **Tests:** the theme engine tests use the new ids; `appearance.test.tsx` is cut to the page's three rows and the Light/Dark switch.
+
+**Not done:** a pass over every page in Light (checked: Projects, Overview, a project's Overview canvas); the launch intro and Home's orb screen are not adapted to a light page.

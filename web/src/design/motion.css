@@ -471,3 +471,12 @@
 :root[data-input="keyboard"]::view-transition-image-pair(project-card) {
   animation: none !important;
 }
+
+/* On a light page the moving panel is white glass with a faint shadow, like the page and the card. */
+:root[data-scheme="light"]:is([data-project-open], [data-project-close])::view-transition-group(project-card) {
+  box-shadow: 0 2px 24px rgba(11, 10, 13, 0.1);
+}
+
+:root[data-scheme="light"][data-project-open]::view-transition-group(project-card) {
+  background-color: rgba(255, 255, 255, 0.7);
+}

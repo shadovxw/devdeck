@@ -1,7 +1,7 @@
 import { create } from "zustand";
 
 import { applyTokens, clearTokens } from "./apply";
-import { BUILT_INS, DEFAULT_BASE, tokensOf } from "./builtins";
+import { BUILT_INS, DEFAULT_BASE, isShipped, SHIPPED, tokensOf } from "./builtins";
 import { deleteTheme, loadAppearance, saveTheme, setUse, themesOf, type Appearance } from "./server";
 import { parseTheme, slugOf } from "./validate";
 import type { BaseId, ColorKey, ThemeData, TokenMap } from "./types";
@@ -16,6 +16,12 @@ const LEGACY_ACTIVE_KEY = "devdeck.theme.active";
 const TOKENS_KEY = "devdeck.theme.tokens";
 
 const maxThemes = 30;
+
+/**
+ * Custom themes are off for now: the app has the two shipped themes (Default, dark, and Default light) and a
+ * Light or Dark mode. The code to make, save and sync them is still here; turning this on brings it back.
+ */
+const CUSTOM_THEMES = import.meta.env.VITE_CUSTOM_THEMES === "1";
 
 /** Light, dark, or whichever the operating system is using. */
 export type Mode = "light" | "dark" | "system";
@@ -40,6 +46,7 @@ function write(key: string, value: string | null): void {
 
 /** The custom themes that were kept, each checked again as an imported file would be. */
 function readCustom(): ThemeData[] {
+  if (!CUSTOM_THEMES) return [];
   try {
     const parsed: unknown = JSON.parse(read(THEMES_KEY) ?? "[]");
     if (!Array.isArray(parsed)) return [];
@@ -60,7 +67,7 @@ const isMode = (v: unknown): v is Mode => v === "light" || v === "dark" || v ===
 
 /** The theme with this id, if it is a built-in one or one of the custom themes. */
 function themeById(id: string, custom: ThemeData[]): ThemeData | undefined {
-  if (id === DEFAULT_BASE) return builtInTheme(DEFAULT_BASE);
+  if (isShipped(id)) return builtInTheme(id);
   return custom.find((t) => t.id === id);
 }
 
@@ -107,7 +114,7 @@ export type ThemeState = {
 /** The theme in use as a theme: the draft while there is one. */
 export function activeTheme(s: Pick<ThemeState, "custom" | "activeId" | "draft">): ThemeData {
   if (s.draft?.id === s.activeId) return s.draft;
-  return themeById(s.activeId, s.custom) ?? builtInTheme(DEFAULT_BASE);
+  return themeById(s.activeId, s.custom) ?? builtInTheme(SHIPPED.dark);
 }
 
 /** Whether the draft differs from what was saved. */
@@ -148,8 +155,8 @@ function initialSlots(custom: ThemeData[]): Slots {
   const storedMode = read(MODE_KEY);
   const slots: Slots = {
     mode: isMode(storedMode) ? storedMode : "dark",
-    lightId: known(read(LIGHT_KEY)) ?? DEFAULT_BASE,
-    darkId: known(read(DARK_KEY)) ?? DEFAULT_BASE,
+    lightId: known(read(LIGHT_KEY)) ?? SHIPPED.light,
+    darkId: known(read(DARK_KEY)) ?? SHIPPED.dark,
   };
   const legacy = known(read(LEGACY_ACTIVE_KEY));
   if (legacy && storedMode === null) {
@@ -241,8 +248,8 @@ export const useTheme = create<ThemeState>((set, get) => {
       const { custom, lightId, darkId } = get();
       update({
         custom: custom.filter((t) => t.id !== id),
-        lightId: lightId === id ? DEFAULT_BASE : lightId,
-        darkId: darkId === id ? DEFAULT_BASE : darkId,
+        lightId: lightId === id ? SHIPPED.light : lightId,
+        darkId: darkId === id ? SHIPPED.dark : darkId,
         draft: null,
       });
     },
@@ -253,20 +260,16 @@ export const useTheme = create<ThemeState>((set, get) => {
 const allTokenNames = [...new Set(Object.values(BUILT_INS).flatMap((b) => Object.keys(b.tokens)))];
 const clearAll: TokenMap = Object.fromEntries(allTokenNames.map((n) => [n, ""]));
 
-/** Whether a theme is plain Cyber, which is what tokens.css already shows. */
-const isPlainDefault = (theme: ThemeData) => theme.id === DEFAULT_BASE && Object.keys(theme.colors).length === 0;
-
 /** Puts the theme in use on the page: its tokens and the browser frame colour. */
 export function applyTheme(s: Pick<ThemeState, "custom" | "activeId" | "draft">): void {
   const theme = activeTheme(s);
   clearTokens(clearAll);
-  let frame = BUILT_INS[DEFAULT_BASE].tokens["--bg"];
-  if (!isPlainDefault(theme)) {
-    const tokens = tokensOf(theme);
-    applyTokens(tokens);
-    frame = tokens["--bg"];
-  }
+  const tokens = tokensOf(theme);
+  applyTokens(tokens);
+  const frame = tokens["--bg"];
   if (typeof document === "undefined") return;
+  // Which scheme is showing, for the parts of the look that differ on a light page (looks.css, pieces.css).
+  document.documentElement.dataset.scheme = tokens["color-scheme"] === "dark" ? "dark" : "light";
   let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   if (!meta) {
     meta = document.createElement("meta");
@@ -283,7 +286,7 @@ export function applyTheme(s: Pick<ThemeState, "custom" | "activeId" | "draft">)
 function cacheSlots(s: Pick<ThemeState, "custom" | "lightId" | "darkId">): void {
   for (const [scheme, id] of [["light", s.lightId], ["dark", s.darkId]] as const) {
     const theme = themeById(id, s.custom);
-    write(`${TOKENS_KEY}.${scheme}`, theme && !isPlainDefault(theme) ? JSON.stringify(tokensOf(theme)) : null);
+    write(`${TOKENS_KEY}.${scheme}`, theme ? JSON.stringify(tokensOf(theme)) : null);
   }
 }
 
@@ -343,8 +346,8 @@ function slotsFromServer(remote: Appearance, themes: ThemeData[]): Slots {
   const known = (id: string) => (themeById(id, themes) ? id : undefined);
   const slots: Slots = {
     mode: isMode(remote.mode) ? remote.mode : "dark",
-    lightId: known(remote.light) ?? DEFAULT_BASE,
-    darkId: known(remote.dark) ?? DEFAULT_BASE,
+    lightId: known(remote.light) ?? SHIPPED.light,
+    darkId: known(remote.dark) ?? SHIPPED.dark,
   };
   // Before there were modes the server kept one theme: it becomes the one for its scheme, and shows.
   const fresh = remote.mode === "" && remote.light === "" && remote.dark === "";
@@ -366,9 +369,9 @@ export async function syncThemes(): Promise<void> {
     return;
   }
   const here = useTheme.getState();
-  const themes = themesOf(remote);
-  const nothingThere = themes.length === 0 && remote.mode === "" && remote.light === "" && remote.dark === "" && remote.active === DEFAULT_BASE;
-  const somethingHere = here.custom.length > 0 || here.mode !== "dark" || here.lightId !== DEFAULT_BASE || here.darkId !== DEFAULT_BASE;
+  const themes = CUSTOM_THEMES ? themesOf(remote) : [];
+  const nothingThere = themes.length === 0 && remote.mode === "" && remote.light === "" && remote.dark === "" && remote.active === "cyber";
+  const somethingHere = here.custom.length > 0 || here.mode !== "dark" || here.lightId !== SHIPPED.light || here.darkId !== SHIPPED.dark;
   if (nothingThere && somethingHere) {
     for (const t of here.custom) enqueue(() => saveTheme(t));
     enqueue(() => setUse(slotsOf(here)));
@@ -376,7 +379,7 @@ export async function syncThemes(): Promise<void> {
   }
   const slots = slotsFromServer(remote, themes);
   adopt(themes, slots, here.draft);
-  const oldChoice = remote.mode === "" && remote.light === "" && remote.dark === "" && remote.active !== DEFAULT_BASE && themeById(remote.active, themes);
+  const oldChoice = remote.mode === "" && remote.light === "" && remote.dark === "" && remote.active !== "cyber" && themeById(remote.active, themes);
   if (oldChoice) enqueue(() => setUse(slotsOf(slots))); // the old one-theme choice is now kept as a mode and two themes
 }
 

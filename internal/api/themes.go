@@ -25,13 +25,14 @@ const (
 	darkKey   = "theme.dark"
 )
 
-// builtInThemes are the themes that ship with devdeck and can be chosen; they live in the web app and
+// builtInThemes are the themes that ship with devdeck and can be chosen ("neon" is Default, dark, and
+// "neon-light" is Default light; "cyber" shipped before them); they live in the web app and
 // are never stored.
-var builtInThemes = map[string]bool{"cyber": true}
+var builtInThemes = map[string]bool{"neon": true, "neon-light": true, "cyber": true}
 
 // themeBases are what a kept theme may start from, and ids no kept theme may take. "paper" and
 // "paper-dark" were built in before "cyber": themes made on them still load.
-var themeBases = map[string]bool{"cyber": true, "paper": true, "paper-dark": true}
+var themeBases = map[string]bool{"neon": true, "neon-light": true, "cyber": true, "paper": true, "paper-dark": true}
 
 // themeColorKeys are the colours a theme may set (web/src/theme/types.ts): the ten roles, and the
 // Advanced tokens that a role does not set but a person may.
@@ -90,14 +91,14 @@ func (t Theme) clean() (Theme, error) {
 		return t, themeProblem("this theme is from a different version of devdeck")
 	}
 	if !themeID.MatchString(t.ID) || themeBases[t.ID] {
-		return t, themeProblem("a theme id is lower case letters, digits and dashes, and not cyber, paper or paper-dark")
+		return t, themeProblem("a theme id is lower case letters, digits and dashes, and not cyber, neon, neon-light, paper or paper-dark")
 	}
 	t.Name = strings.TrimSpace(t.Name)
 	if t.Name == "" || utf8.RuneCountInString(t.Name) > maxThemeName {
 		return t, themeProblem("a theme needs a name of 1 to 40 characters")
 	}
 	if !themeBases[t.Base] {
-		return t, themeProblem("the theme's base must be cyber, paper or paper-dark")
+		return t, themeProblem("the theme's base must be neon, neon-light, cyber, paper or paper-dark")
 	}
 	colors := make(map[string]string, len(t.Colors))
 	for role, c := range t.Colors {

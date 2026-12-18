@@ -2594,3 +2594,36 @@
 :root[data-effects="full"] [data-slot="sidebar"] [data-ui="nav-pill"] {
   box-shadow: 0 0 32px 4px rgba(0, 0, 0, 0.7);
 }
+
+/* --- Light scheme (theme/store.ts sets data-scheme on the page) ------------------------------------
+   The dark look is black glass over a dark wallpaper. On a light page there is no wallpaper (it is a dark
+   picture), the glass is white, and shadows are soft and faint, not black. */
+:root[data-scheme="light"] [data-ui="wallpaper"] {
+  display: none;
+}
+
+:root[data-scheme="light"] :is([data-ui="overview"] [data-ui="panel"], [data-ui="project-page"]) {
+  background: rgba(255, 255, 255, 0.7);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  text-shadow: none;
+}
+
+:root[data-scheme="light"] [data-slot="sidebar"] [data-ui="nav-pill"] {
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-scheme="light"][data-effects="full"] :is([data-ui="overview"] [data-ui="panel"], [data-ui="project-page"], [data-ui="fan"] [data-ui="project-card"]) {
+  box-shadow: 0 2px 24px rgba(11, 10, 13, 0.1);
+}
+
+:root[data-scheme="light"][data-effects="full"] [data-slot="sidebar"] [data-ui="nav-pill"] {
+  box-shadow: none;
+}
+
+/* The name sits on the picture's bottom edge: a light fade under it, so dark text reads on a dark picture. */
+:root[data-scheme="light"] [data-ui="project-card"] [data-ui="project-foot"] {
+  background: linear-gradient(to top, rgba(247, 247, 248, 0.95) 45%, transparent);
+}
