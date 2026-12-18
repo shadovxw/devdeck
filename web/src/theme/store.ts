@@ -14,6 +14,8 @@ const DARK_KEY = "devdeck.theme.dark";
 const LEGACY_ACTIVE_KEY = "devdeck.theme.active";
 /** The tokens of the theme for each scheme (this + ".light" or ".dark"), kept for the script in index.html, which sets them before the first paint. */
 const TOKENS_KEY = "devdeck.theme.tokens";
+/** Set while the last mode and theme choice has not reached the server (it refused it, or was offline): this browser's choice then wins over the server's when the page loads. */
+const UNSYNCED_KEY = "devdeck.theme.unsynced";
 
 const maxThemes = 30;
 
@@ -301,6 +303,14 @@ let adopting = false;
 
 const slotsOf = (s: Slots) => ({ mode: s.mode, light: s.lightId, dark: s.darkId });
 
+/** Sends the mode and the themes in use, and remembers until the server has them. */
+const sendUse = (s: Slots) =>
+  enqueue(async () => {
+    write(UNSYNCED_KEY, "1");
+    await setUse(slotsOf(s));
+    write(UNSYNCED_KEY, null);
+  });
+
 /** Tells the server what changed between two states: themes saved or deleted, and the mode and themes in use. */
 function push(s: ThemeState, prev: ThemeState): void {
   if (s.custom !== prev.custom) {
@@ -311,7 +321,7 @@ function push(s: ThemeState, prev: ThemeState): void {
       if (!s.custom.some((o) => o.id === t.id)) enqueue(() => deleteTheme(t.id));
     }
   }
-  if (s.mode !== prev.mode || s.lightId !== prev.lightId || s.darkId !== prev.darkId) enqueue(() => setUse(slotsOf(s)));
+  if (s.mode !== prev.mode || s.lightId !== prev.lightId || s.darkId !== prev.darkId) sendUse(s);
 }
 
 /** Keeps what is saved up to date, and the page showing the theme in use. */
@@ -369,18 +379,22 @@ export async function syncThemes(): Promise<void> {
     return;
   }
   const here = useTheme.getState();
+  if (read(UNSYNCED_KEY) === "1") {
+    sendUse(here); // what was chosen here never got there: it is sent again, not replaced by what the server has
+    return;
+  }
   const themes = CUSTOM_THEMES ? themesOf(remote) : [];
   const nothingThere = themes.length === 0 && remote.mode === "" && remote.light === "" && remote.dark === "" && remote.active === "cyber";
   const somethingHere = here.custom.length > 0 || here.mode !== "dark" || here.lightId !== SHIPPED.light || here.darkId !== SHIPPED.dark;
   if (nothingThere && somethingHere) {
     for (const t of here.custom) enqueue(() => saveTheme(t));
-    enqueue(() => setUse(slotsOf(here)));
+    sendUse(here);
     return;
   }
   const slots = slotsFromServer(remote, themes);
   adopt(themes, slots, here.draft);
   const oldChoice = remote.mode === "" && remote.light === "" && remote.dark === "" && remote.active !== "cyber" && themeById(remote.active, themes);
-  if (oldChoice) enqueue(() => setUse(slotsOf(slots))); // the old one-theme choice is now kept as a mode and two themes
+  if (oldChoice) sendUse(slots); // the old one-theme choice is now kept as a mode and two themes
 }
 
 cacheSlots(useTheme.getState());

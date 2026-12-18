@@ -8,6 +8,7 @@ type Answer = { themes: unknown[]; mode: string; light: string; dark: string; ac
 
 let calls: Call[];
 let answer: Answer | "offline";
+let refuseUse = false;
 
 const nothing: Answer = { themes: [], mode: "", light: "", dark: "", active: "cyber" };
 const sunset: ThemeData = { schema: 1, id: "sunset", name: "Sunset", base: "paper-dark", colors: { primary: "#ffb454" } };
@@ -18,6 +19,7 @@ function stubServer() {
     vi.fn((url: string, init?: RequestInit) => {
       calls.push({ method: init?.method ?? "GET", url, body: init?.body ? JSON.parse(String(init.body)) : undefined });
       if (answer === "offline") return Promise.reject(new TypeError("Failed to fetch"));
+      if (refuseUse && url.endsWith("/use")) return Promise.resolve(new Response("no", { status: 422 }));
       const get = (init?.method ?? "GET") === "GET";
       return Promise.resolve(get ? Response.json(answer) : new Response(null, { status: 204 }));
     }),
@@ -36,6 +38,7 @@ const reset = () => {
 
 beforeEach(async () => {
   calls = [];
+  refuseUse = false;
   answer = nothing;
   stubServer();
   reset();
@@ -152,5 +155,24 @@ describe("syncThemes", () => {
     answer = { ...nothing, themes: [sunset], mode: "dark", light: "neon-light", dark: "sunset" };
     await syncThemes();
     expect(useTheme.getState().draft?.colors.primary).toBe("#112233");
+  });
+});
+
+describe("a choice the server did not take", () => {
+  it("stays on this page when it loads again, and is sent again", async () => {
+    refuseUse = true;
+    useTheme.getState().setMode("light");
+    await settle();
+    expect(localStorage.getItem("devdeck.theme.unsynced")).toBe("1");
+
+    answer = { ...nothing, mode: "dark", light: "neon-light", dark: "neon" }; // the server still has dark
+    refuseUse = false;
+    calls = [];
+    await syncThemes();
+    await settle();
+    expect(useTheme.getState().mode).toBe("light");
+    expect(sent()).toEqual(["GET ", "PUT /use"]);
+    expect(calls[1].body).toEqual({ mode: "light", light: "neon-light", dark: "neon" });
+    expect(localStorage.getItem("devdeck.theme.unsynced")).toBeNull();
   });
 });

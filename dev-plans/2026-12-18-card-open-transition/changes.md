@@ -56,3 +56,8 @@ Compared with the mockup page (`127.0.0.1:8765`, Projects tab): an empty panel r
 - **Checked:** the mask grew from 0 to about 5000 px over about 1 s and was gone after; the toggle flipped Light and back.
 
 **Overview cards:** `border-radius: 12px` (`pieces.css`, the Overview's glass panels; their sheen layer follows with `inherit`).
+
+## Light mode kept across a reload
+
+- **Cause:** the running server (old build) answered 422 to the new theme ids, so the choice never reached it, and the next load took the server's older "dark" back.
+- **Fix** (`theme/store.ts`): a choice that did not reach the server is flagged (`devdeck.theme.unsynced`); on the next load this browser's choice wins and is sent again, then the flag is cleared. A restart of the server on the new build makes the first send work too. Test in `theme/sync.test.ts`.
