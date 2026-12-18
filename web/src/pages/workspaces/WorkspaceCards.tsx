@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useLayoutEffect, useState } from "react";
 
 import { CardFan, type CardMotion } from "../../design/fan/CardFan";
 import { prefersReducedMotion } from "../../design/EmptyOrb";
@@ -7,6 +7,7 @@ import type { RunStatus, ServiceStatus, WorkspaceSummary } from "../../lib/types
 import { effectiveEffects, useUi } from "../../store/ui";
 import { projectShape, projectState, type ProjectState } from "./project-state";
 import { Button } from "@/components/ui/button";
+import { landCard } from "../../lib/carry-card";
 
 // Ink at falling strengths, so the mix reads in every theme (Paper is monochrome) without a palette of its own.
 const SHADES = ["var(--ink)", "color-mix(in srgb, var(--ink) 62%, var(--bg))", "color-mix(in srgb, var(--ink) 36%, var(--bg))", "color-mix(in srgb, var(--ink) 16%, var(--bg))"];
@@ -167,6 +168,8 @@ export function cardMotion(effects: "off" | "reduced" | "full", reduceMotion: bo
 export function WorkspaceCards({ items, runs, onSelect }: Readonly<{ items: WorkspaceSummary[]; runs?: RunStatus[]; onSelect: (id: string) => void }>) {
   const effects = useUi((u) => effectiveEffects(u.effects));
   const reduce = useUi((u) => u.reduceMotion) || prefersReducedMotion();
+  // Back from a project page: the card it came from takes the name the page had, so the page shrinks into it.
+  useLayoutEffect(() => landCard(), [items.length]);
   const index = new Map(items.map((w, i) => [w.id, i]));
   return (
     <CardFan

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 
 import { InTopBar, InTopBarEnd } from "../app/crumb-slot";
@@ -6,6 +6,7 @@ import { navByPath } from "../app/nav";
 import { QuietEmpty } from "@/components/ui/quiet-empty";
 import { useCurrentProject } from "../lib/current-project";
 import { useGitRepos } from "../lib/git";
+import { leaveProject } from "../lib/carry-card";
 import { stagger } from "../lib/motion";
 import { useRuns, useWorkspace } from "../lib/queries";
 import { ProjectDatabases } from "./project/ProjectDatabases";
@@ -57,6 +58,8 @@ export function ProjectPage() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const project = useWorkspace(id);
+  // Leaving: the Projects page names this project's card, so the page shrinks back into it (lib/carry-card.ts).
+  useLayoutEffect(() => () => leaveProject(id), [id]);
   const runs = useRuns();
   const git = useGitRepos();
   // Opening a project makes it the current one: Logs and Health follow it.
@@ -70,7 +73,7 @@ export function ProjectPage() {
   const [imagesFor, setImagesFor] = useState<string>();
   if (tab === "images" && imagesFor !== id) setImagesFor(id);
 
-  if (project.isPending) return <output aria-label="Loading project…" data-ui="project-body" className="skeleton block min-h-[460px] w-full flex-1" />;
+  if (project.isPending) return <output aria-label="Loading project…" data-ui="project-page" className="skeleton block min-h-[460px] w-full flex-1" />;
   if (project.isError || !project.data) {
     return (
       <>

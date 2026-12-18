@@ -369,24 +369,80 @@
 :root[data-effects="full"] [data-ui="table"] tbody > tr:nth-child(5) { animation-delay: 112ms; }
 :root[data-effects="full"] [data-ui="table"] tbody > tr:nth-child(n + 6) { animation-delay: 140ms; }
 
-/* --- A project card becomes its page (pages/WorkspacesPage.tsx, carryCard) --------------
-   The one shared-element change in the app, on the one journey that matters most: the card you
-   opened grows into the project's page. The card carries the name while the page opens, and the
-   page's body takes it (Effects Full only). */
-:root[data-effects="full"][data-project-open] [data-ui="project-body"] {
+/* --- A project card becomes its page, and back (pages/WorkspacesPage.tsx, lib/carry-card.ts) ---
+   The one shared-element change in the app, on the one journey that matters most, made like the
+   transitions mockup: a panel of the page's surface runs from the card's rectangle to the whole page
+   area (the sidebar and top bar stay put), 460 ms; only when it has landed does the page's content
+   rise in (10 px and a fade). Back runs it the other way in 380 ms, the content clipped as the panel
+   shrinks, not scaled. The project page always has the name (Effects Full only); the card takes it
+   for the one change, going out (carryCard) or coming back (landCard). Any other way in or out has
+   only one side of the name, and plays like a page change. */
+:root[data-effects="full"] [data-ui="project-page"] {
   view-transition-name: project-card;
 }
 
 ::view-transition-group(project-card) {
-  animation-duration: var(--dur-move);
+  animation-duration: var(--dur-open);
   animation-timing-function: var(--ease-out);
 }
 
-::view-transition-old(project-card),
-::view-transition-new(project-card) {
+:root[data-project-close]::view-transition-group(project-card) {
+  animation-duration: var(--dur-close);
+}
+
+/* The panel: the surface, clipping what is inside it. Both pictures keep their own size. */
+:root:is([data-project-open], [data-project-close])::view-transition-group(project-card) {
+  overflow: clip;
+  background-color: var(--surface-2);
+}
+
+:root:is([data-project-open], [data-project-close])::view-transition-old(project-card),
+:root:is([data-project-open], [data-project-close])::view-transition-new(project-card) {
+  width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: none;
+  object-position: left top;
   mix-blend-mode: normal;
+}
+
+/* Opening: the card is gone at once, the panel grows empty, the page rises in once it has landed. */
+:root[data-project-open]::view-transition-old(project-card) {
+  animation: page-out var(--dur-instant) var(--ease-out) both;
+}
+
+:root[data-project-open]::view-transition-new(project-card) {
+  animation: project-land var(--dur-move) var(--ease-out) var(--dur-open) both;
+}
+
+/* Back: the page shrinks with its content; the card is back in the last moments. */
+:root[data-project-close]::view-transition-old(project-card) {
+  animation: none;
+}
+
+:root[data-project-close]::view-transition-new(project-card) {
+  animation: page-in-flat var(--dur-instant) var(--ease-out) calc(var(--dur-close) - var(--dur-instant)) both;
+}
+
+@keyframes project-land {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes page-in-flat {
+  from {
+    opacity: 0;
+  }
+}
+
+/* No card to pair with (a link from elsewhere, the sidebar, a reload): the page change's motion. */
+::view-transition-old(project-card):only-child {
+  animation: page-drop var(--dur-leave) var(--ease-out) both;
+}
+
+::view-transition-new(project-card):only-child {
+  animation: page-arrive var(--dur-move) var(--ease-out) 60ms both;
 }
 
 :root[data-input="keyboard"]::view-transition-group(project-card),

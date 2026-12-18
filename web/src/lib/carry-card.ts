@@ -17,3 +17,31 @@ export function carryCard(id: string, root: HTMLElement = document.documentEleme
     card.style.removeProperty("view-transition-name");
   }, CARRY_MS);
 }
+
+let leaving: { id: string; at: number } | undefined;
+
+/**
+ * Leaving a project page (it calls this as it unmounts): remember which project, so the Projects page
+ * can name that project's card when it lands and the page shrinks back into it.
+ */
+export function leaveProject(id: string, now: number = Date.now()): void {
+  leaving = { id, at: now };
+}
+
+/**
+ * The Projects page has just rendered: if a project page was left a moment ago, its card takes the
+ * name the page had, for that one change. Same rules as carryCard (Effects Full, on screen only).
+ */
+export function landCard(root: HTMLElement = document.documentElement, now: number = Date.now()): void {
+  const from = leaving;
+  leaving = undefined;
+  if (!from || now - from.at > CARRY_MS || root.dataset.effects !== "full" || root.dataset.motion === "reduced") return;
+  const card = [...document.querySelectorAll<HTMLElement>('[data-ui="fan-card"][data-key]')].find((el) => el.dataset.key === from.id);
+  if (!card) return;
+  card.style.setProperty("view-transition-name", "project-card");
+  root.dataset.projectClose = "";
+  globalThis.setTimeout(() => {
+    delete root.dataset.projectClose;
+    card.style.removeProperty("view-transition-name");
+  }, CARRY_MS);
+}

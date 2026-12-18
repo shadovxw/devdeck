@@ -1,0 +1,24 @@
+# Changes: a card opens into the project page
+
+**Finding.** The shared-element morph already existed (`lib/carry-card.ts`, `design/motion.css`, commit `baced3c`): the clicked card carries `view-transition-name: project-card`. But the page took the name on `[data-ui="project-body"]`, the section below the header, so the card grew into only part of the page and the header just appeared. The plan's step 1 (naming) was already done; no `flushSync` or new helper was needed, `carryCard` sets the name before `navigate`.
+
+**Changed**
+- `design/motion.css`: the name now goes to `[data-ui="project-page"]` (header and body), (later replaced by the panel below).
+- `pages/ProjectPage.tsx`: the loading skeleton is `data-ui="project-page"` too, so the morph also works before the project has loaded.
+
+**Kept from the plan:** page area only (sidebar and top bar stay put), Effects Full only, reduced motion and keyboard-driven changes cut, 320 ms (`--dur-move`) with `--ease-out`.
+
+**Checked:** in the browser the `project-card` group now appears and animates (it did not before); `carry-card` and workspaces tests pass (84). `tsc` reports only missing-module errors in untouched `components/ui` files.
+
+## Back, and matching the transitions mockup
+
+Compared with the mockup page (`127.0.0.1:8765`, Projects tab): an empty panel runs from the card's rectangle to the stage (460 ms, `cubic-bezier(.2,.8,.2,1)`), the card is hidden at once, and only when the panel has landed the content rises in (10 px and a fade); Back shrinks the panel with its content clipped, not scaled (380 ms). Our first version crossfaded two stretched snapshots, so the page content showed mid-resize.
+
+- `lib/carry-card.ts`: `leaveProject(id)` (called as the project page unmounts) and `landCard()` (called as the Projects cards render). The card that was just left takes the name for the one change, and `data-project-close` marks the direction. Expires after 1 s; Effects Full only. Tests added.
+- `design/motion.css`: the project page always carries `project-card` (Effects Full). While `data-project-open` / `data-project-close` is set, the transition group is the `--surface-2` panel (`overflow: clip`) and both pictures keep their own size (`object-fit: none`, top left). Opening: the card picture fades out in `--dur-instant`; the page picture is hidden until the panel lands, then `project-land` (rise 10 px + fade). Back: the page picture stays, the card fades in over the last `--dur-instant`. With no card on the other side (sidebar link, reload) the page falls back to the page change's drop and arrive (`:only-child`).
+- `design/tokens.css`: `--dur-open` 460 ms and `--dur-close` 380 ms, zero with reduced motion.
+- `WorkspaceCards.tsx`, `ProjectPage.tsx`: the two calls; the loading skeleton is `data-ui="project-page"` too.
+
+**Checked** in the browser, sampling the pseudo-elements at real speed. Open: the panel grows 201x292 to 1400x1046 in about 460 ms, the card is gone by about 250 ms, the page rises in from about 560 ms and settles by 930 ms. Back: 1400x1046 to 202x292 over about 380 ms, the card appears at the end. `src/lib` tests pass (257).
+
+**Differences from the mockup, on purpose:** the panel is the page area, not the whole window; the colour is the theme's surface, not the mockup's blue.

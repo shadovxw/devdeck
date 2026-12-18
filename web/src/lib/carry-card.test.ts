@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { carryCard } from "./carry-card";
+import { carryCard, landCard, leaveProject } from "./carry-card";
 
 function card(key: string) {
   const el = document.createElement("li");
@@ -48,5 +48,35 @@ describe("carryCard", () => {
     document.documentElement.dataset.effects = "full";
     carryCard("demo-a");
     expect("projectOpen" in document.documentElement.dataset).toBe(false);
+  });
+});
+
+describe("leaveProject and landCard", () => {
+  beforeEach(() => {
+    document.documentElement.dataset.effects = "full";
+  });
+  afterEach(() => {
+    delete document.documentElement.dataset.projectClose;
+  });
+
+  it("names the card of the project that was just left, then takes the name off", () => {
+    const a = card("demo-a");
+    const b = card("demo-b");
+    leaveProject("demo-b", 1000);
+    landCard(document.documentElement, 1200);
+    expect(b.style.getPropertyValue("view-transition-name")).toBe("project-card");
+    expect(a.style.getPropertyValue("view-transition-name")).toBe("");
+    expect("projectClose" in document.documentElement.dataset).toBe(true);
+    vi.advanceTimersByTime(1100);
+    expect(b.style.getPropertyValue("view-transition-name")).toBe("");
+    expect("projectClose" in document.documentElement.dataset).toBe(false);
+  });
+
+  it("does nothing when the project was left a while ago, or never", () => {
+    const a = card("demo-a");
+    landCard(document.documentElement, 1200);
+    leaveProject("demo-a", 1000);
+    landCard(document.documentElement, 5000);
+    expect(a.style.getPropertyValue("view-transition-name")).toBe("");
   });
 });
