@@ -39,7 +39,7 @@ Compared with the mockup page (`127.0.0.1:8765`, Projects tab): an empty panel r
 
 ## Light mode and no custom themes (Appearance)
 
-- **Two built-in themes** (`theme/builtins.ts`): `neon`, named **Default** (dark; the colours of the old "Portfolio Neon" custom theme, cyan on near-black, on Paper Dark's rules so the orb follows it) and `neon-light`, **Default light** (Paper's rules, the same cyan deepened to #0e7490, page #f7f7f8). `SHIPPED` maps light and dark to them; Cyber stays only as a base for old themes.
+- **Two built-in themes** (`theme/builtins.ts`): `neon`, named **Default** (dark; the colours of the old "Portfolio Neon" custom theme, cyan on near-black, on Paper Dark's rules so the orb follows it) and `neon-light`, **Default light** (Paper's rules, the same cyan deepened to #0e7490, page #ffffff). `SHIPPED` maps light and dark to them; Cyber stays only as a base for old themes.
 - **Custom themes off** (`theme/store.ts`, `CUSTOM_THEMES`, from `VITE_CUSTOM_THEMES`; the tests turn it on): the saved ones are not read or synced, and the store code is kept. **Settings → Appearance** is Mode (Light, Dark), Effects and Reduce motion; the gallery, editor, colour rows and preview are deleted (in git history).
 - **Always applied:** the default theme's tokens are now set on the page like any other (before, plain Cyber was what `tokens.css` showed). The page gets `data-scheme="light"|"dark"` (the store and the boot script in `index.html`).
 - **Light look** (`design/pieces.css`, `design/motion.css`): no wallpaper (`data-ui="wallpaper"`), white glass for the Overview cards, the project page and the transition panel, a tinted sidebar highlight, faint shadows, a light fade behind the card names.
@@ -54,3 +54,5 @@ Compared with the mockup page (`127.0.0.1:8765`, Projects tab): an empty panel r
 - **Toggle:** a sun/moon icon at the end of the sidebar's icon row (\`app/ThemeToggle.tsx\`); the icon is the mode you would switch to. It sets Light or Dark in the existing store, so the choice is kept and synced as before (no \`data-theme\` or second storage; \`data-scheme\` is what the CSS reads).
 - **Ink:** with Effects Full and no reduced motion, \`lib/switch-mode.ts\` runs the change in a view transition and shows the new look through a growing ragged mask (\`public/ink.svg\`) from the button, 1 s. For that change every other view-transition name is off (\`design/motion.css\`, \`data-theme-switch\`), or the page area and sidebar would cross-fade by themselves. Effects Reduced, Off, reduced motion, and browsers without view transitions: a plain cut. Tests: \`lib/switch-mode.test.ts\`.
 - **Checked:** the mask grew from 0 to about 5000 px over about 1 s and was gone after; the toggle flipped Light and back.
+
+**Overview cards:** `border-radius: 12px` (`pieces.css`, the Overview's glass panels; their sheen layer follows with `inherit`).

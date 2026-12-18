@@ -55,9 +55,9 @@ describe("Mode", () => {
     expect(mode.getByRole("radio", { name: "Dark" }).getAttribute("aria-checked")).toBe("true");
 
     fireEvent.click(mode.getByRole("radio", { name: "Light" }));
-    await waitFor(() => expect(rootStyle("--bg")).toBe("#f7f7f8"));
+    await waitFor(() => expect(rootStyle("--bg")).toBe("#ffffff"));
     expect(mode.getByRole("radio", { name: "Light" }).getAttribute("aria-checked")).toBe("true");
-    expect(frame()).toBe("#f7f7f8");
+    expect(frame()).toBe("#ffffff");
     expect(document.documentElement.dataset.scheme).toBe("light");
     expect(localStorage.getItem("devdeck.theme.mode")).toBe("light");
 

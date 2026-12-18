@@ -174,7 +174,7 @@ const NEON_TOKENS: TokenMap = tokensWith(PAPER_DARK_TOKENS, {
 
 /** Default light: Paper's rules with the same cyan, deepened so it reads on a white page. */
 const NEON_LIGHT_ROLES: Record<RoleId, string> = {
-  background: "#f7f7f8",
+  background: "#ffffff",
   cards: "#ffffff",
   controls: "#ececef",
   text: "#0b0a0d",
@@ -191,7 +191,7 @@ const NEON_LIGHT_TOKENS: TokenMap = tokensWith(PAPER_TOKENS, {
   "--focus": "#0891b2",
   "--link": "#0e7490",
   "--on-primary": "#ffffff",
-  "--sidebar": "#f7f7f8",
+  "--sidebar": "#ffffff",
 });
 
 export type BuiltIn = { id: BaseId; name: string; tokens: TokenMap; roles: Record<RoleId, string> };

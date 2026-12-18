@@ -118,7 +118,7 @@ describe("what is kept for the next start", () => {
     expect(localStorage.getItem("devdeck.theme.dark")).toBe("mine");
     expect(localStorage.getItem("devdeck.theme.light")).toBeNull(); // unchanged: the default
     expect(JSON.parse(localStorage.getItem("devdeck.theme.tokens.dark") ?? "{}")["--primary"]).toBe("#ffb454");
-    expect(JSON.parse(localStorage.getItem("devdeck.theme.tokens.light") ?? "{}")["--bg"]).toBe("#f7f7f8"); // Default light
+    expect(JSON.parse(localStorage.getItem("devdeck.theme.tokens.light") ?? "{}")["--bg"]).toBe("#ffffff"); // Default light
   });
 
   it("does not keep changes that are only being tried", () => {

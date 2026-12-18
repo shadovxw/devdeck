@@ -2522,7 +2522,7 @@
 /* Overview: the cards are glass over the page wallpaper (components/threeui), after Vitra's glass cards:
    a black-tinted gradient, a blur that saturates what is behind, and no edge or border. A very faint sheen sits over the top left. */
 :root [data-ui="overview"] [data-ui="panel"] {
-  border-radius: 0;
+  border-radius: 12px;
   background:
     linear-gradient(150deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.5) 60%, rgba(0, 0, 0, 0.4)),
     rgba(0, 0, 0, 0.3);
@@ -2629,5 +2629,5 @@
 
 /* The name sits on the picture's bottom edge: a light fade under it, so dark text reads on a dark picture. */
 :root[data-scheme="light"] [data-ui="project-card"] [data-ui="project-foot"] {
-  background: linear-gradient(to top, rgba(247, 247, 248, 0.95) 45%, transparent);
+  background: linear-gradient(to top, rgba(255, 255, 255, 0.95) 45%, transparent);
 }
