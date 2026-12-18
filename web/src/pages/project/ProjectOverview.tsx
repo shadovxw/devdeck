@@ -5,7 +5,6 @@ import { Box, FolderGit2, Play, RotateCw, Square } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { useGitRepos } from "../../lib/git";
 import { layoutGraph, projectGraph, type GraphNode } from "../../lib/project-graph";
 import { useRestartService, useStartService, useStopService } from "../../lib/queries";
@@ -13,6 +12,7 @@ import { PAUSED_TITLE } from "../../lib/server-link";
 import { startable, stoppable } from "../../lib/service-state";
 import type { RunStatus, ServiceState, WorkspaceDetail } from "../../lib/types";
 import { useWritesPaused } from "../../lib/use-server-link";
+import { useRunMode } from "../../lib/run-mode";
 import { defaultMode } from "./ProjectHeader";
 
 /** Which tab a click on a node opens. */
@@ -95,7 +95,7 @@ const nodeTypes = { card: Card };
 export function ProjectOverview({ project, runs, onOpen }: Readonly<{ project: WorkspaceDetail; runs: RunStatus[]; onOpen: (tab: OverviewTarget) => void }>) {
   const modes = project.stacks.map((s) => s.name);
   const mine = runs.filter((r) => r.workspace === project.id);
-  const [picked, setPicked] = useState<string>();
+  const picked = useRunMode((s) => s.picked[project.id]);
   const mode = picked && modes.includes(picked) ? picked : defaultMode(modes, mine, project.default_mode);
   const run = mine.find((r) => r.stack === mode);
   const running = run !== undefined && run.state !== "stopped";
@@ -161,21 +161,6 @@ export function ProjectOverview({ project, runs, onOpen }: Readonly<{ project: W
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
-      {modes.length > 1 && (
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-          <label data-ui="project-mode" className="flex items-center gap-2">
-            <span data-ui="project-mode-label">Showing</span>
-            <NativeSelect value={mode} onChange={(e) => setPicked(e.target.value)} aria-label="Run mode on the canvas" wrapperClassName="min-w-28">
-              {modes.map((m) => (
-                <NativeSelectOption key={m} value={m}>
-                  {m}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
-          </label>
-        </div>
-      )}
-
       <div data-ui="flow-canvas" className="min-h-[460px] w-full flex-1">
         {graph.nodes.length === 0 ? (
           <p className="m-0 p-6 text-base text-ink-3">Nothing to draw yet: add repos or a run mode to the project&apos;s file.</p>

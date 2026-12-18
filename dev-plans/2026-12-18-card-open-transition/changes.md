@@ -34,3 +34,5 @@ Compared with the mockup page (`127.0.0.1:8765`, Projects tab): an empty panel r
 **Buttons:** the primary button is a plain rectangle (`design/buttons.css`); its cut top-right and bottom-left corners were the only cut buttons (the other variants were already rectangles).
 
 **Square corners:** the Projects cards (`pieces.css`, `project-card`), the project page's glass and the transition panel have `border-radius: 0`, so the card and the page it grows into match and agree with the Overview cards.
+
+**Run mode menu:** hovering the Run icon in the project's top bar drops down a shadcn hover card (`components/ui/hover-card.tsx`) listing the run modes; picking one (ticked) sets the mode for that project (`lib/run-mode.ts`) and the Overview canvas draws it. Run still starts the mode (or Stop stops the one running). The "Showing" select that sat at the top left of the canvas is gone. `defaultMode` takes the pick: running, else picked, else the file's default, else the first (table test).
