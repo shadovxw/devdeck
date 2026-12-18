@@ -200,20 +200,20 @@ describe("workspaces page", () => {
     expect(drawer.getByLabelText(/One repo, or the folder/)).toBeTruthy();
   });
 
-  it("shows each project as a card: its number and folder, its state and its shape, over its picture or initials", async () => {
+  it("shows each project as a card: its name over its picture or initials, with the details only in its hover sheet", async () => {
     mockServer({ list: [demo, { ...sample, poster_url: "/api/v1/workspaces/acme-shop/poster?v=1" }] });
     renderAt("/workspaces");
 
     const card = within(await screen.findByRole("button", { name: "Project demo" }));
-    expect(card.getByText(/PRJ_01 \/\/ ~\/code/)).toBeTruthy();
-    expect(card.getByText("2 problems")).toBeTruthy();
-    expect(card.getByText("3 repos · 1 run mode")).toBeTruthy();
+    expect(card.queryByText(/PRJ_01/)).toBeNull(); // no number, folder, state or shape on the card
+    expect(card.queryByText("3 repos · 1 run mode")).toBeNull();
+    expect(card.queryByText("2 problems")).toBeNull();
     expect(card.getByText("de")).toBeTruthy(); // no picture: its initials
 
     const button = screen.getByRole("button", { name: "Project acme-shop" });
     const other = within(button);
-    expect(other.getByText("Example")).toBeTruthy();
-    expect(other.getByText("Stopped")).toBeTruthy();
+    expect(other.queryByText("Example")).toBeNull();
+    expect(button.getAttribute("title")).toBe("Open acme-shop: Stopped");
     // The picture: described by the button's name, and never the browser's to drag.
     const art = button.querySelector("img") as HTMLImageElement;
     expect([art.getAttribute("src"), art.getAttribute("alt"), art.getAttribute("draggable")]).toEqual(["/api/v1/workspaces/acme-shop/poster?v=1", "", "false"]);

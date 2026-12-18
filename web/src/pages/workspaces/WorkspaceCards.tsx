@@ -5,7 +5,7 @@ import { prefersReducedMotion } from "../../design/EmptyOrb";
 import { ServiceStateMark, stateLabel } from "@/components/ui/service-state-mark";
 import type { RunStatus, ServiceStatus, WorkspaceSummary } from "../../lib/types";
 import { effectiveEffects, useUi } from "../../store/ui";
-import { projectShape, projectState, type ProjectState } from "./project-state";
+import { projectState, type ProjectState } from "./project-state";
 import { Button } from "@/components/ui/button";
 import { landCard } from "../../lib/carry-card";
 
@@ -112,41 +112,23 @@ function Dossier({ id, w, tone, services }: Readonly<{ id: string; w: WorkspaceS
 }
 
 /**
- * One project as a poster (dev-plans/2026-11-28-project-posters §4): its picture fills the card, with
- * its number and state above and its name and shape below. Expanded by the fan, the picture draws up into
+ * One project as a poster (dev-plans/2026-11-28-project-posters §4): its picture fills the card with
+ * its name under it; the number, state and shape are not on it (the state is in its title). Expanded by the fan, the picture draws up into
  * a band and the dossier opens below the name. The frame, cut corners, fades, glow and the opening are in
  * design/pieces.css (data-ui="project-card").
  */
-function Card({ w, index, state, runs }: Readonly<{ w: WorkspaceSummary; index: number; state: ProjectState; runs?: RunStatus[] }>) {
+function Card({ w, state, runs }: Readonly<{ w: WorkspaceSummary; state: ProjectState; runs?: RunStatus[] }>) {
   const dossier = useId();
   const services = (runs ?? []).filter((r) => r.workspace === w.id).flatMap((r) => r.services.map((s) => ({ ...s, key: `${r.stack}/${s.id}` })));
   return (
-    <Button variant="plain" data-ui="project-card" aria-label={`Project ${w.name}`} aria-describedby={dossier} title={`Open ${w.name}`} className="h-full w-full text-start">
-      <span data-ui="project-card-in" className="flex min-h-44 flex-col justify-between">
+    <Button variant="plain" data-ui="project-card" aria-label={`Project ${w.name}`} aria-describedby={dossier} title={`Open ${w.name}: ${state.text}`} className="h-full w-full text-start">
+      <span data-ui="project-card-in" className="flex min-h-44 flex-col justify-end">
         {/* First, so the fades of the two blocks after it can tell a picture from the initials. */}
         <Art name={w.name} url={w.poster_url} />
-        <span data-ui="project-top" className="flex items-start justify-between gap-3 px-5 pb-8 pt-5">
-          <span data-ui="project-kicker" className="min-w-0 truncate">
-            PRJ_{String(index + 1).padStart(2, "0")}
-            {w.root && <> // {w.root}</>}
-          </span>
-          {/* Beside the state, so the name below keeps one line at any width. */}
-          <span className="flex shrink-0 items-center gap-2">
-            <span data-ui="project-state" data-tone={state.tone}>
-              {state.text}
-            </span>
-            {w.source === "example" && <span data-ui="project-tag">Example</span>}
-          </span>
-        </span>
-        <span data-ui="project-foot" className="flex flex-col gap-2 px-5 pb-5 pt-12">
-          <span className="flex items-center gap-2.5">
-            <span data-ui="project-mark" data-tone={state.tone} aria-hidden />
-            <span data-ui="project-name" className="truncate">
-              {w.name}
-            </span>
-          </span>
-          <span data-ui="project-shape" className="truncate">
-            {projectShape(w)}
+        <span data-ui="project-foot" className="flex items-center gap-2.5 px-5 pb-5 pt-12">
+          <span data-ui="project-mark" data-tone={state.tone} aria-hidden />
+          <span data-ui="project-name" className="truncate">
+            {w.name}
           </span>
         </span>
         <Dossier id={dossier} w={w} tone={state.tone} services={services} />
@@ -170,7 +152,6 @@ export function WorkspaceCards({ items, runs, onSelect }: Readonly<{ items: Work
   const reduce = useUi((u) => u.reduceMotion) || prefersReducedMotion();
   // Back from a project page: the card it came from takes the name the page had, so the page shrinks into it.
   useLayoutEffect(() => landCard(), [items.length]);
-  const index = new Map(items.map((w, i) => [w.id, i]));
   return (
     <CardFan
       items={items}
@@ -178,7 +159,7 @@ export function WorkspaceCards({ items, runs, onSelect }: Readonly<{ items: Work
       label="Projects"
       motion={cardMotion(effects, reduce)}
       onOpen={(w) => onSelect(w.id)}
-      renderItem={(w) => <Card w={w} index={index.get(w.id) ?? 0} state={projectState(w, runs)} runs={runs} />}
+      renderItem={(w) => <Card w={w} state={projectState(w, runs)} runs={runs} />}
     />
   );
 }
