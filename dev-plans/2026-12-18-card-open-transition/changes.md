@@ -30,3 +30,7 @@ Compared with the mockup page (`127.0.0.1:8765`, Projects tab): an empty panel r
 **Every card:** the name is now put on the card by a temporary style rule keyed by project id (`lib/carry-card.ts`, `nameCard`), not by a style on the element. The fan re-creates a card's element as it lays out (cards in the later positions), which wiped the name on Back for `ring-north`, `ring-south` and `ring-west`. Checked: all 8 demo cards run 460 ms open and 380 ms back, and no rule is left behind.
 
 **Cards cut down:** a Projects card at rest shows only its picture and its name (with the state's dot); the PRJ number and folder, the state text, the Example tag and the "N repos · N run modes" line are gone from it (`WorkspaceCards.tsx`). The state is in the button's title (`Open <name>: <state>`). The hover sheet is kept: on hover the card still opens up with the description, repos by type and totals.
+
+**Buttons:** the primary button is a plain rectangle (`design/buttons.css`); its cut top-right and bottom-left corners were the only cut buttons (the other variants were already rectangles).
+
+**Square corners:** the Projects cards (`pieces.css`, `project-card`), the project page's glass and the transition panel have `border-radius: 0`, so the card and the page it grows into match and agree with the Overview cards.

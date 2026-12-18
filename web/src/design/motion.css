@@ -394,7 +394,7 @@
    shadow stay on it all the way, clipping what is inside it. Both pictures keep their own size. */
 :root:is([data-project-open], [data-project-close])::view-transition-group(project-card) {
   overflow: clip;
-  border-radius: 16px;
+  border-radius: 10px;
   -webkit-backdrop-filter: blur(14px) saturate(160%);
   backdrop-filter: blur(14px) saturate(160%);
   box-shadow: 0 0 32px 4px rgba(0, 0, 0, 0.7);

@@ -52,14 +52,10 @@
     padding-inline: 0;
   }
 
-  /* Primary: the accent, cut at the top right and bottom left. The cuts are drawn in the
-     background: clipping the button would take its focus ring and glow with it. */
+  /* Primary: the accent, a plain rectangle like every other button. */
   .btn-primary {
     --btn-bg: var(--primary);
-    --btn-cut: calc(var(--cut-sm) * 0.707);
-    background:
-      linear-gradient(225deg, transparent var(--btn-cut), var(--btn-bg) 0) top / 100% 51% no-repeat,
-      linear-gradient(45deg, transparent var(--btn-cut), var(--btn-bg) 0) bottom / 100% 51% no-repeat;
+    background: var(--btn-bg);
     color: var(--on-primary);
   }
 
@@ -84,7 +80,7 @@
 
   .btn-primary:not(:disabled, [aria-disabled="true"]):hover {
     --btn-bg: var(--primary-hover);
-    /* The glow follows the cut shape; empty below Effects Full. */
+    /* The glow follows the button; empty below Effects Full. */
     filter: var(--btn-glow, none);
   }
 

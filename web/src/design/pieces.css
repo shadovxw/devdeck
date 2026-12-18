@@ -1429,8 +1429,8 @@
   cursor: pointer;
   color: inherit;
   background: none;
-  /* Rounded, as in the tiled row of cards (dev-plans/2026-12-15-matrix-backdrop). */
-  border-radius: 16px;
+  /* Square, like the Overview cards. */
+  border-radius: 0;
   overflow: hidden;
   transition: transform var(--dur-move) var(--ease-out), filter var(--dur-move) var(--ease-out);
 }
@@ -2219,7 +2219,7 @@
    Projects cards it opens from (design/motion.css grows the card into it and back). */
 :root [data-ui="project-page"] {
   padding: var(--sp-5);
-  border-radius: 16px;
+  border-radius: 0;
   background:
     linear-gradient(150deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.5) 60%, rgba(0, 0, 0, 0.4)),
     rgba(0, 0, 0, 0.3);
