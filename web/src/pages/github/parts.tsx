@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 
 /** A block of the page: a title with a status or action beside it, a line of help, then its content. */
 export function Section({ title, hint, aside, children }: Readonly<{ title: string; hint?: string; aside?: ReactNode; children: ReactNode }>) {
@@ -31,5 +32,14 @@ export function Status({ ok, children }: Readonly<{ ok: boolean; children: React
       </svg>
       {children}
     </Badge>
+  );
+}
+
+/** Opens a row's sheet: a see-through pill with a border. */
+export function OpenPill({ label, onClick }: Readonly<{ label: string; onClick: () => void }>) {
+  return (
+    <Button variant="plain" aria-label={label} onClick={onClick} className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border border-line-strong bg-transparent px-3 text-sm whitespace-nowrap text-ink-2 transition-colors hover:border-accent hover:text-ink">
+      Open <span aria-hidden>→</span>
+    </Button>
   );
 }

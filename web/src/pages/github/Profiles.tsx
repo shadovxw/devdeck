@@ -5,11 +5,10 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { FormSheet } from "@/components/ui/form-sheet";
 import { Input } from "@/components/ui/input";
-import { MoreMenu } from "@/components/ui/more-menu";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { idFromLogin, useCheckConnection, useSaveGitConfig, type GitCheck, type GitConfig, type GitOverview } from "../../lib/git";
-import { Section, Status } from "./parts";
+import { OpenPill, Section, Status } from "./parts";
 
 /** What the server saves, without what it only reports. */
 export function configOf(o: GitOverview): GitConfig {
@@ -52,15 +51,11 @@ function CheckResult({ result }: Readonly<{ result: GitCheck | Error }>) {
   );
 }
 
-/**
- * The connection profiles. Each add, edit and removal is saved at once. `locked` holds them back
- * while the rules below have unsaved changes, which a save would reset.
- */
-export function Profiles({ overview, locked }: Readonly<{ overview: GitOverview; locked: boolean }>) {
+/** The connection profiles. Each add, edit and removal is saved at once. */
+export function Profiles({ overview }: Readonly<{ overview: GitOverview }>) {
   const server = configOf(overview);
   const save = useSaveGitConfig();
   const check = useCheckConnection();
-  const [results, setResults] = useState<Record<string, GitCheck | Error>>({});
   // The form and the removal are kept while their sheet or popup fades out.
   const [form, setForm] = useState<Form>({ was: null, taken: [], id: "", gh_user: "", name: "", email: "", idTyped: false });
   const [editing, setEditing] = useState(false);
@@ -70,10 +65,11 @@ export function Profiles({ overview, locked }: Readonly<{ overview: GitOverview;
 
   const signedIn = new Set(overview.accounts.map((a) => a.login.toLowerCase()));
   const wrong = problems(form, form.taken);
-  const rowMenu = (id: string) => document.querySelector<HTMLElement>(`[aria-label="More actions for ${id}"]`);
+  const rowPill = (id: string | null) => (id ? document.querySelector<HTMLElement>(`[aria-label="Open ${id.replace(/["\\]/g, "\\$&")}"]`) : null);
 
   function open(next: Omit<Form, "taken">) {
     save.reset();
+    check.reset();
     setForm({ ...next, taken: server.connections.map((c) => c.id).filter((id) => id !== next.was) });
     setEditing(true);
   }
@@ -94,18 +90,15 @@ export function Profiles({ overview, locked }: Readonly<{ overview: GitOverview;
         // A renamed profile takes its rules with it.
         rules: server.rules.map((r) => (r.connection === was ? { ...r, connection: id } : r)),
       },
-      {
-        onSuccess: () => {
-          forget(was, id);
-          setEditing(false);
-        },
-      },
+      { onSuccess: () => setEditing(false) },
     );
   }
 
-  /** A check's answer is about the profile as it was. */
-  function forget(...ids: (string | null)[]) {
-    setResults((cur) => Object.fromEntries(Object.entries(cur).filter(([id]) => !ids.includes(id))));
+  function askRemove() {
+    const id = form.was ?? "";
+    save.reset();
+    setRemoving({ id, rules: server.rules.filter((r) => r.connection === id).map((r) => r.match) });
+    setAsking(true);
   }
 
   function remove() {
@@ -115,18 +108,11 @@ export function Profiles({ overview, locked }: Readonly<{ overview: GitOverview;
       { connections: server.connections.filter((c) => c.id !== id), rules: server.rules.filter((r) => r.connection !== id) },
       {
         onSuccess: () => {
-          forget(id);
           setAsking(false);
+          setEditing(false);
         },
       },
     );
-  }
-
-  function runCheck(id: string) {
-    check.mutate(id, {
-      onSuccess: (r) => setResults((cur) => ({ ...cur, [id]: r })),
-      onError: (e) => setResults((cur) => ({ ...cur, [id]: e })),
-    });
   }
 
   const set = (patch: Partial<Form>) => setForm((f) => ({ ...f, ...patch }));
@@ -136,12 +122,11 @@ export function Profiles({ overview, locked }: Readonly<{ overview: GitOverview;
       title="Connection profiles"
       hint="Each profile is one GitHub account that gh is signed in to, with the name and email its commits should carry."
       aside={
-        <Button ref={addButton} variant="secondary" onClick={add} disabled={locked}>
+        <Button ref={addButton} variant="secondary" onClick={add}>
           Add a connection
         </Button>
       }
     >
-      {locked && <p className="m-0 text-sm text-ink-3">Save or discard the rule changes below to change profiles.</p>}
       {server.connections.length === 0 ? (
         <p className="m-0 text-base text-ink-3">No profile yet. Add one for each account you use.</p>
       ) : (
@@ -165,23 +150,7 @@ export function Profiles({ overview, locked }: Readonly<{ overview: GitOverview;
                 <TableCell>{[c.name, c.email && `<${c.email}>`].filter(Boolean).join(" ") || "—"}</TableCell>
                 <TableCell>{signedIn.has(c.gh_user.toLowerCase()) ? <Status ok>Available</Status> : <Status ok={false}>Not signed in</Status>}</TableCell>
                 <TableCell className="text-end">
-                  <MoreMenu
-                    label={`More actions for ${c.id}`}
-                    items={[
-                      { label: "Edit", disabled: locked, onSelect: () => open({ was: c.id, id: c.id, gh_user: c.gh_user, name: c.name ?? "", email: c.email ?? "", idTyped: true }) },
-                      { label: "Check access", disabled: check.isPending, onSelect: () => runCheck(c.id) },
-                      {
-                        label: "Remove…",
-                        destructive: true,
-                        disabled: locked,
-                        onSelect: () => {
-                          save.reset();
-                          setRemoving({ id: c.id, rules: server.rules.filter((r) => r.connection === c.id).map((r) => r.match) });
-                          setAsking(true);
-                        },
-                      },
-                    ]}
-                  />
+                  <OpenPill label={`Open ${c.id}`} onClick={() => open({ was: c.id, id: c.id, gh_user: c.gh_user, name: c.name ?? "", email: c.email ?? "", idTyped: true })} />
                 </TableCell>
               </TableRow>
             ))}
@@ -195,7 +164,6 @@ export function Profiles({ overview, locked }: Readonly<{ overview: GitOverview;
               gh isn’t signed in to {c.gh_user}. Run <span className="font-mono">gh auth login</span> for it.
             </p>
           )}
-          {results[c.id] && <CheckResult result={results[c.id]} />}
         </div>
       ))}
 
@@ -205,9 +173,10 @@ export function Profiles({ overview, locked }: Readonly<{ overview: GitOverview;
         title={form.was === null ? "Add a connection" : `Edit ${form.was}`}
         description="The GitHub account to use, and the name and email its commits carry."
         submit={{ label: "Save profile", onSubmit: submit, disabled: form.gh_user === "" || Object.values(wrong).some(Boolean) }}
+        onRemove={form.was === null ? undefined : askRemove}
         busy={save.isPending}
-        error={save.error?.message}
-        returnFocus={() => rowMenu(form.id) ?? addButton.current}
+        error={asking ? undefined : save.error?.message}
+        returnFocus={() => rowPill(form.was) ?? rowPill(form.id) ?? addButton.current}
       >
         <Field>
           <FieldLabel htmlFor="profile-id">Id</FieldLabel>
@@ -242,11 +211,24 @@ export function Profiles({ overview, locked }: Readonly<{ overview: GitOverview;
           <Input id="profile-email" type="email" value={form.email} onChange={(e) => set({ email: e.target.value })} placeholder="you@example.com" aria-invalid={wrong.email !== ""} />
           {wrong.email && <FieldError>{wrong.email}</FieldError>}
         </Field>
+        {form.was !== null && (
+          <div className="flex flex-col items-start gap-2">
+            {/* Asks as the saved profile, not as the fields above may now read. */}
+            <Button variant="secondary" disabled={check.isPending} onClick={() => check.mutate(form.was!)}>
+              {check.isPending ? "Checking…" : "Check access"}
+            </Button>
+            {check.data && <CheckResult result={check.data} />}
+            {check.error && <CheckResult result={check.error} />}
+          </div>
+        )}
       </FormSheet>
 
       <ConfirmDialog
         open={asking}
-        onClose={() => setAsking(false)}
+        onClose={() => {
+          save.reset();
+          setAsking(false);
+        }}
         onConfirm={remove}
         title={`Remove profile ${removing.id}?`}
         description={
@@ -263,7 +245,7 @@ export function Profiles({ overview, locked }: Readonly<{ overview: GitOverview;
         destructive
         busy={save.isPending}
         error={save.error?.message}
-        returnFocus={() => rowMenu(removing.id) ?? addButton.current}
+        returnFocus={() => rowPill(removing.id) ?? addButton.current}
       />
     </Section>
   );

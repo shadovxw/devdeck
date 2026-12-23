@@ -12,6 +12,8 @@ type Props = {
   children: ReactNode
   /** With a submit the footer is Cancel and this primary button; without it, only Close. */
   submit?: { label: string; onSubmit: () => void; disabled?: boolean }
+  /** For something that exists: a Remove button, apart from the other two. It should ask first. */
+  onRemove?: () => void
   /** The change is being made: the sheet stays. */
   busy?: boolean
   /** Why the change was refused; the sheet stays open to show it. */
@@ -21,7 +23,7 @@ type Props = {
 }
 
 /** A right-hand sheet for adding or editing: the body scrolls, the buttons stay at the bottom. */
-export function FormSheet({ open, onClose, title, description, children, submit, busy, error, returnFocus }: Readonly<Props>) {
+export function FormSheet({ open, onClose, title, description, children, submit, onRemove, busy, error, returnFocus }: Readonly<Props>) {
   const focus = useReturnFocus(returnFocus)
   function send(e: FormEvent) {
     e.preventDefault()
@@ -41,6 +43,11 @@ export function FormSheet({ open, onClose, title, description, children, submit,
               <p role="alert" className="m-0 basis-full text-base text-critical">
                 {error}
               </p>
+            )}
+            {onRemove && (
+              <Button variant="destructive" onClick={onRemove} disabled={busy} className="me-auto">
+                Remove
+              </Button>
             )}
             <Button variant="secondary" onClick={onClose} disabled={busy}>
               {submit ? "Cancel" : "Close"}

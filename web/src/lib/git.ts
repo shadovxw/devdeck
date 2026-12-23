@@ -86,6 +86,8 @@ export function useSaveGitConfig() {
     onSuccess: (overview) => {
       qc.setQueryData(keys.git, overview);
       void qc.invalidateQueries({ queryKey: keys.repos });
+      // What an address matched may have changed with the rules.
+      void qc.invalidateQueries({ queryKey: ["git", "match"] });
     },
   });
 }
@@ -151,4 +153,23 @@ export function idFromLogin(login: string): string {
     .replace(/^-+|-+$/g, "");
   if (!slug) return "account";
   return (/^[a-z]/.test(slug) ? slug : `a-${slug}`).slice(0, 40).replace(/-+$/, "");
+}
+
+/** What a rule's pattern covers, in words. */
+export function reach(match: string): string {
+  const parts = match.split("/");
+  if (parts.length === 2 && parts[1] === "*") return "Every repository on " + parts[0];
+  if (parts.length === 3 && parts[2] === "*") return `Every repository of ${parts[1]}`;
+  if (parts.length === 3) return "One repository";
+  return "";
+}
+
+/**
+ * ValidMatch in internal/gitx/remote.go, less "host/owner": the server takes that, but it matches no
+ * repository (see Rule.specificity).
+ */
+export function validMatch(match: string): boolean {
+  if (!/^[A-Za-z0-9.-]+(?:\/[A-Za-z0-9_.-]+(?:\/(?:\*|[A-Za-z0-9_.-]+))?|\/\*)?$/.test(match)) return false;
+  const parts = match.split("/");
+  return parts.length === 3 ? parts[1] !== "*" : parts[1] === "*";
 }

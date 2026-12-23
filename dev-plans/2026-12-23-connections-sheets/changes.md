@@ -23,3 +23,13 @@
 - "Add account" opens a sheet with the `gh auth login` command.
 - Rules are still a draft; while it is unsaved, adding, editing and removing profiles is off, since
   a profile save would reset it.
+
+## PR 3: routing rules in a table, added and edited in a sheet
+
+- `pages/github/Rules.tsx` (new): rules on `Table` with a `MoreMenu` per row (Edit, Remove…). Add,
+  edit and remove save at once. The sheet checks the pattern as `ValidMatch` does.
+- The draft, the "Save changes" bar and the profiles' lock are gone. `reach` moved to `lib/git.ts`.
+- The GitHub page no longer uses `design/pills.ts`; `squareAdd` and `pillSelect` were removed from it.
+- Rows: the `MoreMenu` is replaced by an "Open →" pill (bordered and see-through, as asked, though
+  the look elsewhere is borderless). Remove is in the sheet's footer, still behind the popup, and
+  "Check access" is in the profile sheet.

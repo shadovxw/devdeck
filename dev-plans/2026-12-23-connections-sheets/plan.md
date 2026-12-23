@@ -8,8 +8,8 @@ This is the GitHub part of "Connections pages: redesign" in `dev-plans/2026-12-1
 - Adding and editing happen in a right-hand `sheet`, with **Cancel** and one primary button pinned at
   the bottom.
 - Every removal asks first, in a shadcn `alert-dialog` (the dialog made for confirmations).
-- Table rows become read only. Each has a `MoreMenu`: profiles get Edit, Check access, Remove…;
-  rules get Edit, Remove….
+- Table rows become read only. Each has an "Open →" pill that opens its sheet, where Remove (and, for
+  a profile, Check access) live.
 
 | Today | After |
 | --- | --- |
@@ -49,6 +49,8 @@ Each is about 300-500 changed lines, builds and passes tests by itself.
    disabled while it is unsaved (the draft resets when server data changes, which would lose edits).
 3. **Rules.** Rules on `Table` with `MoreMenu` and a sheet. Delete the draft, the Save bar, and this
    page's `pill*` and `cell` classes.
+
+PR 1 and PR 2 landed together in one commit.
 
 ## Tests
 

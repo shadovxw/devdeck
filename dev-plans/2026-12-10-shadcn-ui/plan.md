@@ -64,6 +64,7 @@ Done on one branch, one component at a time. The tracker (`web/src/tracker`) is 
 ## Connections pages: redesign from the design canvas
 
 The GitHub page's sheets and confirm popups are planned in `dev-plans/2026-12-23-connections-sheets/plan.md`.
+The GitHub page’s tables, inputs, select and buttons have moved to shadcn; only Docker Hub is left.
 
 A Claude design canvas, "devdeck GitHub connections redesign", has two boards: GitHub and Docker Hub
 (each shown with its side sheet open). Build it on the shadcn parts above, after `table`,
