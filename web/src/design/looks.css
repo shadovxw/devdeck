@@ -291,7 +291,7 @@ html:root:not([data-effects="full"]) {
 }
 
 /* --- Floating layers: glass ------------------------------------------------------- */
-:root :is([role="menu"], [data-slot="sheet-content"], [data-slot="tooltip-content"], [data-ui="rail-flyout"]) {
+:root :is([role="menu"], [data-slot="sheet-content"], [data-slot="alert-dialog-content"], [data-slot="tooltip-content"], [data-ui="rail-flyout"]) {
   background-color: var(--neon-glass);
   -webkit-backdrop-filter: blur(14px) saturate(140%);
   backdrop-filter: blur(14px) saturate(140%);

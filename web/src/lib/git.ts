@@ -142,3 +142,13 @@ export function useFixIdentity() {
     onSuccess: () => qc.invalidateQueries({ queryKey: keys.repos }),
   });
 }
+
+/** A connection id from an account name: lowercase letters, digits and dashes, starting with a letter. */
+export function idFromLogin(login: string): string {
+  const slug = login
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  if (!slug) return "account";
+  return (/^[a-z]/.test(slug) ? slug : `a-${slug}`).slice(0, 40).replace(/-+$/, "");
+}
