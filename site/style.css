@@ -13,7 +13,7 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
 body {
-  background: var(--bg) radial-gradient(circle, rgb(232 238 248 / .07) 1px, transparent 1px) 0 0 / 28px 28px;
+  background: var(--bg);
   color: var(--ink); font-family: var(--ui); line-height: 1.5; overflow-x: hidden;
 }
 a { color: inherit; }

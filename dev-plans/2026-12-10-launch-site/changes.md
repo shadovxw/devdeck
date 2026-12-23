@@ -36,4 +36,5 @@
 - 2026-12-24: added PowerShell commands to Install, at the owner's request, with a Copy button. They find
   the newest installer through GitHub's API, download it, and run it only if its SHA-256 is the one GitHub
   lists. Tested in Windows PowerShell 5.1 up to the check; the installer itself was not run.
+- 2026-12-24: removed the dot grid from the site's background, at the owner's request.
 - To see it: `python -m http.server 5195 --bind 127.0.0.1 --directory site`, then open `http://localhost:5195`.
