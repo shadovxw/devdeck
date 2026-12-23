@@ -5,9 +5,8 @@ import { RouterProvider } from "react-router/dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { routes } from "../app/routes";
-import type { GitCheck, GitConfig, GitOverview, GitRepo, GitSetup } from "../lib/git";
+import { idFromLogin, reach, validMatch, type GitCheck, type GitConfig, type GitOverview, type GitRepo, type GitSetup } from "../lib/git";
 import { useUi } from "../store/ui";
-import { idFromLogin, reach } from "./GitHubConnectionPage";
 
 const accounts = [
   { login: "me-personal", active: true, scopes: ["repo", "read:org"], token_source: "keyring" },
@@ -51,6 +50,7 @@ type Server = {
   repos?: GitRepo[];
   check?: GitCheck | { error: string };
   saveError?: string;
+  setupError?: string;
   match?: { matched: boolean; connection?: string } | "invalid";
 };
 
@@ -86,6 +86,7 @@ function mockServer(opts: Server = {}) {
       }
       if (path === "/git/setup") return json(setup);
       if (path === "/git/setup/apply") {
+        if (opts.setupError) return json({ message: opts.setupError }, 500);
         setup = setupState({ applied: true, can_undo: true });
         return json(setup);
       }
@@ -99,6 +100,13 @@ function mockServer(opts: Server = {}) {
     }),
   );
 }
+
+const profiles = () => screen.findByRole("table", { name: "Connection profiles" });
+/** Opens a row's sheet from its pill, e.g. "office" or "rule github.com/acme/*". */
+const openRow = (name: string) => fireEvent.click(screen.getByRole("button", { name: `Open ${name}` }));
+const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+const press = (role: "dialog" | "alertdialog", name: string) => fireEvent.click(within(screen.getByRole(role)).getByRole("button", { name }));
+const saved = () => sent("PUT", "/git/config").map((c) => c.body as GitConfig);
 
 function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });
@@ -127,11 +135,12 @@ describe("the GitHub connection page", () => {
     expect(signed.getByText("Current")).toBeTruthy();
     expect(signed.getByText("office-dev")).toBeTruthy();
 
-    expect((screen.getByLabelText("Id of connection 2") as HTMLInputElement).value).toBe("office");
-    expect((screen.getByLabelText("GitHub account of office") as HTMLSelectElement).value).toBe("office-dev");
-    expect((screen.getByLabelText("Commit email of office") as HTMLInputElement).value).toBe("me@office.example");
-    expect((screen.getByLabelText("Pattern of rule 1") as HTMLInputElement).value).toBe("github.com/acme/*");
-    expect((screen.getByLabelText("Connection of rule 1") as HTMLSelectElement).value).toBe("office");
+    const table = within(await profiles());
+    expect(table.getByText("office-dev")).toBeTruthy();
+    expect(table.getByText("Me Office <me@office.example>")).toBeTruthy();
+    const rules = within(screen.getByRole("table", { name: "Repository routing rules" }));
+    expect(rules.getByText("github.com/acme/*")).toBeTruthy();
+    expect(rules.getByText("office")).toBeTruthy();
   });
 
   it("asks to install gh when it isn't there", async () => {
@@ -153,60 +162,153 @@ describe("the GitHub connection page", () => {
     expect(screen.getByText(/No rule yet/)).toBeTruthy();
   });
 
-  it("edits, saves and sends the connections and rules together", async () => {
+  it("adds a rule from a sheet, checking the pattern, and saves at once", async () => {
     mockServer();
     renderAt("/connections/github");
-    await screen.findByLabelText("Id of connection 1");
-    expect(screen.queryByRole("button", { name: "Save changes" })).toBeNull(); // the bar appears with the first change
-    expect(screen.queryByText("Unsaved changes")).toBeNull();
-
-    fireEvent.change(screen.getByLabelText("Commit name of personal"), { target: { value: "Someone Else" } });
-    const save = screen.getByRole("button", { name: "Save changes" }) as HTMLButtonElement;
-    expect(save.disabled).toBe(false);
-    expect(screen.getByText("Unsaved changes")).toBeTruthy();
+    await profiles();
     fireEvent.click(screen.getByRole("button", { name: "Add a rule" }));
-    fireEvent.change(screen.getByLabelText("Pattern of rule 2"), { target: { value: "github.com/me-personal/*" } });
-    fireEvent.change(screen.getByLabelText("Connection of rule 2"), { target: { value: "personal" } });
-    fireEvent.click(save);
-
-    await waitFor(() => expect(sent("PUT", "/git/config")).toHaveLength(1));
-    const body = sent("PUT", "/git/config")[0].body as GitConfig;
-    expect(body.connections[0]).toMatchObject({ id: "personal", name: "Someone Else", email: "me@example.com" });
-    expect(body.rules).toEqual([
+    const save = () => screen.getByRole("button", { name: "Save rule" }) as HTMLButtonElement;
+    expect(save().disabled).toBe(true);
+    type("Repository pattern", "github.com");
+    expect(screen.queryByText(/Write github.com/)).toBeNull(); // not while typing
+    fireEvent.blur(screen.getByLabelText("Repository pattern"));
+    expect(screen.getByText(/Write github.com\/owner\/repo/)).toBeTruthy();
+    type("Repository pattern", "github.com/me-personal/*");
+    expect(screen.getByText("Every repository of me-personal")).toBeTruthy();
+    type("Profile", "personal");
+    press("dialog", "Save rule");
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(saved()).toHaveLength(1);
+    expect(saved()[0].rules).toEqual([
       { match: "github.com/acme/*", connection: "office" },
       { match: "github.com/me-personal/*", connection: "personal" },
     ]);
-    await waitFor(() => expect(screen.getByText("Saved.")).toBeTruthy());
-    expect((screen.getByRole("button", { name: "Save changes" }) as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.queryByText("Unsaved changes")).toBeNull();
-    expect((screen.getByLabelText("Commit name of personal") as HTMLInputElement).value).toBe("Someone Else");
   });
 
-  it("discards changes, and shows why the server refused a save", async () => {
-    mockServer({ saveError: "rule 1: there is no connection \"nobody\"" });
+  it("asks about an address again after the rules change", async () => {
+    mockServer({ match: { matched: false } });
     renderAt("/connections/github");
-    await screen.findByLabelText("Id of connection 1");
-    fireEvent.change(screen.getByLabelText("Commit name of personal"), { target: { value: "Changed" } });
-    fireEvent.click(screen.getByRole("button", { name: "Discard" }));
-    expect((screen.getByLabelText("Commit name of personal") as HTMLInputElement).value).toBe("Me Personal");
-
-    fireEvent.change(screen.getByLabelText("Commit name of personal"), { target: { value: "Changed" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
-    expect((await screen.findByText(/there is no connection/)).getAttribute("role")).toBe("alert");
+    await profiles();
+    type("Test a repository URL", "https://github.com/x/y");
+    await screen.findByText(/No rule matches/);
+    const asked = () => calls.filter((c) => c.url.includes("/git/match")).length;
+    const before = asked();
+    openRow("rule github.com/acme/*");
+    press("dialog", "Remove");
+    press("alertdialog", "Remove");
+    await waitFor(() => expect(asked()).toBeGreaterThan(before));
   });
 
-  it("adds a connection for an account that has none yet, and removes a connection or a rule", async () => {
-    mockServer({ overview: overview({ connections: [{ id: "personal", gh_user: "me-personal", signed_in: true }], rules: [{ match: "github.com/*", connection: "personal" }] }) });
+  it("edits a rule in place, and keeps the sheet open when the save is refused", async () => {
+    mockServer();
     renderAt("/connections/github");
-    await screen.findByLabelText("Id of connection 1");
+    await profiles();
+    openRow("rule github.com/acme/*");
+    type("Repository pattern", "github.com/acme/api");
+    press("dialog", "Save rule");
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(saved()[0].rules).toEqual([{ match: "github.com/acme/api", connection: "office" }]);
+    cleanup();
+    mockServer({ saveError: "that pattern is taken" });
+    renderAt("/connections/github");
+    await profiles();
+    openRow("rule github.com/acme/*");
+    press("dialog", "Save rule");
+    expect((await within(screen.getByRole("dialog")).findByRole("alert")).textContent).toContain("that pattern is taken");
+  });
+
+  it("adds a profile from a sheet, offering the account that has none, and saves at once", async () => {
+    mockServer({ overview: overview({ connections: [{ id: "personal", gh_user: "me-personal", signed_in: true }], rules: [] }) });
+    renderAt("/connections/github");
+    await profiles();
     fireEvent.click(screen.getByRole("button", { name: "Add a connection" }));
-    // it offers the account that has no connection
-    expect((screen.getByLabelText("Id of connection 2") as HTMLInputElement).value).toBe("office-dev");
-    expect((screen.getByLabelText("GitHub account of office-dev") as HTMLSelectElement).value).toBe("office-dev");
-    fireEvent.click(screen.getByRole("button", { name: "Remove connection office-dev" }));
-    expect(screen.queryByLabelText("Id of connection 2")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Remove rule 1" }));
-    expect(screen.queryByLabelText("Pattern of rule 1")).toBeNull();
+    expect((screen.getByLabelText("Id") as HTMLInputElement).value).toBe("office-dev");
+    expect((screen.getByLabelText("GitHub account") as HTMLSelectElement).value).toBe("office-dev");
+    type("Commit email", "me@office.example");
+    press("dialog", "Save profile");
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(saved()).toHaveLength(1);
+    expect(saved()[0].connections[1]).toEqual({ id: "office-dev", gh_user: "office-dev", email: "me@office.example" });
+  });
+
+  it("checks the fields before saving, and Cancel saves nothing", async () => {
+    mockServer();
+    renderAt("/connections/github");
+    await profiles();
+    fireEvent.click(screen.getByRole("button", { name: "Add a connection" }));
+    const save = () => screen.getByRole("button", { name: "Save profile" }) as HTMLButtonElement;
+    expect(save().disabled).toBe(true); // no account is free, so nothing is filled in
+    type("GitHub account", "office-dev");
+    type("Id", "office");
+    expect(screen.getByText("Another profile has this id.")).toBeTruthy();
+    type("Id", "Office 2");
+    expect(screen.getByText(/starting with a letter/)).toBeTruthy();
+    type("Id", "office-2");
+    type("Commit email", "nope");
+    expect(save().disabled).toBe(true);
+    type("Commit email", "");
+    expect(save().disabled).toBe(false);
+    press("dialog", "Cancel");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(saved()).toHaveLength(0);
+  });
+
+  it("renames a profile and takes its rules with it", async () => {
+    mockServer();
+    renderAt("/connections/github");
+    await profiles();
+    openRow("office");
+    type("Id", "work");
+    press("dialog", "Save profile");
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(saved()[0].connections.map((c) => c.id)).toEqual(["personal", "work"]);
+    expect(saved()[0].rules).toEqual([{ match: "github.com/acme/*", connection: "work" }]);
+  });
+
+  it("keeps the sheet open and says why when a save is refused", async () => {
+    mockServer({ saveError: "that account is gone" });
+    renderAt("/connections/github");
+    await profiles();
+    openRow("office");
+    press("dialog", "Save profile");
+    expect((await within(screen.getByRole("dialog")).findByRole("alert")).textContent).toContain("that account is gone");
+  });
+
+  it("removes a profile with its rules only after the popup is confirmed", async () => {
+    mockServer();
+    renderAt("/connections/github");
+    await profiles();
+    openRow("office");
+    press("dialog", "Remove");
+    expect(screen.getByRole("alertdialog").textContent).toContain("github.com/acme/*");
+    press("alertdialog", "Cancel");
+    expect(saved()).toHaveLength(0);
+    press("dialog", "Cancel");
+    openRow("office");
+    press("dialog", "Remove");
+    press("alertdialog", "Remove");
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    expect(saved()).toHaveLength(1);
+    expect(saved()[0].connections.map((c) => c.id)).toEqual(["personal"]);
+    expect(saved()[0].rules).toEqual([]);
+  });
+
+  it("removes a rule only after the popup is confirmed", async () => {
+    mockServer();
+    renderAt("/connections/github");
+    await profiles();
+    openRow("rule github.com/acme/*");
+    press("dialog", "Remove");
+    press("alertdialog", "Cancel");
+    expect(saved()).toHaveLength(0);
+    press("dialog", "Cancel");
+    openRow("rule github.com/acme/*");
+    press("dialog", "Remove");
+    press("alertdialog", "Remove");
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    expect(saved()).toHaveLength(1);
+    expect(screen.queryByRole("dialog")).toBeNull(); // the sheet goes with it
+    expect(saved()[0].rules).toEqual([]);
     expect(screen.getByText(/No rule yet/)).toBeTruthy();
   });
 
@@ -214,52 +316,51 @@ describe("the GitHub connection page", () => {
     mockServer({ overview: overview({ connections: [{ id: "ghost", gh_user: "not-signed-in", signed_in: false }], rules: [] }) });
     renderAt("/connections/github");
     expect(await screen.findByText(/gh isn’t signed in to not-signed-in/)).toBeTruthy();
-    expect(within(screen.getByLabelText("GitHub account of ghost")).getByText("not-signed-in (not signed in)")).toBeTruthy();
+    openRow("ghost");
+    expect(within(screen.getByLabelText("GitHub account")).getByText("not-signed-in (not signed in)")).toBeTruthy();
   });
 
   it("checks a saved connection, and says so when GitHub refuses", async () => {
     mockServer({ check: { login: "office-dev", scopes: ["repo", "read:org"], orgs: ["acme", "other"] } });
     renderAt("/connections/github");
-    await screen.findByLabelText("Id of connection 2");
-    fireEvent.click(screen.getByRole("button", { name: "Check office" }));
+    await profiles();
+    openRow("office");
+    press("dialog", "Check access");
     await waitFor(() => expect(sent("POST", "/git/connections/office/check")).toHaveLength(1));
     const text = (await screen.findByText(/Signed in as/)).parentElement?.textContent ?? "";
     expect(text).toContain("office-dev");
     expect(text).toContain("repo, read:org");
     expect(text).toContain("acme, other");
-
-    // unsaved changes block checking: the server only knows saved connections
-    fireEvent.change(screen.getByLabelText("Commit name of office"), { target: { value: "x" } });
-    expect((screen.getByRole("button", { name: "Check office" }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it("shows a refused check", async () => {
     mockServer({ check: { error: "GitHub didn't accept the token of office-dev" } });
     renderAt("/connections/github");
-    await screen.findByLabelText("Id of connection 2");
-    fireEvent.click(screen.getByRole("button", { name: "Check office" }));
+    await profiles();
+    openRow("office");
+    press("dialog", "Check access");
     expect((await screen.findByRole("alert")).textContent).toContain("didn't accept the token");
   });
 
   it("says which connection an address would use", async () => {
     mockServer({ match: { matched: true, connection: "office" } });
     renderAt("/connections/github");
-    await screen.findByLabelText("Id of connection 1");
+    await profiles();
     fireEvent.change(screen.getByLabelText("Test a repository URL"), { target: { value: "https://github.com/acme/api.git" } });
-    await waitFor(() => expect(screen.getByText("Uses the profile office (as saved).")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("Uses the profile office.")).toBeTruthy());
     expect(calls.some((c) => c.url.includes("/git/match?remote=https%3A%2F%2Fgithub.com%2Facme%2Fapi.git"))).toBe(true);
   });
 
   it("says when no rule matches an address, or it isn't an address", async () => {
     mockServer({ match: { matched: false } });
     renderAt("/connections/github");
-    await screen.findByLabelText("Id of connection 1");
+    await profiles();
     fireEvent.change(screen.getByLabelText("Test a repository URL"), { target: { value: "https://github.com/x/y" } });
     await waitFor(() => expect(screen.getByText(/No rule matches: git asks as it did before/)).toBeTruthy());
     cleanup();
     mockServer({ match: "invalid" });
     renderAt("/connections/github");
-    await screen.findByLabelText("Id of connection 1");
+    await profiles();
     fireEvent.change(screen.getByLabelText("Test a repository URL"), { target: { value: "nonsense" } });
     await waitFor(() => expect(screen.getByText("That isn’t a repository address.")).toBeTruthy());
   });
@@ -292,6 +393,18 @@ describe("the GitHub connection page", () => {
     fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Put them back" }));
     await waitFor(() => expect(sent("POST", "/git/setup/undo")).toHaveLength(1));
     expect(await section.findByText("Not configured")).toBeTruthy();
+  });
+
+  it("keeps the popup open and says why when the change is refused", async () => {
+    mockServer({ setupError: "git config is locked" });
+    renderAt("/connections/github");
+    const section = within(await screen.findByRole("region", { name: "Git credential helper" }));
+    fireEvent.click(await section.findByRole("button", { name: "Set up helper" }));
+    const popup = within(screen.getByRole("alertdialog"));
+    expect(popup.getByText(/useHttpPath true/)).toBeTruthy();
+    fireEvent.click(popup.getByRole("button", { name: "Change the settings" }));
+    expect((await popup.findByRole("alert")).textContent).toContain("git config is locked");
+    expect(screen.getByRole("alertdialog")).toBeTruthy();
   });
 
   it("counts a helper whose program is another copy of devdeck as set up, and says which program", async () => {
@@ -330,16 +443,17 @@ describe("the GitHub page, in small parts", () => {
     expect(accounts.getByText("gh authenticated")).toBeTruthy();
     expect(accounts.queryByText(/gh auth login --hostname/)).toBeNull();
     fireEvent.click(accounts.getByRole("button", { name: "Add account" }));
-    expect(accounts.getByText(/gh auth login --hostname github.com --git-protocol https --web/)).toBeTruthy();
-    fireEvent.click(accounts.getByRole("button", { name: "Copy" }));
+    const sheet = within(screen.getByRole("dialog"));
+    expect(sheet.getByText(/gh auth login --hostname github.com --git-protocol https --web/)).toBeTruthy();
+    fireEvent.click(sheet.getByRole("button", { name: "Copy" }));
     expect(write).toHaveBeenCalledWith("gh auth login --hostname github.com --git-protocol https --web");
-    expect(accounts.getByRole("button", { name: "Copied" })).toBeTruthy();
+    expect(sheet.getByRole("button", { name: "Copied" })).toBeTruthy();
   });
 
   it("says in words what each rule covers, and the status of each profile", async () => {
     mockServer({ overview: overview({ rules: [{ match: "github.com/*", connection: "personal" }, { match: "github.com/acme/*", connection: "office" }, { match: "github.com/acme/api", connection: "office" }] }) });
     renderAt("/connections/github");
-    await screen.findByLabelText("Pattern of rule 1");
+    await profiles();
     expect(screen.getByText("Every repository on github.com")).toBeTruthy();
     expect(screen.getByText("Every repository of acme")).toBeTruthy();
     expect(screen.getByText("One repository")).toBeTruthy();
@@ -358,6 +472,11 @@ describe("the GitHub page, in small parts", () => {
     expect(reach("github.com/acme/*")).toBe("Every repository of acme");
     expect(reach("github.com/acme/api")).toBe("One repository");
     expect(reach("nonsense")).toBe("");
+  });
+
+  it("knows which patterns the server takes", () => {
+    for (const ok of ["github.com/*", "github.com/acme/*", "github.com/acme/api"]) expect(validMatch(ok)).toBe(true);
+    for (const bad of ["github.com", "github.com/acme", "github.com/*/api", "*/acme", "github.com/acme/api/x", "a b/c"]) expect(validMatch(bad)).toBe(false);
   });
 });
 

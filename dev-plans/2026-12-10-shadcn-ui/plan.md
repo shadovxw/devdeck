@@ -33,22 +33,22 @@ Done on one branch, one component at a time. The tracker (`web/src/tracker`) is 
 - [x] Raw `<table>` → `table`, PR 3: project, docs and overview pages (`StackCard`, `images/History`,
       `OverviewPage`, `docs/Markdown`, `ClaudePage`)
 - [x] Raw `<table>` → `table`, PR 4: Features (`Overview`, `Reviews`) on a `spaced` variant of `Table`
-- [ ] Raw `<table>` → `table`, last: the GitHub and Docker Hub tables, with the Connections redesign below
+- [x] Raw `<table>` → `table`, last: the GitHub and Docker Hub tables, with the Connections redesign below
       (it rebuilds those pages). `HostActions.tsx` has its own `RowActions`; alias one.
 - [x] Raw `<select>` → `NativeSelect`, PR 1 (not the Radix `Select`: it renders its own popup, and the tests and
-      phones drive the real `<select>`). `NativeSelect` re-skinned. GitHub and Docker Hub wait for the redesign.
+      phones drive the real `<select>`). `NativeSelect` re-skinned. GitHub and Docker Hub followed with the redesign.
 - [x] Raw `<input>` → `Input`, PR 2: logs, images, project (`QueryBar`, `SaveFilterForm`, `MutedNoise`, `ImagesPage`,
       `ImageRowView`, `PosterSetting`, `StackLogs`) and `StackEditor`'s `<textarea>` → `Textarea`, re-skinned. The
       hidden file picker in `StackEditor` stays a raw `<input type="file">` (it is `sr-only`, a button opens it).
 - [x] Raw `<input>` → `Input`, PR 3: forms and settings (`FormView`, `NewProject`, `EditorBar`, `Launcher`,
-      `HostsPage` token box, `HostVersions`). `ThemeGallery`'s `sr-only` file picker stays raw. Left: the GitHub
-      and Docker Hub inputs, with the Connections redesign.
+      `HostsPage` token box, `HostVersions`). `ThemeGallery`'s `sr-only` file picker stays raw. The GitHub and
+      Docker Hub inputs followed with the Connections redesign.
 - [x] Raw checkbox → `Checkbox`, PR 4 (`LogList` ×3, `MutedNoise`, `ServiceFacet`, `ImageRowView`, `ImagesPage`,
       `FormView`, `NewProject`); tests moved from `.checked` to `aria-checked`
-- [ ] `pillInput`/`pillSelect` in `design/pills.ts` go once the GitHub and Docker Hub pages are rebuilt
-- [x] Raw `<button>` → `Button` (about 60 files; the biggest step), in six PRs. GitHub and Docker Hub pages stay raw
-      until the Connections redesign (they and `design/Splash.tsx`, which is frozen, are the only raw buttons left).
-      The `pill*`, `quietButton` and `primaryButton` names stay for links and those two pages; delete them with the redesign.
+- [x] `pillInput`/`pillSelect` removed from `design/pills.ts` with the GitHub and Docker Hub rebuild
+- [x] Raw `<button>` → `Button` (about 60 files; the biggest step), in six PRs, then GitHub and Docker Hub with the
+      Connections redesign (`design/Splash.tsx`, which is frozen, keeps its raw buttons). The `pill*`,
+      `quietButton` and `primaryButton` names stay for links and the Hosts, Images and Repos pages.
   - [x] PR 1: `Button` gets a `plain` variant and a `type="button"` default, with tests
   - [x] PR 2: shell and shared parts (`WindowControls`, `AppSidebar`, `sidebar`, `CheckRow`)
   - [x] PR 3: Home, Logs, Images and `StackLogs` (about 55 buttons)
@@ -62,6 +62,9 @@ Done on one branch, one component at a time. The tracker (`web/src/tracker`) is 
 - [ ] Delete what is left in `design/` and update `CLAUDE.md` (UI section) and the design docs
 
 ## Connections pages: redesign from the design canvas
+
+The GitHub page's sheets and confirm popups are planned in `dev-plans/2026-12-23-connections-sheets/plan.md`.
+Both pages’ tables, inputs, selects and buttons have moved to shadcn.
 
 A Claude design canvas, "devdeck GitHub connections redesign", has two boards: GitHub and Docker Hub
 (each shown with its side sheet open). Build it on the shadcn parts above, after `table`,
