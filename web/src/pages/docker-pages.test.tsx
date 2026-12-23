@@ -249,11 +249,11 @@ describe("the Docker Hub page", () => {
     expect(input.type).toBe("password");
     type("Access token", "short");
     expect((screen.getByRole("button", { name: "Save account" }) as HTMLButtonElement).disabled).toBe(true);
-    type("Access token", "dckr_pat_fake_value");
+    type("Access token", "fake-token-value");
     fireEvent.click(screen.getByRole("button", { name: "Save account" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    expect(sent("PUT", "/docker/accounts/work/token")[0].body).toEqual({ token: "dckr_pat_fake_value" });
-    expect(document.body.innerHTML).not.toContain("dckr_pat_fake_value");
+    expect(sent("PUT", "/docker/accounts/work/token")[0].body).toEqual({ token: "fake-token-value" });
+    expect(document.body.innerHTML).not.toContain("fake-token-value");
     await openWork();
     expect((inSheet().getByLabelText(/access token/i) as HTMLInputElement).value).toBe("");
   });
@@ -261,16 +261,17 @@ describe("the Docker Hub page", () => {
   it("keeps the sheet open on the new account when its token is refused, and Cancel drops the token", async () => {
     mockServer({ docker: { accounts: [], build_secrets: [] }, tokenError: "that doesn't look like a token" });
     renderAt("/connections/docker");
+    await screen.findByText("No account yet. Add one to push images.");
     fireEvent.click(await screen.findByRole("button", { name: "Add account" }));
     type("Name", "work");
     type("Docker Hub username", "ana-work");
-    type("Access token", "dckr_pat_fake_value");
+    type("Access token", "fake-token-value");
     fireEvent.click(screen.getByRole("button", { name: "Save account" }));
     expect((await inSheet().findByRole("alert")).textContent).toContain("doesn't look like a token");
     expect(screen.getByRole("heading", { name: "Edit work" })).toBeTruthy();
     expect(sent("PUT", "/docker/accounts/work")).toHaveLength(1);
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
-    expect(document.body.innerHTML).not.toContain("dckr_pat_fake_value");
+    expect(document.body.innerHTML).not.toContain("fake-token-value");
   });
 
   it("tests an account, and forgets its token only after the popup", async () => {
@@ -279,7 +280,7 @@ describe("the Docker Hub page", () => {
     await openWork();
     fireEvent.click(screen.getByRole("button", { name: "Test" }));
     expect(await screen.findByText("Signed in as work-user. Can push to: work-user, acme.")).toBeTruthy();
-    type("New access token", "dckr_pat_other_value");
+    type("New access token", "other-token-value");
     expect((screen.getByRole("button", { name: "Test" }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Forget token" }));
     expect(sent("DELETE", "/token")).toHaveLength(0);
@@ -311,25 +312,60 @@ describe("the Docker Hub page", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 
-  it("saves a build secret from a password field, then removes it after a second click", async () => {
+  it("adds a build secret from a sheet and never keeps its value", async () => {
     mockServer({ docker: { build_secrets: [] } });
     renderAt("/connections/docker");
-    const form = within(await screen.findByRole("form", { name: "Save a build secret" }));
-    const value = form.getByPlaceholderText("the secret") as HTMLInputElement;
-    expect(value.type).toBe("password");
-    fireEvent.change(form.getByPlaceholderText("npm-token"), { target: { value: "gh-pkg" } });
-    fireEvent.change(value, { target: { value: "ghp_fake_secret_1" } });
-    fireEvent.click(form.getByRole("button", { name: "Save secret" }));
-    await waitFor(() => expect(sent("PUT", "/docker/secrets/gh-pkg")).toHaveLength(1));
-    expect(sent("PUT", "/docker/secrets/gh-pkg")[0].body).toEqual({ value: "ghp_fake_secret_1" });
+    await screen.findByText("No build secrets yet.");
+    fireEvent.click(screen.getByRole("button", { name: "Add secret" }));
+    expect((inSheet().getByLabelText("Value") as HTMLInputElement).type).toBe("password");
+    type("Name", "gh-pkg");
+    type("Value", "has a space");
+    expect((screen.getByRole("button", { name: "Save secret" }) as HTMLButtonElement).disabled).toBe(true);
+    type("Value", "fake-value-one");
+    fireEvent.click(screen.getByRole("button", { name: "Save secret" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(sent("PUT", "/docker/secrets/gh-pkg")[0].body).toEqual({ value: "fake-value-one" });
     expect(await screen.findByText("Value saved")).toBeTruthy();
-    expect(value.value).toBe("");
-    expect(document.body.innerHTML).not.toContain("ghp_fake_secret_1");
+    expect(document.body.innerHTML).not.toContain("fake-value-one");
+  });
 
-    fireEvent.click(screen.getByRole("button", { name: "Remove gh-pkg" }));
-    expect(sent("DELETE", "/docker/secrets/gh-pkg")).toHaveLength(0);
+  it("refuses a taken secret name, and replaces a value under its own name", async () => {
+    mockServer();
+    renderAt("/connections/docker");
+    await screen.findByRole("button", { name: "Open secret npm-token" });
+    fireEvent.click(screen.getByRole("button", { name: "Add secret" }));
+    type("Name", "npm-token");
+    expect(screen.getByText("Another secret has this name.")).toBeTruthy();
+    type("Value", "fake-value-two");
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(document.body.innerHTML).not.toContain("fake-value-two");
+    expect(sent("PUT", "/docker/secrets/npm-token")).toHaveLength(0);
+
+    fireEvent.click(screen.getByRole("button", { name: "Open secret npm-token" }));
+    expect((inSheet().getByLabelText("Name") as HTMLInputElement).readOnly).toBe(true);
+    expect((inSheet().getByLabelText("New value") as HTMLInputElement).value).toBe("");
+    type("New value", "fake-value-three");
+    fireEvent.click(screen.getByRole("button", { name: "Save secret" }));
+    await waitFor(() => expect(sent("PUT", "/docker/secrets/npm-token")).toHaveLength(1));
+  });
+
+  it("offers nothing to add, and claims nothing, until the list is read", async () => {
+    vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(Response.json({ message: "no" }, { status: 500 }))));
+    renderAt("/connections/docker");
+    await screen.findByText(/couldn’t be read/);
+    expect(screen.queryByText("No build secrets yet.")).toBeNull();
+    for (const name of ["Add account", "Add secret"]) expect((screen.getByRole("button", { name }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("removes a build secret only after the popup is confirmed", async () => {
+    mockServer();
+    renderAt("/connections/docker");
+    fireEvent.click(await screen.findByRole("button", { name: "Open secret npm-token" }));
     fireEvent.click(screen.getByRole("button", { name: "Remove" }));
-    await waitFor(() => expect(sent("DELETE", "/docker/secrets/gh-pkg")).toHaveLength(1));
+    expect(sent("DELETE", "/docker/secrets/npm-token")).toHaveLength(0);
+    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Remove" }));
+    expect(await screen.findByText("No build secrets yet.")).toBeTruthy();
+    expect(sent("DELETE", "/docker/secrets/npm-token")).toHaveLength(1);
   });
 
   it("is reachable from the Connections page, with its state", async () => {

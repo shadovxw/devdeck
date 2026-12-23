@@ -90,7 +90,7 @@ export function DockerAccounts({ accounts, loaded }: Readonly<{ accounts: Docker
       title="Accounts"
       hint="A token is made on hub.docker.com under Account settings, Personal access tokens, with Read & Write permission. It is kept in your OS keychain and never shown again."
       aside={
-        <Button ref={addButton} variant="secondary" onClick={() => show()}>
+        <Button ref={addButton} variant="secondary" disabled={!loaded} onClick={() => show()}>
           Add account
         </Button>
       }
