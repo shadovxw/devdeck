@@ -1,5 +1,4 @@
 .threeui-mount,
-.terrain-plume-component,
 .text-path-study,
 .article-headings-component,
 .animated-top-dock-component,
@@ -399,8 +398,7 @@
   height: 100%;
 }
 
-.cross-beam-canvas,
-.terrain-plume-canvas {
+.cross-beam-canvas {
   position: absolute;
   inset: 0;
   display: block;
@@ -408,93 +406,14 @@
   height: 100%;
 }
 
-.terrain-plume-component {
-  pointer-events: none;
-}
-
-.terrain-plume-component {
-  --fe-bg: #030304;
-  --fe-band: clamp(260px, 52cqw, 820px);
-
-  isolation: isolate;
-  container-type: inline-size;
-  background:
-    linear-gradient(180deg, #050505 0%, #020202 44%, #000 100%);
-}
-
-/* Each scene keeps the same engraved grammar and only moves the ground tone the
-   body fill and the reveal cover are painted with. */
-.terrain-plume-component[data-terrain-scene="river"] {
-  --fe-bg: #03070a;
-
-  background:
-    linear-gradient(180deg, #05090d 0%, #020507 44%, #000 100%);
-}
-
-.terrain-plume-component[data-terrain-scene="desert"] {
-  --fe-bg: #0a0603;
-
-  background:
-    linear-gradient(180deg, #0d0805 0%, #060302 44%, #000 100%);
-}
-
-.terrain-plume-component[data-terrain-scene="bridge-city"] {
-  --fe-bg: #03050b;
-
-  background:
-    linear-gradient(180deg, #050810 0%, #020407 44%, #000 100%);
-}
-
 /* The authored plume sits at the foot of its own canvas, where the terrain band
    buries it. Every scene keeps that exact gradient and only raises the canvas
    until the glow clears the range — stopping below the far edge of the hatch so
    the ground line the eye reads as the horizon is also where the sky starts,
    and the canvas edge itself stays behind the terrain. */
-.terrain-plume-component[data-terrain-scene="river"] .terrain-plume-canvas,
-.terrain-plume-component[data-terrain-scene="desert"] .terrain-plume-canvas,
-.terrain-plume-component[data-terrain-scene="bridge-city"] .terrain-plume-canvas {
-  top: auto;
-  bottom: calc(var(--fe-band) * 0.33);
-}
-
 /* The footer vignette was tuned to bury the plume behind a range that fills the
    frame. These scenes leave far more open sky, so the same wash is lightened
    until the glow survives it. */
-.terrain-plume-component[data-terrain-scene="river"]::after,
-.terrain-plume-component[data-terrain-scene="desert"]::after,
-.terrain-plume-component[data-terrain-scene="bridge-city"]::after {
-  background:
-    radial-gradient(circle at 50% 100%, rgba(255, 255, 255, 0.07), transparent 34%),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.3) 72%, rgba(0, 0, 0, 0.62));
-}
-
-.terrain-plume-component::before,
-.terrain-plume-component::after {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  content: "";
-}
-
-.terrain-plume-component::before {
-  background:
-    linear-gradient(90deg, transparent calc(50% - 0.5px), rgba(255, 255, 255, 0.05) calc(50% - 0.5px) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 11.5vw),
-    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 5.8rem);
-  opacity: 0.74;
-}
-
-.terrain-plume-component::after {
-  background:
-    radial-gradient(circle at 50% 100%, rgba(255, 255, 255, 0.09), transparent 34%),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.62) 72%, rgba(0, 0, 0, 0.9));
-}
-
-.terrain-plume-canvas {
-  z-index: 0;
-}
-
 .footer-engraved-terrain {
   position: absolute;
   right: 0;
