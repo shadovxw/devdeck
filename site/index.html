@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>devdeck: one click starts your stack</title>
+<meta name="description" content="A Windows app that starts your whole stack with one click and puts logs, git, Docker and remote hosts in one window, next to VS Code.">
+<meta name="theme-color" content="#05070b">
+<meta property="og:title" content="devdeck">
+<meta property="og:description" content="One click starts your stack. Everything else is one window away.">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="main.js" defer></script>
+</head>
+<body>
+
+<!-- the mark, once: every copy on the page points here (shapes from web/src/design/mark.ts) -->
+<svg class="defs" width="0" height="0" aria-hidden="true">
+  <defs>
+    <linearGradient id="stem" x1="0" y1="8" x2="0" y2="312" gradientUnits="userSpaceOnUse">
+      <stop offset="0" class="stem-dark"/><stop offset=".42" class="blue"/>
+    </linearGradient>
+    <linearGradient id="upper" x1="12" y1="0" x2="320" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset=".45" class="blue"/><stop offset="1" class="mid"/>
+    </linearGradient>
+    <linearGradient id="lower" x1="12" y1="0" x2="320" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" class="mid"/><stop offset=".45" class="red"/><stop offset=".72" class="red"/><stop offset=".88" class="deep"/>
+    </linearGradient>
+    <clipPath id="clip"><path d="M12 0H195Q215 0 229 15L298 90Q320 115 320 165C320 250 260 320 185 320H12L92 244H185C250 244 280 190 270 173L175 76H92Z"/></clipPath>
+    <path id="mark-stem" d="M0 8L80 84V236L0 312Z" fill="url(#stem)"/>
+    <g id="mark-ribbon">
+      <path d="M12 0H195Q215 0 229 15L298 90Q320 115 320 165C320 250 260 320 185 320H12L92 244H185C250 244 280 190 270 173L175 76H92Z" fill="url(#upper)"/>
+      <g clip-path="url(#clip)">
+        <path d="M0 212L262 168L320 138H340V340H0Z" fill="url(#lower)"/>
+        <path d="M262 168L320 138" stroke="#fff" stroke-opacity=".28" stroke-width="2"/>
+      </g>
+    </g>
+    <g id="mark-prompt">
+      <path class="chevron" d="M118 128L152 160L118 192" fill="none" stroke-width="17" stroke-linecap="square"/>
+      <rect class="cursor" x="166" y="186" width="54" height="16" rx="2"/>
+    </g>
+  </defs>
+</svg>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header>
+  <a class="home" href="#top">
+    <svg viewBox="-8 -8 336 336" aria-hidden="true"><use href="#mark-stem"/><use href="#mark-ribbon"/></svg>
+    <strong>devdeck</strong>
+  </a>
+  <nav>
+    <a class="link" href="https://github.com/shadovxw/devdeck">GitHub</a>
+    <a class="btn" href="#download">Download</a>
+  </nav>
+</header>
+
+<!-- the big D behind the text. main.js swaps this flat copy for the 3D one -->
+<div class="stage" aria-hidden="true">
+  <div class="mover" id="mover">
+    <div class="glow"></div>
+    <svg viewBox="-8 -8 336 336" data-flat><use href="#mark-stem"/><use href="#mark-ribbon"/><use href="#mark-prompt"/></svg>
+  </div>
+</div>
+<div class="rail" aria-hidden="true"><b id="fill"></b><svg id="rider" viewBox="-8 -8 336 336"><use href="#mark-stem"/><use href="#mark-ribbon"/></svg></div>
+
+<main id="main">
+  <section class="hero" id="top">
+    <h1>devdeck</h1>
+    <p>One click starts your stack. Everything else is one window away.</p>
+    <a class="btn big" href="https://github.com/shadovxw/devdeck/releases/latest" data-download>Download for Windows</a>
+    <span class="hint" aria-hidden="true">scroll ↓</span>
+  </section>
+
+  <section>
+    <div class="copy reveal">
+      <span class="label">Stacks</span>
+      <h2>One click starts everything.</h2>
+      <p>Database, API and web app, started in order and watched until they are ready.</p>
+      <div class="card" aria-hidden="true">
+        <div><span class="dot">db</span><em>:5432</em></div>
+        <div><span class="dot d2">demo-api</span><em>:8080</em></div>
+        <div><span class="dot d3">demo-web</span><em>:5173</em></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="right">
+    <div class="copy reveal">
+      <span class="label">Logs</span>
+      <h2>Every log, in one place.</h2>
+      <p>Live output from each service. Restart one without touching the rest.</p>
+      <div class="card" aria-hidden="true">
+        <div><span>demo-api&nbsp; listening on :8080</span><em>12:04:01</em></div>
+        <div><span>demo-web&nbsp; ready in 412 ms</span><em>12:04:03</em></div>
+        <div><span>demo-api&nbsp; GET /health 200</span><em>12:04:07</em></div>
+        <div><span class="warn">demo-api&nbsp; slow query 1.2 s</span><em>12:04:12</em></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="copy reveal">
+      <span class="label">Git</span>
+      <h2>Two accounts, no mix-ups.</h2>
+      <p>Each repo uses the right GitHub account and identity, picked by your rules.</p>
+      <div class="card" aria-hidden="true">
+        <div><span>shop-api&nbsp; <em>feat/checkout</em></span><span>work</span></div>
+        <div><span>shop-web&nbsp; <em>main</em></span><span>work</span></div>
+        <div><span>dotfiles&nbsp; <em>main</em></span><span>personal</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="right">
+    <div class="copy reveal">
+      <span class="label">Docker and hosts</span>
+      <h2>Build, push, roll back.</h2>
+      <p>Build images with the right Docker Hub account, then change tags on a remote host that runs devdeck’s agent. It asks before every deploy.</p>
+      <div class="card" aria-hidden="true">
+        <div><span>acme/shop-api:1.4.0</span><em>pushing</em></div>
+        <div class="bar"><i></i></div>
+        <div><span class="dot">staging host</span><em>1.3.2 → 1.4.0</em></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="copy reveal">
+      <span class="label">Claude Code</span>
+      <h2>Claude sees what you see.</h2>
+      <p>A read-only connector shows Claude your stacks and logs. You choose what it can read.</p>
+      <div class="card" aria-hidden="true">
+        <div><span class="ask">› why did demo-api restart?</span></div>
+        <div><span>reading devdeck logs…</span></div>
+        <div><span>The database was not ready in time.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="right">
+    <div class="copy reveal">
+      <span class="label">Privacy</span>
+      <h2>It stays on your PC.</h2>
+      <p>devdeck runs locally, with no account to make.</p>
+      <ul class="card wrap">
+        <li>Tokens you add are kept in your system’s keychain.</li>
+        <li>Once a day it asks GitHub for a newer version. The request says nothing about you, and you can turn it off.</li>
+        <li>GitHub, Docker Hub and your hosts are contacted only for the features you set up.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="copy reveal">
+      <span class="label">Install</span>
+      <h2>Three steps, no admin rights.</h2>
+      <p>The installer isn’t code-signed yet, so Windows may warn you.</p>
+      <ol class="card wrap">
+        <li>Download and run <code>devdeck-setup</code>.</li>
+        <li>If Windows says it protected your PC, choose <b>More info</b>, then <b>Run anyway</b>. A PC with Smart App Control on may refuse to run it.</li>
+        <li>Open <b>Docs</b> in the sidebar to set up your first workspace.</li>
+      </ol>
+      <p class="small">To check the file first, compare its SHA-256 with <code>SHA256SUMS</code> on the <a href="https://github.com/shadovxw/devdeck/releases/latest">release page</a>.</p>
+    </div>
+  </section>
+
+  <section class="end" id="download">
+    <h2>Your dev cockpit.</h2>
+    <a class="btn big" href="https://github.com/shadovxw/devdeck/releases/latest" data-download>Download for Windows</a>
+    <p id="version">The newest version, from GitHub.</p>
+    <p class="links"><a href="#install">How to install</a><a href="https://github.com/shadovxw/devdeck/tree/main/docs">Docs</a><a href="https://github.com/shadovxw/devdeck">GitHub</a></p>
+  </section>
+</main>
+
+</body>
+</html>

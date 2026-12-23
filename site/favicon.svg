@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 336 336">
+  <!-- The D from web/src/design/mark.ts in the site's blue and red. No prompt: it is too small to read at tab size. -->
+  <defs>
+    <linearGradient id="u" x1="12" y1="0" x2="320" y2="0" gradientUnits="userSpaceOnUse"><stop offset=".45" stop-color="#3d8bff"/><stop offset="1" stop-color="#ff4d6d"/></linearGradient>
+    <clipPath id="c"><path d="M12 0H195Q215 0 229 15L298 90Q320 115 320 165C320 250 260 320 185 320H12L92 244H185C250 244 280 190 270 173L175 76H92Z"/></clipPath>
+  </defs>
+  <path d="M0 8L80 84V236L0 312Z" fill="#3d8bff"/>
+  <g clip-path="url(#c)"><path d="M0 0H320V320H0Z" fill="url(#u)"/><path d="M0 212L262 168L320 138H340V340H0Z" fill="#ff4d6d"/></g>
+</svg>

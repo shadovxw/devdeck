@@ -1,8 +1,8 @@
 # Launch: website, download and marketing video (plan)
 
-Status: **parked until the product is stable** (owner, 2026-12-10). A mockup of the landing page is
-created ([`mockup/index.html`](mockup/index.html)); the real site, video and downloads page are not
-built.
+Status: **the website is started** (owner, 2026-12-24): a first version is in [`site/`](../../site/),
+not published. It began as the mockup ([`mockup/index.html`](mockup/index.html)). The demo, screenshots,
+video, signing and launch are not done, and step 0 still comes before sending anyone there.
 
 **When picking this up:** the facts below are from 2026-12-10, so check them again, above all the
 latest version, what ships, the signing terms and the DevDeck name. The licence is not decided.
@@ -98,10 +98,9 @@ how to install, including the SmartScreen warning → privacy (local only, what 
 - **Download button:** links to `releases/latest` on GitHub. A few lines of script ask GitHub's
   latest-release API for the `.exe` and link straight to it, because the file name has the version in
   it. The site never hosts the binary, so checksums and attestation stay valid.
-- **Release filter, do this in the same PR:** `.github/workflows/release.yml` would cut a new app
-  release for every website edit. Add `site/` and `marketing/` to its ignore pattern
-  `^(docs/|dev-plans/)|\.md$`.
-- **Deploy:** a new `pages.yml` on push to `main` for `site/**`, actions pinned to commit SHAs.
+- **Release filter (done, 2026-12-24):** `.github/workflows/release.yml` skips a release when only
+  `site/`, `marketing/`, docs or plans changed. Keep it in the same PR as the site.
+- **Deploy (not done):** a new `pages.yml` on push to `main` for `site/**`, actions pinned to commit SHAs.
   PRs land in `dev`, so a site edit goes live only after `dev` is merged into `main`.
 - **Domain:** `shadovxw.github.io/devdeck` is free; a custom domain can come later.
 

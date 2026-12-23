@@ -2,7 +2,7 @@
 #
 # 1. "Plan" works out the next version from the latest v* tag and the merged PR's labels
 #    (release:major, release:minor, release:skip; none = patch). It skips when the commit is
-#    already tagged, or when nothing but docs and plans changed since the last release.
+#    already tagged, or when nothing but docs, plans or the website changed since the last release.
 # 2. "Build and publish" builds and tests on Windows, packages the installer and the Linux
 #    agent, writes SHA256SUMS, attests the build, then creates the tag and the GitHub release.
 #    The tag is made in this same job: a tag pushed with the workflow's own token would not
@@ -70,9 +70,9 @@ jobs:
             fi
           else
             if [ -n "$latest" ]; then
-              code="$(git diff --name-only "$latest" "$GITHUB_SHA" | grep -vE '^(docs/|dev-plans/)|\.md$' || true)"
+              code="$(git diff --name-only "$latest" "$GITHUB_SHA" | grep -vE '^(docs/|dev-plans/|site/|marketing/)|\.md$' || true)"
               if [ -z "$code" ]; then
-                echo "Only docs and plans changed since $latest: no release."; out release false; exit 0
+                echo "Only docs, plans or the website changed since $latest: no release."; out release false; exit 0
               fi
             fi
             labels="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '.[].labels[].name' | tr '\n' ' ')"
