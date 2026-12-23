@@ -33,4 +33,7 @@
   three.js, and the D is the site's own. At the end the D and the name move into the hero, and the orb fades.
   It plays once per tab; a key, click or scroll skips it. It doesn't play with reduced motion, without WebGL,
   or on a link to a section. If the app's intro changes, `intro.js` needs the same change by hand.
+- 2026-12-24: added PowerShell commands to Install, at the owner's request, with a Copy button. They find
+  the newest installer through GitHub's API, download it, and run it only if its SHA-256 is the one GitHub
+  lists. Tested in Windows PowerShell 5.1 up to the check; the installer itself was not run.
 - To see it: `python -m http.server 5195 --bind 127.0.0.1 --directory site`, then open `http://localhost:5195`.

@@ -32,6 +32,22 @@ function offerGitHub() {
 if (/Windows/.test(navigator.userAgent)) findInstaller().catch(() => {});
 else offerGitHub();
 
+/* --- Copy the terminal commands ----------------------------------------------------------- */
+
+const copy = document.querySelector("[data-copy]");
+if (navigator.clipboard) {
+  copy.hidden = false;
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(document.querySelector(".code code").textContent + "\n");
+      copy.textContent = "Copied";
+    } catch {
+      copy.textContent = "Couldn’t copy";
+    }
+    setTimeout(() => (copy.textContent = "Copy"), 2000);
+  });
+}
+
 /* --- The clip plays while it is on screen -------------------------------------------------- */
 
 const still = matchMedia("(prefers-reduced-motion: reduce)");

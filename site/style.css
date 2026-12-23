@@ -109,6 +109,15 @@ h2 { font-size: clamp(30px, 3.3vw, 46px); font-weight: 850; letter-spacing: -.03
 .bar { height: 5px; background: var(--sunk); margin: 10px 0; }
 .bar i { display: block; height: 100%; width: 82%; background: linear-gradient(90deg, var(--blue), var(--red)); transition: width 1.4s .3s ease-out; }
 
+.terminal { grid-column: 1 / -1; min-width: 0; }
+.terminal h3 { font-size: 24px; font-weight: 800; letter-spacing: -.025em; line-height: 1.2; }
+.terminal p { color: var(--ink-2); max-width: 720px; margin: 8px 0 18px; }
+.card.code { position: relative; padding: 0; }
+.code pre { overflow-x: auto; padding: 24px 28px; font: 400 14px/1.9 var(--mono); border-radius: var(--radius); }
+.code pre:focus-visible, .copy-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.copy-btn { position: absolute; top: 14px; right: 14px; background: #1b2434; color: var(--ink); border: 0; border-radius: var(--radius); font: 600 13px/1 var(--ui); padding: 10px 14px; cursor: pointer; transition: background .15s; }
+.copy-btn:hover { background: #26324a; }
+
 /* only once main.js runs, so the page is complete without it */
 .js .reveal:not(.in) > * { opacity: 0; transform: translateY(28px); }
 .js .reveal > * { transition: opacity .5s, transform .5s; }
@@ -138,6 +147,7 @@ html:not(.js) .rail { display: none; }
   section.hero { padding-bottom: 32px; }
   .lead { font-size: 17px; }
   .card { padding: 20px; }
+  .code pre { padding: 62px 20px 20px; }
   /* whole-window crops are unreadable this small: show the left part, larger */
   .shot img { aspect-ratio: 1.45; object-fit: cover; object-position: left top; }
   .mover { --size: 54vmin; }

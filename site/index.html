@@ -163,6 +163,17 @@
       </ol>
       <p class="small">You don’t have to take our word for it: GitHub builds every release from the public code. Compare the file’s SHA-256 with <code>SHA256SUMS</code> on the <a href="https://github.com/shadovxw/devdeck/releases/latest">release page</a>.</p>
     </div>
+    <div class="terminal reveal" id="terminal">
+      <h3>Or install from the terminal.</h3>
+      <p>Paste this into PowerShell. It downloads the newest installer from GitHub into the current folder, and runs it only if its SHA-256 matches GitHub’s.</p>
+      <div class="card code">
+        <button class="copy-btn" type="button" data-copy hidden>Copy</button>
+        <pre tabindex="0" aria-label="PowerShell commands"><code>$r = irm https://api.github.com/repos/shadovxw/devdeck/releases/latest
+$f = $r.assets | where name -like "devdeck-setup-*.exe"
+irm $f.browser_download_url -OutFile $f.name
+if ("sha256:" + (Get-FileHash $f.name).Hash -eq $f.digest) { &amp; ".\$($f.name)" } else { "The file doesn't match. Don't run it." }</code></pre>
+      </div>
+    </div>
   </section>
 
   <section class="end" id="download">
