@@ -9,7 +9,7 @@ name: pages
 
 on:
   push:
-    branches: [vw-ui-shadcn]
+    branches: [main]
     paths:
       - "site/**"
       - ".github/workflows/pages.yml"
