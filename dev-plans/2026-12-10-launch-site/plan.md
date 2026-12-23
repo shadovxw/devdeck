@@ -100,9 +100,10 @@ how to install, including the SmartScreen warning → privacy (local only, what 
   it. The site never hosts the binary, so checksums and attestation stay valid.
 - **Release filter (done, 2026-12-24):** `.github/workflows/release.yml` skips a release when only
   `site/`, `marketing/`, docs or plans changed. Keep it in the same PR as the site.
-- **Deploy (not done):** a new `pages.yml` on push to `main` for `site/**`, actions pinned to commit SHAs.
+- **Deploy (workflow written, 2026-12-24):** `.github/workflows/pages.yml` on push to `main` for `site/**`, actions pinned to commit SHAs.
+  Needs Pages turned on with "GitHub Actions" as the source.
   PRs land in `dev`, so a site edit goes live only after `dev` is merged into `main`.
-- **Domain:** `shadovxw.github.io/devdeck` is free; a custom domain can come later.
+- **Domain:** `devdeck.shadovxw.me`, set in the repo's Pages settings, with a DNS CNAME to `shadovxw.github.io`.
 
 Done when: it works on a phone, the button downloads the newest installer, and no real names appear.
 
