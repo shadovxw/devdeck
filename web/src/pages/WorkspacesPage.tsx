@@ -2,17 +2,17 @@ import { Boxes, Plus } from "lucide-react";
 import { useState } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router";
 
+import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { navByPath } from "../app/nav";
-import { primaryButton } from "../design/buttons";
-import { PageHeader } from "../design/PageHeader";
+import { PageHeader } from "@/components/ui/page-header";
 import { stagger } from "../lib/motion";
 import { useRuns, useWorkspaces } from "../lib/queries";
 import { PAUSED_TITLE } from "../lib/server-link";
 import { useWritesPaused } from "../lib/use-server-link";
 import { NewProject } from "./workspaces/NewProject";
 import { WorkspaceCards } from "./workspaces/WorkspaceCards";
-import { EmptyState } from "../design/EmptyState";
+import { EmptyState } from "@/components/ui/empty-state";
 import { carryCard } from "../lib/carry-card";
 
 export function WorkspacesPage() {
@@ -41,10 +41,10 @@ export function WorkspacesPage() {
         group={item.group}
         actions={
           !showEmpty && (
-            <button type="button" onClick={() => setAdding(true)} disabled={paused} title={paused ? PAUSED_TITLE : undefined} className={primaryButton}>
+            <Button onClick={() => setAdding(true)} disabled={paused} title={paused ? PAUSED_TITLE : undefined}>
               <Plus size={16} aria-hidden />
               New project
-            </button>
+            </Button>
           )
         }
       />

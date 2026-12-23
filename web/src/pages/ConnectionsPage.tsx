@@ -2,7 +2,7 @@ import { ChevronRight, Container, Database, GitFork, ShieldCheck, type LucideIco
 import { Link } from "react-router";
 
 import { navByPath } from "../app/nav";
-import { PageHeader } from "../design/PageHeader";
+import { PageHeader } from "@/components/ui/page-header";
 import { useDocker } from "../lib/docker";
 import { useGit } from "../lib/git";
 import { stagger } from "../lib/motion";

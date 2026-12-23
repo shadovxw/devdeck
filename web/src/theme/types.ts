@@ -48,10 +48,11 @@ export type ColorKey = RoleId | AdvancedToken;
 export type Colors = Partial<Record<ColorKey, string>>;
 
 /**
- * What a custom theme starts from. Only "cyber" ships as a theme to pick; "paper" and "paper-dark"
- * were built in before it and stay as bases, so themes saved or exported on them load unchanged.
+ * What a custom theme starts from. Only "neon" (dark) and "neon-light" ship as themes to pick; "cyber",
+ * "paper" and "paper-dark" were built in before them and stay as bases, so themes saved or exported on
+ * them load unchanged.
  */
-export type BaseId = "cyber" | "paper" | "paper-dark";
+export type BaseId = "neon" | "neon-light" | "cyber" | "paper" | "paper-dark";
 
 /** A theme as it is saved: only the colours the person changed; the rest come from the base. */
 export type ThemeData = {

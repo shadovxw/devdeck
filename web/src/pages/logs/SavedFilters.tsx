@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 
 import { useDeleteFilter } from "../../lib/log-api";
 import { queryOfFilter, type LogQuery, type SavedLogFilter } from "../../lib/log-query";
-import { buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 
 type Props = {
   workspace: string;
@@ -44,20 +44,19 @@ export function SavedFilters({ workspace, filters, sample, onApply }: Readonly<P
           {deleting === f.id ? (
             <span className="flex items-center gap-2 ps-3 pe-1">
               Delete “{f.name}”?
-              <button type="button" onClick={() => del.mutate(f.id, { onSuccess: () => setDeleting(undefined) })} className={buttonVariants({ variant: "destructive", size: "sm" })}>
+              <Button variant="destructive" size="sm" onClick={() => del.mutate(f.id, { onSuccess: () => setDeleting(undefined) })}>
                 Delete
-              </button>
-              <button type="button" onClick={() => setDeleting(undefined)} className={buttonVariants({ variant: "ghost", size: "sm" })}>
+              </Button>
+              <Button variant="ghost" size="sm" onClick={() => setDeleting(undefined)}>
                 Keep
-              </button>
+              </Button>
             </span>
           ) : (
             <>
-              <button
-                type="button"
+              <Button
+                variant="ghost"
                 onClick={() => onApply(queryOfFilter(f))}
                 aria-keyshortcuts={n < keyed ? `Alt+${n + 1}` : undefined}
-                className={buttonVariants({ variant: "ghost" })}
               >
                 {f.name}
                 {n < keyed && (
@@ -65,11 +64,11 @@ export function SavedFilters({ workspace, filters, sample, onApply }: Readonly<P
                     Alt {n + 1}
                   </kbd>
                 )}
-              </button>
+              </Button>
               {!sample && (
-                <button type="button" aria-label={`Delete the saved filter ${f.name}`} onClick={() => setDeleting(f.id)} className={buttonVariants({ variant: "ghost", size: "icon" })}>
+                <Button variant="ghost" size="icon" aria-label={`Delete the saved filter ${f.name}`} onClick={() => setDeleting(f.id)}>
                   <X size={13} aria-hidden />
-                </button>
+                </Button>
               )}
             </>
           )}

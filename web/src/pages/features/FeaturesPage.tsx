@@ -2,9 +2,9 @@ import { GitBranch } from "lucide-react";
 import { Link } from "react-router";
 
 import { navByPath } from "../../app/nav";
-import { EmptyState } from "../../design/EmptyState";
-import { PageHeader } from "../../design/PageHeader";
-import { StatusMark } from "../../design/StatusMark";
+import { EmptyState } from "@/components/ui/empty-state";
+import { PageHeader } from "@/components/ui/page-header";
+import { StatusMark } from "@/components/ui/status-mark";
 import type { FeatureSummary } from "../../lib/features";
 import { useFeatures } from "../../lib/features";
 import { stagger } from "../../lib/motion";

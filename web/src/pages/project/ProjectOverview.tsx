@@ -4,7 +4,7 @@ import { Controls, Handle, MarkerType, Panel, Position, ReactFlow, type Edge, ty
 import { Box, FolderGit2, Play, RotateCw, Square } from "lucide-react";
 import { useState } from "react";
 
-import { buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { useGitRepos } from "../../lib/git";
 import { layoutGraph, projectGraph, type GraphNode } from "../../lib/project-graph";
 import { useRestartService, useStartService, useStopService } from "../../lib/queries";
@@ -12,6 +12,7 @@ import { PAUSED_TITLE } from "../../lib/server-link";
 import { startable, stoppable } from "../../lib/service-state";
 import type { RunStatus, ServiceState, WorkspaceDetail } from "../../lib/types";
 import { useWritesPaused } from "../../lib/use-server-link";
+import { useRunMode } from "../../lib/run-mode";
 import { defaultMode } from "./ProjectHeader";
 
 /** Which tab a click on a node opens. */
@@ -28,7 +29,6 @@ export type Controls = { running: boolean; busy: string | undefined; act: (node:
 type CardData = GraphNode & { controls: Controls };
 type CardNode = Node<CardData, "card">;
 
-const nodeButton = buttonVariants({ variant: "ghost", size: "icon-sm" });
 
 const is = (list: ServiceState[], state: string) => list.includes(state as ServiceState);
 
@@ -52,13 +52,13 @@ export function NodeActions({ node, controls }: Readonly<{ node: GraphNode; cont
   };
   return (
     <span data-ui="flow-actions" className="nodrag nopan">
-      <button type="button" onClick={on(toggle)} disabled={off || !canToggle} title={why ?? (stopping ? "Stop it and leave it stopped" : "Start it")} aria-label={`${stopping ? "Stop" : "Start"} ${node.label}`} className={nodeButton}>
+      <Button variant="ghost" size="icon-sm" onClick={on(toggle)} disabled={off || !canToggle} title={why ?? (stopping ? "Stop it and leave it stopped" : "Start it")} aria-label={`${stopping ? "Stop" : "Start"} ${node.label}`}>
         {stopping ? <Square size={12} fill="currentColor" aria-hidden /> : <Play size={12} fill="currentColor" aria-hidden />}
-      </button>
+      </Button>
       {canRestart && (
-        <button type="button" onClick={on("restart")} disabled={off} title={why ?? "Restart only this"} aria-label={`Restart ${node.label}`} className={nodeButton}>
+        <Button variant="ghost" size="icon-sm" onClick={on("restart")} disabled={off} title={why ?? "Restart only this"} aria-label={`Restart ${node.label}`}>
           <RotateCw size={13} className={busy && !paused ? "animate-spin" : undefined} aria-hidden />
-        </button>
+        </Button>
       )}
     </span>
   );
@@ -95,7 +95,7 @@ const nodeTypes = { card: Card };
 export function ProjectOverview({ project, runs, onOpen }: Readonly<{ project: WorkspaceDetail; runs: RunStatus[]; onOpen: (tab: OverviewTarget) => void }>) {
   const modes = project.stacks.map((s) => s.name);
   const mine = runs.filter((r) => r.workspace === project.id);
-  const [picked, setPicked] = useState<string>();
+  const picked = useRunMode((s) => s.picked[project.id]);
   const mode = picked && modes.includes(picked) ? picked : defaultMode(modes, mine, project.default_mode);
   const run = mine.find((r) => r.stack === mode);
   const running = run !== undefined && run.state !== "stopped";
@@ -161,21 +161,6 @@ export function ProjectOverview({ project, runs, onOpen }: Readonly<{ project: W
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
-      {modes.length > 1 && (
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-          <label data-ui="project-mode" className="flex items-center gap-2">
-            <span data-ui="project-mode-label">Showing</span>
-            <select value={mode} onChange={(e) => setPicked(e.target.value)} aria-label="Run mode on the canvas" className="h-[30px] min-w-28 bg-fill px-2 text-base text-ink outline-none">
-              {modes.map((m) => (
-                <option key={m} value={m}>
-                  {m}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-      )}
-
       <div data-ui="flow-canvas" className="min-h-[460px] w-full flex-1">
         {graph.nodes.length === 0 ? (
           <p className="m-0 p-6 text-base text-ink-3">Nothing to draw yet: add repos or a run mode to the project&apos;s file.</p>

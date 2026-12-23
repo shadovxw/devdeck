@@ -4,12 +4,13 @@ How devdeck looks is set on **Settings → Appearance**. Changes show on the who
 
 ## Mode
 
-- **Light** and **Dark** show the theme you chose for that scheme.
-- **System** follows your operating system and switches by itself between your light theme and your dark theme.
+**Light** and **Dark**, on **Settings → Appearance**. Two themes come with devdeck: **Default** (dark: near-black with one cyan) and **Default light** (the same cyan, deepened to read on a white page). The mode is Dark until you change it.
 
-One theme comes with devdeck: **Cyber** (dark, electric blue), and it is the default. Choosing a theme makes it the one for its scheme (a dark theme for dark, a light theme for light) and shows it. Both start as Cyber, so Light shows something different once you have made a light theme and chosen it. The mode is Dark until you change it.
+Making your own themes, importing and exporting them are off for now (`CUSTOM_THEMES` in `web/src/theme/store.ts`); the rest of this page about them describes the code that is still there. A theme you made before is not shown.
 
-The launch intro, the orb and the D logo keep their own colours under Cyber. In a theme made from one of the older bases they follow that theme's colours.
+On a light page there is no wallpaper, the glass is white, and shadows are faint instead of black (`data-scheme="light"` in `design/pieces.css`).
+
+The launch intro, the orb and the D logo follow the theme's colours.
 
 ## Style
 

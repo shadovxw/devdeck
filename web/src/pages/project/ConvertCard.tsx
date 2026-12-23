@@ -1,10 +1,10 @@
 import { FileCog } from "lucide-react";
 import { useState } from "react";
 
-import { primaryButton, quietButton } from "../../design/buttons";
 import { conversionSummary, useConversion, useConvert } from "../../lib/convert";
 import { PAUSED_TITLE } from "../../lib/server-link";
 import { useWritesPaused } from "../../lib/use-server-link";
+import { Button } from "@/components/ui/button";
 
 /**
  * Offers to turn a project's workspace.yaml and stacks/ into one project.yaml (dev-plans/2026-11-22-projects
@@ -29,9 +29,9 @@ export function ConvertCard({ workspace }: Readonly<{ workspace: string }>) {
             Optional · workspace.yaml and stacks/ become one file
           </span>
         </div>
-        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className={quietButton}>
+        <Button variant="secondary" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
           {open ? "Hide" : "Review"}
-        </button>
+        </Button>
       </div>
 
       {open && preview.isPending && <output aria-label="Building project.yaml…" className="skeleton block h-40" />}
@@ -56,15 +56,12 @@ export function ConvertCard({ workspace }: Readonly<{ workspace: string }>) {
             {c.yaml}
           </pre>
           <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={() => convert.mutate()}
+            <Button onClick={() => convert.mutate()}
               disabled={convert.isPending || paused || errors.length > 0}
               title={paused ? PAUSED_TITLE : errors.length > 0 ? "Fix the errors first" : undefined}
-              className={primaryButton}
             >
               {convert.isPending ? "Converting…" : "Convert"}
-            </button>
+            </Button>
             <span className="text-sm text-ink-3">The old files stay next to it as workspace.yaml.v1 and stacks.v1.</span>
           </div>
         </div>

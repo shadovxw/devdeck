@@ -155,10 +155,10 @@ describe("Settings → About: checking by itself", () => {
   it("turns the daily check off and on", async () => {
     mockServer(base);
     renderAbout();
-    const never = await screen.findByRole("button", { name: "Never" });
-    expect(screen.getByRole("button", { name: "Automatically" }).getAttribute("aria-pressed")).toBe("true");
+    const never = await screen.findByRole("radio", { name: "Never" });
+    expect(screen.getByRole("radio", { name: "Automatically" }).getAttribute("aria-checked")).toBe("true");
     fireEvent.click(never);
-    await waitFor(() => expect(screen.getByRole("button", { name: "Never" }).getAttribute("aria-pressed")).toBe("true"));
+    await waitFor(() => expect(screen.getByRole("radio", { name: "Never" }).getAttribute("aria-checked")).toBe("true"));
     expect(posts.find((p) => p.path === "/update/auto")?.body).toEqual({ auto: false });
   });
 });

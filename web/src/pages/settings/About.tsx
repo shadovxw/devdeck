@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Download, ExternalLink, RefreshCw } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { StatusDot } from "../../design/StatusDot";
+import { StatusDot } from "@/components/ui/status-dot";
 import { checkedAgo, useCheckUpdate, useDownloadUpdate, useInstallUpdate, useSetAutoUpdate, useUpdate, type UpdateState } from "../../lib/update";
 import { SegmentedRow } from "../appearance/SegmentedRow";
 

@@ -1,9 +1,9 @@
 import { lazy, Suspense } from "react";
 
-import { primaryButton, quietButton } from "../../design/buttons";
 import type { useGitInit } from "../../lib/workspace-file";
 import { Modal } from "./Modal";
 import type { useWorkspaceEditor } from "./useWorkspaceEditor";
+import { Button } from "@/components/ui/button";
 
 const DiffView = lazy(() => import("./DiffView"));
 
@@ -39,12 +39,12 @@ export function ReviewDialog({ open, onOpenChange, ed, onSave }: Readonly<{ open
         <>
           {ed.saveError && <Problem>{ed.saveError.message}</Problem>}
           {refused && <Problem>Fix the errors first: only a valid file is saved.</Problem>}
-          <button type="button" onClick={() => onOpenChange(false)} className={quietButton}>
+          <Button variant="secondary" onClick={() => onOpenChange(false)}>
             Cancel
-          </button>
-          <button type="button" disabled={!ed.valid || !ed.settled || ed.saving} onClick={onSave} className={primaryButton}>
+          </Button>
+          <Button disabled={!ed.valid || !ed.settled || ed.saving} onClick={onSave}>
             {ed.saving ? "Saving…" : "Save"}
-          </button>
+          </Button>
         </>
       }
     >
@@ -70,29 +70,25 @@ export function CompareDialog({ open, onOpenChange, ed }: Readonly<{ open: boole
       description="Your edits are on the right. Reload takes the disk's version; Keep mine makes your next save replace it."
       footer={
         <>
-          <button type="button" onClick={close} className={quietButton}>
+          <Button variant="secondary" onClick={close}>
             Close
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="secondary"
             onClick={() => {
               ed.keepMine();
               close();
             }}
-            className={quietButton}
           >
             Keep mine
-          </button>
-          <button
-            type="button"
-            onClick={() => {
+          </Button>
+          <Button onClick={() => {
               ed.reload();
               close();
             }}
-            className={primaryButton}
           >
             Reload from disk
-          </button>
+          </Button>
         </>
       }
     >
@@ -121,12 +117,12 @@ export function GitInitDialog({ repo, onClose, run }: Readonly<{ repo: { id: str
       footer={
         <>
           {run.error && <Problem>{run.error.message}</Problem>}
-          <button type="button" onClick={onClose} className={quietButton}>
+          <Button variant="secondary" onClick={onClose}>
             Cancel
-          </button>
-          <button type="button" disabled={run.isPending} onClick={() => repo && run.mutate(repo.id, { onSuccess: onClose })} className={primaryButton}>
+          </Button>
+          <Button disabled={run.isPending} onClick={() => repo && run.mutate(repo.id, { onSuccess: onClose })}>
             {run.isPending ? "Running…" : "Run git init"}
-          </button>
+          </Button>
         </>
       }
     />
@@ -143,12 +139,12 @@ export function LeaveDialog({ open, stay, leave }: Readonly<{ open: boolean; sta
       description="Your edits to the file haven’t been saved."
       footer={
         <>
-          <button type="button" onClick={stay} className={quietButton}>
+          <Button variant="secondary" onClick={stay}>
             Keep editing
-          </button>
-          <button type="button" onClick={leave} className={primaryButton}>
+          </Button>
+          <Button onClick={leave}>
             Discard and leave
-          </button>
+          </Button>
         </>
       }
     />

@@ -1,11 +1,11 @@
 import { useState } from "react";
 
-import { pillSmall } from "../../design/pills";
 import type { FeatureDetail } from "../../lib/features";
 import { useFeatureFile, useFeatureText } from "../../lib/features";
 import { ago } from "../../lib/time";
 import { useNow } from "../../lib/use-now";
 import { activityOf } from "./state";
+import { Button } from "@/components/ui/button";
 
 /** What happened across the feature, newest first: commits on each PR's branch and PRs that merged. */
 export function ActivityTab({ d }: Readonly<{ d: FeatureDetail }>) {
@@ -46,9 +46,9 @@ export function FilesTab({ d, path: chosen, onPath }: Readonly<{ d: FeatureDetai
         <li className="break-all px-1.5 pb-1.5 pt-1 text-ink-3">{d.branch}/</li>
         {d.files.map((f) => (
           <li key={f}>
-            <button type="button" aria-pressed={f === path} onClick={() => setPath(f)} className={`w-full cursor-pointer break-all px-1.5 py-1 text-left hover:bg-fill-hover ${f === path ? "bg-fill text-ink" : "text-ink-2"}`}>
+            <Button variant="plain" aria-pressed={f === path} onClick={() => setPath(f)} className={`w-full cursor-pointer break-all px-1.5 py-1 text-left hover:bg-fill-hover ${f === path ? "bg-fill text-ink" : "text-ink-2"}`}>
               {f}
-            </button>
+            </Button>
           </li>
         ))}
         {d.files.length === 0 && <li className="px-1.5 py-1 text-ink-3">No files.</li>}
@@ -90,9 +90,9 @@ export function TerminalTab({ d }: Readonly<{ d: FeatureDetail }>) {
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-3">
         <code className="bg-inset px-3 py-1.5 font-mono text-sm text-ink">{command}</code>
-        <button type="button" onClick={copy} className={pillSmall}>
+        <Button variant="secondary" size="sm" onClick={copy}>
           {copied ? "Copied" : "Copy command"}
-        </button>
+        </Button>
       </div>
       {text.isPending ? (
         <output aria-label="Loading the terminal view…" className="skeleton block h-40 w-full" />

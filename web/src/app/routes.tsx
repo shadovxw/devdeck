@@ -2,8 +2,8 @@ import { Compass, House } from "lucide-react";
 import type { ReactElement } from "react";
 import type { RouteObject } from "react-router";
 
-import { EmptyState } from "../design/EmptyState";
-import { PageHeader } from "../design/PageHeader";
+import { EmptyState } from "@/components/ui/empty-state";
+import { PageHeader } from "@/components/ui/page-header";
 import { ClaudePage } from "../pages/ClaudePage";
 import { DockerHubPage } from "../pages/DockerHubPage";
 import { ConnectionsPage } from "../pages/ConnectionsPage";

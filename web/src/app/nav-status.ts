@@ -1,4 +1,4 @@
-import type { Tone } from "../design/StatusDot";
+import type { Tone } from "@/components/ui/status-dot";
 import { useDoctor, useRuns, useWorkspaces } from "../lib/queries";
 import { isProblem } from "../lib/runs";
 import type { DoctorReport, RunStatus, WorkspaceSummary } from "../lib/types";

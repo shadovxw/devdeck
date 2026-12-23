@@ -4,7 +4,7 @@ import { createMemoryRouter, type RouteObject } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { describeError } from "../design/ErrorView";
+import { describeError } from "@/components/ui/error-view";
 import { AppErrorBoundary, FatalError, PageError } from "./ErrorPages";
 import { Shell } from "./Shell";
 

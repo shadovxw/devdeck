@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>devdeck: one click starts your stack</title>
+<meta name="description" content="A Windows app that starts your database, API and web app with one click, and puts logs, git and Docker in one window, next to VS Code.">
+<meta name="theme-color" content="#05070b">
+<meta property="og:title" content="devdeck">
+<meta property="og:description" content="Start your database, API and web app with one click. Logs, git and Docker in one window, next to VS Code.">
+<meta property="og:type" content="website">
+<!-- link previews need full addresses: change these if the site moves -->
+<meta property="og:url" content="https://devdeck.shadovxw.me/">
+<meta property="og:image" content="https://devdeck.shadovxw.me/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="devdeck: start your stack in one click, with the app showing three services">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="intro.js"></script>
+<script src="main.js" defer></script>
+</head>
+<body>
+
+<!-- the mark, once: every copy on the page points here (shapes from web/src/design/mark.ts) -->
+<svg class="defs" width="0" height="0" aria-hidden="true">
+  <defs>
+    <linearGradient id="stem" x1="0" y1="8" x2="0" y2="312" gradientUnits="userSpaceOnUse">
+      <stop offset="0" class="stem-dark"/><stop offset=".42" class="blue"/>
+    </linearGradient>
+    <linearGradient id="upper" x1="12" y1="0" x2="320" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset=".45" class="blue"/><stop offset="1" class="mid"/>
+    </linearGradient>
+    <linearGradient id="lower" x1="12" y1="0" x2="320" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" class="mid"/><stop offset=".45" class="red"/><stop offset=".72" class="red"/><stop offset=".88" class="deep"/>
+    </linearGradient>
+    <clipPath id="clip"><path d="M12 0H195Q215 0 229 15L298 90Q320 115 320 165C320 250 260 320 185 320H12L92 244H185C250 244 280 190 270 173L175 76H92Z"/></clipPath>
+    <path id="mark-stem" d="M0 8L80 84V236L0 312Z" fill="url(#stem)"/>
+    <g id="mark-ribbon">
+      <path d="M12 0H195Q215 0 229 15L298 90Q320 115 320 165C320 250 260 320 185 320H12L92 244H185C250 244 280 190 270 173L175 76H92Z" fill="url(#upper)"/>
+      <g clip-path="url(#clip)">
+        <path d="M0 212L262 168L320 138H340V340H0Z" fill="url(#lower)"/>
+        <path d="M262 168L320 138" stroke="#fff" stroke-opacity=".28" stroke-width="2"/>
+      </g>
+    </g>
+    <g id="mark-prompt">
+      <path class="chevron" d="M118 128L152 160L118 192" fill="none" stroke-width="17" stroke-linecap="square"/>
+      <rect class="cursor" x="166" y="186" width="54" height="16" rx="2"/>
+    </g>
+  </defs>
+</svg>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header>
+  <a class="home" href="#top">
+    <svg viewBox="-8 -8 336 336" aria-hidden="true"><use href="#mark-stem"/><use href="#mark-ribbon"/></svg>
+    <strong>devdeck</strong>
+  </a>
+  <nav>
+    <a class="link" href="https://github.com/shadovxw/devdeck">GitHub</a>
+    <a class="btn" href="https://github.com/shadovxw/devdeck/releases/latest" data-download>Download</a>
+  </nav>
+</header>
+
+<!-- the big D behind the text. main.js swaps this flat copy for the 3D one -->
+<div class="stage" aria-hidden="true">
+  <div class="mover" id="mover">
+    <div class="glow"></div>
+    <svg viewBox="-8 -8 336 336" data-flat><use href="#mark-stem"/><use href="#mark-ribbon"/><use href="#mark-prompt"/></svg>
+  </div>
+</div>
+<div class="rail" aria-hidden="true"><b id="fill"></b><svg id="rider" viewBox="-8 -8 336 336"><use href="#mark-stem"/><use href="#mark-ribbon"/></svg></div>
+
+<main id="main">
+  <section class="hero" id="top">
+    <h1>devdeck</h1>
+    <p class="lead">Start your database, API and web app with one click. Logs, git and Docker in one window, next to VS Code.</p>
+    <a class="btn big" href="https://github.com/shadovxw/devdeck/releases/latest" data-download>Download for Windows</a>
+    <p class="facts"><span data-release></span>Windows · No account · No admin rights</p>
+    <p class="facts" data-warning><a href="#install">Windows may warn you, here’s why</a></p>
+  </section>
+
+  <section class="wide">
+    <div class="copy reveal">
+      <span class="label">Stacks</span>
+      <h2>Stop opening five terminals every morning.</h2>
+      <p>One click starts every service in the right order, and devdeck watches each one until it’s ready.</p>
+    </div>
+    <figure class="shot">
+      <video src="img/start.webm" poster="img/start.webp" width="1500" height="843" muted loop playsinline controls preload="none" aria-label="devdeck starting a demo project: the api service starts first, then web and worker, until all three are ready"></video>
+      <figcaption>The real app, starting a demo project.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <div class="copy reveal">
+      <span class="label">Git</span>
+      <h2>Two GitHub accounts, no mix-ups.</h2>
+      <p>Your rules pick the right account and identity for each repo. If a repo is set to the wrong email, devdeck flags it before you push.</p>
+    </div>
+    <figure class="shot">
+      <img src="img/git.webp" width="1476" height="690" loading="lazy" alt="devdeck’s repositories list: each repo with its branch and its work or personal account. One is marked Wrong identity.">
+    </figure>
+  </section>
+
+  <section class="flip">
+    <div class="copy reveal">
+      <span class="label">Claude Code</span>
+      <h2>Claude sees what you see.</h2>
+      <p>A read-only connector shows Claude your stacks and logs, so you stop pasting errors into a chat. You choose what it can read.</p>
+    </div>
+    <div class="card reveal" role="img" aria-label="An example: you ask why demo-api restarted, Claude reads devdeck’s logs and answers that the database was not ready in time.">
+      <div><span class="ask">› why did demo-api restart?</span></div>
+      <div><span class="quiet">reading devdeck logs…</span></div>
+      <div><span class="said">The database was not ready in time.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="copy reveal">
+      <span class="label">Logs</span>
+      <h2>Every log, in one place.</h2>
+      <p>Live output from every service, with repeated errors grouped. Restart one service without touching the rest.</p>
+    </div>
+    <figure class="shot">
+      <img src="img/logs.webp" width="1500" height="1040" loading="lazy" alt="devdeck’s logs: one repeated error grouped at the top, then live lines from the api, worker and web services.">
+    </figure>
+  </section>
+
+  <section class="flip">
+    <div class="copy reveal">
+      <span class="label">Docker and hosts</span>
+      <h2>Build, push, roll back.</h2>
+      <p>Build images with the right Docker Hub account, then change tags on a remote host that runs devdeck’s agent. It asks before every deploy.</p>
+    </div>
+    <div class="card reveal" role="img" aria-label="An example: acme/shop-api 1.4.0 being pushed, and a staging host going from 1.3.2 to 1.4.0.">
+      <div><span>acme/shop-api:1.4.0</span><em>pushing</em></div>
+      <div class="bar"><i></i></div>
+      <div><span class="dot">staging host</span><em>1.3.2 → 1.4.0</em></div>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="reveal">
+      <span class="label">Privacy</span>
+      <h2>It stays on your PC.</h2>
+      <ul class="card wrap">
+        <li>devdeck runs locally, with no account to make. Tokens you add are kept in your system’s keychain.</li>
+        <li>Once a day it asks GitHub for a newer version. The request says nothing about you, and you can turn it off.</li>
+        <li>GitHub, Docker Hub and your hosts are contacted only for the features you set up.</li>
+      </ul>
+    </div>
+    <div class="reveal" id="install">
+      <span class="label">Install</span>
+      <h2>Why Windows may warn you.</h2>
+      <ol class="card wrap">
+        <li>Download and run <code>devdeck-setup</code>. It isn’t code-signed yet, so Windows doesn’t recognise it.</li>
+        <li>If Windows says it protected your PC, choose <b>More info</b>, then <b>Run anyway</b>. A PC with Smart App Control on may refuse to run it.</li>
+        <li>Open <b>Docs</b> in the sidebar to set up your first project.</li>
+      </ol>
+      <p class="small">You don’t have to take our word for it: GitHub builds every release from the public code. Compare the file’s SHA-256 with <code>SHA256SUMS</code> on the <a href="https://github.com/shadovxw/devdeck/releases/latest">release page</a>.</p>
+    </div>
+    <div class="terminal reveal" id="terminal">
+      <h3>Or install from the terminal.</h3>
+      <p>Paste this into PowerShell. It downloads the newest installer from GitHub into the current folder, and runs it only if its SHA-256 matches GitHub’s.</p>
+      <div class="card code">
+        <button class="copy-btn" type="button" data-copy hidden>Copy</button>
+        <pre tabindex="0" aria-label="PowerShell commands"><code>$r = irm https://api.github.com/repos/shadovxw/devdeck/releases/latest
+$f = $r.assets | where name -like "devdeck-setup-*.exe"
+irm $f.browser_download_url -OutFile $f.name
+if ("sha256:" + (Get-FileHash $f.name).Hash -eq $f.digest) { &amp; ".\$($f.name)" } else { "The file doesn't match. Don't run it." }</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="end" id="download">
+    <h2>Start your stack in one click.</h2>
+    <a class="btn big" href="https://github.com/shadovxw/devdeck/releases/latest" data-download>Download for Windows</a>
+    <p class="facts"><span data-release></span>Windows · No account · No admin rights</p>
+    <p class="links"><a href="#install">How to install</a><a href="https://github.com/shadovxw/devdeck/tree/main/docs">Docs</a><a href="https://github.com/shadovxw/devdeck">GitHub</a></p>
+  </section>
+</main>
+
+</body>
+</html>

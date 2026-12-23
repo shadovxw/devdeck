@@ -1,6 +1,6 @@
 import { serviceLabel, startOrder } from "../lib/runs";
 import type { ServiceStatus, StackDef } from "../lib/types";
-import { ServiceStateMark } from "./ServiceStateMark";
+import { ServiceStateMark } from "@/components/ui/service-state-mark";
 
 type Props = {
   stack: StackDef;

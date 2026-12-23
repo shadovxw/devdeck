@@ -1,11 +1,10 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { Panel } from "./Panel";
-import { SectionHeader } from "./SectionHeader";
-import { StageRail } from "./StageRail";
-import { StatusStrip } from "./StatusStrip";
-import { Tag } from "./Tag";
+import { Card, CardAction, CardHeader, CardTitle } from "@/components/ui/card";
+import { SectionHeader } from "@/components/ui/section-header";
+import { StageRail } from "@/components/ui/stage-rail";
+import { StatusStrip } from "@/components/ui/status-strip";
 
 afterEach(cleanup);
 
@@ -32,25 +31,31 @@ describe("SectionHeader", () => {
   });
 });
 
-describe("Panel", () => {
-  it("is a named section with its heading and action, and a Neon-only kicker", () => {
+describe("Card", () => {
+  it("is a named section with its heading and action", () => {
     render(
-      <Panel title="Recent runs" kicker="02 $" action={<a href="/runs">View all</a>}>
+      <Card aria-label="Recent runs">
+        <CardHeader>
+          <CardTitle>Recent runs</CardTitle>
+          <CardAction>
+            <a href="/runs">View all</a>
+          </CardAction>
+        </CardHeader>
         <p>content</p>
-      </Panel>,
+      </Card>,
     );
     const section = screen.getByRole("region", { name: "Recent runs" });
     const heading = within(section).getByRole("heading", { level: 2 });
-    expect(heading.textContent).toBe("02 $ Recent runs");
+    expect(heading.textContent).toBe("Recent runs");
     expect(within(section).getByRole("link", { name: "View all" })).toBeTruthy();
     expect(within(section).getByText("content")).toBeTruthy();
   });
 
   it("takes another accessible name when given one", () => {
     render(
-      <Panel title="Now" label="Right now">
+      <Card aria-label="Right now">
         <p>x</p>
-      </Panel>,
+      </Card>,
     );
     expect(screen.getByRole("region", { name: "Right now" })).toBeTruthy();
   });
@@ -105,14 +110,5 @@ describe("StageRail", () => {
     expect(screen.getAllByText(/Migrate/)).toHaveLength(2); // the label and the screen-reader text ("Migrate: not yet")
     rerender(<StageRail stages={STAGES} done={1} compact />);
     expect(screen.getAllByText(/Migrate/)).toHaveLength(1);
-  });
-});
-
-describe("Tag", () => {
-  it("says its word and carries its tone", () => {
-    const { container } = render(<Tag tone="warning">WARN</Tag>);
-    const tag = container.querySelector('[data-ui="tag"]')!;
-    expect(tag.textContent).toBe("WARN");
-    expect(tag.getAttribute("data-tone")).toBe("warning");
   });
 });

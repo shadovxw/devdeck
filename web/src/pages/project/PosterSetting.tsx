@@ -1,7 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { primaryButton, quietButton } from "../../design/buttons";
 import { ApiError } from "../../lib/api";
 import { keys } from "../../lib/queries";
 import { PAUSED_TITLE } from "../../lib/server-link";
@@ -10,6 +9,8 @@ import { useDebounced } from "../../lib/use-debounced";
 import { useWritesPaused } from "../../lib/use-server-link";
 import { conflictOf, fileNameOf, useCheckWorkspaceText, useSaveWorkspaceFile, useWorkspaceFile, type WorkspaceFile } from "../../lib/workspace-file";
 import { formValues, setPoster } from "../../lib/yaml-doc";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 /** A pasted path as it is meant: Windows' "Copy as path" puts quotes round it. */
 export const cleanPath = (text: string) => text.trim().replace(/^(["'])(.*)\1$/, "$2").trim();
@@ -86,7 +87,7 @@ function Form({ id, project, file }: Props & Readonly<{ file: WorkspaceFile }>) 
         }}
       >
         <h3 className="m-0 text-base font-semibold text-ink">Poster</h3>
-        <input
+        <Input
           aria-label="Poster image path"
           title="An .svg or .png on this machine, up to 2 MB. Tall works best (600 × 870); other shapes are cropped. Not a web address."
           value={typed ?? saved}
@@ -98,7 +99,7 @@ function Form({ id, project, file }: Props & Readonly<{ file: WorkspaceFile }>) 
           spellCheck={false}
           autoComplete="off"
           disabled={!editable}
-          className="h-10 w-full min-w-0 bg-inset px-3 font-mono text-base text-ink outline-none placeholder:text-ink-3 focus-visible:ring-2 focus-visible:ring-accent"
+          className="font-mono"
         />
         <div aria-live="polite" className="flex flex-col gap-1 text-base leading-5">
           {!editable && <p className="m-0 text-warning">Fix {fileName} in the editor first: it can’t be read.</p>}
@@ -110,13 +111,13 @@ function Form({ id, project, file }: Props & Readonly<{ file: WorkspaceFile }>) 
           {refusal && <p className="m-0 text-critical">{refusal}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button type="submit" disabled={!dirty || blocked} title={paused ? PAUSED_TITLE : `Writes the poster line in ${fileName}`} className={primaryButton}>
+          <Button type="submit" disabled={!dirty || blocked} title={paused ? PAUSED_TITLE : `Writes the poster line in ${fileName}`}>
             {save.isPending ? "Saving…" : "Save"}
-          </button>
+          </Button>
           {saved && (
-            <button type="button" onClick={() => write("")} disabled={blocked} title={paused ? PAUSED_TITLE : `Removes the poster line from ${fileName}. The picture stays.`} className={quietButton}>
+            <Button variant="secondary" onClick={() => write("")} disabled={blocked} title={paused ? PAUSED_TITLE : `Removes the poster line from ${fileName}. The picture stays.`}>
               Remove
-            </button>
+            </Button>
           )}
           <span className="font-mono text-sm text-ink-3">writes {fileName}</span>
         </div>

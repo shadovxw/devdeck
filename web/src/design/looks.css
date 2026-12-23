@@ -72,16 +72,14 @@ html:root:not([data-effects="full"]) {
   --bg: var(--orb-bg);
 }
 
-/* --- Ground: a faint dot grid behind the content --------------------------------- */
-:root .page-area {
-  background-image: radial-gradient(circle at 1px 1px, var(--neon-grid) 1px, transparent 0);
-  background-size: 24px 24px;
-}
+/* --- Ground: the plain page colour; only Home draws dots (design/DotLens.tsx) ------------- */
 
-/* --- Top bar: on the page, taller, quiet controls --------------------------------- */
+/* --- Top bar: on the page, level with the sidebar’s logo row, quiet controls --------------------------------- */
 :root [data-ui="topbar"] {
-  height: 72px;
-  background: var(--bg);
+  height: 56px;
+  /* Transparent and blurred, so the page wallpaper (components/threeui) runs behind it and what scrolls under it stays soft. */
+  background: transparent;
+  backdrop-filter: blur(16px);
 }
 
 :root [data-ui="quiet"] {
@@ -273,18 +271,6 @@ html:root:not([data-effects="full"]) {
 
 /* The two rules below change the page for the world's sake, so neither reaches Home, where the
    world is out of sight. */
-/* The top bar stays solid, or what scrolls under it would show through. A soft edge hangs
-   below it, no taller than the page's own top space, so the world doesn't start at a hard line. */
-:root[data-world]:not([data-home-bare]) [data-ui="topbar"]::after {
-  content: "";
-  position: absolute;
-  top: 100%;
-  inset-inline: 0;
-  height: 12px;
-  pointer-events: none;
-  background: linear-gradient(to bottom, var(--bg), transparent);
-}
-
 /* While the world is there its grid is the page's, in place of the page's own. */
 :root[data-world]:not([data-home-bare]) .page-area {
   background-image: none;
@@ -305,7 +291,7 @@ html:root:not([data-effects="full"]) {
 }
 
 /* --- Floating layers: glass ------------------------------------------------------- */
-:root :is([role="menu"], [data-slot="sheet-content"], [data-slot="tooltip-content"], [data-ui="rail-flyout"]) {
+:root :is([role="menu"], [data-slot="sheet-content"], [data-slot="alert-dialog-content"], [data-slot="tooltip-content"], [data-ui="rail-flyout"]) {
   background-color: var(--neon-glass);
   -webkit-backdrop-filter: blur(14px) saturate(140%);
   backdrop-filter: blur(14px) saturate(140%);
@@ -328,6 +314,12 @@ html:root:not([data-effects="full"]) {
   background: transparent;
 }
 
+/* The wallpaper (components/threeui) sits behind the page on every page but Home, in any Effects
+   setting, so <html> paints the colour and the body lets it through. */
+:root:not([data-home-bare]) body {
+  background: transparent;
+}
+
 :root[data-effects="full"] body::before {
   content: "";
   position: fixed;
@@ -337,18 +329,7 @@ html:root:not([data-effects="full"]) {
   background: radial-gradient(120% 80% at 50% 0%, transparent 60%, var(--vignette) 100%);
 }
 
-/* Scanlines lie over the page and under floating layers (z-50) and the launch intro. Home
-   has none, so its orb is drawn as it always was. */
-:root[data-effects="full"]:not([data-home-bare]) body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  pointer-events: none;
-  background: repeating-linear-gradient(to bottom, var(--scanline) 0 1px, transparent 1px 3px);
-}
-
-/* --- Tabs (design/Tabs.tsx and FamilyTabs.tsx): mono, upper case, the accent under the open one */
+/* --- Tabs (components/ui/tabs.tsx, FamilyTabs.tsx): mono, upper case, the accent under the open one */
 [data-ui="tab"] {
   position: relative;
   display: inline-flex;
@@ -364,15 +345,15 @@ html:root:not([data-effects="full"]) {
   transition: color var(--dur-quick) var(--ease-out);
 }
 
-[data-ui="tab"]:not([aria-disabled="true"]):hover {
+[data-ui="tab"]:not(:disabled):hover {
   color: var(--ink-2);
 }
 
-[data-ui="tab"][data-selected] {
+[data-ui="tab"][data-state="active"] {
   color: var(--primary);
 }
 
-:root[data-effects="full"] [data-ui="tab"][data-selected] {
+:root[data-effects="full"] [data-ui="tab"][data-state="active"] {
   text-shadow: 0 0 8px color-mix(in srgb, var(--primary) 60%, transparent);
 }
 

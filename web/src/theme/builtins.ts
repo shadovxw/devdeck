@@ -147,17 +147,70 @@ const CYBER_TOKENS: TokenMap = {
   "--orb-bg": "#0b0a0d",
 };
 
+/**
+ * Default, the dark theme devdeck ships with: near-black, one cyan (it was the "Portfolio Neon" theme).
+ * Paper Dark's rules with these colours; the orb, the intro and the logo follow them.
+ */
+const NEON_ROLES: Record<RoleId, string> = {
+  background: "#0b0a0d",
+  cards: "#141318",
+  controls: "#1c1a22",
+  text: "#f5f5f5",
+  primary: "#22d3ee",
+  selected: "#22d3ee",
+  success: "#34d399",
+  warning: "#fbbf24",
+  error: "#f43f5e",
+  neutral: "#737373",
+};
+
+const NEON_TOKENS: TokenMap = tokensWith(PAPER_DARK_TOKENS, {
+  ...NEON_ROLES,
+  "--focus": "#22d3ee",
+  "--link": "#67e8f9",
+  "--on-primary": "#000000",
+  "--sidebar": "#0b0a0d",
+});
+
+/** Default light: Paper's rules with the same cyan, deepened so it reads on a white page. */
+const NEON_LIGHT_ROLES: Record<RoleId, string> = {
+  background: "#ffffff",
+  cards: "#ffffff",
+  controls: "#ececef",
+  text: "#0b0a0d",
+  primary: "#0e7490",
+  selected: "#0e7490",
+  success: "#15803d",
+  warning: "#b45309",
+  error: "#dc2626",
+  neutral: "#737373",
+};
+
+const NEON_LIGHT_TOKENS: TokenMap = tokensWith(PAPER_TOKENS, {
+  ...NEON_LIGHT_ROLES,
+  "--focus": "#0891b2",
+  "--link": "#0e7490",
+  "--on-primary": "#ffffff",
+  "--sidebar": "#ffffff",
+});
+
 export type BuiltIn = { id: BaseId; name: string; tokens: TokenMap; roles: Record<RoleId, string> };
 
-/** Every base. Only DEFAULT_BASE is offered as a theme. */
+/** Every base. Only the two in SHIPPED are offered as themes. */
 export const BUILT_INS: Record<BaseId, BuiltIn> = {
+  neon: { id: "neon", name: "Default", tokens: NEON_TOKENS, roles: NEON_ROLES },
+  "neon-light": { id: "neon-light", name: "Default light", tokens: NEON_LIGHT_TOKENS, roles: NEON_LIGHT_ROLES },
   cyber: { id: "cyber", name: "Cyber", tokens: CYBER_TOKENS, roles: CYBER_ROLES },
   paper: { id: "paper", name: "Paper", tokens: PAPER_TOKENS, roles: PAPER_ROLES },
   "paper-dark": { id: "paper-dark", name: "Paper Dark", tokens: PAPER_DARK_TOKENS, roles: DARK_ROLES },
 };
 
-/** The one theme that ships: what shows until a person makes or picks another. */
-export const DEFAULT_BASE: BaseId = "cyber";
+/** The themes that ship: one for each scheme. */
+export const SHIPPED: Record<"light" | "dark", BaseId> = { light: "neon-light", dark: "neon" };
+export const isShipped = (id: string): id is BaseId => id === SHIPPED.light || id === SHIPPED.dark;
+
+/** What a custom theme made with no base named starts from. */
+export const DEFAULT_BASE: BaseId = "neon";
 
 /** The colour a role has in a theme: the one the person picked, or the base's own. */
 export function roleColor(theme: Pick<ThemeData, "base" | "colors">, role: RoleId): string {

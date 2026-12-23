@@ -1,12 +1,13 @@
 import { ChevronDown, ExternalLink } from "lucide-react";
 import { Link } from "react-router";
 
-import { pill, pillDanger, pillInput, pillPrimary, pillSmall } from "../../design/pills";
 import type { BuildJob, ImageRow, ImageTags } from "../../lib/docker";
 import { buildCommand, formatBytes, tagPattern } from "../../lib/images";
 import { ago } from "../../lib/time";
 import { Mark, Output, short } from "./parts";
-import { buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 
 /** Why an image can't be built right now, in words; undefined when it can. */
 export function blockerOf(row: ImageRow): string | undefined {
@@ -62,9 +63,9 @@ function ActionCell({ job, canBuild, clash, onAsk }: Readonly<{ job: BuildJob | 
   if (job?.state === "running") {
     return (
       <div className="flex flex-col gap-1.5">
-        <button type="button" disabled className={`${pill} justify-center`}>
+        <Button variant="secondary" disabled className="justify-center">
           {job.step === 2 ? "Pushing…" : "Building…"}
-        </button>
+        </Button>
         <span className="h-1 w-full bg-fill" aria-hidden>
           <i className="block h-full bg-primary" style={{ width: `${job.step * 50}%` }} />
         </span>
@@ -73,15 +74,15 @@ function ActionCell({ job, canBuild, clash, onAsk }: Readonly<{ job: BuildJob | 
   }
   if (job?.state === "queued") {
     return (
-      <button type="button" disabled className={`${pill} justify-center`}>
+      <Button variant="secondary" disabled className="justify-center">
         Queued
-      </button>
+      </Button>
     );
   }
   return (
-    <button type="button" disabled={!canBuild} onClick={onAsk} className={`${clash ? pillDanger : pillPrimary} justify-center`}>
+    <Button variant={clash ? "destructive" : "default"} disabled={!canBuild} onClick={onAsk} className="justify-center">
       {clash ? "Push over it" : "Build & push"}
-    </button>
+    </Button>
   );
 }
 
@@ -104,12 +105,12 @@ function Detail({ row, hub, onPick, now }: Readonly<{ row: ImageRow; hub: ImageT
             <ul aria-label={`Tags of ${row.repository}`} className="m-0 flex list-none flex-col p-0">
               {tags.map((t) => (
                 <li key={t.name}>
-                  <button type="button" onClick={() => onPick(t.name)} className="grid w-full grid-cols-[minmax(0,1fr)_auto_auto_auto] items-baseline gap-3 px-2 py-1 text-start text-base hover:bg-fill">
+                  <Button variant="plain" onClick={() => onPick(t.name)} className="grid w-full grid-cols-[minmax(0,1fr)_auto_auto_auto] items-baseline gap-3 px-2 py-1 text-start text-base hover:bg-fill">
                     <span className="truncate font-mono text-ink">{t.name}</span>
                     <span className="font-mono text-sm text-ink-3">{row.last?.ok && row.last.tag === t.name ? short(row.last.revision) : ""}</span>
                     <span className="text-sm text-ink-3">{formatBytes(t.size)}</span>
                     <span className="text-sm text-ink-3">{t.pushed_at ? ago(t.pushed_at, now) : ""}</span>
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>
@@ -169,12 +170,12 @@ function Confirm({ row, tag, clash, onConfirm, onCancel }: Readonly<{ row: Image
         {buildCommand(row, tag)}
       </pre>
       <div className="flex items-center gap-2">
-        <button type="button" className={clash ? pillDanger : pillPrimary} onClick={onConfirm}>
+        <Button variant={clash ? "destructive" : "default"} onClick={onConfirm}>
           {clash ? "Push over it" : "Build and push"}
-        </button>
-        <button type="button" className={pill} onClick={onCancel}>
+        </Button>
+        <Button variant="secondary" onClick={onCancel}>
           Cancel
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -193,9 +194,9 @@ function JobPanel({ job, row, hasHosts, onDismiss }: Readonly<{ job: BuildJob; r
       {finished && (
         <p role="status" className="m-0 flex flex-wrap items-center gap-3 text-base text-ink">
           <Mark ok={job.state === "ok"}>{job.state === "ok" ? `Pushed ${row.repository}:${job.tag}` : `Failed: ${job.error ?? "the build didn’t finish"}`}</Mark>
-          <button type="button" className={pillSmall} onClick={onDismiss}>
+          <Button variant="secondary" size="sm" onClick={onDismiss}>
             Dismiss
-          </button>
+          </Button>
         </p>
       )}
       {job.state === "ok" && hasHosts && (
@@ -243,16 +244,16 @@ export function ImageRowView(p: Readonly<RowProps>) {
   return (
     <section aria-label={`Image ${row.repository}`} className={`flex flex-col ${p.open || p.selected ? "bg-fill" : "bg-surface-2"}`}>
       <div className={`${listGrid} p-4`}>
-        <input type="checkbox" checked={p.selected} onChange={(e) => p.onSelect(e.target.checked)} aria-label={`Select ${row.repository}`} className="mt-1 size-4 accent-[var(--primary)]" />
+        <Checkbox checked={p.selected} onCheckedChange={(on) => p.onSelect(on === true)} aria-label={`Select ${row.repository}`} className="mt-1" />
         <div className="min-w-0">
           <h3 className="m-0 truncate text-base font-semibold text-ink">{row.image}</h3>
           <p className="m-0 truncate font-mono text-sm text-ink-3" title={row.repository}>
             {row.repository}
           </p>
         </div>
-        <button type="button" aria-expanded={p.open} aria-label={`Details of ${row.repository}`} onClick={p.onToggle} className={`${buttonVariants({ variant: "ghost", size: "icon" })} lg:order-last`}>
+        <Button variant="ghost" size="icon" aria-expanded={p.open} aria-label={`Details of ${row.repository}`} onClick={p.onToggle} className="lg:order-last">
           <ChevronDown size={16} aria-hidden className={p.open ? "rotate-180" : ""} />
-        </button>
+        </Button>
 
         <div className={cell}>
           <SourceCell row={row} />
@@ -267,7 +268,7 @@ export function ImageRowView(p: Readonly<RowProps>) {
           </label>
           <div className="flex items-center gap-1.5">
             <span className="font-mono text-sm text-ink-3">:</span>
-            <input
+            <Input
               id={id}
               value={tag}
               onChange={(e) => p.onTag(e.target.value)}
@@ -275,7 +276,7 @@ export function ImageRowView(p: Readonly<RowProps>) {
               spellCheck={false}
               autoComplete="off"
               disabled={Boolean(blocker) || active}
-              className={`${pillInput} w-full min-w-0 font-mono`}
+              className="font-mono"
             />
           </div>
           {tag !== "" && !validTag && <p className="m-0 mt-1 text-sm text-ink-3">Letters, digits, dots, dashes and underscores.</p>}
@@ -305,12 +306,12 @@ export function ImageRowView(p: Readonly<RowProps>) {
               <JobPanel job={job} row={row} hasHosts={p.hasHosts} onDismiss={p.onDismiss} />
               {job.state === "exists" && (
                 <div role="group" aria-label="The tag already exists" className="flex items-center gap-2">
-                  <button type="button" className={pillDanger} onClick={() => p.onConfirm(true)}>
+                  <Button variant="destructive" onClick={() => p.onConfirm(true)}>
                     Push over it
-                  </button>
-                  <button type="button" className={pill} onClick={p.onDismiss}>
+                  </Button>
+                  <Button variant="secondary" onClick={p.onDismiss}>
                     Cancel
-                  </button>
+                  </Button>
                 </div>
               )}
             </>

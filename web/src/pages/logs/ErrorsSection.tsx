@@ -2,6 +2,7 @@ import { ChevronDown, ChevronRight } from "lucide-react";
 
 import type { LogGroup, LogSeries, LogTrends } from "../../lib/types";
 import { ErrorGroups } from "./ErrorGroups";
+import { Button } from "@/components/ui/button";
 
 type Props = {
   groups: LogGroup[];
@@ -21,10 +22,10 @@ export function ErrorsSection({ groups, open, onToggle, selected, onSelect, now,
   const rangeSeconds = trends ? Math.max(1, (Date.parse(trends.to) - Date.parse(trends.from)) / 1000) : undefined;
   return (
     <section aria-label="Errors" className="flex min-w-0 flex-col gap-2">
-      <button type="button" aria-expanded={open} onClick={onToggle} className="inline-flex items-center gap-2 self-start px-1 text-base font-semibold text-ink">
+      <Button variant="plain" aria-expanded={open} onClick={onToggle} className="inline-flex items-center gap-2 self-start px-1 text-base font-semibold text-ink">
         {open ? <ChevronDown size={16} aria-hidden /> : <ChevronRight size={16} aria-hidden />}
         Errors ({groups.length})
-      </button>
+      </Button>
       {open && <ErrorGroups groups={groups} selected={selected} onSelect={onSelect} now={now} series={series} rangeSeconds={rangeSeconds} />}
     </section>
   );

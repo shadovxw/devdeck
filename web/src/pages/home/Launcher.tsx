@@ -15,6 +15,8 @@ import { useUi } from "../../store/ui";
 import { introPart } from "./intro-part";
 import { orbStatus, searchPages } from "./launch";
 import { LaunchMenu } from "./LaunchMenu";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 /** "Good morning" before noon, "Good afternoon" until six, "Good evening" after. */
 export function greeting(date: Date): string {
@@ -67,7 +69,7 @@ function WhereTo({ onClose }: Readonly<{ onClose: () => void }>) {
     <div data-ui="where-to" className="relative w-full max-w-[640px]">
       <label data-ui="where-to-bar" className="flex h-[60px] items-center gap-3 px-5">
         <Search size={18} aria-hidden className="shrink-0 text-ink-3" />
-        <input
+        <Input
           type="text"
           role="combobox"
           aria-label="Where to?"
@@ -87,7 +89,7 @@ function WhereTo({ onClose }: Readonly<{ onClose: () => void }>) {
           }}
           onKeyDown={onKeyDown}
           onBlur={() => !query && onClose()}
-          className="min-w-0 flex-1 border-0 bg-transparent text-ink outline-none placeholder:text-ink-3"
+          className="h-auto min-w-0 flex-1 bg-transparent p-0 hover:bg-transparent"
         />
       </label>
       <ul id={listId} role="listbox" aria-label="Pages" hidden={!open} data-ui="where-to-list" className="absolute inset-x-0 top-full z-20 m-0 mt-1 list-none p-1">
@@ -195,9 +197,9 @@ export function Launcher() {
             {workspaces.data?.length === 0 ? "No project yet" : `Project · ${workspaceLabel(workspaces.data)}`} · {shortDate(date)}
           </span>
         </div>
-        <button ref={chip} type="button" data-ui="launcher-search" onClick={() => setSearching(true)} title="Find a page by name" aria-keyshortcuts="Control+K">
+        <Button variant="plain" ref={chip} data-ui="launcher-search" onClick={() => setSearching(true)} title="Find a page by name" aria-keyshortcuts="Control+K">
           Ctrl K
-        </button>
+        </Button>
       </header>
 
       {searching && (

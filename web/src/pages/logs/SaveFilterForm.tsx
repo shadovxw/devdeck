@@ -2,7 +2,8 @@ import { useState, type FormEvent } from "react";
 
 import { useSaveFilter } from "../../lib/log-api";
 import { filterId, type LogQuery, type SavedLogFilter } from "../../lib/log-query";
-import { small } from "./styles";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 type Props = {
   workspace: string;
@@ -43,21 +44,21 @@ export function SaveFilterForm({ workspace, stack, query, onDone }: Readonly<Pro
       <label className="sr-only" htmlFor="filter-name">
         Name of the filter
       </label>
-      <input
+      <Input
         id="filter-name"
         value={name}
         onChange={(e) => setName(e.target.value)}
         placeholder="Name, e.g. API errors"
         maxLength={60}
         autoComplete="off"
-        className="h-[34px] w-64 max-w-full bg-fill px-3 text-base text-ink outline-none placeholder:text-ink-3 hover:bg-fill-hover"
+        className="w-64 max-w-full"
       />
-      <button type="submit" disabled={!name.trim() || save.isPending} className={small}>
+      <Button variant="secondary" size="sm" type="submit" disabled={!name.trim() || save.isPending}>
         Save
-      </button>
-      <button type="button" onClick={onDone} className={small}>
+      </Button>
+      <Button variant="secondary" size="sm" onClick={onDone}>
         Cancel
-      </button>
+      </Button>
       {save.error && (
         <span role="alert" className="text-base text-critical">
           {save.error.message}

@@ -1,7 +1,7 @@
 import { Bookmark, Eraser, List, Pause, Play, ZoomOut } from "lucide-react";
 
-import { Menu, type MenuItem } from "../../design/Menu";
-import { primary, small } from "./styles";
+import { Button } from "@/components/ui/button";
+import { MoreMenu, type MenuItem } from "@/components/ui/more-menu";
 
 type Props = {
   /** False when the view is a past stretch, not the live end. */
@@ -24,35 +24,35 @@ export function ViewToolbar({ live, paused, onPause, onBackToLive, onZoomOut, sa
   return (
     <div className="flex flex-wrap items-center gap-2">
       {live ? (
-        <button type="button" onClick={() => onPause(!paused)} aria-pressed={paused} className={primary}>
+        <Button onClick={() => onPause(!paused)} aria-pressed={paused}>
           {paused ? <Play size={15} aria-hidden /> : <Pause size={15} aria-hidden />}
           {paused ? "Resume" : "Pause"}
-        </button>
+        </Button>
       ) : (
         <>
-          <button type="button" onClick={onBackToLive} className={primary}>
+          <Button onClick={onBackToLive}>
             <Play size={15} aria-hidden />
             Back to live
-          </button>
-          <button type="button" onClick={onZoomOut} className={small}>
+          </Button>
+          <Button variant="secondary" size="sm" onClick={onZoomOut}>
             <ZoomOut size={15} aria-hidden />
             Zoom out
-          </button>
+          </Button>
         </>
       )}
-      <button type="button" onClick={onToggleSave} aria-expanded={saving} disabled={sample} title={sample ? "Sample workspaces can’t be changed" : "Keep these filters with the workspace"} className={small}>
+      <Button variant="secondary" size="sm" onClick={onToggleSave} aria-expanded={saving} disabled={sample} title={sample ? "Sample workspaces can’t be changed" : "Keep these filters with the workspace"}>
         <Bookmark size={15} aria-hidden />
         Save filter
-      </button>
-      <button type="button" onClick={onClear} disabled={sample} title={sample ? "Sample workspaces have no stored logs" : "Delete the stored lines"} className={small}>
+      </Button>
+      <Button variant="secondary" size="sm" onClick={onClear} disabled={sample} title={sample ? "Sample workspaces have no stored logs" : "Delete the stored lines"}>
         <Eraser size={15} aria-hidden />
         Clear
-      </button>
+      </Button>
       <span className="ms-auto inline-flex items-center gap-2 text-base tabular-nums text-ink-2">
         <List size={15} aria-hidden />
         <span role="status">{status}</span>
       </span>
-      <Menu label="More actions" items={menu} />
+      <MoreMenu label="More actions" items={menu} />
     </div>
   );
 }

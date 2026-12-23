@@ -1,11 +1,12 @@
 import { Code2, FileCode2 } from "lucide-react";
 import { useState } from "react";
 
-import { primaryButton, quietButton } from "../../design/buttons";
+import { primaryButton } from "../../design/buttons";
 import { PAUSED_TITLE } from "../../lib/server-link";
 import { useWritesPaused } from "../../lib/use-server-link";
 import { fileCounts, useVSCodeFile, useWriteVSCodeFile } from "../../lib/vscode";
 import { vscodeFolder } from "./vscode-links";
+import { Button } from "@/components/ui/button";
 
 const STATE_TEXT = { new: "not written yet", same: "up to date", changed: "differs from the file on disk" } as const;
 
@@ -35,9 +36,9 @@ export function ProjectVSCode({ workspace, example }: Readonly<{ workspace: stri
           </span>
         </div>
         {f.state !== "same" && (
-          <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className={quietButton}>
+          <Button variant="secondary" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
             {open ? "Hide" : "Review"}
-          </button>
+          </Button>
         )}
         {f.state === "same" && (
           <a href={vscodeFolder(f.path)} title={`Open ${f.path} in VS Code`} className={primaryButton}>
@@ -53,9 +54,9 @@ export function ProjectVSCode({ workspace, example }: Readonly<{ workspace: stri
             {f.content}
           </pre>
           <div className="flex flex-wrap items-center gap-3">
-            <button type="button" onClick={() => write.mutate()} disabled={write.isPending || Boolean(writeWhy)} title={writeWhy} className={primaryButton}>
+            <Button onClick={() => write.mutate()} disabled={write.isPending || Boolean(writeWhy)} title={writeWhy}>
               {write.isPending ? "Writing…" : f.state === "changed" ? "Replace the file" : "Write the file"}
-            </button>
+            </Button>
             <span className="min-w-0 truncate font-mono text-sm text-ink-3" title={f.path}>
               {f.path}
             </span>

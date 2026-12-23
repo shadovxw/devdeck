@@ -4,7 +4,9 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { Mute } from "../../lib/log-mutes";
 import { parseMuteInput } from "../../lib/log-mutes";
 import { displayOfPattern } from "../../lib/log-tokens";
-import { buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 
 type Props = {
   mutes: Mute[];
@@ -54,9 +56,9 @@ export function MutedNoise({ mutes, onAdd, onToggle, onRemove, muted }: Readonly
         <span>Muted noise</span>
         <span className="ms-auto flex gap-3 text-sm normal-case tracking-normal">
           {muted ? <span className="font-mono text-ink-3">{muted.toLocaleString()} hidden</span> : null}
-          <button type="button" onClick={() => setAdding((v) => !v)} aria-expanded={adding} className="text-ink-3 hover:text-ink hover:underline">
+          <Button variant="plain" onClick={() => setAdding((v) => !v)} aria-expanded={adding} className="text-ink-3 hover:text-ink hover:underline">
             + add
-          </button>
+          </Button>
         </span>
       </h2>
       {adding && (
@@ -64,7 +66,7 @@ export function MutedNoise({ mutes, onAdd, onToggle, onRemove, muted }: Readonly
           <label className="sr-only" htmlFor="mute-input">
             Text or /pattern/ to hide
           </label>
-          <input
+          <Input
             id="mute-input"
             ref={input}
             value={text}
@@ -77,7 +79,7 @@ export function MutedNoise({ mutes, onAdd, onToggle, onRemove, muted }: Readonly
             aria-invalid={error !== undefined}
             spellCheck={false}
             autoComplete="off"
-            className="h-8 w-full bg-fill px-2.5 font-mono text-sm text-ink outline-none placeholder:text-ink-3 hover:bg-fill-hover"
+            className="font-mono text-sm"
           />
           {error && (
             <span role="alert" className="absolute top-9 text-sm text-critical">
@@ -91,19 +93,19 @@ export function MutedNoise({ mutes, onAdd, onToggle, onRemove, muted }: Readonly
         {mutes.map((m) => (
           <li key={m.pattern} className="group flex items-center hover:bg-fill">
             <label className={`flex min-w-0 flex-1 cursor-pointer items-center gap-2 px-1.5 py-1 text-sm ${m.on ? "text-ink" : "text-ink-3"}`}>
-              <input type="checkbox" checked={m.on} onChange={() => onToggle(m.pattern)} className="size-3 shrink-0 cursor-pointer" />
+              <Checkbox checked={m.on} onCheckedChange={() => onToggle(m.pattern)} />
               <span className="truncate font-mono" title={displayOfPattern(m.pattern)}>
                 {displayOfPattern(m.pattern)}
               </span>
             </label>
-            <button
-              type="button"
+            <Button
+              variant="ghost" size="icon-sm"
               aria-label={`Remove the muted pattern ${displayOfPattern(m.pattern)}`}
               onClick={() => onRemove(m.pattern)}
-              className={`${buttonVariants({ variant: "ghost", size: "icon-sm" })} opacity-0 focus-visible:opacity-100 group-hover:opacity-100`}
+              className="opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
             >
               <X size={12} aria-hidden />
-            </button>
+            </Button>
           </li>
         ))}
       </ul>

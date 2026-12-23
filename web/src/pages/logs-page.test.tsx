@@ -190,6 +190,8 @@ afterEach(() => {
 const list = () => screen.findByRole("listbox", { name: "Logs of full" });
 const options = (box: HTMLElement) => within(box).queryAllByRole("option");
 const messages = (box: HTMLElement) => options(box).map((o) => o.textContent ?? "");
+/** Radix opens a menu on the primary button going down, not on the click. */
+const openMenu = (el: HTMLElement) => fireEvent.pointerDown(el, { button: 0, ctrlKey: false });
 
 describe("a project's Logs tab", () => {
   it("shows the stored lines with their level, the histogram and the errors", async () => {
@@ -268,7 +270,7 @@ describe("a project's Logs tab", () => {
     fireEvent.keyDown(box, { key: "Enter" });
     await waitFor(() => expect(lastGet("/logs?")).toContain(new URLSearchParams({ mute: "(?i)slow render" }).toString()));
     await waitFor(() => expect(lastGet("/histogram")).toContain("mute="));
-    expect((noise.getByRole("checkbox", { name: "slow render" }) as HTMLInputElement).checked).toBe(true);
+    expect(noise.getByRole("checkbox", { name: "slow render" }).getAttribute("aria-checked")).toBe("true");
     expect(localStorage.getItem("devdeck.log-mutes.demo.full")).toContain("slow render");
 
     fireEvent.click(noise.getByRole("checkbox", { name: "slow render" }));
@@ -284,8 +286,8 @@ describe("a project's Logs tab", () => {
     const box = await list();
     await waitFor(() => expect(options(box)).toHaveLength(3));
 
-    fireEvent.click(within(options(box)[2]).getByRole("button", { name: /More for the line/ }));
-    fireEvent.click(screen.getByRole("menuitem", { name: "Mute lines like this" }));
+    openMenu(within(options(box)[2]).getByRole("button", { name: /More for the line/ }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Mute lines like this" }));
     await waitFor(() => expect(lastGet("/logs?")).toContain(new URLSearchParams({ mute: "(?i)slow render 812ms" }).toString()));
   });
 
@@ -297,7 +299,7 @@ describe("a project's Logs tab", () => {
 
     fireEvent.click(services.getByRole("checkbox", { name: /api/ }));
     await waitFor(() => expect(lastGet("/logs?")).toContain("service=api"));
-    expect((services.getByRole("checkbox", { name: /api/ }) as HTMLInputElement).checked).toBe(true);
+    expect(services.getByRole("checkbox", { name: /api/ }).getAttribute("aria-checked")).toBe("true");
 
     fireEvent.click(services.getByRole("button", { name: "all" }));
     await waitFor(() => expect(lastGet("/logs?")).not.toContain("service="));
@@ -309,13 +311,14 @@ describe("a project's Logs tab", () => {
     const box = await list();
     await waitFor(() => expect(options(box)).toHaveLength(3));
 
-    fireEvent.click(within(options(box)[1]).getByRole("button", { name: /More for the line/ }));
-    expect(options(box)[1].getAttribute("aria-selected")).toBe("false"); // opening the menu is not selecting the row
-    fireEvent.click(screen.getByRole("menuitem", { name: "Show only this service" }));
+    openMenu(within(options(box)[1]).getByRole("button", { name: /More for the line/ }));
+    // An open menu hides the page from the accessibility tree, hence `hidden`. Opening it is not selecting the row.
+    expect(within(box).getAllByRole("option", { hidden: true })[1].getAttribute("aria-selected")).toBe("false");
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Show only this service" }));
     await waitFor(() => expect(router.state.location.search).toContain("service=api"));
 
-    fireEvent.click(within((await list()).querySelectorAll<HTMLElement>("[role=option]")[1]).getByRole("button", { name: /More for the line/ }));
-    fireEvent.click(screen.getByRole("menuitem", { name: "Show every line like this" }));
+    openMenu(within((await list()).querySelectorAll<HTMLElement>("[role=option]")[1]).getByRole("button", { name: /More for the line/ }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Show every line like this" }));
     await waitFor(() => expect(router.state.location.search).toContain("group="));
   });
 
@@ -327,13 +330,13 @@ describe("a project's Logs tab", () => {
     await waitFor(async () => expect(options(await list())).toHaveLength(3));
     expect(await screen.findByRole("list", { name: "Errors" })).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "More actions" }));
-    fireEvent.click(screen.getByRole("menuitem", { name: "Hide the errors" }));
+    openMenu(screen.getByRole("button", { name: "More actions" }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Hide the errors" }));
     expect(screen.queryByRole("list", { name: "Errors" })).toBeNull();
     expect(screen.getByRole("button", { name: "Errors (1)" }).getAttribute("aria-expanded")).toBe("false");
 
-    fireEvent.click(screen.getByRole("button", { name: "More actions" }));
-    fireEvent.click(screen.getByRole("menuitem", { name: "Copy a link to this view" }));
+    openMenu(screen.getByRole("button", { name: "More actions" }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Copy a link to this view" }));
     expect(write).toHaveBeenCalledWith(window.location.href);
 
     fireEvent.click(screen.getByRole("button", { name: "Errors (1)" })); // and back with the heading
@@ -346,8 +349,8 @@ describe("a project's Logs tab", () => {
     await waitFor(async () => expect(options(await list())).toHaveLength(3));
     await waitFor(() => expect(gets("/logs/groups")).toHaveLength(1));
     expect(screen.queryByRole("region", { name: "Errors" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "More actions" }));
-    expect((screen.getByRole("menuitem", { name: "Hide the errors" }) as HTMLButtonElement).disabled).toBe(true);
+    openMenu(screen.getByRole("button", { name: "More actions" }));
+    expect((await screen.findByRole("menuitem", { name: "Hide the errors" })).getAttribute("aria-disabled")).toBe("true");
   });
 
   it("asks the server for the levels that are switched on", async () => {

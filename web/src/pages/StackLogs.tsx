@@ -1,17 +1,15 @@
 import { Eraser, Filter, Pause, Play, RotateCcw } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 
-import { quietButton } from "../design/buttons";
 import { useCaptures, useResetCapture, useSetCapture, useStackLogs } from "../lib/logs";
 import type { CaptureInfo, LogEntry } from "../lib/types";
+import { Button } from "@/components/ui/button";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Input } from "@/components/ui/input";
 
 const rowHeight = 20;
 const viewHeight = 320;
 const overscan = 8;
-
-const select =
-  "h-9 max-w-[18rem] rounded-ctl bg-inset px-3 text-base text-ink outline-none focus-visible:ring-2 focus-visible:ring-accent";
-const small = quietButton;
 
 /** 14:03:22.481, in the viewer's own time zone. */
 function clock(iso: string): string {
@@ -103,25 +101,25 @@ function CaptureRow({ info, workspace, stack }: { info: CaptureInfo; workspace: 
         {sourceText[info.source] && <span className="text-sm text-ink-3">{sourceText[info.source]}</span>}
         <span className="ms-auto flex flex-wrap items-center gap-2">
           {info.store === "off" ? (
-            <button type="button" disabled={busy} onClick={() => set.mutate({ service: info.service, rule: { store: "all" } })} className={small}>
+            <Button variant="secondary" size="sm" disabled={busy} onClick={() => set.mutate({ service: info.service, rule: { store: "all" } })}>
               <Play size={14} aria-hidden />
               Start storing
-            </button>
+            </Button>
           ) : (
-            <button type="button" disabled={busy} onClick={() => set.mutate({ service: info.service, rule: { store: "off" } })} className={small}>
+            <Button variant="secondary" size="sm" disabled={busy} onClick={() => set.mutate({ service: info.service, rule: { store: "off" } })}>
               <Pause size={14} aria-hidden />
               Stop storing
-            </button>
+            </Button>
           )}
-          <button type="button" disabled={busy} onClick={() => setEditing((v) => !v)} aria-expanded={editing} className={small}>
+          <Button variant="secondary" size="sm" disabled={busy} onClick={() => setEditing((v) => !v)} aria-expanded={editing}>
             <Filter size={14} aria-hidden />
             Only matching…
-          </button>
+          </Button>
           {info.source === "override" && (
-            <button type="button" disabled={busy} onClick={() => reset.mutate(info.service)} title="Go back to the stack file’s rule" className={small}>
+            <Button variant="secondary" size="sm" disabled={busy} onClick={() => reset.mutate(info.service)} title="Go back to the stack file’s rule">
               <RotateCcw size={14} aria-hidden />
               Reset
-            </button>
+            </Button>
           )}
         </span>
       </div>
@@ -130,18 +128,18 @@ function CaptureRow({ info, workspace, stack }: { info: CaptureInfo; workspace: 
           <label className="sr-only" htmlFor={`pattern-${info.service}`}>
             Pattern for {info.service}
           </label>
-          <input
+          <Input
             id={`pattern-${info.service}`}
             value={pattern}
             onChange={(e) => setPattern(e.target.value)}
             placeholder="(?i)error|warn"
             spellCheck={false}
             autoComplete="off"
-            className="h-9 w-72 max-w-full rounded-ctl bg-inset px-3 font-mono text-base text-ink outline-none placeholder:text-ink-3 focus-visible:ring-2 focus-visible:ring-accent"
+            className="w-72 max-w-full font-mono"
           />
-          <button type="submit" disabled={busy || !pattern.trim()} className={small}>
+          <Button variant="secondary" size="sm" type="submit" disabled={busy || !pattern.trim()}>
             Save
-          </button>
+          </Button>
         </form>
       )}
       {error && (
@@ -176,22 +174,22 @@ export function StackLogs({ workspace, stack, canControl }: { workspace: string;
         <label className="sr-only" htmlFor={`logs-service-${stack}`}>
           Service
         </label>
-        <select id={`logs-service-${stack}`} className={select} value={service ?? ""} onChange={(e) => setService(e.target.value || undefined)}>
-          <option value="">All services</option>
+        <NativeSelect id={`logs-service-${stack}`} wrapperClassName="max-w-[18rem]" value={service ?? ""} onChange={(e) => setService(e.target.value || undefined)}>
+          <NativeSelectOption value="">All services</NativeSelectOption>
           {names.map((n) => (
-            <option key={n} value={n}>
+            <NativeSelectOption key={n} value={n}>
               {n}
-            </option>
+            </NativeSelectOption>
           ))}
-        </select>
-        <button type="button" onClick={() => pause(!paused)} aria-pressed={paused} className={small}>
+        </NativeSelect>
+        <Button variant="secondary" size="sm" onClick={() => pause(!paused)} aria-pressed={paused}>
           {paused ? <Play size={14} aria-hidden /> : <Pause size={14} aria-hidden />}
           {paused ? "Resume" : "Pause"}
-        </button>
-        <button type="button" onClick={clear} title="Clears this view only; nothing stored is deleted" className={small}>
+        </Button>
+        <Button variant="secondary" size="sm" onClick={clear} title="Clears this view only; nothing stored is deleted">
           <Eraser size={14} aria-hidden />
           Clear view
-        </button>
+        </Button>
         <span role="status" className="ms-auto text-sm tabular-nums text-ink-3">
           {state === "loading" ? "Loading…" : state === "error" ? "Could not load the logs." : `${entries.length} line${entries.length === 1 ? "" : "s"}${paused ? " · paused" : ""}`}
         </span>

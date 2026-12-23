@@ -1,8 +1,7 @@
 import { Trash2 } from "lucide-react";
 
 import { useClearLogs } from "../../lib/log-api";
-import { small } from "./styles";
-import { buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 
 type Props = {
   workspace: string;
@@ -22,18 +21,17 @@ export function ClearConfirm({ workspace, stack, target, onCancel, onCleared }: 
         Delete the stored logs of {target ? <span className="font-mono">{target}</span> : "every service of this stack"}? This removes the files, not only this view, and can’t be undone.
       </p>
       <span className="ms-auto flex gap-2">
-        <button
-          type="button"
+        <Button
+          variant="destructive" size="sm"
           disabled={clear.isPending}
           onClick={() => clear.mutate(target, { onSuccess: onCleared })}
-          className={buttonVariants({ variant: "destructive", size: "sm" })}
         >
           <Trash2 size={14} aria-hidden />
           Delete
-        </button>
-        <button type="button" onClick={onCancel} className={small}>
+        </Button>
+        <Button variant="secondary" size="sm" onClick={onCancel}>
           Cancel
-        </button>
+        </Button>
       </span>
       {clear.error && (
         <p role="alert" className="m-0 w-full text-base text-critical">

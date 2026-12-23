@@ -1,8 +1,8 @@
 import { Terminal } from "lucide-react";
 
 import type { NavItem } from "../app/nav";
-import { EmptyState } from "../design/EmptyState";
-import { PageHeader } from "../design/PageHeader";
+import { EmptyState } from "@/components/ui/empty-state";
+import { PageHeader } from "@/components/ui/page-header";
 
 // Stands in for a page that a later phase builds.
 export function Placeholder({ item }: { item: NavItem }) {

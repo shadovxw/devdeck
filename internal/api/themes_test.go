@@ -232,3 +232,21 @@ func TestClaudeCodeCannotReachTheThemes(t *testing.T) {
 		t.Errorf("the connector reading the themes = %d, want 403", rec.Code)
 	}
 }
+
+func TestTheShippedThemesCanBeChosen(t *testing.T) {
+	h := themesServer(t)
+	if rec := useCall(h, "light", "neon-light", "neon"); rec.Code != http.StatusNoContent {
+		t.Fatalf("use = %d %s", rec.Code, rec.Body)
+	}
+	got := decode[Appearance](t, themeCall(h, http.MethodGet, "", "").Body.Bytes())
+	if got.Mode != "light" || got.Light != "neon-light" || got.Dark != "neon" {
+		t.Errorf("after choosing = %+v", got)
+	}
+	// They are the app's own ids, so no kept theme may take one.
+	for _, id := range []string{"neon", "neon-light"} {
+		body := `{"schema":1,"id":"` + id + `","name":"A","base":"cyber","colors":{}}`
+		if rec := themeCall(h, http.MethodPut, "/themes/"+id, body); rec.Code == http.StatusOK || rec.Code == http.StatusNoContent {
+			t.Errorf("a theme with the id %s was kept (%d)", id, rec.Code)
+		}
+	}
+}

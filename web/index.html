@@ -26,6 +26,7 @@
               document.documentElement.style.setProperty(name, tokens[name]);
             }
           }
+          document.documentElement.dataset.scheme = tokens["color-scheme"] === "light" ? "light" : "dark";
           if (typeof tokens["--bg"] === "string") document.querySelector('meta[name="theme-color"]').content = tokens["--bg"];
         }
       } catch (e) {}

@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { CardFan, cardWidthFor, FAN_SIZE, fanSizeFor, GAP, hitFor, poseFor, SCALE, spacingFor, STRIP_BELOW, TILTED_HALF } from "./CardFan";
+import { CardFan, cardWidthFor, GAP, MAX_CARD, MIN_CARD, poseFor, rowSizeFor, SCALE, STRIP_BELOW } from "./CardFan";
 
 const five = ["alpha", "beta", "gamma", "delta", "epsilon"];
 
@@ -25,8 +25,6 @@ function fan(items = five) {
 }
 
 const cardOf = (name: string) => screen.getByRole("button", { name: `Card ${name}` }).closest("[data-ui=fan-card]") as HTMLElement;
-/** Where the pointer is read for a card: its place in the layer over the fan, in the same order. */
-const hitOf = (name: string) => document.querySelectorAll<HTMLElement>("[data-ui=fan-hit]")[screen.getAllByRole("button").findIndex((b) => b.textContent === name)];
 const expanded = () => [...document.querySelectorAll("[data-ui=fan-card][data-expanded]")].map((li) => li.textContent);
 const mouse = { pointerType: "mouse", buttons: 0 };
 
@@ -37,53 +35,42 @@ afterEach(() => {
 });
 
 describe("CardFan", () => {
-  it("lays the cards in order, and a click on any of them opens it", () => {
-    const { onOpen } = fan();
+  it("tiles the cards in order, and a click on any of them opens it", () => {
+    const { onOpen, region } = fan();
+    expect(region.dataset.layout).toBe("tiles");
     expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual(five);
     fireEvent.click(screen.getByRole("button", { name: "Card delta" }));
     expect(onOpen).toHaveBeenCalledWith("delta");
-    // A mouse clicks the card's hit area, not the card.
-    fireEvent.click(hitOf("beta"));
-    expect(onOpen).toHaveBeenLastCalledWith("beta");
-    expect(onOpen).toHaveBeenCalledTimes(2);
   });
 
-  it("opens up the card under a mouse at once, far above the rest, and closes it when the mouse leaves", () => {
+  it("gives every card the same size and a gap beside it, so none overlaps", () => {
+    const { region } = fan();
+    const lis = [...region.querySelectorAll<HTMLElement>("[data-ui=fan-card]")];
+    expect(new Set(lis.map((li) => li.style.width)).size).toBe(1);
+    const row = lis[0].parentElement as HTMLElement;
+    expect(parseFloat(row.style.gap)).toBeCloseTo(parseFloat(lis[0].style.width) * GAP);
+  });
+
+  it("opens up the card under a mouse, above the rest, and closes it when the mouse leaves", () => {
     fan();
-    const places = five.map((n) => cardOf(n).style.left);
-    const hits = () => five.map((n) => [hitOf(n).style.left, hitOf(n).style.width].join(" "));
-    const resting = hits();
-    const restingWidth = parseFloat(hitOf("gamma").style.width);
-    fireEvent.pointerEnter(hitOf("gamma"), mouse);
+    const at = five.map((n) => cardOf(n).style.width);
+    fireEvent.pointerEnter(cardOf("gamma"), mouse);
     expect(expanded()).toEqual(["gamma"]);
-    expect(Number(cardOf("gamma").style.zIndex)).toBeGreaterThan(FAN_SIZE * 2);
-    // The places never move. The open card is read over all of itself.
-    expect(five.map((n) => cardOf(n).style.left)).toEqual(places);
-    expect(parseFloat(hitOf("gamma").style.width)).toBeGreaterThan(restingWidth);
-    fireEvent.pointerLeave(hitOf("gamma"), mouse);
+    expect(Number(cardOf("gamma").style.zIndex)).toBeGreaterThan(Number(cardOf("beta").style.zIndex));
+    // The places never move.
+    expect(five.map((n) => cardOf(n).style.width)).toEqual(at);
+    fireEvent.pointerLeave(cardOf("gamma"), mouse);
     expect(expanded()).toEqual([]);
-    expect(hits()).toEqual(resting);
-    expect(cardOf("gamma").style.zIndex).toBe("3");
   });
 
   it("goes from one card to the next as one change", () => {
     fan();
-    fireEvent.pointerEnter(hitOf("beta"), mouse);
-    fireEvent.pointerEnter(hitOf("gamma"), mouse);
+    fireEvent.pointerEnter(cardOf("beta"), mouse);
+    fireEvent.pointerEnter(cardOf("gamma"), mouse);
     expect(expanded()).toEqual(["gamma"]);
     // A leave that arrives late, for a card already left, closes nothing.
-    fireEvent.pointerLeave(hitOf("beta"), mouse);
+    fireEvent.pointerLeave(cardOf("beta"), mouse);
     expect(expanded()).toEqual(["gamma"]);
-  });
-
-  it("reads each card's visible part: up to where the next one starts, and all of the last", () => {
-    fan();
-    // Nothing has a size here, so the fan is laid out for its first guess of 1024 px.
-    const apart = spacingFor(1024, cardWidthFor(1024, five.length), five.length);
-    expect(hitOf("alpha").style.left).toBe(cardOf("alpha").style.left);
-    expect(parseFloat(hitOf("alpha").style.width)).toBeCloseTo(apart);
-    expect(parseFloat(hitOf("beta").style.width)).toBeCloseTo(apart);
-    expect(hitOf("epsilon").style.width).toBe(cardOf("epsilon").style.width);
   });
 
   it.each([
@@ -91,8 +78,8 @@ describe("CardFan", () => {
     { name: "a held button", pointer: { pointerType: "mouse", buttons: 1 } },
   ])("doesn't open up for $name", ({ pointer }) => {
     fan();
-    fireEvent.pointerEnter(hitOf("alpha"), pointer);
-    fireEvent.pointerMove(hitOf("alpha"), pointer);
+    fireEvent.pointerEnter(cardOf("alpha"), pointer);
+    fireEvent.pointerMove(cardOf("alpha"), pointer);
     expect(expanded()).toEqual([]);
   });
 
@@ -111,10 +98,10 @@ describe("CardFan", () => {
     expect(expanded()).toEqual([]);
   });
 
-  it("starts another fan after six", () => {
+  it("starts another row when one is full (five at the 1024 px a test page is laid out for)", () => {
     const { region } = fan([...five, "zeta", "eta", "theta"]);
-    expect([...region.querySelectorAll("ul")].map((ul) => ul.children.length)).toEqual([FAN_SIZE, 2]);
-    fireEvent.pointerEnter(hitOf("eta"), mouse);
+    expect([...region.querySelectorAll("ul")].map((ul) => ul.children.length)).toEqual([5, 3]);
+    fireEvent.pointerEnter(cardOf("eta"), mouse);
     expect(expanded()).toEqual(["eta"]);
   });
 
@@ -123,7 +110,7 @@ describe("CardFan", () => {
     const { region, onOpen } = fan([...five, "zeta", "eta"]);
     expect(region.dataset.layout).toBe("strip");
     expect(region.querySelectorAll("ul")).toHaveLength(1);
-    expect(region.querySelector("[data-ui=fan-pose], [data-ui=fan-hit]")).toBeNull();
+    expect(region.querySelector("[data-ui=fan-pose]")).toBeNull();
     fireEvent.pointerEnter(cardOf("alpha"), mouse);
     expect(expanded()).toEqual([]);
     fireEvent.click(screen.getByRole("button", { name: "Card eta" }));
@@ -132,91 +119,33 @@ describe("CardFan", () => {
 });
 
 describe("poseFor", () => {
-  const rest = 1 / SCALE;
-  const spacing = 144;
-  it.each([
-    { name: "at rest: tilted, in place, scaled down", i: 0, open: -1, side: 0, y: 10, rotate: -8, scale: rest },
-    { name: "the expanded card: straight, full size and a little up", i: 2, open: 2, side: 0, y: -8, rotate: 0, scale: 1 },
-    { name: "one to its left moves left", i: 0, open: 2, side: -1, y: 10, rotate: -8, scale: rest },
-    { name: "one to its right moves right", i: 4, open: 2, side: 1, y: -2, rotate: -5, scale: rest },
-  ])("$name", ({ i, open, side, y, rotate, scale }) => {
-    const got = poseFor(i, open, 5, 200, spacing);
-    expect(Math.sign(got.x)).toBe(side);
-    expect([got.y, got.rotate, got.scale]).toEqual([y, rotate, scale]);
+  it("rests straight and scaled down into its place", () => {
+    expect(poseFor(false, 200)).toEqual({ y: 0, rotate: 0, scale: 1 / SCALE });
   });
 
-  it("stands one card straight", () => {
-    expect(poseFor(0, -1, 1, 200, 0).rotate).toBe(0);
+  it("expanded is full size and a little up", () => {
+    expect(poseFor(true, 200)).toEqual({ y: -8, rotate: 0, scale: 1 });
   });
 });
 
-// Widths a fan is laid out for, with as many cards as it can hold there and fewer.
-const layouts = [STRIP_BELOW, 760, 900, 1180, 1400].flatMap((width) =>
-  [1, 2, 3, 5, 6].filter((count) => count <= fanSizeFor(width)).map((count) => ({ width, count })),
-);
-
-describe("the fan's sizes", () => {
+describe("the row's sizes", () => {
   it.each([
     { width: STRIP_BELOW, want: 3 },
-    { width: 770, want: 4 },
-    { width: 900, want: 5 },
-    { width: 1024, want: FAN_SIZE },
-    { width: 2000, want: FAN_SIZE },
-  ])("takes $want cards to a fan at $width px", ({ width, want }) => {
-    expect(fanSizeFor(width)).toBe(want);
+    { width: 1024, want: 5 },
+    { width: 1400, want: 6 },
+    { width: 2400, want: 6 },
+  ])("takes at most $want cards to a row at $width px", ({ width, want }) => {
+    expect(rowSizeFor(width)).toBe(want);
   });
 
-  it.each(layouts)("$count cards at $width px: a clear gap beside whichever is open, and nothing past the edges", ({ width, count }) => {
-    const card = cardWidthFor(width, count);
-    const spacing = spacingFor(width, card, count);
-    expect(card).toBeGreaterThanOrEqual(180);
-    expect(card).toBeLessThanOrEqual(260);
-    if (count > 1) expect(spacing).toBeGreaterThanOrEqual(card * 0.5 - 0.01); // each covered card still shows a part
-    const start = -(spacing * (count - 1) + card) / 2;
-    for (let open = 0; open < count; open++) {
-      // Each card's left and right edge on screen, measured from the middle of the fan.
-      const edges = Array.from({ length: count }, (_, i) => {
-        const pose = poseFor(i, open, count, card, spacing);
-        const middle = start + i * spacing + card / 2 + pose.x;
-        const half = i === open ? (card * SCALE) / 2 : card * TILTED_HALF;
-        return [middle - half, middle + half];
-      });
-      for (const [left, right] of edges) {
-        expect(left).toBeGreaterThanOrEqual(-width / 2 - 0.01);
-        expect(right).toBeLessThanOrEqual(width / 2 + 0.01);
-      }
-      if (open > 0) expect(edges[open][0] - edges[open - 1][1]).toBeGreaterThanOrEqual(card * GAP - 0.01);
-      if (open < count - 1) expect(edges[open + 1][0] - edges[open][1]).toBeGreaterThanOrEqual(card * GAP - 0.01);
-    }
-  });
-});
-
-describe("hitFor", () => {
-  it("at rest is each card's visible part: up to the next one, and all of the last", () => {
-    expect([0, 1, 2].map((i) => hitFor(i, -1, 3, 200, 144))).toEqual([
-      { left: 0, width: 144 },
-      { left: 144, width: 144 },
-      { left: 288, width: 200 },
-    ]);
-  });
-
-  // If opening a card moved its area from under a still pointer, another would open, and so on.
-  it.each(layouts.filter((l) => l.count > 1))("$count cards at $width px: what opens under a still pointer stays open", ({ width, count }) => {
-    const card = cardWidthFor(width, count);
-    const spacing = spacingFor(width, card, count);
-    const span = (i: number, open: number) => {
-      const hit = hitFor(i, open, count, card, spacing);
-      return [hit.left, hit.left + hit.width];
-    };
-    for (let open = -1; open < count; open++) {
-      // The areas that can be under the pointer while `open` is: all of them at rest, else the three on top.
-      const reachable = Array.from({ length: count }, (_, i) => i).filter((i) => open < 0 || Math.abs(i - open) <= 1);
-      for (const next of reachable) {
-        const [from, to] = span(next, open);
-        const [heldFrom, heldTo] = span(next, next);
-        expect(from).toBeGreaterThanOrEqual(heldFrom - 0.01);
-        expect(to).toBeLessThanOrEqual(heldTo + 0.01);
-      }
-    }
-  });
+  it.each([STRIP_BELOW, 900, 1180, 1600, 2400].flatMap((width) => [1, 3, 5, 6].filter((c) => c <= rowSizeFor(width)).map((count) => ({ width, count }))))(
+    "$count cards at $width px: between the smallest and largest size, and the row fits the page",
+    ({ width, count }) => {
+      const card = cardWidthFor(width, count);
+      expect(card).toBeGreaterThanOrEqual(MIN_CARD);
+      expect(card).toBeLessThanOrEqual(MAX_CARD);
+      // The cards and the gaps between them, with an expanded card's room on either side.
+      expect(count * card + (count - 1) * card * GAP).toBeLessThanOrEqual(width + 0.01);
+    },
+  );
 });

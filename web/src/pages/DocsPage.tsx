@@ -2,8 +2,8 @@ import { BookOpen } from "lucide-react";
 import { lazy, Suspense } from "react";
 import { Link, useParams } from "react-router";
 
-import { EmptyState } from "../design/EmptyState";
-import { PageHeader } from "../design/PageHeader";
+import { EmptyState } from "@/components/ui/empty-state";
+import { PageHeader } from "@/components/ui/page-header";
 import { useDoc, useDocs } from "../lib/docs";
 
 // The Markdown renderer is the biggest part of this page, and only this page needs it.
