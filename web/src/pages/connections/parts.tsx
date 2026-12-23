@@ -43,3 +43,16 @@ export function OpenPill({ label, onClick }: Readonly<{ label: string; onClick: 
     </Button>
   );
 }
+
+/** A state as a word with a shape, never colour alone; an amber triangle when something is missing. */
+export function Mark({ ok, children }: Readonly<{ ok: boolean; children: ReactNode }>) {
+  const tone = ok ? "var(--good)" : "var(--warning)";
+  return (
+    <span className="inline-flex items-center gap-2 text-base text-ink-2">
+      <svg width="10" height="10" viewBox="0 0 12 12" aria-hidden className="shrink-0">
+        {ok ? <circle cx="6" cy="6" r="4.5" fill={tone} /> : <path d="M6 1.2 11 10.2H1Z" fill={tone} />}
+      </svg>
+      {children}
+    </span>
+  );
+}

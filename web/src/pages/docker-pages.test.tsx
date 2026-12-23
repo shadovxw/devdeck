@@ -66,6 +66,7 @@ type Server = {
   images?: ImageRow[];
   builds?: BuildRecord[];
   checkError?: string;
+  tokenError?: string;
   // what POST .../build answers: a stream, or a refusal
   buildAnswer?: (body: { tag: string; overwrite: boolean }) => Response;
   /** The remote hosts; the Deploy link after a build only shows when there is one. */
@@ -98,6 +99,7 @@ function mockServer(opts: Server = {}) {
         const rest = path.slice("/docker/accounts/".length).split("/");
         const id = rest[0];
         if (rest[1] === "token" && method === "PUT") {
+          if (opts.tokenError) return json({ message: opts.tokenError }, 422);
           docker = { ...docker, accounts: docker.accounts.map((a) => (a.id === id ? { ...a, token_set: true } : a)) };
           return empty();
         }
@@ -235,36 +237,64 @@ describe("the Docker Hub page", () => {
     expect(sent("PUT", "/docker/accounts/work")[0].body).toEqual({ username: "work-user", namespaces: ["acme-labs"] });
   });
 
+  const openWork = async () => fireEvent.click(await screen.findByRole("button", { name: "Open work" }));
+  const inSheet = () => within(screen.getByRole("dialog"));
+
   it("saves a token from a password field and never keeps it", async () => {
     mockServer({ docker: { accounts: [account("work", { token_set: false })] } });
     renderAt("/connections/docker");
-    fireEvent.click(await screen.findByRole("button", { name: "Add token" }));
-    const input = screen.getByLabelText("Access token for work") as HTMLInputElement;
+    await openWork();
+    expect(inSheet().queryByRole("button", { name: "Test" })).toBeNull();
+    const input = inSheet().getByLabelText("Access token") as HTMLInputElement;
     expect(input.type).toBe("password");
-    fireEvent.change(input, { target: { value: "dckr_pat_fake_value" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save token" }));
-    await waitFor(() => expect(sent("PUT", "/docker/accounts/work/token")).toHaveLength(1));
+    type("Access token", "short");
+    expect((screen.getByRole("button", { name: "Save account" }) as HTMLButtonElement).disabled).toBe(true);
+    type("Access token", "dckr_pat_fake_value");
+    fireEvent.click(screen.getByRole("button", { name: "Save account" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(sent("PUT", "/docker/accounts/work/token")[0].body).toEqual({ token: "dckr_pat_fake_value" });
-    expect(await screen.findByText("Token saved")).toBeTruthy();
-    expect(screen.queryByLabelText("Access token for work")).toBeNull();
+    expect(document.body.innerHTML).not.toContain("dckr_pat_fake_value");
+    await openWork();
+    expect((inSheet().getByLabelText(/access token/i) as HTMLInputElement).value).toBe("");
+  });
+
+  it("keeps the sheet open on the new account when its token is refused, and Cancel drops the token", async () => {
+    mockServer({ docker: { accounts: [], build_secrets: [] }, tokenError: "that doesn't look like a token" });
+    renderAt("/connections/docker");
+    fireEvent.click(await screen.findByRole("button", { name: "Add account" }));
+    type("Name", "work");
+    type("Docker Hub username", "ana-work");
+    type("Access token", "dckr_pat_fake_value");
+    fireEvent.click(screen.getByRole("button", { name: "Save account" }));
+    expect((await inSheet().findByRole("alert")).textContent).toContain("doesn't look like a token");
+    expect(screen.getByRole("heading", { name: "Edit work" })).toBeTruthy();
+    expect(sent("PUT", "/docker/accounts/work")).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(document.body.innerHTML).not.toContain("dckr_pat_fake_value");
   });
 
-  it("tests an account, and forgets its token", async () => {
+  it("tests an account, and forgets its token only after the popup", async () => {
     mockServer();
     renderAt("/connections/docker");
-    fireEvent.click(await screen.findByRole("button", { name: "Test" }));
+    await openWork();
+    fireEvent.click(screen.getByRole("button", { name: "Test" }));
     expect(await screen.findByText("Signed in as work-user. Can push to: work-user, acme.")).toBeTruthy();
+    type("New access token", "dckr_pat_other_value");
+    expect((screen.getByRole("button", { name: "Test" }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Forget token" }));
-    expect(await screen.findByText("No token yet")).toBeTruthy();
+    expect(sent("DELETE", "/token")).toHaveLength(0);
+    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Forget" }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
     expect(sent("DELETE", "/token")).toHaveLength(1);
+    await waitFor(() => expect(inSheet().queryByRole("button", { name: "Test" })).toBeNull());
   });
 
   it("shows why a test failed", async () => {
     mockServer({ checkError: "Docker Hub refused the username or token" });
     renderAt("/connections/docker");
-    fireEvent.click(await screen.findByRole("button", { name: "Test" }));
-    expect((await screen.findByRole("alert")).textContent).toContain("Docker Hub refused the username or token");
+    await openWork();
+    fireEvent.click(screen.getByRole("button", { name: "Test" }));
+    expect((await inSheet().findByRole("alert")).textContent).toContain("Docker Hub refused the username or token");
   });
 
   it("removes an account from its sheet, only after the popup is confirmed", async () => {

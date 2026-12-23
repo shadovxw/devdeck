@@ -1,20 +1,16 @@
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { navByPath } from "../app/nav";
 import { PageHeader } from "@/components/ui/page-header";
 import { pill, pillDanger, pillInput } from "../design/pills";
 import {
-  useCheckDockerAccount,
   useDeleteBuildSecret,
   useDocker,
-  useForgetDockerToken,
   useSetBuildSecret,
-  useSetDockerToken,
-  type DockerAccount,
-  type DockerCheck,
 } from "../lib/docker";
 import { stagger } from "../lib/motion";
 import { DockerAccounts } from "./connections/DockerAccounts";
+import { Mark } from "./connections/parts";
 
 function Section({ title, hint, children }: Readonly<{ title: string; hint?: string; children: ReactNode }>) {
   return (
@@ -25,112 +21,6 @@ function Section({ title, hint, children }: Readonly<{ title: string; hint?: str
       </div>
       {children}
     </section>
-  );
-}
-
-/** A state as a word with a shape, never colour alone. */
-function Mark({ ok, children }: Readonly<{ ok: boolean; children: ReactNode }>) {
-  const tone = ok ? "var(--good)" : "var(--warning)";
-  return (
-    <span className="inline-flex items-center gap-2 text-base text-ink-2">
-      <svg width="10" height="10" viewBox="0 0 12 12" aria-hidden className="shrink-0">
-        {ok ? <circle cx="6" cy="6" r="4.5" fill={tone} /> : <path d="M6 1.2 11 10.2H1Z" fill={tone} />}
-      </svg>
-      {children}
-    </span>
-  );
-}
-
-/** An account's token: whether one is saved, adding or forgetting it, and a test. */
-function AccountToken({ a }: Readonly<{ a: DockerAccount }>) {
-  const [token, setToken] = useState("");
-  const [entering, setEntering] = useState(false);
-  const setTok = useSetDockerToken();
-  const forget = useForgetDockerToken();
-  const check = useCheckDockerAccount();
-  const [result, setResult] = useState<DockerCheck | null>(null);
-
-  const error = setTok.error ?? forget.error ?? check.error;
-
-  function saveToken(e: FormEvent) {
-    e.preventDefault();
-    setTok.mutate(
-      { id: a.id, token },
-      {
-        onSuccess: () => {
-          setToken(""); // never kept in the page once it is saved
-          setEntering(false);
-        },
-      },
-    );
-  }
-
-  return (
-        <div className="flex flex-col gap-2">
-          <Mark ok={a.token_set}>{a.token_set ? "Token saved" : "No token yet"}</Mark>
-          {entering ? (
-            <form onSubmit={saveToken} className="flex flex-wrap items-center gap-2">
-              <input
-                type="password"
-                aria-label={`Access token for ${a.id}`}
-                value={token}
-                onChange={(e) => setToken(e.target.value)}
-                autoComplete="off"
-                spellCheck={false}
-                placeholder="Docker Hub access token"
-                className={`${pillInput} w-64 font-mono`}
-              />
-              <button type="submit" disabled={!token || setTok.isPending} className={pill}>
-                Save token
-              </button>
-              <button
-                type="button"
-                className={pill}
-                onClick={() => {
-                  setEntering(false);
-                  setToken("");
-                  setTok.reset();
-                }}
-              >
-                Cancel
-              </button>
-            </form>
-          ) : (
-            <div className="flex flex-wrap items-center gap-2">
-              <button type="button" className={pill} onClick={() => setEntering(true)}>
-                {a.token_set ? "Replace token" : "Add token"}
-              </button>
-              {a.token_set && (
-                <>
-                  <button
-                    type="button"
-                    className={pill}
-                    disabled={check.isPending}
-                    onClick={() => {
-                      setResult(null);
-                      check.mutate(a.id, { onSuccess: setResult });
-                    }}
-                  >
-                    {check.isPending ? "Testing…" : "Test"}
-                  </button>
-                  <button type="button" className={pill} disabled={forget.isPending} onClick={() => forget.mutate(a.id)}>
-                    Forget token
-                  </button>
-                </>
-              )}
-            </div>
-          )}
-          {result && (
-            <p role="status" className="m-0 text-base text-ink-2">
-              Signed in as {result.username}. Can push to: {result.namespaces.join(", ")}.
-            </p>
-          )}
-          {error && (
-            <p role="alert" className="m-0 text-base text-ink">
-              {error.message}
-            </p>
-          )}
-        </div>
   );
 }
 
@@ -253,7 +143,7 @@ export function DockerHubPage() {
       )}
 
       <div className="enter mt-4" style={stagger(1)}>
-        <DockerAccounts accounts={accounts} loaded={q.data !== undefined} token={(a) => <AccountToken a={a} />} />
+        <DockerAccounts accounts={accounts} loaded={q.data !== undefined} />
       </div>
 
       <Section
