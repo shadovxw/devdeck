@@ -28,4 +28,9 @@
   - `og.png` (1200x630) for link previews. Its address assumes `shadovxw.github.io/devdeck`: change the
     `og:url` and `og:image` lines in `index.html` if the site is hosted elsewhere.
   - Left out: a star count (0 today) and "open source" (there is no licence yet).
+- 2026-12-24: the site opens with the app's launch intro, at the owner's request (`site/intro.js`): the same
+  timings, particles and shaders as `web/src/design/intro`, in the site's blue and red. It is plain WebGL, no
+  three.js, and the D is the site's own. At the end the D and the name move into the hero, and the orb fades.
+  It plays once per tab; a key, click or scroll skips it. It doesn't play with reduced motion, without WebGL,
+  or on a link to a section. If the app's intro changes, `intro.js` needs the same change by hand.
 - To see it: `python -m http.server 5195 --bind 127.0.0.1 --directory site`, then open `http://localhost:5195`.

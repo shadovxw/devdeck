@@ -100,9 +100,32 @@ function frame(t) {
   const goal = target();
   const k = still.matches ? 1 : 0.1;
   for (const key in goal) now[key] += (goal[key] - now[key]) * k;
-  stage.style.opacity = now.o; // on the stage: on the mover it would flatten the 3D
   const idle = still.matches ? 0 : Math.sin(t / 1400);
-  mover.style.transform = `translate3d(0, ${now.y + idle * 0.7}vh, 0) scale(${now.s}) rotateX(${now.rx}deg) rotateY(${now.ry + idle * 5}deg)`;
+  let x = 0; // px
+  let y = ((now.y + idle * 0.7) * innerHeight) / 100; // px
+  let { s, rx, o } = now;
+  let ry = now.ry + idle * 5;
+  if (typeof intro !== "undefined" && intro && !intro.over) {
+    // the intro (intro.js) forms the D in the middle, face on, then hands it over to its place here
+    const face = (mover.offsetWidth * 320) / 336; // the D's own width in its box
+    let f;
+    try {
+      f = intro.frame(t, { y, width: face * s });
+    } catch {
+      intro.stop(); // no intro, then
+    }
+    if (f) {
+      x = f.x * (1 - f.exit);
+      y *= f.exit;
+      s = f.width / face + (s - f.width / face) * f.exit;
+      rx *= f.exit;
+      ry *= f.exit;
+      o *= f.fill;
+      prompt.el.style.opacity = f.prompt;
+    } else prompt.el.style.opacity = "";
+  }
+  stage.style.opacity = o; // on the stage: on the mover it would flatten the 3D
+  mover.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${s}) rotateX(${rx}deg) rotateY(${ry}deg)`;
   for (const l of stem) l.el.style.transform = `translate3d(${-now.open * 11}%, 0, ${l.z - now.open * 30}px)`;
   for (const l of ribbon) l.el.style.transform = `translate3d(${now.open * 5}%, 0, ${l.z}px)`;
   prompt.el.style.transform = `translateZ(${prompt.z + now.open * 90}px)`;
