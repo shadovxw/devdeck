@@ -52,6 +52,8 @@ export function LaserBackdrop() {
         sent = null;
       }
       if (sent === moving || performance.now() - seenAt < SETTLE_MS) return;
+      // The frame is sandboxed without an origin, so "*" is the only target that reaches it. Nothing private is sent.
+      // nosemgrep: javascript.browser.security.wildcard-postmessage-configuration.wildcard-postmessage-configuration
       iframe.contentWindow?.postMessage({ type: "devdeck-motion", paused: !moving }, "*");
       sent = moving;
     }, 300);
@@ -65,6 +67,8 @@ export function LaserBackdrop() {
     let y = 0;
     const send = () => {
       frame = 0;
+      // As above: a frame without an origin, and only the pointer's place is sent.
+      // nosemgrep: javascript.browser.security.wildcard-postmessage-configuration.wildcard-postmessage-configuration
       host.current?.querySelector("iframe")?.contentWindow?.postMessage({ type: "devdeck-pointer", x, y }, "*");
     };
     const onMove = (e: PointerEvent) => {

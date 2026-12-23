@@ -321,6 +321,8 @@ function NeuformBatchEffect({
   useEffect(() => {
     const frame = iframeRef.current?.contentWindow;
     if (!frame) return;
+    // The frame is sandboxed without an origin, so "*" is the only target that reaches it. Only drawing settings are sent.
+    // nosemgrep: javascript.browser.security.wildcard-postmessage-configuration.wildcard-postmessage-configuration
     frame.postMessage(
       {
         type: "threeui-controls",
