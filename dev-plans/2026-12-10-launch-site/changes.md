@@ -17,5 +17,15 @@
   - Buttons are regular ones (sentence case), and buttons and cards have 6px corners instead of the
     cut-corner style, at the owner's request.
 - 2026-12-24: `release.yml` no longer cuts a release when only `site/` or `marketing/` changed.
-- Still drawings: the feature panels. Real screenshots need the demo from step 1, so nothing real shows.
+- 2026-12-24: reworked the site after a review the owner passed on:
+  - Real app images in `site/img/`: a short clip of a stack starting under the hero, and crops of Git and
+    Logs. They come from an isolated devdeck with made-up projects and accounts, so nothing real shows.
+    The Claude Code and Docker panels are still drawings.
+  - New order: Stacks, Git, Claude Code, Logs, Docker, then Privacy beside Install. Sections are as tall as
+    their content instead of a full screen. The D appears only on the first and last screens.
+  - New hero, Stacks heading and ending; version, size, "no account" and "no admin rights" under the button.
+  - The header button downloads too. Off Windows the buttons read "View on GitHub".
+  - `og.png` (1200x630) for link previews. Its address assumes `shadovxw.github.io/devdeck`: change the
+    `og:url` and `og:image` lines in `index.html` if the site is hosted elsewhere.
+  - Left out: a star count (0 today) and "open source" (there is no licence yet).
 - To see it: `python -m http.server 5195 --bind 127.0.0.1 --directory site`, then open `http://localhost:5195`.
