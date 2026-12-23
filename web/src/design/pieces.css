@@ -138,7 +138,7 @@
   text-transform: uppercase;
 }
 
-/* A dot that needs a look glows a little, with Effects Full (design/StatusDot.tsx). */
+/* A dot that needs a look glows a little, with Effects Full (components/ui/status-dot.tsx). */
 :root[data-effects="full"] [data-ui="status-dot"]:is([data-tone="warning"], [data-tone="critical"]) {
   filter: drop-shadow(0 0 6px currentColor);
   overflow: visible;
@@ -205,8 +205,8 @@
   letter-spacing: 0.05em;
 }
 
-/* Tag: the word in a thin box of its status colour. */
-:root [data-ui="tag"] {
+/* Badge with a tone (components/ui/badge.tsx): the word in a thin box of its status colour. */
+:root [data-slot="badge"][data-tone] {
   padding: 2px 8px;
   font-family: var(--font-code);
   font-size: 11px;
@@ -216,13 +216,13 @@
   box-shadow: inset 0 0 0 1px var(--tag);
 }
 
-[data-ui="tag"][data-tone="good"] { --tag: var(--good); }
-[data-ui="tag"][data-tone="warning"] { --tag: var(--warning); }
-[data-ui="tag"][data-tone="serious"] { --tag: var(--serious); }
-[data-ui="tag"][data-tone="critical"] { --tag: var(--critical); }
-[data-ui="tag"][data-tone="neutral"] { --tag: var(--neutral); }
-[data-ui="tag"][data-tone="primary"] { --tag: var(--primary); }
-[data-ui="tag"]:is([data-tone="ink"], [data-tone="ink-2"], [data-tone="ink-3"]) { --tag: var(--ink-2); }
+[data-slot="badge"][data-tone="good"] { --tag: var(--good); }
+[data-slot="badge"][data-tone="warning"] { --tag: var(--warning); }
+[data-slot="badge"][data-tone="serious"] { --tag: var(--serious); }
+[data-slot="badge"][data-tone="critical"] { --tag: var(--critical); }
+[data-slot="badge"][data-tone="neutral"] { --tag: var(--neutral); }
+[data-slot="badge"][data-tone="primary"] { --tag: var(--primary); }
+[data-slot="badge"]:is([data-tone="ink"], [data-tone="ink-2"], [data-tone="ink-3"]) { --tag: var(--ink-2); }
 
 /* --- Home's greeting (pages/home/Launcher.tsx) --------------------------------------- */
 :root [data-ui="kicker"] {
@@ -1319,7 +1319,7 @@
   [data-ui="where-to-layer"] { top: 80px; }
 }
 
-/* --- Code: every block, and the one made for copying (design/CodeBlock.tsx) -------------- */
+/* --- Code: every block, and the one made for copying (components/ui/code-block.tsx) -------------- */
 /* Each is set in, with its top right corner cut (in the background, so nothing is clipped). */
 :root main pre {
   background: linear-gradient(225deg, transparent calc(var(--cut) * 0.707), var(--inset) 0);
@@ -1363,7 +1363,7 @@
   right: var(--cut);
 }
 
-/* --- Empty pages: the mini-orb pattern and the quieter kinds (design/EmptyState.tsx, §8d) --- */
+/* --- Empty pages: the mini-orb pattern and the quieter kinds (components/ui/empty-state.tsx, §8d) --- */
 [data-ui="empty-kicker"] {
   font-family: var(--label-font);
   font-size: var(--text-label);
@@ -1400,19 +1400,6 @@
   color: var(--ink-3);
 }
 
-[data-ui="no-results-clear"] {
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-  font: inherit;
-  color: var(--link);
-  background: none;
-}
-
-[data-ui="no-results-clear"]:hover {
-  text-decoration: underline;
-}
-
 /* Good news (Findings, Notifications) is never the accent: the line is in the success colour. */
 [data-ui="empty"][data-good] [data-ui="empty-kicker"] {
   color: var(--good);
@@ -1436,14 +1423,15 @@
      see-through tint, so the frame would show through it and the fades would fade nothing. */
   --poster-surface: color-mix(in srgb, var(--primary) 4%, var(--bg));
   position: relative;
-  padding: 1px;
+  /* No accent edge: the poster fills the card. */
+  padding: 0;
   border: 0;
   cursor: pointer;
   color: inherit;
-  /* The accent, bright at two corners. Solid too: cards lie over each other, and a see-through edge would not part them. */
-  background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 30%, var(--bg)) 35%, color-mix(in srgb, var(--primary) 20%, var(--bg)) 60%, color-mix(in srgb, var(--primary) 60%, var(--bg)));
-  /* Cut at the top left, which a covered card in the fan still shows, and at the bottom right. */
-  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  background: none;
+  /* Square, like the Overview cards. */
+  border-radius: 0;
+  overflow: hidden;
   transition: transform var(--dur-move) var(--ease-out), filter var(--dur-move) var(--ease-out);
 }
 
@@ -1465,8 +1453,9 @@
   position: relative;
   height: 100%;
   box-sizing: border-box;
-  background: var(--poster-surface);
-  clip-path: inherit;
+  /* No fill: the page wallpaper shows through the card. */
+  background: transparent;
+  border-radius: inherit;
 }
 
 [data-ui="project-art"] {
@@ -1476,15 +1465,15 @@
   height: 100%;
   object-fit: cover;
   pointer-events: none;
+  /* The picture sits back, so the words over it read and the card is calmer. */
+  /* opacity: 100; */
 }
 
-/* No picture: the initials, large, on the dot grid. */
+/* No picture: the initials, large, on the bare card. */
 [data-ui="project-art"][data-fallback] {
   display: grid;
   place-items: center;
   container-type: inline-size;
-  background-image: radial-gradient(color-mix(in srgb, var(--ink) 14%, transparent) 1px, transparent 1px);
-  background-size: 14px 14px;
 }
 
 [data-ui="project-initials"] {
@@ -1505,14 +1494,7 @@
   position: relative;
 }
 
-/* Over a picture, a fade from the card's own colour keeps the words readable on any image. */
-img[data-ui="project-art"] ~ [data-ui="project-top"] {
-  background: linear-gradient(to bottom, var(--poster-surface), color-mix(in srgb, var(--poster-surface) 90%, transparent) 55%, transparent);
-}
-
-img[data-ui="project-art"] ~ [data-ui="project-foot"] {
-  background: linear-gradient(to top, var(--poster-surface), color-mix(in srgb, var(--poster-surface) 92%, transparent) 62%, transparent);
-}
+/* The picture is faint and the card has no fill, so there is no fade behind the words (it was a fade from the card's colour). */
 
 [data-ui="project-kicker"] {
   font-family: var(--font-code);
@@ -1601,22 +1583,17 @@ img[data-ui="project-art"] ~ [data-ui="project-foot"] {
   position: relative;
 }
 
-/* In the fan the pointer is read by the hit areas over it (CardFan), never by the cards. */
-[data-ui="fan"][data-layout="fan"] [data-ui="fan-card"] {
-  pointer-events: none;
-}
-
 [data-ui="fan"][data-layout="strip"] [data-ui="fan-card"] {
   cursor: pointer;
 }
 
 /* A card that closes comes down through the stack instead of dropping under its neighbour at once. The one
    that opens jumps straight to the top. */
-[data-ui="fan"][data-layout="fan"] [data-ui="fan-card"] {
+[data-ui="fan"][data-layout="tiles"] [data-ui="fan-card"] {
   transition: z-index var(--dur-move) linear;
 }
 
-[data-ui="fan"][data-layout="fan"] [data-ui="fan-card"][data-expanded] {
+[data-ui="fan"][data-layout="tiles"] [data-ui="fan-card"][data-expanded] {
   transition: none;
 }
 
@@ -1633,34 +1610,22 @@ img[data-ui="project-art"] ~ [data-ui="project-foot"] {
   }
 }
 
-/* The glow is its own layer that only fades: a filter on a moving card would be painted again every frame. */
-:root[data-effects="full"] [data-ui="fan-pose"]::before {
-  content: "";
-  position: absolute;
-  inset: -9%;
-  box-shadow: 0 0 30px color-mix(in srgb, var(--primary) 45%, transparent);
-  opacity: 0;
-  transition: opacity var(--dur-move) var(--ease-out);
-}
-
-:root[data-effects="full"] [data-ui="fan-card"][data-expanded] [data-ui="fan-pose"]::before {
-  opacity: 1;
-}
-
 :root[data-effects="full"] [data-ui="fan"] [data-ui="project-card"] {
   filter: none;
+  /* The same soft black shadow as the Overview cards. */
+  box-shadow: 0 0 32px 4px rgba(0, 0, 0, 0.7);
 }
 
 /* Sizes inside the fan are the expanded card's; at rest the pose scales them down. */
-[data-ui="fan"][data-layout="fan"] [data-ui="project-name"] {
+[data-ui="fan"][data-layout="tiles"] [data-ui="project-name"] {
   font-size: 22px;
 }
 
-[data-ui="fan"][data-layout="fan"] :is([data-ui="project-kicker"], [data-ui="project-state"]) {
+[data-ui="fan"][data-layout="tiles"] :is([data-ui="project-kicker"], [data-ui="project-state"]) {
   font-size: 12.5px;
 }
 
-[data-ui="fan"][data-layout="fan"] [data-ui="project-shape"] {
+[data-ui="fan"][data-layout="tiles"] [data-ui="project-shape"] {
   font-size: 13px;
 }
 
@@ -1939,12 +1904,6 @@ img[data-ui="project-art"] ~ [data-ui="project-foot"] {
 
 [data-ui="new-repo"]:hover {
   background: var(--fill);
-}
-
-[data-ui="new-repo"] input[type="checkbox"] {
-  width: 16px;
-  height: 16px;
-  accent-color: var(--link);
 }
 
 [data-ui="new-repo-type"] {
@@ -2244,7 +2203,7 @@ img[data-ui="project-art"] ~ [data-ui="project-foot"] {
 [data-ui="flow-canvas"] {
   /* The one accent of the HUD look. Everything else here is mixed from the theme's tokens. */
   --hud: #7fe3ff;
-  background: radial-gradient(ellipse 80% 60% at 50% 45%, color-mix(in srgb, var(--hud) 5%, transparent), transparent 70%), var(--bg);
+  background: transparent;
   --xy-background-color: transparent;
   --xy-background-color-default: transparent;
   --xy-edge-stroke-default: color-mix(in srgb, var(--hud) 35%, transparent);
@@ -2254,6 +2213,22 @@ img[data-ui="project-art"] ~ [data-ui="project-foot"] {
   --xy-controls-button-color-default: var(--ink);
   --xy-controls-button-border-color-default: transparent;
   --xy-controls-box-shadow-default: none;
+}
+
+/* A project's page is one glass card over the wallpaper, the same glass as the Overview cards and the
+   Projects cards it opens from (design/motion.css grows the card into it and back). */
+:root [data-ui="project-page"] {
+  padding: var(--sp-5);
+  border-radius: 0;
+  background:
+    linear-gradient(150deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.5) 60%, rgba(0, 0, 0, 0.4)),
+    rgba(0, 0, 0, 0.3);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+}
+
+:root[data-effects="full"] [data-ui="project-page"] {
+  box-shadow: 0 0 32px 4px rgba(0, 0, 0, 0.7);
 }
 
 [data-ui="flow-canvas"] .react-flow__node {
@@ -2542,4 +2517,117 @@ img[data-ui="project-art"] ~ [data-ui="project-foot"] {
   display: block;
   height: 100%;
   background: var(--primary);
+}
+
+/* Overview: the cards are glass over the page wallpaper (components/threeui), after Vitra's glass cards:
+   a black-tinted gradient, a blur that saturates what is behind, and no edge or border. A very faint sheen sits over the top left. */
+:root [data-ui="overview"] [data-ui="panel"] {
+  border-radius: 12px;
+  background:
+    linear-gradient(150deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.5) 60%, rgba(0, 0, 0, 0.4)),
+    rgba(0, 0, 0, 0.3);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.35);
+}
+
+:root [data-ui="overview"] [data-ui="panel"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(70% 34% at 18% 0%, rgba(255, 255, 255, 0.05), transparent 70%);
+}
+
+/* The black shadow round the glass is an effect: only with Effects on. */
+:root[data-effects="full"] [data-ui="overview"] [data-ui="panel"] {
+  box-shadow: 0 0 32px 4px rgba(0, 0, 0, 0.7);
+}
+
+/* No accent tick at the top left of the Overview cards. */
+:root [data-ui="overview"] [data-ui="panel"]::before {
+  display: none;
+}
+
+/* Overview labels one step brighter than the page default, to read on the dark glass. */
+:root [data-ui="overview"] :is([data-ui="panel-head"] h2, [data-ui="section-label"]) {
+  color: var(--ink-2);
+}
+
+/* The Overview's disk ring is larger, so its number is too. */
+:root [data-ui="overview"] [data-ui="donut"] > span {
+  font-size: 22px;
+}
+
+/* Motion as a signal: the Needs attention card glows once when something needs you, and only with
+   Effects on and no reduced-motion setting. The wallpaper behind it is still. */
+@keyframes alert-glow {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--alert-tone) 60%, transparent);
+  }
+  to {
+    box-shadow: 0 0 36px 8px color-mix(in srgb, var(--alert-tone) 0%, transparent);
+  }
+}
+
+:root[data-effects="full"]:not([data-motion="reduced"]) [data-ui="overview"] [data-alert] {
+  --alert-tone: var(--warning);
+  animation: alert-glow 1.8s ease-out 1;
+}
+
+:root[data-effects="full"]:not([data-motion="reduced"]) [data-ui="overview"] [data-alert="critical"] {
+  --alert-tone: var(--critical);
+}
+
+/* The sidebar's current-page highlight is the same glass as the Overview cards (see above): a black-tinted
+   gradient, blur and saturate over the wallpaper, no edge; the black shadow only with Effects on. */
+:root [data-slot="sidebar"] [data-ui="nav-pill"] {
+  background:
+    linear-gradient(150deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.5) 60%, rgba(0, 0, 0, 0.4)),
+    rgba(0, 0, 0, 0.3);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+}
+
+:root[data-effects="full"] [data-slot="sidebar"] [data-ui="nav-pill"] {
+  box-shadow: 0 0 32px 4px rgba(0, 0, 0, 0.7);
+}
+
+/* --- Light scheme (theme/store.ts sets data-scheme on the page) ------------------------------------
+   The dark look is black glass over a dark wallpaper. On a light page the wallpaper is flipped to a soft
+   shadow, the glass is white, and shadows are soft and faint, not black. */
+/* The beam is the same picture, flipped: the dark one is light added on dark (it sits at 40% opacity),
+   the light one is a soft shadow on paper (inverted, multiplied into the page). */
+:root[data-scheme="light"] [data-ui="wallpaper"] {
+  mix-blend-mode: multiply;
+  filter: invert(1) hue-rotate(180deg) sepia(0.3) blur(8px);
+  opacity: 0.3;
+}
+
+:root[data-scheme="light"] :is([data-ui="overview"] [data-ui="panel"], [data-ui="project-page"]) {
+  background: rgba(255, 255, 255, 0.7);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  text-shadow: none;
+}
+
+:root[data-scheme="light"] [data-slot="sidebar"] [data-ui="nav-pill"] {
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-scheme="light"][data-effects="full"] :is([data-ui="overview"] [data-ui="panel"], [data-ui="project-page"], [data-ui="fan"] [data-ui="project-card"]) {
+  box-shadow: 0 2px 24px rgba(11, 10, 13, 0.1);
+}
+
+:root[data-scheme="light"][data-effects="full"] [data-slot="sidebar"] [data-ui="nav-pill"] {
+  box-shadow: none;
+}
+
+/* The name sits on the picture's bottom edge: a light fade under it, so dark text reads on a dark picture. */
+:root[data-scheme="light"] [data-ui="project-card"] [data-ui="project-foot"] {
+  background: linear-gradient(to top, rgba(255, 255, 255, 0.95) 45%, transparent);
 }

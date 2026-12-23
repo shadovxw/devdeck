@@ -1,14 +1,12 @@
 import { useState } from "react";
 
 import { navByPath } from "../app/nav";
-import { PageHeader } from "../design/PageHeader";
-import { pill, pillDanger } from "../design/pills";
+import { PageHeader } from "@/components/ui/page-header";
 import { ago, callResult, useClaude, useClaudeCalls, useClearClaudeCalls, useSetClaudeAccess, type ClaudeArea, type ClaudeCall } from "../lib/claude";
 import { stagger } from "../lib/motion";
 import { useNow } from "../lib/use-now";
-
-const th = "px-4 py-2 text-start text-sm font-medium text-ink-3";
-const td = "px-4 py-2 align-top";
+import { Button } from "@/components/ui/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 const installCommand = "devdeck mcp install";
 
@@ -16,8 +14,8 @@ const installCommand = "devdeck mcp install";
 function AreaRow({ area, busy, onChange }: Readonly<{ area: ClaudeArea; busy: boolean; onChange: (on: boolean) => void }>) {
   return (
     <li className="flex items-center gap-3 py-2">
-      <button
-        type="button"
+      <Button
+        variant="plain"
         role="switch"
         aria-checked={area.on}
         aria-label={area.label}
@@ -26,7 +24,7 @@ function AreaRow({ area, busy, onChange }: Readonly<{ area: ClaudeArea; busy: bo
         className="inline-flex h-6 w-10 shrink-0 items-center rounded-full bg-fill px-0.5 transition disabled:opacity-45 aria-checked:bg-accent focus-visible:ring-2 focus-visible:ring-accent"
       >
         <span className={`size-5 rounded-full bg-surface-2 transition ${area.on ? "translate-x-4" : ""}`} aria-hidden />
-      </button>
+      </Button>
       <span className="flex-1 text-base text-ink" title={area.description}>
         {area.label}
       </span>
@@ -41,16 +39,15 @@ function Connect() {
     <div className="flex flex-wrap items-center gap-2" title="Run it in a terminal. It runs “claude mcp add” for you; Claude Code has to be installed.">
       <span className="text-base text-ink-2">Connect Claude Code</span>
       <code className="rounded-ctl bg-inset px-3 py-2 font-mono text-sm text-ink">{installCommand}</code>
-      <button
-        type="button"
-        className={pill}
+      <Button
+        variant="secondary"
         onClick={() => {
           void navigator.clipboard?.writeText(installCommand);
           setCopied(true);
         }}
       >
         {copied ? "Copied" : "Copy"}
-      </button>
+      </Button>
     </div>
   );
 }
@@ -63,32 +60,32 @@ function Calls({ calls }: Readonly<{ calls: ClaudeCall[] }>) {
   if (calls.length === 0) return <p className="m-0 text-sm text-ink-3">Claude hasn’t asked for anything yet.</p>;
   return (
     <div className="max-h-[26rem] overflow-auto">
-      <table className="w-full border-collapse text-base">
-        <thead>
-          <tr>
-            <th className={th}>When</th>
-            <th className={th}>Tool</th>
-            <th className={th}>Asked for</th>
-            <th className={th}>Result</th>
-            <th className={th}>Size</th>
-          </tr>
-        </thead>
-        <tbody>
+      <Table aria-label="What Claude asked for">
+        <TableHeader>
+          <TableRow>
+            <TableHead>When</TableHead>
+            <TableHead>Tool</TableHead>
+            <TableHead>Asked for</TableHead>
+            <TableHead>Result</TableHead>
+            <TableHead>Size</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {calls.map((c) => (
-            <tr key={c.id} className="border-t border-line">
-              <td className={`${td} whitespace-nowrap text-base text-ink-2`}>{new Date(c.at).toLocaleTimeString()}</td>
-              <td className={`${td} font-mono text-sm text-ink`}>{c.tool || "—"}</td>
-              <td className={`${td} max-w-[26rem] truncate font-mono text-sm text-ink-2`} title={`${c.method} ${asked(c)}`}>
+            <TableRow key={c.id}>
+              <TableCell className="whitespace-nowrap text-base text-ink-2">{new Date(c.at).toLocaleTimeString()}</TableCell>
+              <TableCell className="font-mono text-sm text-ink">{c.tool || "—"}</TableCell>
+              <TableCell className="max-w-[26rem] truncate font-mono text-sm text-ink-2" title={`${c.method} ${asked(c)}`}>
                 {asked(c)}
-              </td>
-              <td className={`${td} whitespace-nowrap text-base ${c.status >= 400 ? "text-ink" : "text-ink-2"}`} title={`HTTP ${c.status}`}>
+              </TableCell>
+              <TableCell className={`whitespace-nowrap text-base ${c.status >= 400 ? "text-ink" : "text-ink-2"}`} title={`HTTP ${c.status}`}>
                 {callResult(c.status)}
-              </td>
-              <td className={`${td} whitespace-nowrap text-sm text-ink-3`}>{c.bytes > 0 ? `${c.bytes.toLocaleString()} B` : "—"}</td>
-            </tr>
+              </TableCell>
+              <TableCell className="whitespace-nowrap text-sm text-ink-3">{c.bytes > 0 ? `${c.bytes.toLocaleString()} B` : "—"}</TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }
@@ -138,24 +135,23 @@ export function ClaudePage() {
             (sure ? (
               <span className="flex items-center gap-2 text-base text-ink-2">
                 Clear the whole list?
-                <button
-                  type="button"
-                  className={pillDanger}
+                <Button
+                  variant="destructive"
                   onClick={() => {
                     clear.mutate();
                     setSure(false);
                   }}
                 >
                   Clear
-                </button>
-                <button type="button" className={pill} onClick={() => setSure(false)}>
+                </Button>
+                <Button variant="secondary" onClick={() => setSure(false)}>
                   Keep
-                </button>
+                </Button>
               </span>
             ) : (
-              <button type="button" className={pill} onClick={() => setSure(true)}>
+              <Button variant="secondary" onClick={() => setSure(true)}>
                 Clear list
-              </button>
+              </Button>
             ))}
         </div>
         {calls.isError ? (

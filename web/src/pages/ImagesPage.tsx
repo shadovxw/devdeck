@@ -2,7 +2,7 @@ import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 
-import { QuietEmpty } from "../design/EmptyState";
+import { QuietEmpty } from "@/components/ui/quiet-empty";
 import { pill } from "../design/pills";
 import { useAllImageTags, useBuildJobs, useBuilds, useImages, type ImageRow, type ImageTags } from "../lib/docker";
 import { useHosts } from "../lib/hosts";
@@ -11,7 +11,9 @@ import { useNow } from "../lib/use-now";
 import { BatchBar, BuildDock } from "./images/BuildDock";
 import { History } from "./images/History";
 import { blockerOf, ImageRowView, listGrid } from "./images/ImageRowView";
-import { Segmented } from "../design/Segmented";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 
 const chips: Array<{ chip: ImageFilter["chip"]; label: string }> = [
   { chip: "all", label: "All" },
@@ -97,41 +99,33 @@ export function ImagesView({ workspace }: Readonly<{ workspace: string }>) {
           <div className="mt-5 flex flex-wrap items-center gap-2">
             <label className="relative">
               <Search size={14} aria-hidden className="pointer-events-none absolute start-2.5 top-1/2 -translate-y-1/2 text-ink-3" />
-              <input
+              <Input
                 type="search"
                 value={filter.text}
                 onChange={(e) => setFilter((f) => ({ ...f, text: e.target.value }))}
                 placeholder="Filter images"
                 aria-label="Filter images"
-                className="h-7 w-56 bg-inset ps-8 pe-2 text-base text-ink outline-none placeholder:text-ink-3 focus-visible:ring-2 focus-visible:ring-accent"
+                className="w-56 ps-8 pe-2"
               />
             </label>
-            <Segmented
-              label="Show"
-              value={filter.chip}
-              onChange={(chip) => setFilter((f) => ({ ...f, chip }))}
-              options={chips.map((c) => ({
-                id: c.chip,
-                label: (
-                  <>
-                    {c.label}
-                    <span className="font-mono opacity-75">{filterImages(all, { ...noImageFilter, chip: c.chip }).length}</span>
-                  </>
-                ),
-              }))}
-            />
+            <ToggleGroup aria-label="Show" value={filter.chip} onValueChange={(chip) => setFilter((f) => ({ ...f, chip }))}>
+              {chips.map((c) => (
+                <ToggleGroupItem key={c.chip} value={c.chip}>
+                  {c.label}
+                  <span className="font-mono opacity-75">{filterImages(all, { ...noImageFilter, chip: c.chip }).length}</span>
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
             <span className="flex-1" />
             <span className="text-sm text-ink-3">Most commits since the last build first</span>
           </div>
 
           <div className="mt-3 flex flex-col gap-px">
             <div className={`${listGrid} px-4 pb-1 text-sm text-ink-3 max-lg:hidden`}>
-              <input
-                type="checkbox"
+              <Checkbox
                 aria-label="Select every image shown"
                 checked={rows.length > 0 && rows.every((r) => selected.has(imageKey(r)))}
-                onChange={(e) => setSelected(e.target.checked ? new Set(rows.map(imageKey)) : new Set())}
-                className="size-4 accent-[var(--primary)]"
+                onCheckedChange={(on) => setSelected(on === true ? new Set(rows.map(imageKey)) : new Set())}
               />
               <span>Image</span>
               <span>Source on this PC</span>

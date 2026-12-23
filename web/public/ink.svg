@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <filter id="w"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="7"/>
+    <feDisplacementMap in="SourceGraphic" scale="28"/></filter>
+  <circle cx="100" cy="100" r="78" fill="#000" filter="url(#w)"/>
+</svg>

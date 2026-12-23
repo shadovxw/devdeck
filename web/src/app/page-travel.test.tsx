@@ -4,7 +4,7 @@ import { createBrowserRouter, Outlet, useLocation } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { PageHeader } from "../design/PageHeader";
+import { PageHeader } from "@/components/ui/page-header";
 import { menuNumber } from "../pages/home/launch";
 import { useUi } from "../store/ui";
 import { TopOrb } from "./TopOrb";

@@ -1,7 +1,8 @@
-import { LevelMark } from "../../design/LevelMark";
-import { Sparkline } from "../../design/Sparkline";
+import { LevelMark } from "@/components/ui/level-mark";
+import { Sparkline } from "@/components/ui/sparkline";
 import { rateOf } from "../../lib/sparkline";
 import type { LogGroup, LogSeries } from "../../lib/types";
+import { Button } from "@/components/ui/button";
 
 function ago(iso: string, now: number): string {
   const s = Math.max(0, Math.round((now - new Date(iso).getTime()) / 1000));
@@ -32,8 +33,8 @@ export function ErrorGroups({ groups, selected, onSelect, now, series, rangeSeco
     <ul aria-label="Errors" className="m-0 flex max-h-40 list-none flex-col overflow-auto bg-inset p-1">
       {groups.map((g) => (
         <li key={g.fingerprint}>
-          <button
-            type="button"
+          <Button
+            variant="plain"
             aria-pressed={g.fingerprint === selected}
             onClick={() => onSelect(g.fingerprint === selected ? undefined : g.fingerprint)}
             className={`flex h-9 w-full min-w-0 items-center gap-3 px-3 text-start text-base transition-colors ${g.fingerprint === selected ? "bg-fill-hover" : "hover:bg-fill"}`}
@@ -52,7 +53,7 @@ export function ErrorGroups({ groups, selected, onSelect, now, series, rangeSeco
               {series?.get(g.fingerprint) && rangeSeconds ? ` · ${rateOf(series.get(g.fingerprint)!.total, rangeSeconds)}` : ""}
             </span>
             <span className="w-10 shrink-0 text-end tabular-nums text-ink-2">×{g.count.toLocaleString()}</span>
-          </button>
+          </Button>
         </li>
       ))}
     </ul>

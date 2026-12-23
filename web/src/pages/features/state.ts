@@ -1,4 +1,4 @@
-import type { Tone } from "../../design/StatusDot";
+import type { Tone } from "@/components/ui/status-dot";
 import type { Commit, FeatureDetail, FeaturePr, Layer, PrState } from "../../lib/features";
 
 /** The words for each state. */

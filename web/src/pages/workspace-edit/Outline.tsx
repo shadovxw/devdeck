@@ -1,8 +1,9 @@
 import { Link } from "react-router";
 
-import { Mark } from "../../design/IssueList";
+import { Mark } from "@/components/ui/issue-list";
 import type { Issue } from "../../lib/types";
 import { repoAtLine, sectionAtLine, type Outline as OutlineData } from "../../lib/yaml-doc";
+import { Button } from "@/components/ui/button";
 
 const row = "flex w-full items-center gap-2 px-2 py-1 text-start text-base transition-colors hover:bg-fill";
 
@@ -30,9 +31,9 @@ export function Outline({
         <ul className="m-0 flex list-none flex-col p-0">
           {outline.sections.map((s) => (
             <li key={s.key}>
-              <button type="button" onClick={() => onGo(s.line)} className={`${row} font-mono ${activeSection?.key === s.key && !activeRepo ? "bg-fill text-ink" : ""}`}>
+              <Button variant="plain" onClick={() => onGo(s.line)} className={`${row} font-mono ${activeSection?.key === s.key && !activeRepo ? "bg-fill text-ink" : ""}`}>
                 {s.key}
-              </button>
+              </Button>
             </li>
           ))}
         </ul>
@@ -45,14 +46,14 @@ export function Outline({
             const level = worst(r.from, r.to);
             return (
               <li key={r.index}>
-                <button type="button" onClick={() => onGo(r.from)} className={`${row} ${activeRepo?.index === r.index ? "bg-fill text-ink" : ""}`}>
+                <Button variant="plain" onClick={() => onGo(r.from)} className={`${row} ${activeRepo?.index === r.index ? "bg-fill text-ink" : ""}`}>
                   <span className="min-w-0 flex-1 truncate font-mono">{r.id || "(no id)"}</span>
                   {level && (
                     <span title={level === "error" ? "Has an error" : "Has a warning"}>
                       <Mark severity={level} />
                     </span>
                   )}
-                </button>
+                </Button>
               </li>
             );
           })}

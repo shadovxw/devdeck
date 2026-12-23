@@ -107,6 +107,9 @@
   /* Page changes (design/motion.css): the page that leaves, and the orb's flight between Home
      and the top bar. The orb's curve is the orb spring (lib/motion.ts) over its time. */
   --dur-leave: 220ms;
+  /* A project card and its page (design/motion.css, "A project card becomes its page"): opening, and back. */
+  --dur-open: 460ms;
+  --dur-close: 380ms;
   --dur-orb: 700ms;
   --ease-orb: linear(0, 0.066, 0.199, 0.354, 0.502, 0.632, 0.738, 0.82, 0.882, 0.926, 0.957, 0.977, 0.99, 0.998, 1.002, 1.004, 1.004, 1.004, 1.004, 1.003, 1);
   /* The bounce of a Projects card growing, with Effects Full: past the end by a tenth, then back. */
@@ -170,6 +173,8 @@
     --dur-scene: 0.01ms;
     --dur-bounce: 0.01ms;
     --dur-leave: 0.01ms;
+    --dur-open: 0.01ms;
+    --dur-close: 0.01ms;
     --dur-orb: 0.01ms;
   }
 }
@@ -181,5 +186,7 @@
   --dur-scene: 0.01ms;
   --dur-bounce: 0.01ms;
   --dur-leave: 0.01ms;
+  --dur-open: 0.01ms;
+  --dur-close: 0.01ms;
   --dur-orb: 0.01ms;
 }

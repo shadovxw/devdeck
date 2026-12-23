@@ -1,9 +1,10 @@
 import { Plus, Save, Upload } from "lucide-react";
 import { useRef, useState, type ChangeEvent } from "react";
 
+import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { primaryButton, quietButton } from "../design/buttons";
-import { IssueList } from "../design/IssueList";
+import { Textarea } from "@/components/ui/textarea";
+import { IssueList } from "@/components/ui/issue-list";
 import { ApiError } from "../lib/api";
 import { useCreateStack, useStackFile, useUpdateStack, useValidateStack } from "../lib/queries";
 import { useDebounced } from "../lib/use-debounced";
@@ -94,10 +95,10 @@ export function StackEditor({ workspace, stack, template, onClose }: Props) {
         <div className="flex flex-col gap-4 px-4 pb-6">
           <div className="flex flex-wrap items-center gap-3">
             <input ref={picker} type="file" accept=".yaml,.yml,text/yaml" onChange={upload} className="sr-only" aria-label="Stack file" tabIndex={-1} />
-            <button type="button" onClick={() => picker.current?.click()} className={quietButton}>
+            <Button variant="secondary" onClick={() => picker.current?.click()}>
               <Upload size={17} aria-hidden />
               {editing ? "Replace from a file…" : "Upload a .yaml file…"}
-            </button>
+            </Button>
             {uploadError && (
               <p role="alert" className="m-0 text-base text-critical">
                 {uploadError}
@@ -113,7 +114,7 @@ export function StackEditor({ workspace, stack, template, onClose }: Props) {
 
           <label className="flex flex-col gap-1.5 text-sm text-ink-3">
             Stack file
-            <textarea
+            <Textarea
               value={text}
               onChange={(e) => {
                 setDraft(e.target.value);
@@ -122,7 +123,7 @@ export function StackEditor({ workspace, stack, template, onClose }: Props) {
               disabled={editing && file.isPending}
               rows={Math.min(24, Math.max(10, text.split("\n").length + 1))}
               spellCheck={false}
-              className="w-full resize-y rounded-ctl bg-inset p-3 font-mono text-base leading-5 text-ink outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="py-3 font-mono leading-5"
             />
           </label>
 
@@ -136,18 +137,15 @@ export function StackEditor({ workspace, stack, template, onClose }: Props) {
           )}
 
           <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => save.mutate(text, { onSuccess: onClose })}
+            <Button onClick={() => save.mutate(text, { onSuccess: onClose })}
               disabled={blocked}
-              className={primaryButton}
             >
               {editing ? <Save size={18} aria-hidden /> : <Plus size={18} aria-hidden />}
               {save.isPending ? "Saving…" : editing ? "Save changes" : "Add stack"}
-            </button>
-            <button type="button" onClick={onClose} className={quietButton}>
+            </Button>
+            <Button variant="secondary" onClick={onClose}>
               Cancel
-            </button>
+            </Button>
           </div>
         </div>
       </SheetContent>

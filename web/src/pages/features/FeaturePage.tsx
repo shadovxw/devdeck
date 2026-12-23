@@ -3,12 +3,12 @@ import { useState } from "react";
 import { useParams } from "react-router";
 
 import { navByPath } from "../../app/nav";
-import { pill, pillPrimary } from "../../design/pills";
-import { EmptyState } from "../../design/EmptyState";
-import { IssueList } from "../../design/IssueList";
-import { PageHeader } from "../../design/PageHeader";
-import { StatusMark } from "../../design/StatusMark";
-import { Tabs } from "../../design/Tabs";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { IssueList } from "@/components/ui/issue-list";
+import { PageHeader } from "@/components/ui/page-header";
+import { StatusMark } from "@/components/ui/status-mark";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ApiError } from "../../lib/api";
 import { useFeature, useRefreshFeature, useReviews, type FeatureDetail } from "../../lib/features";
 import { activityOf, claudePrompt } from "./state";
@@ -33,9 +33,9 @@ function ClaudeButton({ d }: Readonly<{ d: FeatureDetail }>) {
     }
   }
   return (
-    <button type="button" onClick={copy} disabled={!prompt} className={pillPrimary} title={prompt ? `Copies a prompt that hands PR ${d.pick} to Claude Code` : "No PR is waiting to be started"}>
+    <Button onClick={copy} disabled={!prompt} title={prompt ? `Copies a prompt that hands PR ${d.pick} to Claude Code` : "No PR is waiting to be started"}>
       {copied ? "Copied" : "Next for Claude"}
-    </button>
+    </Button>
   );
 }
 
@@ -85,10 +85,10 @@ export function FeaturePage() {
         description: `${d.feature ?? d.name} → ${d.base ?? "dev"} · ${d.repos.length} ${d.repos.length === 1 ? "repo" : "repos"} · ${d.pr_list.length} ${d.pr_list.length === 1 ? "PR" : "PRs"} · plan ${d.branch}${d.read_only ? " (read-only: no worktree)" : ""}`,
         actions: (
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={() => refresh.mutate()} disabled={refresh.isPending} className={pill} title="Asks GitHub again now; otherwise its answer is kept for a minute">
+            <Button variant="secondary" onClick={() => refresh.mutate()} disabled={refresh.isPending} title="Asks GitHub again now; otherwise its answer is kept for a minute">
               <RotateCw size={14} aria-hidden className={refresh.isPending ? "animate-spin" : ""} />
               Refresh
-            </button>
+            </Button>
             <ReviewAllButton d={d} c={reviews} />
             <ClaudeButton d={d} />
           </div>
@@ -117,18 +117,19 @@ export function FeaturePage() {
           </ul>
         )}
 
-        <Tabs
-          label="Feature sections"
-          value={tab}
-          onChange={setTab}
-          items={[
-            { value: "overview", label: "Overview" },
-            { value: "checks", label: "Reviews and checks" },
-            { value: "activity", label: "Activity", count: activityOf(d).length },
-            { value: "files", label: "Files", count: d.files.length },
-            { value: "terminal", label: "Terminal" },
-          ]}
-        />
+        <Tabs value={tab} onValueChange={setTab}>
+          <TabsList aria-label="Feature sections">
+            <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="checks">Reviews and checks</TabsTrigger>
+            <TabsTrigger value="activity">
+              Activity <span className="text-ink-3">{activityOf(d).length}</span>
+            </TabsTrigger>
+            <TabsTrigger value="files">
+              Files <span className="text-ink-3">{d.files.length}</span>
+            </TabsTrigger>
+            <TabsTrigger value="terminal">Terminal</TabsTrigger>
+          </TabsList>
+        </Tabs>
         <div role="tabpanel" aria-label={tab}>
           {tab === "overview" && (d.pr_list.length > 0 ? <Overview d={d} c={reviews} /> : <p className="m-0 text-base text-ink-3">feature.yaml has errors, so its PRs can’t be shown. Fix the problems above.</p>)}
           {tab === "checks" && <ChecksTab d={d} c={reviews} />}

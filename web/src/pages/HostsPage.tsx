@@ -2,17 +2,16 @@ import { Server } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 
-import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 import { navByPath } from "../app/nav";
-import { LevelMark } from "../design/LevelMark";
-import { EmptyState } from "../design/EmptyState";
-import { CodeBlock } from "../design/CodeBlock";
-import { PageHeader } from "../design/PageHeader";
-import { Panel } from "../design/Panel";
-import { SectionLabel, columnHead } from "../design/SectionLabel";
-import { StatusDot, type Tone } from "../design/StatusDot";
-import { pill, pillInput, pillPrimary, pillSelect, pillSmall } from "../design/pills";
+import { LevelMark } from "@/components/ui/level-mark";
+import { EmptyState } from "@/components/ui/empty-state";
+import { CodeBlock } from "@/components/ui/code-block";
+import { PageHeader } from "@/components/ui/page-header";
+import { Card, CardAction, CardHeader, CardTitle } from "@/components/ui/card";
+import { SectionLabel } from "@/components/ui/section-label";
+import { StatusDot, type Tone } from "@/components/ui/status-dot";
 import {
   needsAwsSignIn,
   useAwsSignIn,
@@ -35,7 +34,10 @@ import { readLine } from "../lib/log-line";
 import { stagger } from "../lib/motion";
 import { ActionOutput, ConfirmAction, RowActions, StackActions } from "./HostActions";
 import { HostVersions, type Deploy } from "./HostVersions";
-import { Tabs } from "../design/Tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Input } from "@/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 // A state is never colour alone: each has its own shape and a word.
 type Shape = "dot" | "ring" | "triangle" | "square";
@@ -69,9 +71,6 @@ function ports(c: RemoteContainer): string {
   return [...seen].sort((a, b) => a - b).join(", ");
 }
 
-const th = columnHead;
-const td = "px-4 py-2 align-top";
-
 type Writes = Readonly<{ busy: boolean; onPick: (a: HostAction) => void }>;
 
 function Services({ host, stack, onLogs, writes }: Readonly<{ host: HostView; stack: string; onLogs: (service: string) => void; writes?: Writes }>) {
@@ -81,42 +80,42 @@ function Services({ host, stack, onLogs, writes }: Readonly<{ host: HostView; st
   if (q.data.length === 0) return <p className="m-0 text-sm text-ink-3">No container of this stack exists on the host. It hasn’t been brought up.</p>;
   return (
     <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-base">
-        <thead>
-          <tr className="border-b border-line-strong">
-            <th className={th}>Service</th>
-            <th className={th}>State</th>
-            <th className={th}>Image</th>
-            <th className={th}>Ports</th>
-            <th className={th}>
+      <Table aria-label={`Services of ${stack}`}>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Service</TableHead>
+            <TableHead>State</TableHead>
+            <TableHead>Image</TableHead>
+            <TableHead>Ports</TableHead>
+            <TableHead>
               <span className="sr-only">Actions</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {q.data.map((c) => (
-            <tr key={c.Name} className="border-t border-line">
-              <td className={td}>
+            <TableRow key={c.Name}>
+              <TableCell>
                 <div className="font-medium text-ink">{c.Service}</div>
                 <div className="font-mono text-sm text-ink-3">{c.Name}</div>
-              </td>
-              <td className={td}>{containerMark(c)}</td>
-              <td className={`${td} max-w-[22rem] truncate font-mono text-sm text-ink-2`} title={c.Image}>
+              </TableCell>
+              <TableCell>{containerMark(c)}</TableCell>
+              <TableCell className="max-w-[22rem] truncate font-mono text-sm text-ink-2" title={c.Image}>
                 {c.Image}
-              </td>
-              <td className={`${td} font-mono text-sm text-ink-2`}>{ports(c) || "—"}</td>
-              <td className="px-3 py-1.5 text-end">
+              </TableCell>
+              <TableCell className="font-mono text-sm text-ink-2">{ports(c) || "—"}</TableCell>
+              <TableCell className="text-end">
                 <span className="inline-flex gap-1.5">
                   {writes && <RowActions c={c} busy={writes.busy} onPick={writes.onPick} />}
-                  <button type="button" className={pillSmall} onClick={() => onLogs(c.Service)} aria-label={`Logs of ${c.Service}`}>
+                  <Button variant="secondary" size="sm" onClick={() => onLogs(c.Service)} aria-label={`Logs of ${c.Service}`}>
                     Logs
-                  </button>
+                  </Button>
                 </span>
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }
@@ -128,39 +127,39 @@ function Compose({ host, stack }: Readonly<{ host: HostView; stack: string }>) {
   return (
     <div className="overflow-x-auto">
       <p className="m-0 mb-2 text-sm text-ink-3">Environment variables are shown by name only; their values never leave the host.</p>
-      <table className="w-full border-collapse text-base">
-        <thead>
-          <tr className="border-b border-line-strong">
-            <th className={th}>Service</th>
-            <th className={th}>Image</th>
-            <th className={th}>Waits for</th>
-            <th className={th}>Health check</th>
-            <th className={th}>Ports</th>
-            <th className={th}>Env</th>
-          </tr>
-        </thead>
-        <tbody>
+      <Table aria-label={`Compose services of ${stack}`}>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Service</TableHead>
+            <TableHead>Image</TableHead>
+            <TableHead>Waits for</TableHead>
+            <TableHead>Health check</TableHead>
+            <TableHead>Ports</TableHead>
+            <TableHead>Env</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {q.data.services.map((s) => (
-            <tr key={s.name} className="border-t border-line">
-              <td className={`${td} font-medium text-ink`}>{s.name}</td>
-              <td className={`${td} font-mono text-sm text-ink-2`}>
+            <TableRow key={s.name}>
+              <TableCell className="font-medium text-ink">{s.name}</TableCell>
+              <TableCell className="font-mono text-sm text-ink-2">
                 {s.image ?? "—"}
                 {s.build && <span className="ms-2 text-ink-3">(built)</span>}
-              </td>
-              <td className={`${td} text-base text-ink-2`}>
+              </TableCell>
+              <TableCell className="text-base text-ink-2">
                 {waitsFor(s)}
-              </td>
-              <td className={`${td} max-w-[16rem] truncate font-mono text-sm text-ink-3`} title={s.healthcheck?.test}>
+              </TableCell>
+              <TableCell className="max-w-[16rem] truncate font-mono text-sm text-ink-3" title={s.healthcheck?.test}>
                 {healthText(s)}
-              </td>
-              <td className={`${td} font-mono text-sm text-ink-2`}>{s.ports.join(", ") || "—"}</td>
-              <td className={`${td} text-base text-ink-2`} title={s.env.join("\n")}>
+              </TableCell>
+              <TableCell className="font-mono text-sm text-ink-2">{s.ports.join(", ") || "—"}</TableCell>
+              <TableCell className="text-base text-ink-2" title={s.env.join("\n")}>
                 {s.env.length}
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }
@@ -200,14 +199,14 @@ function Logs({ host, stack, services, service, setService }: Readonly<{ host: H
         <label htmlFor={`logs-${host.id}-${stack}`} className="text-base text-ink-2">
           Service
         </label>
-        <select id={`logs-${host.id}-${stack}`} className={cn(pillSelect, "w-auto min-w-[12rem]")} value={service} onChange={(e) => setService(e.target.value)}>
-          <option value="">All services</option>
+        <NativeSelect id={`logs-${host.id}-${stack}`} wrapperClassName="min-w-[12rem]" value={service} onChange={(e) => setService(e.target.value)}>
+          <NativeSelectOption value="">All services</NativeSelectOption>
           {services.map((s) => (
-            <option key={s} value={s}>
+            <NativeSelectOption key={s} value={s}>
               {s}
-            </option>
+            </NativeSelectOption>
           ))}
-        </select>
+        </NativeSelect>
         <output className="text-sm text-ink-3">{logStatus(error, live, lines.length)}</output>
       </div>
       {error && (
@@ -284,7 +283,15 @@ function StackPanel({ host, stack, deploy }: Readonly<{ host: HostView; stack: A
             {stack.allow_write ? "writes allowed on the host" : "read-only"}
           </span>
         </div>
-        <Tabs label={`Views of ${stack.name}`} items={VIEWS} value={view} onChange={setView} />
+        <Tabs value={view} onValueChange={setView}>
+          <TabsList aria-label={`Views of ${stack.name}`}>
+            {VIEWS.map((v) => (
+              <TabsTrigger key={v.value} value={v.value}>
+                {v.label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
       </div>
       {writes && view === "services" && <StackActions busy={writes.busy} onPick={writes.onPick} />}
       {confirm && (
@@ -331,12 +338,12 @@ function TokenForm({ host }: Readonly<{ host: HostView }>) {
         <div className="flex flex-wrap items-center gap-3 text-base text-ink-2">
           <span>Agent token saved in your OS keychain.</span>
           <span className="inline-flex gap-2">
-            <button type="button" className={pillSmall} onClick={() => setEditing(true)}>
+            <Button variant="secondary" size="sm" onClick={() => setEditing(true)}>
               Replace token
-            </button>
-            <button type="button" className={cn(pillSmall, "btn-danger")} disabled={forget.isPending} onClick={() => forget.mutate()}>
+            </Button>
+            <Button variant="destructive" size="sm" disabled={forget.isPending} onClick={() => forget.mutate()}>
               Forget token
-            </button>
+            </Button>
           </span>
         </div>
       </div>
@@ -362,14 +369,14 @@ function TokenForm({ host }: Readonly<{ host: HostView }>) {
         Run <code className="font-mono">devdeck agent token</code> on the host (it is in its token file) and paste it here. It is kept in your OS keychain and never shown again.
       </p>
       <div className="flex flex-wrap items-center gap-2">
-        <input id={id} type="password" autoComplete="off" spellCheck={false} value={value} onChange={(e) => setValue(e.target.value)} className={`${pillInput} w-[28rem] max-w-full`} />
-        <button type="submit" className={pillPrimary} disabled={value.trim() === "" || save.isPending}>
+        <Input id={id} type="password" autoComplete="off" spellCheck={false} value={value} onChange={(e) => setValue(e.target.value)} className="w-[28rem] max-w-full" />
+        <Button type="submit" disabled={value.trim() === "" || save.isPending}>
           Save token
-        </button>
+        </Button>
         {host.token_set && (
-          <button type="button" className={pill} onClick={() => setEditing(false)}>
+          <Button variant="secondary" onClick={() => setEditing(false)}>
             Cancel
-          </button>
+          </Button>
         )}
       </div>
       {save.error && (
@@ -406,16 +413,12 @@ function HostCard({ host, deploy }: Readonly<{ host: HostView; deploy?: Deploy |
 
   const meta = [host.instance, host.region, host.profile ? `profile ${host.profile}` : "default profile"].filter(Boolean).join(" · ");
   return (
-    <Panel
-      title={host.name}
-      className="flex flex-col gap-4"
-      action={
+    <Card aria-label={host.name} className="flex flex-col gap-4"><CardHeader><CardTitle>{host.name}</CardTitle><CardAction>{
         <div className="flex flex-wrap items-center gap-3">
           {status}
           {host.token_set && !info.data && (
-            <button
-              type="button"
-              className={pill}
+            <Button
+              variant="secondary"
               disabled={info.isFetching}
               onClick={() => {
                 if (connect) void info.refetch();
@@ -423,12 +426,11 @@ function HostCard({ host, deploy }: Readonly<{ host: HostView; deploy?: Deploy |
               }}
             >
               {info.isError ? "Try again" : "Connect"}
-            </button>
+            </Button>
           )}
           {info.data && (
-            <button
-              type="button"
-              className={pill}
+            <Button
+              variant="secondary"
               disabled={disconnect.isPending}
               onClick={() => {
                 setConnect(false);
@@ -436,11 +438,10 @@ function HostCard({ host, deploy }: Readonly<{ host: HostView; deploy?: Deploy |
               }}
             >
               Disconnect
-            </button>
+            </Button>
           )}
         </div>
-      }
-    >
+      }</CardAction></CardHeader>
       <div className="flex flex-col gap-1">
         <span className="font-mono text-sm text-ink-2">{meta}</span>
         <span className="text-sm text-ink-3">{host.workspace_name}</span>
@@ -453,15 +454,14 @@ function HostCard({ host, deploy }: Readonly<{ host: HostView; deploy?: Deploy |
       )}
       {host.type === "aws-ssm" && (needsAwsSignIn(info.error?.message) || signIn.isPending || signIn.isError) && (
         <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            className={pill}
+          <Button
+            variant="secondary"
             disabled={signIn.isPending}
             title="Runs the AWS sign-in for this host's profile and opens its page in your browser. devdeck never sees or keeps your password."
             onClick={() => signIn.mutate()}
           >
             {signIn.isPending ? "Waiting for the browser…" : "Sign in to AWS"}
-          </button>
+          </Button>
           {signIn.isPending && <output className="text-sm text-ink-3">Finish signing in in the browser window that opened, then allow the request.</output>}
           {signIn.isError && (
             <p role="alert" className="m-0 text-base text-critical">
@@ -482,7 +482,7 @@ function HostCard({ host, deploy }: Readonly<{ host: HostView; deploy?: Deploy |
           ))}
         </div>
       )}
-    </Panel>
+    </Card>
   );
 }
 

@@ -3,11 +3,12 @@ import { useState } from "react";
 import { Link } from "react-router";
 
 import { navByPath } from "../app/nav";
-import { DataTable, RowActions } from "../design/DataTable";
-import { EmptyState } from "../design/EmptyState";
-import { PageHeader } from "../design/PageHeader";
-import { Panel } from "../design/Panel";
-import { pill, pillPrimary, pillSmall } from "../design/pills";
+import { Button } from "@/components/ui/button";
+import { RowActions, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { EmptyState } from "@/components/ui/empty-state";
+import { PageHeader } from "@/components/ui/page-header";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
+import { pillSmall } from "../design/pills";
 import { stagger } from "../lib/motion";
 import { useFixIdentity, useGitRepos, useRepoOp, type GitRepo, type RepoOpName, type RepoState } from "../lib/git";
 
@@ -81,22 +82,21 @@ function Confirm({ title, command, onRun, onCancel, busy }: { title: string; com
     <div role="alertdialog" aria-label={title} className="mt-2 flex flex-col gap-2 rounded-ctl bg-fill p-3 text-start text-base text-ink-2">
       <code className="break-all rounded-ctl bg-inset px-2.5 py-1.5 font-mono text-sm text-ink">{command}</code>
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" onClick={onRun} disabled={busy} className={pillPrimary}>
+        <Button onClick={onRun} disabled={busy}>
           Run
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
+          variant="secondary"
           onClick={() => {
             void navigator.clipboard?.writeText(command);
             setCopied(true);
           }}
-          className={pill}
         >
           {copied ? "Copied" : "Copy command"}
-        </button>
-        <button type="button" onClick={onCancel} className={pill}>
+        </Button>
+        <Button variant="secondary" onClick={onCancel}>
           Cancel
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -116,32 +116,31 @@ function Row({ r }: { r: GitRepo }) {
   const behind = r.work?.behind ?? 0;
   // fetch runs at once; the others change files or the remote, so they show the command and ask first
   const button = (name: "fetch" | "pull" | "push", enabled: boolean, hint: string) => (
-    <button
+    <Button
+      variant="secondary" size="sm"
       key={name}
-      type="button"
       disabled={!enabled || op.isPending}
       onClick={() => (name === "fetch" ? run(name) : setConfirm(name))}
       title={r.commands?.[name] ?? hint}
       aria-label={`${verbs[name].label} ${r.repo}`}
-      className={pillSmall}
     >
       {verbs[name].label}
-    </button>
+    </Button>
   );
 
   return (
-    <tr className="align-top" data-muted={r.state === "missing" ? "" : undefined}>
-      <td data-cell="name">
+    <TableRow className="align-top" data-muted={r.state === "missing" ? "" : undefined}>
+      <TableCell data-cell="name">
         <div title={r.remote || undefined}>{r.repo}</div>
         <div className="text-sm font-normal text-ink-3">{r.workspace_name}</div>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <Where r={r} />
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         {r.connection ? <span className="rounded-ctl bg-fill px-2 py-0.5 font-mono text-sm text-ink">{r.connection}</span> : <span className="text-ink-3">—</span>}
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <StateMark state={r.state} />
         {r.state === "wrong-identity" && (
           <div className="mt-1 font-mono text-sm text-ink-3">
@@ -166,8 +165,8 @@ function Row({ r }: { r: GitRepo }) {
         {output !== "" && !op.isPending && !op.error && (
           <pre className="m-0 mt-1 max-h-24 max-w-[26rem] overflow-auto whitespace-pre-wrap break-words font-mono text-label text-ink-3">{output}</pre>
         )}
-      </td>
-      <td className="text-end">
+      </TableCell>
+      <TableCell className="text-end">
         <RowActions>
           {r.work && (
             <>
@@ -177,21 +176,20 @@ function Row({ r }: { r: GitRepo }) {
             </>
           )}
           {r.clone && (
-            <button type="button" disabled={op.isPending} onClick={() => setConfirm("clone")} title={r.clone.command} aria-label={`Clone ${r.repo}`} className={pillSmall}>
+            <Button variant="secondary" size="sm" disabled={op.isPending} onClick={() => setConfirm("clone")} title={r.clone.command} aria-label={`Clone ${r.repo}`}>
               Clone
-            </button>
+            </Button>
           )}
           {r.state === "wrong-identity" && (
-            <button
-              type="button"
+            <Button
+              variant="secondary" size="sm"
               disabled={fix.isPending}
               onClick={() => fix.mutate({ workspace: r.workspace, repo: r.repo })}
               title="Write this account’s name and email into this repository’s own git config"
               aria-label={`Set the identity of ${r.repo}`}
-              className={pillSmall}
             >
               Set identity
-            </button>
+            </Button>
           )}
           {r.state === "no-rule" && (
             <Link viewTransition to="/connections/github" className={pillSmall}>
@@ -208,8 +206,8 @@ function Row({ r }: { r: GitRepo }) {
             busy={op.isPending}
           />
         )}
-      </td>
-    </tr>
+      </TableCell>
+    </TableRow>
   );
 }
 
@@ -256,17 +254,16 @@ function BulkBar({ repos }: { repos: GitRepo[] }) {
   const button = (kind: Bulk) => {
     const n = repos.filter(picks[kind]).length;
     return (
-      <button
+      <Button
+        variant="secondary"
         key={kind}
-        type="button"
         disabled={n === 0 || running}
         onClick={() => (kind === "fetch" ? void run(kind) : setConfirm(kind))}
         title={n === 0 ? "Nothing to do" : bulkText[kind].command}
-        className={pill}
       >
         {bulkText[kind].button}
         {kind !== "fetch" && n > 0 ? ` (${n})` : ""}
-      </button>
+      </Button>
     );
   };
 
@@ -283,12 +280,12 @@ function BulkBar({ repos }: { repos: GitRepo[] }) {
           <p className="m-0">{bulkText[confirm].confirm}</p>
           <p className="m-0 font-mono text-sm text-ink">{repos.filter(picks[confirm]).map((r) => r.repo).join(", ")}</p>
           <div className="flex gap-2">
-            <button type="button" onClick={() => void run(confirm)} className={pillPrimary}>
+            <Button onClick={() => void run(confirm)}>
               {bulkText[confirm].button}
-            </button>
-            <button type="button" onClick={() => setConfirm(null)} className={pill}>
+            </Button>
+            <Button variant="secondary" onClick={() => setConfirm(null)}>
               Cancel
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -359,26 +356,26 @@ export function ReposPage() {
       <div className="enter mt-3" style={stagger(1)}>
         <BulkBar repos={repos.data} />
       </div>
-      <Panel title="Repositories" className="enter mt-3" style={stagger(2)}>
-        <DataTable label="Repositories">
-          <thead>
-            <tr>
-              <th>Repository</th>
-              <th>Branch</th>
-              <th>Account</th>
-              <th>Status</th>
-              <th>
+      <Card aria-label="Repositories" className="enter mt-3" style={stagger(2)}><CardHeader><CardTitle>Repositories</CardTitle></CardHeader>
+        <Table aria-label="Repositories">
+          <TableHeader>
+            <TableRow>
+              <TableHead>Repository</TableHead>
+              <TableHead>Branch</TableHead>
+              <TableHead>Account</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>
                 <span className="sr-only">Actions</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {repos.data.map((r) => (
               <Row key={`${r.workspace}/${r.repo}`} r={r} />
             ))}
-          </tbody>
-        </DataTable>
-      </Panel>
+          </TableBody>
+        </Table>
+      </Card>
     </>
   );
 }

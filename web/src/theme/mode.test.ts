@@ -10,7 +10,7 @@ const rootStyle = (name: string) => document.documentElement.style.getPropertyVa
 
 const reset = () => {
   localStorage.clear();
-  useTheme.setState({ custom: [], mode: "dark", lightId: "cyber", darkId: "cyber", osDark: false, activeId: "cyber", draft: null });
+  useTheme.setState({ custom: [], mode: "dark", lightId: "neon-light", darkId: "neon", osDark: false, activeId: "neon", draft: null });
   document.documentElement.removeAttribute("style");
 };
 
@@ -44,14 +44,14 @@ describe("choosing", () => {
   it("makes a theme the one for its scheme and shows that scheme", () => {
     useTheme.setState({ custom: [dusk, day] });
     useTheme.getState().select("dusk");
-    expect(useTheme.getState()).toMatchObject({ mode: "dark", darkId: "dusk", lightId: "cyber", activeId: "dusk" });
+    expect(useTheme.getState()).toMatchObject({ mode: "dark", darkId: "dusk", lightId: "neon-light", activeId: "dusk" });
     useTheme.getState().select("day");
     expect(useTheme.getState()).toMatchObject({ mode: "light", lightId: "day", darkId: "dusk", activeId: "day" }); // dark's theme is kept
     expect(rootStyle("--primary")).toBe("#aa2200");
   });
 
   it("keeps System when the chosen theme is for the scheme the OS is using, and leaves it when it is not", () => {
-    useTheme.setState({ custom: [dusk, day], mode: "system", osDark: true, activeId: "cyber" });
+    useTheme.setState({ custom: [dusk, day], mode: "system", osDark: true, activeId: "neon" });
     useTheme.getState().select("dusk");
     expect(useTheme.getState()).toMatchObject({ mode: "system", darkId: "dusk", activeId: "dusk" });
     useTheme.getState().select("day"); // a light theme while the OS is dark: show it
@@ -73,31 +73,32 @@ describe("choosing", () => {
 
   it("makes a new theme the one for the scheme it was copied from", () => {
     useTheme.getState().create("Mine", { ...dusk });
-    expect(useTheme.getState()).toMatchObject({ mode: "dark", darkId: "mine", lightId: "cyber", activeId: "mine" });
+    expect(useTheme.getState()).toMatchObject({ mode: "dark", darkId: "mine", lightId: "neon-light", activeId: "mine" });
     useTheme.getState().create("Plain", day);
     expect(useTheme.getState()).toMatchObject({ mode: "light", lightId: "plain", darkId: "mine" });
   });
 
-  it("starts a theme made from nothing on Cyber", () => {
+  it("starts a theme made from nothing on the default theme", () => {
     useTheme.getState().create("Fresh");
-    expect(useTheme.getState().custom[0].base).toBe("cyber");
+    expect(useTheme.getState().custom[0].base).toBe("neon");
     expect(useTheme.getState()).toMatchObject({ mode: "dark", darkId: "fresh" });
   });
 
-  it("takes every token off the page when plain Cyber shows again", () => {
+  it("puts the default theme's tokens on the page when it shows again", () => {
     useTheme.setState({ custom: [dusk] });
     useTheme.getState().select("dusk");
     expect(rootStyle("--orb-primary")).toBe("var(--primary)"); // an older base's orb follows its colours
-    useTheme.getState().select("cyber");
-    expect(document.documentElement.getAttribute("style") ?? "").toBe("");
+    useTheme.getState().select("neon");
+    expect(rootStyle("--primary")).toBe("#22d3ee");
+    expect(document.documentElement.dataset.scheme).toBe("dark");
   });
 
   it("gives a slot back to the built-in theme when its theme is deleted", () => {
     useTheme.setState({ custom: [dusk, day], mode: "dark", lightId: "day", darkId: "dusk", activeId: "dusk" });
     useTheme.getState().remove("dusk");
-    expect(useTheme.getState()).toMatchObject({ lightId: "day", darkId: "cyber", activeId: "cyber" });
+    expect(useTheme.getState()).toMatchObject({ lightId: "day", darkId: "neon", activeId: "neon" });
     useTheme.getState().remove("day");
-    expect(useTheme.getState().lightId).toBe("cyber");
+    expect(useTheme.getState().lightId).toBe("neon-light");
   });
 
   it("drops an unsaved change when another theme shows, but not when the same one does", () => {
@@ -117,7 +118,7 @@ describe("what is kept for the next start", () => {
     expect(localStorage.getItem("devdeck.theme.dark")).toBe("mine");
     expect(localStorage.getItem("devdeck.theme.light")).toBeNull(); // unchanged: the default
     expect(JSON.parse(localStorage.getItem("devdeck.theme.tokens.dark") ?? "{}")["--primary"]).toBe("#ffb454");
-    expect(localStorage.getItem("devdeck.theme.tokens.light")).toBeNull(); // plain Cyber is what the stylesheet shows
+    expect(JSON.parse(localStorage.getItem("devdeck.theme.tokens.light") ?? "{}")["--bg"]).toBe("#ffffff"); // Default light
   });
 
   it("does not keep changes that are only being tried", () => {
@@ -139,28 +140,28 @@ describe("a store that starts from what was kept", () => {
     localStorage.setItem("devdeck.theme.mode", "system");
     localStorage.setItem("devdeck.theme.light", "ghost");
     localStorage.setItem("devdeck.theme.dark", "dusk");
-    expect(await start()).toMatchObject({ mode: "system", lightId: "cyber", darkId: "dusk", activeId: "cyber" });
+    expect(await start()).toMatchObject({ mode: "system", lightId: "neon-light", darkId: "dusk", activeId: "neon-light" });
   });
 
   it("turns the one theme kept before modes into the one for its scheme, and drops the old key", async () => {
     localStorage.setItem("devdeck.themes", JSON.stringify([dusk]));
     localStorage.setItem("devdeck.theme.active", "dusk");
-    expect(await start()).toMatchObject({ mode: "dark", darkId: "dusk", lightId: "cyber", activeId: "dusk" });
+    expect(await start()).toMatchObject({ mode: "dark", darkId: "dusk", lightId: "neon-light", activeId: "dusk" });
     expect(localStorage.getItem("devdeck.theme.active")).toBeNull();
     expect(JSON.parse(localStorage.getItem("devdeck.theme.tokens.dark") ?? "{}")["--bg"]).toBe(BUILT_INS["paper-dark"].tokens["--bg"]);
   });
 
-  it("starts in dark mode with Cyber when nothing was kept", async () => {
-    expect(await start()).toMatchObject({ mode: "dark", lightId: "cyber", darkId: "cyber", activeId: "cyber" });
+  it("starts in dark mode with Default when nothing was kept", async () => {
+    expect(await start()).toMatchObject({ mode: "dark", lightId: "neon-light", darkId: "neon", activeId: "neon" });
   });
 
-  it("keeps themes made on the older bases, and shows Cyber where Paper itself was chosen", async () => {
+  it("keeps themes made on the older bases, and shows Default light where Paper itself was chosen", async () => {
     localStorage.setItem("devdeck.themes", JSON.stringify([dusk, day]));
     localStorage.setItem("devdeck.theme.mode", "light");
     localStorage.setItem("devdeck.theme.light", "paper");
     localStorage.setItem("devdeck.theme.dark", "dusk");
     const s = await start();
     expect(s.custom).toEqual([dusk, day]);
-    expect(s).toMatchObject({ mode: "light", lightId: "cyber", darkId: "dusk", activeId: "cyber" });
+    expect(s).toMatchObject({ mode: "light", lightId: "neon-light", darkId: "dusk", activeId: "neon-light" });
   });
 });

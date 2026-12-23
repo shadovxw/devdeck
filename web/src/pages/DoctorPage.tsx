@@ -3,18 +3,19 @@ import { useSearchParams } from "react-router";
 
 import { navByPath } from "../app/nav";
 import { defaultDoctorWorkspace } from "../app/nav-status";
-import { CheckRow } from "../design/CheckRow";
-import { EmptyState } from "../design/EmptyState";
-import { PageHeader } from "../design/PageHeader";
-import { Panel } from "../design/Panel";
-import { SectionLabel } from "../design/SectionLabel";
-import { StatusMark } from "../design/StatusMark";
+import { CheckRow } from "@/components/ui/check-row";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { PageHeader } from "@/components/ui/page-header";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
+import { SectionLabel } from "@/components/ui/section-label";
+import { StatusMark } from "@/components/ui/status-mark";
 import { ApiError } from "../lib/api";
 import { pickProject, useCurrentProject } from "../lib/current-project";
 import { stagger } from "../lib/motion";
 import { useDoctor, useWorkspace, useWorkspaces } from "../lib/queries";
 import type { DoctorCheck, DoctorReport } from "../lib/types";
-import { buttonVariants } from "@/components/ui/button";
 
 const GROUPS: Array<{ id: DoctorCheck["group"]; label: string }> = [
   { id: "tools", label: "Tools" },
@@ -24,10 +25,6 @@ const GROUPS: Array<{ id: DoctorCheck["group"]; label: string }> = [
   { id: "hosts", label: "Remote hosts" },
   { id: "claude", label: "Claude Code" },
 ];
-
-const select =
-  "h-8 max-w-[16rem] rounded-ctl bg-inset px-3 text-base text-ink outline-none " +
-  "focus-visible:ring-2 focus-visible:ring-accent";
 
 function Summary({ report }: { report: DoctorReport }) {
   const part = (level: "ok" | "warn" | "fail", n: number, title: string) =>
@@ -117,56 +114,55 @@ export function DoctorPage() {
     <>
       <PageHeader title={item.label} group={item.group} description="Checks your machine for the tools, repositories and stacks of a workspace, and says how to fix what is missing." />
 
-      <Panel title="Checks" className="enter mt-4" style={stagger(1)}>
+      <Card aria-label="Checks" className="enter mt-4" style={stagger(1)}><CardHeader><CardTitle>Checks</CardTitle></CardHeader>
         <div className="flex flex-wrap items-center gap-3 pb-3">
           <label className="sr-only" htmlFor="doctor-workspace">
             Workspace
           </label>
-          <select
+          <NativeSelect
             id="doctor-workspace"
-            className={select}
+            wrapperClassName="max-w-[16rem]"
             value={workspace ?? ""}
             onChange={(e) => choose({ workspace: e.target.value, stack: undefined })}
             disabled={list.length === 0}
           >
             {list.map((w) => (
-              <option key={w.id} value={w.id}>
+              <NativeSelectOption key={w.id} value={w.id}>
                 {w.name}
-              </option>
+              </NativeSelectOption>
             ))}
-          </select>
+          </NativeSelect>
 
           <label className="sr-only" htmlFor="doctor-stack">
             Stack
           </label>
-          <select
+          <NativeSelect
             id="doctor-stack"
-            className={select}
+            wrapperClassName="max-w-[16rem]"
             value={stack ?? ""}
             onChange={(e) => choose({ stack: e.target.value || undefined })}
             disabled={!detail.data}
             title="Check one stack, or the whole workspace"
           >
-            <option value="">Whole workspace</option>
+            <NativeSelectOption value="">Whole workspace</NativeSelectOption>
             {detail.data?.stacks.map((s) => (
-              <option key={s.name} value={s.name}>
+              <NativeSelectOption key={s.name} value={s.name}>
                 {s.name}
-              </option>
+              </NativeSelectOption>
             ))}
-          </select>
+          </NativeSelect>
 
           <span className="flex-1" />
           {doctor.data && <Summary report={doctor.data} />}
-          <button
-            type="button"
+          <Button
+            variant="secondary"
             onClick={() => void doctor.refetch()}
             disabled={!workspace || doctor.isFetching}
             title="Check again"
-            className={buttonVariants({ variant: "secondary" })}
           >
             <RotateCw size={15} className={doctor.isFetching ? "animate-spin" : undefined} aria-hidden />
             Check again
-          </button>
+          </Button>
         </div>
 
         {(workspaces.isPending || doctor.isFetching) && !doctor.data && (
@@ -185,7 +181,7 @@ export function DoctorPage() {
           </p>
         )}
         {doctor.data && !error && <Results report={doctor.data} />}
-      </Panel>
+      </Card>
     </>
   );
 }

@@ -6,6 +6,7 @@ import { FloatingDock, type DockItem } from "@/components/ui/floating-dock";
 import { useStartStack, useStopStack } from "../../lib/queries";
 import { PAUSED_TITLE } from "../../lib/server-link";
 import type { RunStatus, WorkspaceDetail } from "../../lib/types";
+import { useRunMode } from "../../lib/run-mode";
 import { useWritesPaused } from "../../lib/use-server-link";
 import { defaultMode } from "./ProjectHeader";
 
@@ -23,11 +24,10 @@ export function ProjectDock({ project, runs, tab, onChange }: Readonly<{ project
   const stop = useStopStack();
   const paused = useWritesPaused();
   const mine = runs.filter((r) => r.workspace === project.id);
-  const mode = defaultMode(
-    project.stacks.map((s) => s.name),
-    mine,
-    project.default_mode,
-  );
+  const modes = project.stacks.map((s) => s.name);
+  const picked = useRunMode((s) => s.picked[project.id]);
+  const pick = useRunMode((s) => s.set);
+  const mode = defaultMode(modes, mine, project.default_mode, picked);
   const run = mine.find((r) => r.stack === mode && r.state !== "stopped");
   const ref = mode ? { workspace: project.id, stack: mode } : undefined;
   const stopping = run?.state === "stopping" || stop.isPending;
@@ -51,6 +51,7 @@ export function ProjectDock({ project, runs, tab, onChange }: Readonly<{ project
             lit: Boolean(run),
             disabled: run ? stopping || paused : start.isPending || paused || Boolean(blockedWhy),
             hint: paused ? PAUSED_TITLE : blockedWhy,
+            menu: modes.length > 1 && mode ? { title: "Run mode", options: modes, value: picked && modes.includes(picked) ? picked : mode, onPick: (m: string) => pick(project.id, m) } : undefined,
           },
         ]
       : []),

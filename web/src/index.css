@@ -39,7 +39,7 @@
     accent-color: var(--primary);
     caret-color: var(--ink);
     /* The sticky top bar must not cover whatever has keyboard focus. */
-    scroll-padding-top: 4.5rem;
+    scroll-padding-top: 3.5rem;
     -webkit-tap-highlight-color: transparent;
   }
 

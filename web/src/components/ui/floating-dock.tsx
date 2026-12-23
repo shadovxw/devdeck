@@ -3,6 +3,9 @@
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, useTransform, type MotionValue } from "motion/react";
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
+import { Check } from "lucide-react";
+
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import { cn } from "@/lib/utils";
 
 export type DockItem<T extends string> = {
@@ -19,6 +22,8 @@ export type DockItem<T extends string> = {
   disabled?: boolean;
   /** Why it is disabled, shown as its title. */
   hint?: string;
+  /** A list that drops down under the icon on hover, to pick one of several (the run mode). */
+  menu?: { title: string; options: string[]; value: string; onPick: (option: string) => void };
 };
 
 // Sizes in px: an icon swells from BASE to PEAK as the pointer comes near (within REACH).
@@ -95,7 +100,7 @@ function DockIcon<T extends string>({ item, selected, mouseX, still, onSelect }:
   const size = useSpring(useTransform(distance, [-REACH, 0, REACH], [BASE, PEAK, BASE]), SPRING);
   const iconSize = useSpring(useTransform(distance, [-REACH, 0, REACH], [16, 24, 16]), SPRING);
 
-  return (
+  const button = (
     <motion.button
       ref={ref}
       type="button"
@@ -118,7 +123,7 @@ function DockIcon<T extends string>({ item, selected, mouseX, still, onSelect }:
       </motion.span>
       {selected && !item.onPress && <span aria-hidden className="absolute -bottom-1.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-primary" />}
       <AnimatePresence>
-        {hovered && (
+        {hovered && !item.menu && (
           <motion.span
             initial={{ opacity: 0, y: -6, x: "-50%" }}
             animate={{ opacity: 1, y: 0, x: "-50%" }}
@@ -131,5 +136,31 @@ function DockIcon<T extends string>({ item, selected, mouseX, still, onSelect }:
         )}
       </AnimatePresence>
     </motion.button>
+  );
+
+  if (!item.menu) return button;
+  const { menu } = item;
+  return (
+    <HoverCard openDelay={60} closeDelay={160}>
+      <HoverCardTrigger asChild>{button}</HoverCardTrigger>
+      <HoverCardContent side="bottom" align="center" sideOffset={14} className="w-auto min-w-40 rounded-none border-0 bg-surface-float p-1 text-ink shadow-[var(--shadow-float)]">
+        <p className="m-0 px-2 py-1 font-mono text-[10px] uppercase tracking-(--track-label) text-ink-3">{menu.title}</p>
+        <div role="menu" aria-label={menu.title} className="flex flex-col">
+          {menu.options.map((o) => (
+            <button
+              key={o}
+              type="button"
+              role="menuitemradio"
+              aria-checked={o === menu.value}
+              onClick={() => menu.onPick(o)}
+              className="flex items-center justify-between gap-6 px-2 py-1.5 text-start text-sm text-ink-2 hover:bg-fill hover:text-ink focus-visible:bg-fill focus-visible:outline-none aria-checked:text-ink"
+            >
+              {o}
+              {o === menu.value && <Check size={14} aria-hidden />}
+            </button>
+          ))}
+        </div>
+      </HoverCardContent>
+    </HoverCard>
   );
 }

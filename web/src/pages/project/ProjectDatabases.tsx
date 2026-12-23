@@ -1,7 +1,7 @@
 import { Database, Table2, TerminalSquare } from "lucide-react";
 
-import { quietButton } from "../../design/buttons";
-import { EmptyState } from "../../design/EmptyState";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { ENGINE, useProjectDatabases, usedByText, type ProjectDatabase } from "../../lib/databases";
 
 /** One database, as on the design's board: name and state, then ENGINE / RUNS / PORT / USED BY, then the explorer and console (Phase 6). */
@@ -32,14 +32,14 @@ function DatabaseCard({ db }: Readonly<{ db: ProjectDatabase }>) {
         <dd>{usedByText(db.used_by)}</dd>
       </dl>
       <div className="flex flex-wrap gap-2">
-        <button type="button" disabled title={soon} className={quietButton}>
+        <Button variant="secondary" disabled title={soon}>
           <Table2 size={15} aria-hidden />
           Explorer
-        </button>
-        <button type="button" disabled title={soon} className={quietButton}>
+        </Button>
+        <Button variant="secondary" disabled title={soon}>
           <TerminalSquare size={15} aria-hidden />
           SQL console
-        </button>
+        </Button>
       </div>
     </li>
   );

@@ -3,9 +3,8 @@ import { useState } from "react";
 import { Link } from "react-router";
 
 import { BootSequence } from "../../design/BootSequence";
-import { quietButton } from "../../design/buttons";
-import { CheckRow } from "../../design/CheckRow";
-import { ServiceStateMark } from "../../design/ServiceStateMark";
+import { CheckRow } from "@/components/ui/check-row";
+import { ServiceStateMark } from "@/components/ui/service-state-mark";
 import { ApiError } from "../../lib/api";
 import { stagger } from "../../lib/motion";
 import { useDeleteStack, useRestartService, useStartService, useStartStack, useStopService, useStopStack } from "../../lib/queries";
@@ -16,8 +15,8 @@ import type { DoctorReport, RunState, RunStatus, ServiceState, StackDef, Workspa
 import { useWritesPaused } from "../../lib/use-server-link";
 import { StackEditor } from "../StackEditor";
 import { StackLogs } from "../StackLogs";
-import { startButton, stopButton } from "./stack-buttons";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 /** How a whole stack is shown: the same shapes as a service. */
 const runLook: Record<RunState | "none", { state: ServiceState; text: string }> = {
@@ -57,8 +56,6 @@ function StartProblem({ error, workspace, stack }: { error: Error; workspace: st
   );
 }
 
-const th = "px-4 py-2 text-start text-sm font-medium text-ink-3";
-
 type Controls = {
   onRestart: (service: string) => void;
   onStart: (service: string) => void;
@@ -69,26 +66,26 @@ type Controls = {
 
 function ServiceRows({ run, now, controls }: { run: RunStatus; now: number; controls: Controls }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-base">
-        <thead>
-          <tr>
-            <th className={th}>State</th>
-            <th className={th}>Service</th>
-            <th className={th}>Port</th>
-            <th className={th}>Up for</th>
-            <th className={th}>Restarts</th>
-            <th className={th}>
+    <div className="overflow-x-auto px-4">
+      <Table aria-label={`Services of ${run.stack}`}>
+        <TableHeader>
+          <TableRow>
+            <TableHead>State</TableHead>
+            <TableHead>Service</TableHead>
+            <TableHead>Port</TableHead>
+            <TableHead className="whitespace-nowrap">Up for</TableHead>
+            <TableHead>Restarts</TableHead>
+            <TableHead>
               <span className="sr-only">Actions</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {run.services.map((s) => (
             <ServiceRow key={s.id} service={s} now={now} controls={controls} logsTo={`/workspaces/${encodeURIComponent(run.workspace)}?tab=logs&stack=${encodeURIComponent(run.stack)}&service=${encodeURIComponent(s.id)}`} />
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }
@@ -103,66 +100,63 @@ function ServiceRow({ service: s, now, controls, logsTo }: { service: RunStatus[
   const upFor = s.state === "ready" && s.ready_at ? formatUptime(now - Date.parse(s.ready_at)) : "";
   return (
     <>
-      <tr className="border-t border-line">
-        <td className="whitespace-nowrap px-4 py-2.5">
+      <TableRow>
+        <TableCell className="whitespace-nowrap">
           <ServiceStateMark state={s.state} />
-        </td>
-        <td className="px-4 py-2.5 font-medium">
+        </TableCell>
+        <TableCell className="font-medium">
           {name}
           {s.optional && <span className="ms-2 text-sm font-normal text-ink-3">optional</span>}
-        </td>
-        <td className="px-4 py-2.5 font-mono text-xs tabular-nums text-ink-2">{s.ports?.length ? s.ports.join(", ") : (s.port ?? "")}</td>
-        <td className="px-4 py-2.5 tabular-nums text-ink-2">{upFor}</td>
-        <td className="px-4 py-2.5 tabular-nums text-ink-2">{s.restarts > 0 ? s.restarts : ""}</td>
-        <td className="px-3 py-1 text-end">
+        </TableCell>
+        <TableCell className="whitespace-nowrap font-mono text-xs tabular-nums text-ink-2">{s.ports?.length ? s.ports.join(", ") : (s.port ?? "")}</TableCell>
+        <TableCell className="whitespace-nowrap tabular-nums text-ink-2">{upFor}</TableCell>
+        <TableCell className="tabular-nums text-ink-2">{s.restarts > 0 ? s.restarts : ""}</TableCell>
+        <TableCell className="text-end">
           <span className="inline-flex items-center gap-1">
             {!isCompose && (
               <Link viewTransition to={logsTo} title="Open this service’s logs" aria-label={`Logs of ${name}`} className={rowButton}>
                 <FileText size={14} aria-hidden />
               </Link>
             )}
-            <button
-              type="button"
+            <Button
+              variant="ghost" size="icon-sm"
               onClick={() => controls.onStop(s.id)}
               disabled={busy || !stoppable.includes(s.state)}
               title={paused ? PAUSED_TITLE : "Stop it and leave it stopped"}
               aria-label={`Stop ${name}`}
-              className={rowButton}
             >
               <Square size={13} fill="currentColor" aria-hidden />
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="ghost" size="icon-sm"
               onClick={() => controls.onStart(s.id)}
               disabled={busy || !startable.includes(s.state)}
               title={paused ? PAUSED_TITLE : "Start it"}
               aria-label={`Start ${name}`}
-              className={rowButton}
             >
               <Play size={13} fill="currentColor" aria-hidden />
-            </button>
+            </Button>
             {!isCompose && (
-              <button
-                type="button"
+              <Button
+                variant="ghost" size="icon-sm"
                 onClick={() => controls.onRestart(s.id)}
                 disabled={busy}
                 title={paused ? PAUSED_TITLE : s.state === "failed" || s.state === "blocked" ? "Try again" : "Restart"}
                 aria-label={`Restart ${name}`}
-                className={rowButton}
               >
                 <RotateCw size={15} className={busy && !paused ? "animate-spin" : undefined} aria-hidden />
-              </button>
+              </Button>
             )}
           </span>
-        </td>
-      </tr>
+        </TableCell>
+      </TableRow>
       {s.last_error && (
-        <tr>
-          <td />
-          <td colSpan={5} className="break-words px-4 pb-3 text-sm text-ink-3">
+        <TableRow>
+          <TableCell />
+          <TableCell colSpan={5} className="break-words px-4 pb-3 text-sm text-ink-3">
             {s.last_error}
-          </td>
-        </tr>
+          </TableCell>
+        </TableRow>
       )}
     </>
   );
@@ -215,16 +209,15 @@ export function StackCard({ workspace, stack, run, now, index }: { workspace: Wo
         >
           <Stethoscope size={17} aria-hidden />
         </Link>
-        <button
-          type="button"
+        <Button
+          variant="secondary" size="icon"
           onClick={() => setShowLogs((v) => !v)}
           aria-expanded={showLogs}
           title={showLogs ? "Hide the logs" : "Show the logs"}
           aria-label={`Logs of ${stack.name}`}
-          className={buttonVariants({ variant: "secondary", size: "icon" })}
         >
           <FileText size={16} aria-hidden />
-        </button>
+        </Button>
         {!sample && stack.file === "project.yaml" && (
           <Link
             to={`/workspaces/${encodeURIComponent(workspace.id)}/edit`}
@@ -238,38 +231,36 @@ export function StackCard({ workspace, stack, run, now, index }: { workspace: Wo
         )}
         {!sample && stack.file !== "project.yaml" && (
           <>
-            <button
-              type="button"
+            <Button
+              variant="secondary" size="icon"
               onClick={() => setEditing(true)}
               disabled={Boolean(run)}
               title={run ? "Stop the stack before editing it" : "Edit this stack"}
               aria-label={`Edit ${stack.name}`}
-              className={buttonVariants({ variant: "secondary", size: "icon" })}
             >
               <Pencil size={16} aria-hidden />
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="secondary" size="icon"
               onClick={() => setConfirming(true)}
               disabled={Boolean(run)}
               title={run ? "Stop the stack before deleting it" : "Delete this stack"}
               aria-label={`Delete ${stack.name}`}
-              className={buttonVariants({ variant: "secondary", size: "icon" })}
             >
               <Trash2 size={16} aria-hidden />
-            </button>
+            </Button>
           </>
         )}
         {run ? (
-          <button type="button" onClick={() => stop.mutate(ref)} disabled={stopping || paused} title={paused ? PAUSED_TITLE : undefined} className={stopButton}>
+          <Button variant="secondary" onClick={() => stop.mutate(ref)} disabled={stopping || paused} title={paused ? PAUSED_TITLE : undefined}>
             <Square size={14} fill="currentColor" aria-hidden />
             {stopping ? "Stopping…" : "Stop"}
-          </button>
+          </Button>
         ) : (
-          <button type="button" onClick={() => start.mutate(ref)} disabled={start.isPending || Boolean(blockedWhy) || paused} title={paused ? PAUSED_TITLE : blockedWhy} className={startButton}>
+          <Button variant="secondary" onClick={() => start.mutate(ref)} disabled={start.isPending || Boolean(blockedWhy) || paused} title={paused ? PAUSED_TITLE : blockedWhy}>
             <Play size={14} fill="currentColor" aria-hidden />
             {start.isPending ? "Checking…" : "Start"}
-          </button>
+          </Button>
         )}
       </div>
 
@@ -284,25 +275,23 @@ export function StackCard({ workspace, stack, run, now, index }: { workspace: Wo
             </p>
           )}
           <div className="flex items-center gap-2">
-            <button
-              type="button"
+            <Button
+              variant="destructive"
               onClick={() => del.mutate(stack.name, { onSuccess: () => setConfirming(false) })}
               disabled={del.isPending}
-              className={buttonVariants({ variant: "destructive" })}
             >
               {del.isPending ? "Deleting…" : "Delete"}
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="secondary"
               onClick={() => {
                 setConfirming(false);
                 del.reset();
               }}
               disabled={del.isPending}
-              className={quietButton}
             >
               Cancel
-            </button>
+            </Button>
           </div>
         </div>
       )}

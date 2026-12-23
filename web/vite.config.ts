@@ -22,6 +22,8 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
+    // Custom themes are off in the app for now (src/theme/store.ts); their engine is still tested.
+    env: { VITE_CUSTOM_THEMES: "1" },
     setupFiles: ["./src/test/setup.ts"],
     css: false,
     testTimeout: 15_000,

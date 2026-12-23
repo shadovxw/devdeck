@@ -1,10 +1,10 @@
 import { BellOff, Bot, Code2, Copy, X } from "lucide-react";
 
-import { LevelMark } from "../../design/LevelMark";
+import { LevelMark } from "@/components/ui/level-mark";
 import { useWhere } from "../../lib/log-api";
 import { vscodeLink } from "../../lib/log-query";
 import type { LogEntry } from "../../lib/types";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 
 /** A field value as text: a string as it is, anything else (numbers, booleans, objects) as JSON. */
 const fieldText = (v: unknown): string => (typeof v === "string" ? v : JSON.stringify(v));
@@ -39,9 +39,9 @@ export function LogDetail({ workspace, stack, entry, onClose, onGroup, onFilter,
           {Number.isNaN(time.getTime()) ? entry.time : time.toLocaleString()}
         </time>
         {entry.stream === "stderr" && <span className="text-ink-3">stderr</span>}
-        <button type="button" onClick={onClose} aria-label="Close the selected line" className={`${buttonVariants({ variant: "ghost", size: "icon-sm" })} ms-auto`}>
+        <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Close the selected line" className="ms-auto">
           <X size={14} aria-hidden />
-        </button>
+        </Button>
       </div>
 
       <pre className="m-0 max-h-60 overflow-auto whitespace-pre-wrap break-words font-mono text-sm leading-5 text-ink">{entry.text}</pre>
@@ -55,14 +55,14 @@ export function LogDetail({ workspace, stack, entry, onClose, onGroup, onFilter,
               <dd className="m-0 flex min-w-0 items-baseline gap-3 break-words text-ink-2">
                 {fieldText(v)}
                 {typeof v !== "object" && (
-                  <button
-                    type="button"
+                  <Button
+                    variant="plain"
                     aria-label={`Filter on ${k}=${fieldText(v)}`}
                     onClick={() => onFilter(`${k}=${fieldText(v)}`)}
                     className="font-sans text-label text-link opacity-0 hover:underline focus-visible:opacity-100 group-hover:opacity-100"
                   >
                     + filter
-                  </button>
+                  </Button>
                 )}
               </dd>
             </div>
@@ -83,22 +83,22 @@ export function LogDetail({ workspace, stack, entry, onClose, onGroup, onFilter,
             </span>
           ))}
         {entry.fingerprint && (
-          <button type="button" onClick={() => onGroup(entry.fingerprint ?? "")} className={small}>
+          <Button variant="ghost" onClick={() => onGroup(entry.fingerprint ?? "")}>
             Show every line like this
-          </button>
+          </Button>
         )}
-        <button type="button" onClick={() => void navigator.clipboard?.writeText(entry.text)} className={small}>
+        <Button variant="ghost" onClick={() => void navigator.clipboard?.writeText(entry.text)}>
           <Copy size={14} aria-hidden />
           Copy
-        </button>
-        <button type="button" onClick={onMute} title="Hide lines that start the same way" className={small}>
+        </Button>
+        <Button variant="ghost" onClick={onMute} title="Hide lines that start the same way">
           <BellOff size={14} aria-hidden />
           Mute lines like this
-        </button>
-        <button type="button" disabled title="Asking Claude about an error comes with Phase 10" className={small}>
+        </Button>
+        <Button variant="ghost" disabled title="Asking Claude about an error comes with Phase 10">
           <Bot size={14} aria-hidden />
           Ask Claude about this error
-        </button>
+        </Button>
       </div>
     </section>
   );

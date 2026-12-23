@@ -296,13 +296,13 @@ describe("the workspace.yaml editor", () => {
     mockServer();
     renderEditor();
     await editor();
-    fireEvent.click(screen.getByRole("button", { name: "Form" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Form" }));
     fireEvent.change(await screen.findByLabelText("Root"), { target: { value: "~/src" } });
     fireEvent.click(screen.getByLabelText("Repo 2 local only"));
     fireEvent.change(screen.getByLabelText("Repo 1 type"), { target: { value: "node" } });
     fireEvent.click(screen.getByRole("button", { name: "Add repo" }));
 
-    fireEvent.click(screen.getByRole("button", { name: "YAML" }));
+    fireEvent.click(screen.getByRole("radio", { name: "YAML" }));
     const text = (await editor()).value;
     expect(text).toContain("root: ~/src");
     expect(text).toMatch(/- id: infra\n\s+path: infra\n\s+local_only: true/);

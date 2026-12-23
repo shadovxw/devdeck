@@ -1,14 +1,14 @@
 import { RotateCw } from "lucide-react";
 
 import { navByPath } from "../app/nav";
-import { DataTable, RowActions } from "../design/DataTable";
-import { PageHeader } from "../design/PageHeader";
-import { Panel } from "../design/Panel";
-import { StatusPill } from "../design/StatusPill";
+import { Button } from "@/components/ui/button";
+import { RowActions, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { PageHeader } from "@/components/ui/page-header";
+import { Card, CardAction, CardHeader, CardTitle } from "@/components/ui/card";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { stagger } from "../lib/motion";
 import { useCheckPlugin, usePlugins } from "../lib/queries";
 import type { Plugin } from "../lib/types";
-import { buttonVariants } from "@/components/ui/button";
 
 function installHint(p: Plugin): string | undefined {
   if (p.status.state !== "missing") return p.status.detail || p.description;
@@ -20,36 +20,35 @@ function Row({ plugin }: { plugin: Plugin }) {
   const check = useCheckPlugin();
   const busy = check.isPending && check.variables === plugin.id;
   return (
-    <tr title={plugin.description}>
-      <td>
-        <StatusPill state={plugin.status.state} title={installHint(plugin)} />
-      </td>
-      <td data-cell="name" className="whitespace-nowrap">
+    <TableRow title={plugin.description}>
+      <TableCell>
+        <StatusBadge state={plugin.status.state} title={installHint(plugin)} />
+      </TableCell>
+      <TableCell data-cell="name" className="whitespace-nowrap">
         {plugin.name}
         <span className="ms-2 font-mono text-sm font-normal text-ink-3">{plugin.id}</span>
-      </td>
-      <td className="hidden text-ink-3 lg:table-cell">{plugin.category}</td>
-      <td data-cell="meta" className="whitespace-nowrap tabular-nums">
+      </TableCell>
+      <TableCell className="hidden text-ink-3 lg:table-cell">{plugin.category}</TableCell>
+      <TableCell data-cell="meta" className="whitespace-nowrap tabular-nums">
         {plugin.status.version ?? ""}
-      </td>
-      <td className="hidden max-w-[34ch] truncate text-ink-3 lg:table-cell" title={plugin.status.detail}>
+      </TableCell>
+      <TableCell className="hidden max-w-[34ch] truncate text-ink-3 lg:table-cell" title={plugin.status.detail}>
         {plugin.status.detail}
-      </td>
-      <td className="text-end">
+      </TableCell>
+      <TableCell className="text-end">
         <RowActions>
-          <button
-            type="button"
+          <Button
+            variant="ghost" size="icon-sm"
             onClick={() => check.mutate(plugin.id)}
             disabled={busy}
             title="Check again"
             aria-label={`Check ${plugin.name} again`}
-            className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
           >
             <RotateCw size={15} className={busy ? "animate-spin" : undefined} />
-          </button>
+          </Button>
         </RowActions>
-      </td>
-    </tr>
+      </TableCell>
+    </TableRow>
   );
 }
 
@@ -61,24 +60,17 @@ export function PluginsPage() {
     <>
       <PageHeader title={item.label} group={item.group} description="The tools devdeck checks for: what each is, which version is installed, and how to get it." />
 
-      <Panel
-        title={data ? `Plugins · ${data.length}` : "Plugins"}
-        label="Plugins"
-        className="enter mt-4"
-        style={stagger(1)}
-        action={
-          <button
-            type="button"
+      <Card aria-label="Plugins" className="enter mt-4" style={stagger(1)}><CardHeader><CardTitle>{data ? `Plugins · ${data.length}` : "Plugins"}</CardTitle><CardAction>{
+          <Button
+            variant="secondary" size="sm"
             onClick={() => void refetch()}
             disabled={isFetching}
             title="Run every plugin’s check again"
-            className={buttonVariants({ variant: "secondary", size: "sm" })}
           >
             <RotateCw size={15} className={isFetching ? "animate-spin" : undefined} aria-hidden />
             Check all
-          </button>
-        }
-      >
+          </Button>
+        }</CardAction></CardHeader>
         {isPending && (
           <div role="status" aria-label="Loading plugins…" className="flex flex-col gap-4 pt-2">
             {[0, 1, 2].map((i) => (
@@ -92,27 +84,27 @@ export function PluginsPage() {
         )}
         {isError && <p className="m-0 py-4 text-ink-3">Could not load plugins.</p>}
         {data && (
-          <DataTable label="Plugins">
-            <thead>
-              <tr>
-                <th>Status</th>
-                <th>Plugin</th>
-                <th className="hidden lg:table-cell">Category</th>
-                <th>Version</th>
-                <th className="hidden lg:table-cell">Detail</th>
-                <th>
+          <Table aria-label="Plugins">
+            <TableHeader>
+              <TableRow>
+                <TableHead>Status</TableHead>
+                <TableHead>Plugin</TableHead>
+                <TableHead className="hidden lg:table-cell">Category</TableHead>
+                <TableHead>Version</TableHead>
+                <TableHead className="hidden lg:table-cell">Detail</TableHead>
+                <TableHead>
                   <span className="sr-only">Actions</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {data.map((p) => (
                 <Row key={p.id} plugin={p} />
               ))}
-            </tbody>
-          </DataTable>
+            </TableBody>
+          </Table>
         )}
-      </Panel>
+      </Card>
     </>
   );
 }

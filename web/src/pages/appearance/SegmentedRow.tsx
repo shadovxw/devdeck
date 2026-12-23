@@ -1,4 +1,9 @@
-import { Segmented, type SegmentOption } from "../../design/Segmented";
+import type { LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
+
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+
+export type SegmentOption<T extends string> = { id: T; label: ReactNode; icon?: LucideIcon };
 
 type Props<T extends string> = {
   title: string;
@@ -16,7 +21,14 @@ export function SegmentedRow<T extends string>({ title, description, options, va
         <h3 className="m-0 text-base font-medium leading-5 text-ink">{title}</h3>
         <p className="m-0 mt-0.5 text-sm text-ink-3">{description}</p>
       </div>
-      <Segmented label={title} options={options} value={value} onChange={onChange} />
+      <ToggleGroup aria-label={title} value={value} onValueChange={onChange}>
+        {options.map(({ id, label, icon: Icon }) => (
+          <ToggleGroupItem key={id} value={id}>
+            {Icon && <Icon aria-hidden />}
+            {label}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
     </div>
   );
 }
