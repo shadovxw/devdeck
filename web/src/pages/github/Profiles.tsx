@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { idFromLogin, useCheckConnection, useSaveGitConfig, type GitCheck, type GitConfig, type GitOverview } from "../../lib/git";
-import { OpenPill, Section, Status } from "./parts";
+import { OpenPill, Section, Status } from "../connections/parts";
 
 /** What the server saves, without what it only reports. */
 export function configOf(o: GitOverview): GitConfig {

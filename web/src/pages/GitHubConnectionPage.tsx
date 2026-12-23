@@ -11,7 +11,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { stagger } from "../lib/motion";
 import { useChangeSetup, useGit, useGitSetup, useMatch, type GitSetup } from "../lib/git";
 import { useDebounced } from "../lib/use-debounced";
-import { Section, Status } from "./github/parts";
+import { Section, Status } from "./connections/parts";
 import { Profiles } from "./github/Profiles";
 import { Rules } from "./github/Rules";
 

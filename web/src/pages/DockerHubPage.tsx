@@ -2,23 +2,19 @@ import { useState, type FormEvent, type ReactNode } from "react";
 
 import { navByPath } from "../app/nav";
 import { PageHeader } from "@/components/ui/page-header";
-import { pill, pillDanger, pillInput, pillPrimary } from "../design/pills";
+import { pill, pillDanger, pillInput } from "../design/pills";
 import {
   useCheckDockerAccount,
   useDeleteBuildSecret,
-  useDeleteDockerAccount,
   useDocker,
   useForgetDockerToken,
-  useSaveDockerAccount,
   useSetBuildSecret,
   useSetDockerToken,
   type DockerAccount,
   type DockerCheck,
 } from "../lib/docker";
 import { stagger } from "../lib/motion";
-
-const th = "px-3 py-2 text-start text-sm font-medium text-ink-3";
-const td = "px-3 py-2 align-top";
+import { DockerAccounts } from "./connections/DockerAccounts";
 
 function Section({ title, hint, children }: Readonly<{ title: string; hint?: string; children: ReactNode }>) {
   return (
@@ -45,24 +41,16 @@ function Mark({ ok, children }: Readonly<{ ok: boolean; children: ReactNode }>) 
   );
 }
 
-const list = (text: string) =>
-  text
-    .split(/[\s,]+/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-
-/** One account row: its token, a test, and removal behind a second click. */
-function AccountRow({ a }: Readonly<{ a: DockerAccount }>) {
+/** An account's token: whether one is saved, adding or forgetting it, and a test. */
+function AccountToken({ a }: Readonly<{ a: DockerAccount }>) {
   const [token, setToken] = useState("");
   const [entering, setEntering] = useState(false);
-  const [sure, setSure] = useState(false);
   const setTok = useSetDockerToken();
   const forget = useForgetDockerToken();
   const check = useCheckDockerAccount();
-  const del = useDeleteDockerAccount();
   const [result, setResult] = useState<DockerCheck | null>(null);
 
-  const error = setTok.error ?? forget.error ?? check.error ?? del.error;
+  const error = setTok.error ?? forget.error ?? check.error;
 
   function saveToken(e: FormEvent) {
     e.preventDefault();
@@ -78,11 +66,6 @@ function AccountRow({ a }: Readonly<{ a: DockerAccount }>) {
   }
 
   return (
-    <tr className="border-t border-line">
-      <td className={`${td} font-mono text-base text-ink`}>{a.id}</td>
-      <td className={`${td} text-base text-ink`}>{a.username}</td>
-      <td className={`${td} text-base text-ink-2`}>{a.namespaces.length > 0 ? a.namespaces.join(", ") : "—"}</td>
-      <td className={td}>
         <div className="flex flex-col gap-2">
           <Mark ok={a.token_set}>{a.token_set ? "Token saved" : "No token yet"}</Mark>
           {entering ? (
@@ -148,72 +131,6 @@ function AccountRow({ a }: Readonly<{ a: DockerAccount }>) {
             </p>
           )}
         </div>
-      </td>
-      <td className={`${td} text-end`}>
-        {sure ? (
-          <span className="inline-flex items-center gap-2 text-base text-ink-2">
-            Remove {a.id} and its token?
-            <button type="button" className={pillDanger} disabled={del.isPending} onClick={() => del.mutate(a.id)}>
-              Remove
-            </button>
-            <button type="button" className={pill} onClick={() => setSure(false)}>
-              Keep
-            </button>
-          </span>
-        ) : (
-          <button type="button" className={pillDanger} onClick={() => setSure(true)} aria-label={`Remove ${a.id}`}>
-            Remove
-          </button>
-        )}
-      </td>
-    </tr>
-  );
-}
-
-function AddAccount() {
-  const [id, setId] = useState("");
-  const [username, setUsername] = useState("");
-  const [namespaces, setNamespaces] = useState("");
-  const save = useSaveDockerAccount();
-  return (
-    <form
-      aria-label="Add an account"
-      className="flex flex-wrap items-end gap-3"
-      onSubmit={(e) => {
-        e.preventDefault();
-        save.mutate(
-          { id, username, namespaces: list(namespaces) },
-          {
-            onSuccess: () => {
-              setId("");
-              setUsername("");
-              setNamespaces("");
-            },
-          },
-        );
-      }}
-    >
-      <label className="flex flex-col gap-1 text-sm text-ink-3" title="A short name for this account, for example work or personal.">
-        Name
-        <input value={id} onChange={(e) => setId(e.target.value)} placeholder="work" spellCheck={false} autoComplete="off" className={`${pillInput} w-32 font-mono`} />
-      </label>
-      <label className="flex flex-col gap-1 text-sm text-ink-3">
-        Docker Hub username
-        <input value={username} onChange={(e) => setUsername(e.target.value)} placeholder="username" spellCheck={false} autoComplete="off" className={`${pillInput} w-48`} />
-      </label>
-      <label className="flex flex-col gap-1 text-sm text-ink-3" title="The organisations this account can push to, besides its own username. Images are pushed with the account that owns the first part of their repository name.">
-        Organisations (optional)
-        <input value={namespaces} onChange={(e) => setNamespaces(e.target.value)} placeholder="acme, acme-labs" spellCheck={false} autoComplete="off" className={`${pillInput} w-56`} />
-      </label>
-      <button type="submit" disabled={!id || !username || save.isPending} className={pillPrimary}>
-        Add account
-      </button>
-      {save.error && (
-        <p role="alert" className="m-0 basis-full text-base text-ink">
-          {save.error.message}
-        </p>
-      )}
-    </form>
   );
 }
 
@@ -335,32 +252,9 @@ export function DockerHubPage() {
         </p>
       )}
 
-      <Section title="Accounts" hint="A token is made on hub.docker.com under Account settings, Personal access tokens, with Read & Write permission. It is kept in your OS keychain and never shown again.">
-        {accounts.length > 0 && (
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-base">
-              <thead>
-                <tr>
-                  <th className={th}>Name</th>
-                  <th className={th}>Username</th>
-                  <th className={th}>Organisations</th>
-                  <th className={th}>Token</th>
-                  <th className={th}>
-                    <span className="sr-only">Remove</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {accounts.map((a) => (
-                  <AccountRow key={a.id} a={a} />
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-        {q.data && accounts.length === 0 && <p className="m-0 text-sm text-ink-3">No account yet. Add one to push images.</p>}
-        <AddAccount />
-      </Section>
+      <div className="enter mt-4" style={stagger(1)}>
+        <DockerAccounts accounts={accounts} loaded={q.data !== undefined} token={(a) => <AccountToken a={a} />} />
+      </div>
 
       <Section
         title="Build secrets"

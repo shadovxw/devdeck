@@ -8,7 +8,7 @@ export function Section({ title, hint, aside, children }: Readonly<{ title: stri
   return (
     <section aria-label={title} className="flex flex-col gap-3 rounded-ctl bg-inset p-4">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-        <div>
+        <div className="min-w-64 flex-1">
           <h2 className="m-0 flex items-center gap-3 text-base font-medium text-ink">{title}</h2>
           {hint && <p className="m-0 mt-1 text-sm text-ink-3">{hint}</p>}
         </div>

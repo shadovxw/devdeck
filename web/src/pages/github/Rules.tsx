@@ -9,7 +9,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { reach, validMatch, useSaveGitConfig, type GitConfig, type GitOverview } from "../../lib/git";
 import { configOf } from "./Profiles";
-import { OpenPill, Section } from "./parts";
+import { OpenPill, Section } from "../connections/parts";
 
 type Rule = GitConfig["rules"][number];
 

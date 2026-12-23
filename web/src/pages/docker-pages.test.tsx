@@ -107,7 +107,8 @@ function mockServer(opts: Server = {}) {
         }
         if (rest[1] === "check") return opts.checkError ? json({ message: opts.checkError }, 502) : json({ username: "work-user", namespaces: ["work-user", "acme"] });
         if (method === "PUT") {
-          docker = { ...docker, accounts: [...docker.accounts, account(id, { username: body.username, namespaces: body.namespaces, token_set: false })] };
+          const next = account(id, { username: body.username, namespaces: body.namespaces, token_set: false });
+          docker = { ...docker, accounts: [...docker.accounts.filter((a) => a.id !== id), next] };
           return json(docker);
         }
         if (method === "DELETE") {
@@ -146,6 +147,9 @@ function mockServer(opts: Server = {}) {
 }
 
 const IMAGES = "/workspaces/demo?tab=images";
+
+// In the sheet: the build secret form has a "Name" too.
+const type = (label: string, value: string) => fireEvent.change(within(screen.getByRole("dialog")).getByLabelText(label), { target: { value } });
 
 function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });
@@ -187,19 +191,48 @@ describe("the Docker Hub page", () => {
     expect(screen.getByText("No build secrets yet.")).toBeTruthy();
   });
 
-  it("adds an account, with the organisations as a list", async () => {
+  it("adds an account from a sheet, with the organisations as a list", async () => {
     mockServer({ docker: { accounts: [], build_secrets: [] } });
     renderAt("/connections/docker");
-    const form = within(await screen.findByRole("form", { name: "Add an account" }));
-    expect((form.getByRole("button", { name: "Add account" }) as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.change(form.getByPlaceholderText("work"), { target: { value: "work" } });
-    fireEvent.change(form.getByPlaceholderText("username"), { target: { value: "ana-work" } });
-    fireEvent.change(form.getByPlaceholderText("acme, acme-labs"), { target: { value: "acme, acme-labs  other" } });
-    fireEvent.click(form.getByRole("button", { name: "Add account" }));
-    await waitFor(() => expect(sent("PUT", "/docker/accounts/work")).toHaveLength(1));
+    await screen.findByText("No account yet. Add one to push images.");
+    fireEvent.click(screen.getByRole("button", { name: "Add account" }));
+    const save = () => screen.getByRole("button", { name: "Save account" }) as HTMLButtonElement;
+    expect(save().disabled).toBe(true);
+    type("Name", "work");
+    type("Docker Hub username", "ana-work");
+    type("Organisations (optional)", "acme, acme-labs  other");
+    fireEvent.click(save());
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(sent("PUT", "/docker/accounts/work")[0].body).toEqual({ username: "ana-work", namespaces: ["acme", "acme-labs", "other"] });
     expect(await screen.findByText("No token yet")).toBeTruthy();
-    expect((form.getByPlaceholderText("work") as HTMLInputElement).value).toBe("");
+  });
+
+  it("refuses a taken name and bad fields, and Cancel sends nothing", async () => {
+    mockServer();
+    renderAt("/connections/docker");
+    await screen.findByRole("button", { name: "Open work" });
+    fireEvent.click(screen.getByRole("button", { name: "Add account" }));
+    type("Name", "work");
+    type("Docker Hub username", "Ana");
+    type("Organisations (optional)", "acme acme");
+    expect(screen.getByText("Another account has this name.")).toBeTruthy();
+    expect(screen.getByText(/at least 2/)).toBeTruthy();
+    expect(screen.getByText("An organisation is listed twice.")).toBeTruthy();
+    expect((screen.getByRole("button", { name: "Save account" }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(sent("PUT", "/docker/accounts/work")).toHaveLength(0);
+  });
+
+  it("edits an account under its name", async () => {
+    mockServer();
+    renderAt("/connections/docker");
+    fireEvent.click(await screen.findByRole("button", { name: "Open work" }));
+    expect((within(screen.getByRole("dialog")).getByLabelText("Name") as HTMLInputElement).readOnly).toBe(true);
+    type("Organisations (optional)", "acme-labs");
+    fireEvent.click(screen.getByRole("button", { name: "Save account" }));
+    await waitFor(() => expect(sent("PUT", "/docker/accounts/work")).toHaveLength(1));
+    expect(sent("PUT", "/docker/accounts/work")[0].body).toEqual({ username: "work-user", namespaces: ["acme-labs"] });
   });
 
   it("saves a token from a password field and never keeps it", async () => {
@@ -234,16 +267,18 @@ describe("the Docker Hub page", () => {
     expect((await screen.findByRole("alert")).textContent).toContain("Docker Hub refused the username or token");
   });
 
-  it("removes an account only after a second click", async () => {
+  it("removes an account from its sheet, only after the popup is confirmed", async () => {
     mockServer();
     renderAt("/connections/docker");
-    fireEvent.click(await screen.findByRole("button", { name: "Remove work" }));
-    expect(sent("DELETE", "/docker/accounts/work")).toHaveLength(0);
-    fireEvent.click(screen.getByRole("button", { name: "Keep" }));
-    fireEvent.click(screen.getByRole("button", { name: "Remove work" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Open work" }));
     fireEvent.click(screen.getByRole("button", { name: "Remove" }));
-    await waitFor(() => expect(sent("DELETE", "/docker/accounts/work")).toHaveLength(1));
+    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Cancel" }));
+    expect(sent("DELETE", "/docker/accounts/work")).toHaveLength(0);
+    fireEvent.click(screen.getByRole("button", { name: "Remove" }));
+    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Remove" }));
     expect(await screen.findByText("No account yet. Add one to push images.")).toBeTruthy();
+    expect(sent("DELETE", "/docker/accounts/work")).toHaveLength(1);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 
   it("saves a build secret from a password field, then removes it after a second click", async () => {
