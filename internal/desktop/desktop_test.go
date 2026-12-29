@@ -112,6 +112,17 @@ func TestInstanceKeyIsPerAddress(t *testing.T) {
 	}
 }
 
+// The installer waits for the devdeck on the default address by the name of its lock.
+func TestInstallerKnowsTheLock(t *testing.T) {
+	iss, err := os.ReadFile(filepath.Join("..", "..", "installer", "devdeck.iss"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := `#define InstanceKey "` + instanceKey("127.0.0.1:7070") + `"`; !strings.Contains(string(iss), want) {
+		t.Errorf("installer/devdeck.iss needs %s", want)
+	}
+}
+
 func TestIsDevdeck(t *testing.T) {
 	devdeck := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/api/v1/health" {

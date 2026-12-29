@@ -16,12 +16,12 @@ const (
 	detachedProcess       = 0x00000008
 )
 
-// startInstaller runs the Inno Setup installer without its wizard, closing devdeck if it is still
-// open and starting it again afterwards (installer/devdeck.iss), and returns at once.
+// startInstaller runs the Inno Setup installer without its wizard and returns at once. The
+// installer waits for devdeck to quit, moves the running program aside and starts devdeck again
+// afterwards (installer/devdeck.iss).
 func startInstaller(installer, logFile string) error {
 	cmd := exec.Command(installer, // nosemgrep: go.lang.security.audit.dangerous-exec-command.dangerous-exec-command -- installer is the file Install saved in devdeck's own updates folder and just matched against the release's SHA256SUMS; the arguments are fixed
 		"/SILENT", "/SUPPRESSMSGBOXES", "/NORESTART",
-		"/CLOSEAPPLICATIONS", "/RESTARTAPPLICATIONS",
 		"/LOG="+logFile,
 	)
 	cmd.SysProcAttr = &syscall.SysProcAttr{CreationFlags: createNewProcessGroup | detachedProcess}
