@@ -45,3 +45,10 @@ Built as one PR at the owner's request (the plan had D1 to D4 and T1 as separate
 - **Web libraries**: `lib/images.ts` (filters, sort, summary, the command shown, sizes), `useAllImageTags` and `useBuildJobs` (a queue that builds one at a time) in `lib/docker.ts`, replacing `useImageBuild`.
 - Not built: a suggested next tag (asked not to), choosing the account or platform on the page, extra tags such as `latest`.
 - Tests: Go (`TestHubTags`, `TestAllTheTagsAtOnce`, `TestCountSince`, `TestBuildPrintsTheCommandFirstWithoutTheSecret`) and web (`docker-pages.test.tsx` Images section, `images.test.ts`).
+
+## 2026-12-29: builds sign in to dhi.io
+
+- **Why**: a Dockerfile that starts `FROM dhi.io/...` (Docker Hardened Images) failed with 401 Unauthorized when its base image had to be pulled. `dhi.io` refuses anonymous pulls, the build's private docker configuration doesn't use the person's own `docker login`, and the credential helper answered for Docker Hub only.
+- **What**: the helper also answers for `dhi.io`, with the account that pushes the image (`dhi.io` takes a Docker Hub username and token). Docker runs that registry, so the token still goes to Docker only; every other registry still gets "not found".
+- **Checked**: the helper's table test (`dhi.io` answered, lookalike hosts refused), and by hand with a stand-in helper that docker asks for `dhi.io` by exactly that name, and that the pull fails with 401 when it gets no answer.
+- **Not tried**: a real build with a saved token.
