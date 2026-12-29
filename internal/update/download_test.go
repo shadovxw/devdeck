@@ -120,9 +120,69 @@ func TestDownloadAndInstall(t *testing.T) {
 	if err := c.Install(ctx); err != nil {
 		t.Fatal(err)
 	}
-	if len(started) != 2 || started[0] != saved || !strings.HasSuffix(started[1], "install-0.2.0.log") {
+	if len(started) != 2 || started[0] != saved || !strings.HasPrefix(filepath.Base(started[1]), "install-0.2.0-") || filepath.Ext(started[1]) != ".log" {
 		t.Fatalf("started = %v", started)
 	}
+}
+
+func TestRemoveOldLogs(t *testing.T) {
+	dir := t.TempDir()
+	start := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	for i, name := range []string{"install-0.1.0.log", "install-0.2.0-a.log", "install-0.2.0-b.log", "settings.json"} {
+		path := filepath.Join(dir, name)
+		if err := os.WriteFile(path, nil, 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Chtimes(path, start, start.Add(time.Duration(i)*time.Hour)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	removeOldLogs(dir, 2)
+	if got := names(t, dir); got != "install-0.2.0-a.log install-0.2.0-b.log settings.json" {
+		t.Errorf("left: %s", got)
+	}
+}
+
+func TestRemoveOldPrograms(t *testing.T) {
+	for _, tt := range []struct {
+		name      string
+		installed bool
+		want      string
+	}{
+		{name: "an installed copy", installed: true, want: "devdeck.exe other.exe unins000.exe"},
+		{name: "any other folder is left alone", want: "devdeck.exe devdeck.old-20260101000000.exe other.exe"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			dir := t.TempDir()
+			files := []string{"devdeck.exe", "devdeck.old-20260101000000.exe", "other.exe"}
+			if tt.installed {
+				files = append(files, "unins000.exe")
+			}
+			for _, f := range files {
+				if err := os.WriteFile(filepath.Join(dir, f), nil, 0o600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			removeOldPrograms(filepath.Join(dir, "devdeck.exe"))
+			if got := names(t, dir); got != tt.want {
+				t.Errorf("left: %s, want %s", got, tt.want)
+			}
+		})
+	}
+}
+
+// names are the files in dir, sorted, with spaces between.
+func names(t *testing.T, dir string) string {
+	t.Helper()
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := make([]string, 0, len(entries))
+	for _, e := range entries {
+		out = append(out, e.Name())
+	}
+	return strings.Join(out, " ")
 }
 
 func TestDownloadRefusals(t *testing.T) {

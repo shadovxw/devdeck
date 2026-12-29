@@ -16,6 +16,10 @@ To stop the daily check, set **Settings → About → Check for updates** to **N
 
 Your settings, themes, workspaces and logs stay where they are (`%AppData%\devdeck`). Start-at-sign-in and the desktop icon stay as you chose them.
 
+**Claude Code can stay open.** Each Claude Code session runs its own `devdeck mcp`. The installer doesn't stop it: it moves the old program aside (`devdeck.old-<time>.exe`, next to the new one), so open sessions carry on with the old version and new ones get the new version. devdeck deletes the old file once nothing uses it. A `devdeck serve` you started in a terminal also stays on the old version until you restart it.
+
+If you run a downloaded installer yourself while devdeck is open, it asks before closing devdeck.
+
 From a terminal, `devdeck update` does the same steps and asks before installing. `devdeck update --check` only checks, and `devdeck update --yes` installs without asking.
 
 ## When devdeck can't update itself
@@ -47,4 +51,4 @@ gh attestation verify .\devdeck-setup-0.2.0.exe --repo shadovxw/devdeck
 
 The installer isn't code-signed yet. On first run Windows may show "Windows protected your PC": choose **More info**, then **Run anyway**. A PC with **Smart App Control** turned on may refuse to run it at all; signing is planned.
 
-If an update doesn't open devdeck again, start it from the Start menu. The installer's log is in `%AppData%\devdeck\updates`.
+If an update doesn't open devdeck again, start it from the Start menu. The installer's logs, one for each try, are in `%AppData%\devdeck\updates`. If an install fails, the old version is put back.

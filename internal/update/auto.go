@@ -58,13 +58,14 @@ func (c *Checker) SetAuto(on bool) (State, error) {
 	return c.state, nil
 }
 
-// Run checks shortly after start and then once a day, while automatic checks are on, until ctx
+// Run first deletes what an earlier update left behind. Then it checks shortly after start and then once a day, while automatic checks are on, until ctx
 // ends. A development build never checks, so Run returns at once. Failures are kept in the
 // state, as with a check by hand.
 func (c *Checker) Run(ctx context.Context) {
 	if c.State().Dev {
 		return
 	}
+	removeOldPrograms(c.opt.Exe)
 	wait := c.opt.startDelay
 	for {
 		select {
