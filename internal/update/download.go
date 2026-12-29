@@ -12,6 +12,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 )
@@ -21,6 +22,8 @@ const (
 	maxSums       = 64 << 10
 	maxInstaller  = 300 << 20
 	downloadLimit = 10 * time.Minute
+	// keepLogs is how many installer logs stay in the updates folder.
+	keepLogs = 10
 )
 
 // installerName is the release file the installer is published as (scripts/package.ps1).
@@ -232,7 +235,35 @@ func (c *Checker) get(ctx context.Context, u string) (*http.Response, error) {
 	return resp, nil
 }
 
-// removeOthers deletes older installers and logs in the updates folder, keeping keep.
+// removeOldLogs deletes the oldest installer logs in the updates folder, keeping the newest keep.
+func removeOldLogs(dir string, keep int) {
+	logs, _ := filepath.Glob(filepath.Join(dir, "install-*.log"))
+	age := func(path string) time.Time {
+		if fi, err := os.Stat(path); err == nil {
+			return fi.ModTime()
+		}
+		return time.Time{}
+	}
+	slices.SortFunc(logs, func(a, b string) int { return age(b).Compare(age(a)) })
+	for i := keep; i < len(logs); i++ {
+		_ = os.Remove(logs[i])
+	}
+}
+
+// removeOldPrograms deletes the programs earlier updates moved aside (devdeck.old-<time>.exe, see
+// installer/devdeck.iss) next to exe. Windows refuses to delete one that still runs, such as an
+// open Claude Code session's connector: it stays until a later start.
+func removeOldPrograms(exe string) {
+	if exe == "" || !installedBy(exe) {
+		return
+	}
+	old, _ := filepath.Glob(filepath.Join(filepath.Dir(exe), "devdeck.old-*.exe"))
+	for _, path := range old {
+		_ = os.Remove(path)
+	}
+}
+
+// removeOthers deletes older installers in the updates folder, keeping keep.
 func removeOthers(dir, keep string) {
 	entries, err := os.ReadDir(dir)
 	if err != nil {
@@ -245,8 +276,8 @@ func removeOthers(dir, keep string) {
 	}
 }
 
-// Install starts the downloaded installer (silently; it closes devdeck if still open and starts
-// it again when done). The caller then quits devdeck. The installer's SHA-256 is checked again
+// Install starts the downloaded installer (silently; it waits for devdeck to quit and starts it
+// again when done). The caller then quits devdeck. The installer's SHA-256 is checked again
 // first, in case the file changed since the download.
 func (c *Checker) Install(ctx context.Context) error {
 	c.mu.Lock()
@@ -276,7 +307,10 @@ func (c *Checker) Install(ctx context.Context) error {
 		_ = os.Remove(path)
 		return errors.New("the downloaded installer changed or went missing, so it was deleted; download it again")
 	}
-	if err := c.opt.Start(path, filepath.Join(c.opt.Dir, "install-"+s.Ready+".log")); err != nil {
+	// Each attempt has its own log, so trying again doesn't overwrite why the last one failed.
+	logFile := "install-" + s.Ready + "-" + c.opt.now().Format("20060102-150405") + ".log"
+	removeOldLogs(c.opt.Dir, keepLogs-1)
+	if err := c.opt.Start(path, filepath.Join(c.opt.Dir, logFile)); err != nil {
 		return fmt.Errorf("the installer couldn't be started: %w", err)
 	}
 	return nil

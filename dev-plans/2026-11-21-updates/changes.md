@@ -51,3 +51,12 @@ SonarQube's three new issues on the PR, fixed: the `devdeck update` table test's
 - `docs/updates.md`: how you hear about an update, and turning the check off.
 
 Checked here: `go vet` (Windows, desktop, Linux), `gofmt`, web typecheck, lint, 575 web tests. Not run here: the Go tests (CI). Not seen yet in the real app: the toast's look, since the dev server here is the old build and can't be rebuilt on this PC.
+
+## 2026-12-29: update while Claude Code is open
+
+- **Why**: every Claude Code session keeps a `devdeck.exe mcp` running from the installed program, and Windows can't replace a running program. The installer asked the Restart Manager to close it, which it can't, and a silent install then gave up (exit code 5) with nothing updated. The next try overwrote the log.
+- **`installer/devdeck.iss`**: before copying, `PrepareToInstall` closes devdeck's window if it is open (asking first, unless silent) and waits up to 90 s for the process to go, by the window's single-instance lock. Then it renames `devdeck.exe` to `devdeck.old-<time>.exe`, which Windows allows, so connectors go on with the old version. `DeinitializeSetup` renames it back when the install didn't finish. Old programs that nothing runs are deleted at the next install, and on uninstall. The Restart Manager is off.
+- **`internal/update`**: devdeck deletes old programs when it starts; each install has its own log (`install-<v>-<time>.log`, the newest 10 kept); the installer no longer gets `/CLOSEAPPLICATIONS /RESTARTAPPLICATIONS`.
+- **Checked** on Windows 11 with the real script under another app id, folder and port, with a connector running: the old installer fails with exit code 5; the new one updates with the window open, the connector still answers, and the new window opens; an install made to fail puts the old program back; the old file goes once the connector ends; the flags 0.5.2 passes work too. Go tests for the clean-up, the logs, and the lock's name matching the installer's.
+- **Not tried**: the question the wizard asks when it is run by hand, and a full update from a published release.
+- **Known limits**: a window on another address (`DEVDECK_ADDR`) and `devdeck serve` aren't closed; they stay on the old version until restarted.
