@@ -22,15 +22,18 @@ const (
 
 const notFound = "credentials not found in native keychain"
 
-// hubHosts are the names docker uses for Docker Hub.
+// hubHosts are the registries that take a Docker Hub username and token: the names docker
+// uses for Docker Hub, and dhi.io (Docker Hardened Images), which Docker runs and which
+// refuses a pull without a login. The token goes to these hosts and to no other.
 var hubHosts = map[string]bool{
 	"index.docker.io":         true,
 	"docker.io":               true,
 	"registry-1.docker.io":    true,
 	"registry.hub.docker.com": true,
+	"dhi.io":                  true,
 }
 
-func isHub(server string) bool {
+func takesHubLogin(server string) bool {
 	s := strings.TrimSpace(server)
 	if u, err := url.Parse(s); err == nil && u.Host != "" {
 		s = u.Host
@@ -40,11 +43,11 @@ func isHub(server string) bool {
 
 // CredentialCommand is docker's credential helper protocol (docker-credential-devdeck):
 // `get` reads a registry address on stdin and answers with the username and token as JSON.
-// It answers only for Docker Hub, and only with the account the build was started for
-// (EnvAccount), whose token it reads from the keyring itself, so the token is never in a
-// file or on a command line. Any other registry gets "not found", and docker then goes
-// without credentials, as it would for a public image. store and erase do nothing: devdeck
-// keeps the tokens. It returns the exit code.
+// It answers only for Docker's own registries (hubHosts), and only with the account the
+// build was started for (EnvAccount), whose token it reads from the keyring itself, so the
+// token is never in a file or on a command line. Any other registry gets "not found", and
+// docker then goes without credentials, as it would for a public image. store and erase do
+// nothing: devdeck keeps the tokens. It returns the exit code.
 func CredentialCommand(args []string, stdin io.Reader, stdout io.Writer, getenv func(string) string, sec secrets.Store) int {
 	if len(args) == 0 {
 		return 1
@@ -54,7 +57,7 @@ func CredentialCommand(args []string, stdin io.Reader, stdout io.Writer, getenv 
 		raw, _ := io.ReadAll(io.LimitReader(stdin, 4096))
 		server := strings.TrimSpace(string(raw))
 		id, user := getenv(EnvAccount), getenv(EnvUsername)
-		if !isHub(server) || id == "" || user == "" {
+		if !takesHubLogin(server) || id == "" || user == "" {
 			_, _ = io.WriteString(stdout, notFound)
 			return 1
 		}
