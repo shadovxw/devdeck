@@ -58,7 +58,11 @@ devdeck hands the value to docker through the environment of the docker process 
 
 ## How the push is signed in
 
-A build runs `docker buildx build --push` with a **private, temporary** docker configuration, deleted when the build ends. It keeps what docker needs to work (your current context, so Docker Desktop is found, and the folder of its plugins, so buildx is found) and replaces the credentials: its only credential helper is `docker-credential-devdeck`, a copy of devdeck's own program, which hands docker the chosen account's token straight from your keychain, for Docker Hub only. Your `~/.docker/config.json` and your own `docker login` are never read for credentials or changed.
+A build runs `docker buildx build --push` with a **private, temporary** docker configuration, deleted when the build ends. It keeps what docker needs to work (your current context, so Docker Desktop is found, and the folder of its plugins, so buildx is found) and replaces the credentials: its only credential helper is `docker-credential-devdeck`, a copy of devdeck's own program, which hands docker the chosen account's token straight from your keychain, for Docker's own registries only: Docker Hub and `dhi.io` (see below). Your `~/.docker/config.json` and your own `docker login` are never read for credentials or changed.
+
+### Base images from dhi.io
+
+Docker Hardened Images (`FROM dhi.io/...`) can't be pulled without a login, and take the same username and token as Docker Hub. devdeck signs in to `dhi.io` with the account that pushes the image, so there is nothing to set up. Base images from any other private registry aren't signed in to.
 
 ## Safety
 
@@ -78,6 +82,7 @@ A build runs `docker buildx build --push` with a **private, temporary** docker c
 | Docker Hub refused the username or token | The token is expired, revoked, or not a personal access token: make a new one with Read & Write and save it again. |
 | Docker Hub refused the push | The account can't write to that repository: check the namespace, the account's role in the organisation and the token's permission. |
 | no GitHub account rule matches this repository | Add a rule on the Connections page (GitHub) for the repository's remote. |
+| 401 Unauthorized while pulling a `dhi.io/...` base image | The pushing account's token is expired or can't read `dhi.io`: check it with `docker login dhi.io`, then save a new one on the Docker Hub page. |
 | the build secret ... has no value saved | Save it on the Docker Hub page under the name the workspace file uses. |
 | the repository isn't on this machine | The folder in `workspace.yaml` doesn't exist here: clone it, or fix the path. |
 

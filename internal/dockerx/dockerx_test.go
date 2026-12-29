@@ -366,14 +366,14 @@ func TestCredentialHelper(t *testing.T) {
 		return code, out.String()
 	}
 
-	for _, server := range []string{"https://index.docker.io/v1/", "index.docker.io", "docker.io", "registry-1.docker.io"} {
+	for _, server := range []string{"https://index.docker.io/v1/", "index.docker.io", "docker.io", "registry-1.docker.io", "dhi.io", "https://dhi.io"} {
 		code, out := run([]string{"get"}, server+"\n")
 		var v map[string]string
 		if code != 0 || json.Unmarshal([]byte(out), &v) != nil || v["Username"] != "ana-work" || v["Secret"] != "dckr_pat_fake_value" || v["ServerURL"] != server {
 			t.Errorf("get %s = %d %q", server, code, out)
 		}
 	}
-	for _, server := range []string{"ghcr.io", "https://registry.example.com/v2/", "evil.docker.io.example.com", ""} {
+	for _, server := range []string{"ghcr.io", "https://registry.example.com/v2/", "evil.docker.io.example.com", "dhi.io.example.com", "evil-dhi.io", "https://dhi.io@example.com", ""} {
 		if code, out := run([]string{"get"}, server); code != 1 || out != notFound {
 			t.Errorf("get %q = %d %q, want not found", server, code, out)
 		}
