@@ -22,9 +22,11 @@ import (
 	"github.com/shadovxw/devdeck/internal/config"
 	"github.com/shadovxw/devdeck/internal/dialog"
 	"github.com/shadovxw/devdeck/internal/dockerx"
+	"github.com/shadovxw/devdeck/internal/doctor"
 	"github.com/shadovxw/devdeck/internal/events"
 	"github.com/shadovxw/devdeck/internal/gitx"
 	"github.com/shadovxw/devdeck/internal/logs"
+	"github.com/shadovxw/devdeck/internal/mcp"
 	"github.com/shadovxw/devdeck/internal/remote"
 	"github.com/shadovxw/devdeck/internal/secrets"
 	"github.com/shadovxw/devdeck/internal/store"
@@ -147,7 +149,10 @@ func (s *Server) build(version string) error {
 		// Whether a newer release is out (Settings → About). Development builds never ask.
 		Updates: s.updates,
 		Quit:    s.quit,
-		UI:      webui.HandlerWithHead(s.uiHead),
+		// The Health page's fixes that change this computer; each is confirmed there first.
+		InstallTool:   doctor.Winget(),
+		ConnectClaude: mcp.Connect,
+		UI:            webui.HandlerWithHead(s.uiHead),
 	})
 	return nil
 }

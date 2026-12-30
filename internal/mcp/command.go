@@ -11,9 +11,12 @@ import (
 	"net/url"
 	"os"
 	"os/exec"
+	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/shadovxw/devdeck/internal/config"
+	"github.com/shadovxw/devdeck/sdk/proc"
 )
 
 const usage = `Usage:
@@ -113,6 +116,45 @@ func addArgs(exe string) []string {
 	return []string{"mcp", "add", "--scope", "user", "devdeck", "--", exe, "mcp"}
 }
 
+// removeArgs takes it out again.
+var removeArgs = []string{"mcp", "remove", "--scope", "user", "devdeck"}
+
+// Connect adds devdeck to Claude Code from inside the running app, as `devdeck mcp install` does. again
+// first removes an entry that points somewhere else.
+func Connect(ctx context.Context, again bool) error {
+	env := OSEnv("")
+	env.Run = func(ctx context.Context, name string, args []string, _, _ io.Writer) error {
+		res, err := proc.Run(ctx, proc.Cmd{Name: name, Args: args, Timeout: time.Minute})
+		if err == nil && !res.OK() {
+			err = fmt.Errorf("it ended with code %d", res.ExitCode)
+		}
+		return err
+	}
+	return connect(ctx, env, again)
+}
+
+func connect(ctx context.Context, env Env, again bool) error {
+	exe, err := env.Executable()
+	if err != nil {
+		return errors.New("devdeck can't find where it is installed")
+	}
+	if strings.Contains(filepath.ToSlash(exe), "/go-build") {
+		return errors.New("this devdeck was started with go run, so its program is deleted when it stops: build it first, then connect")
+	}
+	claude, err := env.LookPath("claude")
+	if err != nil {
+		return errors.New("Claude Code (claude) isn't on the PATH devdeck was started with") //nolint:staticcheck // a name
+	}
+	if again {
+		// it may be in one project's settings and not here, which is fine
+		_ = env.Run(ctx, claude, removeArgs, io.Discard, io.Discard)
+	}
+	if err := env.Run(ctx, claude, addArgs(exe), io.Discard, io.Discard); err != nil {
+		return errors.New("claude couldn't add the connector: run `devdeck mcp install` to see why")
+	}
+	return nil
+}
+
 func install(ctx context.Context, env Env) int {
 	exe, err := env.Executable()
 	if err != nil {
@@ -138,7 +180,7 @@ func uninstall(ctx context.Context, env Env) int {
 		_, _ = fmt.Fprintln(env.Stdout, "Claude Code (claude) isn't on your PATH, so there is nothing to remove from it.")
 		return 0
 	}
-	if err := env.Run(ctx, claude, []string{"mcp", "remove", "--scope", "user", "devdeck"}, env.Stdout, env.Stderr); err != nil {
+	if err := env.Run(ctx, claude, removeArgs, env.Stdout, env.Stderr); err != nil {
 		_, _ = fmt.Fprintln(env.Stderr, "devdeck mcp: claude couldn't remove the connector (it may not be installed):", err)
 		return 1
 	}

@@ -78,18 +78,20 @@ PR 3 built steps 1 and 2. Step 3 is a line of text for now (the buttons are §3.
 
 ### 3.4 Fix buttons in Health
 
-Give each check an optional **action id** beside today's text. The page sends only the id; the server decides what runs. The page never sends a command.
+Give each check an optional **action** beside today's text. The page sends only the check's id and any values the action asks for; the server decides what runs. The page never sends a command.
 
 | Action | Notes |
 |---|---|
 | Install a tool | winget, from the plugin manifest. Shows the exact command first |
 | Clone a missing repo | `gitx.Clone` exists |
-| Create `.env` from the example | then a masked form for empty values |
-| Set the git name and email | |
+| Create `.env` from the example | a masked form for the empty values comes first, so the file is written once |
+| Set the git name and email | asks only for what is missing |
 | Sign in to AWS | the endpoint exists for hosts |
 | Connect Claude Code | same as `devdeck mcp install` |
 
 Every action is confirmed, then the check runs again by itself. Health must also work with **no project**, checking just the basics: git, Docker and `gh`.
+
+PR 5 built all six, and Health without a project.
 
 ### 3.5 A demo that runs
 

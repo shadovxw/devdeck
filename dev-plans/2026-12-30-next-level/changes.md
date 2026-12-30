@@ -80,3 +80,29 @@ Not in this PR: the same form for Add stack (PR 4), and fix buttons (PR 5).
 The false warning about "my-stack" and the file name, planned for this PR, was fixed in PR 3.
 
 Tried in the browser: a second stack made with the form, saved and run.
+
+## PR 5: fix buttons in Health, and Health without a project
+
+- **`Check.Action`** (`internal/doctor/fix.go`): a failed check may offer a fix, with what it will do, the exact
+  command and the values to ask for. The text to copy stays beside it.
+- **`POST /doctor/fix`** takes the check's id and those values, never a command or a path. The check is run again
+  first, so an old page can't fix something that is fine by now. It needs `confirm: true`, runs each fix once
+  at a time, and goes on when the page is closed. The Claude connector can't call it.
+- **Create `.env`** (`envfile.go`) copies the example and asks, masked, for the keys it leaves empty. It never
+  writes over a file and can't leave the repo. Values aren't logged or sent back. It warns when git doesn't
+  ignore the file.
+- **Install a tool** (`install.go`): only the package id is taken from the manifest; devdeck builds the winget
+  command. An installer changes the PATH of new programs only, so devdeck re-reads it from Windows
+  afterwards. Without that the tool stayed "not found" until devdeck was restarted.
+- **Clone, git name and email, AWS sign-in, Claude Code** use the code that was there. Only github.com is cloned,
+  as on the Git page. A sample project offers no clone or sign-in. Connecting Claude Code is refused when
+  devdeck was started with `go run`, whose program is deleted afterwards.
+- **No project** (`GET /doctor` without a workspace): git, Docker, `gh` and the git name and email. Only git is a
+  failure there; the others are warnings, since not every project needs them.
+- **The page** (`doctor/FixButton.tsx`): a fix with values keeps its pop-up open until it has worked, so nothing
+  typed is lost. The others can take minutes, so the pop-up closes and the button shows "Working…".
+- **`ConfirmDialog`** can hold fields, and a long path in it now wraps instead of running out of the box.
+
+Tried in the browser: a `.env` made from its example, and `gh` "installed" with a stand-in for winget, after which
+the check passed without a restart. Not run for real: winget itself, a clone, the AWS sign-in, setting the git
+name and email, and connecting Claude Code. Tests cover what each of these is asked to do.

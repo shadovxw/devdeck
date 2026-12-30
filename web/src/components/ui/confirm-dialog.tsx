@@ -18,6 +18,8 @@ type Props = {
   onConfirm: () => void
   title: string
   description: ReactNode
+  /** Something to fill in before agreeing, under the description. */
+  children?: ReactNode
   confirmLabel: string
   /** The confirmation removes something: the button is drawn in the critical colour. */
   destructive?: boolean
@@ -33,7 +35,7 @@ type Props = {
  * Asks before a change. It stays open after the confirm button, so the caller closes it when the
  * change has worked. Cancel and Escape call onClose.
  */
-export function ConfirmDialog({ open, onClose, onConfirm, title, description, confirmLabel, destructive, busy, error, returnFocus }: Readonly<Props>) {
+export function ConfirmDialog({ open, onClose, onConfirm, title, description, children, confirmLabel, destructive, busy, error, returnFocus }: Readonly<Props>) {
   const focus = useReturnFocus(returnFocus)
   return (
     <AlertDialog open={open} onOpenChange={(next) => !next && !busy && onClose()}>
@@ -41,9 +43,10 @@ export function ConfirmDialog({ open, onClose, onConfirm, title, description, co
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription asChild>
-            <div className="flex flex-col gap-2">{description}</div>
+            <div className="flex min-w-0 flex-col gap-2 wrap-anywhere">{description}</div>
           </AlertDialogDescription>
         </AlertDialogHeader>
+        {children}
         {error && (
           <p role="alert" className="m-0 text-base text-critical">
             {error}

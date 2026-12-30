@@ -1,12 +1,12 @@
 import { Copy } from "lucide-react";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 
 import type { DoctorCheck } from "@/lib/types";
 import { StatusMark } from "@/components/ui/status-mark";
 import { Button } from "@/components/ui/button";
 
 /** A command or a link is shown as code; a sentence is shown as text. */
-const looksLikeCommand = /^(git|winget|npm|npx|go|docker|brew|scoop|apt|python|pip|copy|cp|cd)\s/;
+const looksLikeCommand = /^(git|winget|npm|npx|go|docker|brew|scoop|apt|python|pip|copy|cp|cd|aws|claude|devdeck)\s/;
 
 export function FixLine({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
@@ -48,7 +48,7 @@ export function FixLine({ text }: { text: string }) {
 /** A version or a path is data, so it is set in mono; a sentence is not. */
 const isData = (text: string) => /^(version\s|[/~]|[A-Za-z]:\\)/.test(text);
 
-export function CheckRow({ check }: { check: DoctorCheck }) {
+export function CheckRow({ check, action }: { check: DoctorCheck; action?: ReactNode }) {
   return (
     <li className="flex flex-col gap-2 border-t border-line py-3 transition-colors duration-[var(--dur-instant)] hover:bg-surface-3">
       <div className="flex items-start gap-3">
@@ -68,6 +68,7 @@ export function CheckRow({ check }: { check: DoctorCheck }) {
           ))}
         </div>
       )}
+      {action && <div className="ms-6">{action}</div>}
     </li>
   );
 }
