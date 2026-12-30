@@ -18,7 +18,7 @@ var (
 	// ErrConflict means workspace.yaml changed on disk after the editor read it.
 	ErrConflict = errors.New("the file changed on disk after you opened it")
 	// ErrNoRepo means the workspace has no repo with that id.
-	ErrNoRepo = errors.New("this workspace has no repo with that id")
+	ErrNoRepo = errors.New("this project has no repo with that id")
 	// ErrNoFolder means the repo's folder isn't on this machine.
 	ErrNoFolder = errors.New("the repo's folder isn't there")
 	// ErrHasGit means the folder already is a git repository.

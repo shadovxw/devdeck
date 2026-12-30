@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo shop</title>
+<style>
+  :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+  body { max-width: 34rem; margin: 12vh auto; padding: 0 1rem; line-height: 1.5; }
+  button { font: inherit; padding: .5rem 1rem; margin-right: .5rem; cursor: pointer; }
+  li { margin: .25rem 0; }
+</style>
+</head>
+<body>
+<h1>Demo shop</h1>
+<p>This page, its API and a worker are running from devdeck. Press a button, then look at Logs in devdeck.</p>
+<p><button id="order">Place an order</button><button id="fail">Cause an error</button></p>
+<p id="said" role="status"></p>
+<ul id="orders"></ul>
+<script>
+const said = document.getElementById("said"), list = document.getElementById("orders");
+async function refresh() {
+  try {
+    const orders = await (await fetch("api/orders")).json();
+    list.replaceChildren(...orders.map((o) => {
+      const li = document.createElement("li");
+      li.textContent = `Order ${o.id}: ${o.item}, ${o.packed ? "packed" : "waiting"}`;
+      return li;
+    }));
+  } catch { said.textContent = "The API doesn't answer. Is it running?"; }
+}
+async function press(path, ok) {
+  try {
+    const res = await fetch(path, { method: "POST" });
+    said.textContent = res.ok ? ok : "The API answered with an error. Find it in Logs.";
+  } catch { said.textContent = "The page's server doesn't answer. Is it running?"; }
+  refresh();
+}
+document.getElementById("order").onclick = () => press("api/orders", "Order placed.");
+document.getElementById("fail").onclick = () => press("api/fail", "");
+refresh();
+setInterval(refresh, 2000);
+</script>
+</body>
+</html>

@@ -154,13 +154,13 @@ func findImage(m *workspace.Manager, ws, repoID, imageID string) (*imageTarget, 
 	d, err := m.Get(ws)
 	switch {
 	case errors.Is(err, workspace.ErrNotFound):
-		return nil, echo.NewHTTPError(http.StatusNotFound, "no such workspace")
+		return nil, echo.NewHTTPError(http.StatusNotFound, "no such project")
 	case err != nil:
-		return nil, echo.NewHTTPError(http.StatusInternalServerError, "the workspace couldn't be read")
+		return nil, echo.NewHTTPError(http.StatusInternalServerError, "the project couldn't be read")
 	case d.Source != workspace.SourceLocal:
-		return nil, echo.NewHTTPError(http.StatusForbidden, "images of a sample workspace can't be built: its folders are only illustrations")
+		return nil, echo.NewHTTPError(http.StatusForbidden, "images of an example project can't be built: its folders are only illustrations")
 	case d.Workspace == nil:
-		return nil, echo.NewHTTPError(http.StatusUnprocessableEntity, "this workspace has errors: fix them first")
+		return nil, echo.NewHTTPError(http.StatusUnprocessableEntity, "this project has errors: fix them first")
 	}
 	root := workspace.ResolveRoot(d.Folder, d.Workspace.Root)
 	for _, r := range d.Workspace.Repos {
@@ -169,7 +169,7 @@ func findImage(m *workspace.Manager, ws, repoID, imageID string) (*imageTarget, 
 		}
 		dir, ok := workspace.JoinInside(root, r.Path)
 		if !ok {
-			return nil, echo.NewHTTPError(http.StatusUnprocessableEntity, "the repository's folder is outside the workspace root")
+			return nil, echo.NewHTTPError(http.StatusUnprocessableEntity, "the repository's folder is outside the project root")
 		}
 		for _, im := range r.Images {
 			if im.ID == imageID {
@@ -178,7 +178,7 @@ func findImage(m *workspace.Manager, ws, repoID, imageID string) (*imageTarget, 
 		}
 		return nil, echo.NewHTTPError(http.StatusNotFound, "no such image in this repository")
 	}
-	return nil, echo.NewHTTPError(http.StatusNotFound, "no such repository in this workspace")
+	return nil, echo.NewHTTPError(http.StatusNotFound, "no such repository in this project")
 }
 
 // githubToken is the token of the GitHub account devdeck's rules pick for the repository in

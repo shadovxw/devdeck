@@ -9,7 +9,7 @@ export function PageError() {
   const error = useRouteError();
   return (
     <>
-      <PageHeader title="Error" group="Workspace" />
+      <PageHeader title="Error" group="devdeck" />
       <ErrorView error={error} />
     </>
   );

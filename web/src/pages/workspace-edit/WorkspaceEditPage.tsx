@@ -119,7 +119,7 @@ export function WorkspaceEditPage() {
   if (ed.file.isPending) {
     return (
       <>
-        <PageHeader title="Edit workspace" group="Workspace" parent="Workspaces" parentTo="/workspaces" />
+        <PageHeader title="Edit project" group="Work" parent="Projects" parentTo="/workspaces" />
         <output aria-label="Loading workspace.yaml…" className="skeleton mt-6 block h-96" />
       </>
     );
@@ -127,7 +127,7 @@ export function WorkspaceEditPage() {
   if (ed.file.isError) {
     return (
       <>
-        <PageHeader title="Edit workspace" group="Workspace" parent="Workspaces" parentTo="/workspaces" />
+        <PageHeader title="Edit project" group="Work" parent="Projects" parentTo="/workspaces" />
         <p role="alert" className="mt-6 text-base text-critical">
           workspace.yaml couldn’t be read: {ed.file.error.message}
         </p>
@@ -142,8 +142,8 @@ export function WorkspaceEditPage() {
     <>
       <PageHeader
         title={id}
-        group="Workspace"
-        parent="Workspaces"
+        group="Work"
+        parent="Projects"
         parentTo="/workspaces"
         summary={
           <output className="text-ink-3">

@@ -51,7 +51,7 @@ describe("families", () => {
   it("lists a family parent first, and finds it from any of its pages", () => {
     expect(familyOf("/claude")?.map((i) => i.path)).toEqual(["/connections", "/connections/github", "/connections/docker", "/claude"]);
     expect(familyOf("/connections")?.[0].path).toBe("/connections");
-    expect(familyOf("/doctor")?.map((i) => i.tab ?? i.label)).toEqual(["Doctor", "Findings"]);
+    expect(familyOf("/doctor")?.map((i) => i.tab ?? i.label)).toEqual(["Checks", "Findings"]);
     expect(familyOf("/hosts")).toBeUndefined();
   });
 

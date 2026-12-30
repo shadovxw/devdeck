@@ -8,7 +8,7 @@ import { useNow } from "../../lib/use-now";
 import { StackEditor, stackTemplate } from "../StackEditor";
 import { StackCard } from "./StackCard";
 
-const SAMPLE_WHY = "Example projects can’t be changed. Add your own project to add stacks.";
+const SAMPLE_WHY = "Example projects can’t be changed. Add your own project to add run modes.";
 
 /** A project's Run tab: its stacks, each with its start order and services, and adding a new one. */
 export function ProjectRun({ project, runs }: Readonly<{ project: WorkspaceDetail; runs: RunStatus[] }>) {
@@ -22,17 +22,17 @@ export function ProjectRun({ project, runs }: Readonly<{ project: WorkspaceDetai
     <div className="flex flex-col gap-4">
       {count === 0 ? (
         <QuietEmpty
-          line={sample ? "This example has no stacks" : "No stacks yet · add one to run this project"}
-          action={sample ? undefined : { label: "Add stack", onClick: () => setAdding(true) }}
+          line={sample ? "This example has no run modes" : "No run modes yet · add one to run this project"}
+          action={sample ? undefined : { label: "Add run mode", onClick: () => setAdding(true) }}
         />
       ) : (
         <div className="flex flex-wrap items-center gap-3">
           <span className="text-sm text-ink-3">
-            {count} stack{count === 1 ? "" : "s"}
+            {count} run mode{count === 1 ? "" : "s"}
           </span>
-          <Button variant="secondary" onClick={() => setAdding(true)} disabled={sample} title={sample ? SAMPLE_WHY : "Add a stack to this project"} className="ms-auto">
+          <Button variant="secondary" onClick={() => setAdding(true)} disabled={sample} title={sample ? SAMPLE_WHY : "Add a run mode to this project"} className="ms-auto">
             <Plus size={16} aria-hidden />
-            Add stack
+            Add run mode
           </Button>
         </div>
       )}

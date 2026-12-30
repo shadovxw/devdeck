@@ -106,3 +106,25 @@ Tried in the browser: a second stack made with the form, saved and run.
 Tried in the browser: a `.env` made from its example, and `gh` "installed" with a stand-in for winget, after which
 the check passed without a restart. Not run for real: winget itself, a clone, the AWS sign-in, setting the git
 name and email, and connecting Claude Code. Tests cover what each of these is asked to do.
+
+## PR 6: a demo that runs, one word for each idea, README and licence
+
+- **Try the demo** (`internal/demo`, `POST /workspaces/demo`, `workspaces/TryDemo.tsx`), on the empty Projects page
+  and in New project: one click makes the project `devdeck-demo`, starts it and opens it.
+  - Its three services (a page on 8310, an API on 8311, a worker) are devdeck itself: `devdeck demo-service <name>`.
+    So it needs no Docker, no Node and no account. They listen on `127.0.0.1` only and keep orders in memory.
+  - A `command` service whose first word is `devdeck` now runs the devdeck that is open, which may not be on the
+    PATH.
+  - It is a normal project of the user's own: it can be changed, and deleted. Asking again opens the one that is
+    there. When a port is taken, the project still opens and a message says which check failed.
+- **`local_only: true`** on a repo (a folder that isn't meant to be a git repository) was only known to the file
+  check. Health no longer warns about such a folder, and the Repositories page leaves it out.
+- **Words:** on screen and in the server's messages it is now project, run mode and Health, not workspace, stack and
+  Doctor. Unchanged: file names, addresses, API paths, terminal commands, MCP tool names, "VS Code workspace", and the
+  compose stacks of a remote host, which is Docker's own word.
+- **README** says what works today, how to install, and how to try the demo. **LICENSE:** MIT.
+
+Tried in the browser with no projects: all three services were ready about half a second after the click. An order went
+through them, and a wanted error showed up in Logs.
+
+Still to do: the recording for the README.

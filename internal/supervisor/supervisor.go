@@ -20,9 +20,9 @@ import (
 
 // Errors the caller can tell apart.
 var (
-	ErrAlreadyRunning = errors.New("that stack is already running")
-	ErrNotRunning     = errors.New("that stack isn't running")
-	ErrNoSuchService  = errors.New("that service isn't in the stack")
+	ErrAlreadyRunning = errors.New("that run mode is already running")
+	ErrNotRunning     = errors.New("that run mode isn't running")
+	ErrNoSuchService  = errors.New("that service isn't in the run mode")
 )
 
 // LogSink takes the output of the services a supervisor runs (internal/logs.Sink
@@ -57,7 +57,7 @@ func (noLogs) Wanted(_, _, _ string) bool                   { return true }
 type PreflightError struct{ Report doctor.Report }
 
 func (e *PreflightError) Error() string {
-	return fmt.Sprintf("this machine isn't ready for the stack: %d problem%s found", e.Report.Failures, plural(e.Report.Failures))
+	return fmt.Sprintf("this machine isn't ready for the run mode: %d problem%s found", e.Report.Failures, plural(e.Report.Failures))
 }
 
 func plural(n int) string {

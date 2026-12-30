@@ -251,7 +251,7 @@ export function LogsView({ workspace, stack, sample, query, onQuery, selectors }
               follow={following}
               hasOlder={stream.hasOlder}
               onLoadOlder={() => void stream.loadOlder()}
-              empty={stream.state !== "ready" ? "Loading…" : filters ? <NoResults query={filters} onClear={() => onQuery({ since: query.since, until: query.until })} /> : running ? <QuietEmpty line="Running · waiting for the first line" /> : <QuietEmpty line="Stack stopped · start it to stream logs" action={{ label: "Open stacks", to: `/workspaces/${encodeURIComponent(workspace)}?tab=run` }} />}
+              empty={stream.state !== "ready" ? "Loading…" : filters ? <NoResults query={filters} onClear={() => onQuery({ since: query.since, until: query.until })} /> : running ? <QuietEmpty line="Running · waiting for the first line" /> : <QuietEmpty line="Not running · start it to stream logs" action={{ label: "Open Run", to: `/workspaces/${encodeURIComponent(workspace)}?tab=run` }} />}
               rowActions={rowActions}
               renderDetail={(e) => (
                 <LogDetail workspace={workspace} stack={stack} entry={e} onClose={() => setSelected(undefined)} onGroup={choose} onFilter={filterBy} onMute={() => addMute(muteOfText(messageOf(e)))} />

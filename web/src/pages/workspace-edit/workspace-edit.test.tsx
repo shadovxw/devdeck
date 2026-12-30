@@ -211,7 +211,7 @@ describe("the workspace.yaml editor", () => {
   });
 
   it("shows why a save was refused and keeps the dialog open", async () => {
-    mockServer({ saveError: "a workspace can’t be renamed here" });
+    mockServer({ saveError: "a project can’t be renamed here" });
     renderEditor();
     fireEvent.change(await editor(), { target: { value: START + "# note\n" } });
     await waitFor(() => expect(reviewButton().disabled).toBe(false));
@@ -219,7 +219,7 @@ describe("the workspace.yaml editor", () => {
     const dialog = within(await screen.findByRole("dialog"));
     await waitFor(() => expect((dialog.getByRole("button", { name: "Save" }) as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(dialog.getByRole("button", { name: "Save" }));
-    expect((await dialog.findByRole("alert")).textContent).toContain("a workspace can’t be renamed here");
+    expect((await dialog.findByRole("alert")).textContent).toContain("a project can’t be renamed here");
   });
 
   it("never overwrites a file that changed: it offers Compare and Reload instead", async () => {
@@ -332,7 +332,7 @@ describe("the workspace.yaml editor", () => {
     renderEditor();
     fireEvent.change(await editor(), { target: { value: START + "# note\n" } });
     await waitFor(() => expect(reviewButton().disabled).toBe(false));
-    fireEvent.click(within(screen.getByRole("navigation", { name: "Breadcrumb" })).getByRole("link", { name: "Workspaces" }));
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Breadcrumb" })).getByRole("link", { name: "Projects" }));
     const dialog = within(await screen.findByRole("dialog"));
     expect(dialog.getByText("Leave without saving?")).toBeTruthy();
     fireEvent.click(dialog.getByRole("button", { name: "Keep editing" }));

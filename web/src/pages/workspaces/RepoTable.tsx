@@ -97,7 +97,7 @@ export function RepoTable({ workspace, repos, git, root }: Readonly<{ workspace:
   const local = shown.filter((r) => r.repo.local_only);
   const flip = (t: string) => setFilter((f) => ({ ...f, types: f.types.includes(t) ? f.types.filter((x) => x !== t) : [...f.types, t] }));
 
-  if (repos.length === 0) return <p className="m-0 py-4 text-[14px] text-ink-3">This workspace has no repositories yet. Add some in its file.</p>;
+  if (repos.length === 0) return <p className="m-0 py-4 text-[14px] text-ink-3">This project has no repositories yet. Add some in its file.</p>;
 
   return (
     <div className="flex flex-col gap-3">

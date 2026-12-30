@@ -64,11 +64,11 @@ func registerFeatures(g *echo.Group, m *workspace.Manager, svc *gitx.Service, ru
 	env := func(id string) (feature.Env, error) {
 		d, err := m.Get(id)
 		if err != nil || d.Source != workspace.SourceLocal {
-			return feature.Env{}, echo.NewHTTPError(http.StatusNotFound, "no such workspace")
+			return feature.Env{}, echo.NewHTTPError(http.StatusNotFound, "no such project")
 		}
 		e, ok := feature.EnvOf(d.ID, d.Folder, d.Workspace)
 		if !ok {
-			return feature.Env{}, echo.NewHTTPError(http.StatusNotFound, "this workspace has no plans_repo")
+			return feature.Env{}, echo.NewHTTPError(http.StatusNotFound, "this project has no plans_repo")
 		}
 		return e, nil
 	}

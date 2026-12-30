@@ -15,7 +15,7 @@ Everything personal stays on your PC: your Docker Hub accounts and tokens, your 
 | Remote hosts | the AWS CLI and the Session Manager plugin, and an SSO profile of your own: `aws configure sso --profile <your-name>` then `aws sso login --profile <your-name>` |
 | Claude Code (optional) | Claude Code, then **Connect devdeck to Claude Code** in the installer, or `devdeck mcp install` |
 
-devdeck's **Doctor** page checks each of these and says what to do. Where devdeck can do it for you, there is a button. It shows what will happen and asks first.
+devdeck's **Health** page checks each of these and says what to do. Where devdeck can do it for you, there is a button. It shows what will happen and asks first.
 
 ## 2. Ask the person who runs the project for
 
@@ -24,7 +24,7 @@ devdeck's **Doctor** page checks each of these and says what to do. Where devdec
 
 Never share a token in chat or email: it goes straight into your own devdeck (below).
 
-## 3. Write your workspace
+## 3. Write your project
 
 A workspace is a folder in `%AppData%\devdeck\workspaces\<name>\` with a `workspace.yaml` (repos, images, hosts) and optional `stacks\` and `flows\` files. You can create it from **Workspaces** (scan the folder that holds your repositories, review, save; **Edit file** changes it later), or have Claude write it (section 5). Check any file with:
 

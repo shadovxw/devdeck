@@ -18,6 +18,7 @@ import (
 	"github.com/shadovxw/devdeck/internal/agent"
 	"github.com/shadovxw/devdeck/internal/cli"
 	"github.com/shadovxw/devdeck/internal/config"
+	"github.com/shadovxw/devdeck/internal/demo"
 	"github.com/shadovxw/devdeck/internal/desktop"
 	"github.com/shadovxw/devdeck/internal/dialog"
 	"github.com/shadovxw/devdeck/internal/dockerx"
@@ -70,6 +71,14 @@ func main() {
 		} else {
 			code = remote.Command(ctx, os.Args[2:], os.Stdout, os.Stderr, os.Getenv)
 		}
+		stop()
+		os.Exit(code)
+	}
+
+	// devdeck demo-service runs one service of the demo project (internal/demo). devdeck starts it itself.
+	if len(os.Args) > 1 && os.Args[1] == demo.Arg {
+		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+		code := demo.Command(ctx, os.Args[2:], os.Stdout, os.Stderr)
 		stop()
 		os.Exit(code)
 	}

@@ -102,7 +102,7 @@ account_rules:
 	issues := Check(KindWorkspace, "workspace.yaml", []byte(src), nil, Options{})
 	has(t, issues, 4, SeverityError, `no connection with id "gh". Defined: main`)
 	has(t, issues, 11, SeverityError, `Repo id "api" is used more than once`)
-	has(t, issues, 12, SeverityError, "inside the workspace root")
+	has(t, issues, 12, SeverityError, "inside the project root")
 	has(t, issues, 13, SeverityError, "Remove the user name or token")
 	has(t, issues, 14, SeverityError, `no connection with id "ghost"`)
 	has(t, issues, 17, SeverityError, `no connection with id "nope"`)

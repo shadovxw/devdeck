@@ -40,11 +40,11 @@ export function ViewToolbar({ live, paused, onPause, onBackToLive, onZoomOut, sa
           </Button>
         </>
       )}
-      <Button variant="secondary" size="sm" onClick={onToggleSave} aria-expanded={saving} disabled={sample} title={sample ? "Sample workspaces can’t be changed" : "Keep these filters with the workspace"}>
+      <Button variant="secondary" size="sm" onClick={onToggleSave} aria-expanded={saving} disabled={sample} title={sample ? "Example projects can’t be changed" : "Keep these filters with the project"}>
         <Bookmark size={15} aria-hidden />
         Save filter
       </Button>
-      <Button variant="secondary" size="sm" onClick={onClear} disabled={sample} title={sample ? "Sample workspaces have no stored logs" : "Delete the stored lines"}>
+      <Button variant="secondary" size="sm" onClick={onClear} disabled={sample} title={sample ? "Example projects have no stored logs" : "Delete the stored lines"}>
         <Eraser size={15} aria-hidden />
         Clear
       </Button>

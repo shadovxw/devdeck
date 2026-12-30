@@ -113,7 +113,7 @@ export function GitInitDialog({ repo, onClose, run }: Readonly<{ repo: { id: str
         }
       }}
       title={`Run git init in ${repo?.path ?? ""}?`}
-      description="This creates a .git folder there and changes no files. The folder has to be in the workspace file already."
+      description="This creates a .git folder there and changes no files. The folder has to be in the project file already."
       footer={
         <>
           {run.error && <Problem>{run.error.message}</Problem>}

@@ -340,7 +340,7 @@ export function ReposPage() {
         <EmptyState
           icon={FolderGit2}
           variant="repos"
-          empty={{ headline: "No repos linked", text: "The repositories listed in your workspaces appear here, each with its GitHub account.", kicker: "00 $ Repos · nothing linked", cta: { label: "Link a repo", to: "/workspaces" }, secondary: undefined, command: "devdeck schema workspace" }}
+          empty={{ headline: "No repos linked", text: "The repositories listed in your projects appear here, each with its GitHub account.", kicker: "00 $ Repos · nothing linked", cta: { label: "Link a repo", to: "/workspaces" }, secondary: undefined, command: "devdeck schema workspace" }}
         />
       </>
     );

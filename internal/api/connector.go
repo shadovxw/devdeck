@@ -48,8 +48,8 @@ type areaInfo struct {
 }
 
 var areas = []areaInfo{
-	{AreaWorkspaces, "Workspaces and stacks", "Workspaces and their files, what is running, the YAML check and the Doctor.", true},
-	{AreaLogs, "Logs", "The stored output of your stacks, with secrets already masked.", true},
+	{AreaWorkspaces, "Projects and run modes", "Projects and their files, what is running, the YAML check and Health.", true},
+	{AreaLogs, "Logs", "The stored output of your run modes, with secrets already masked.", true},
 	{AreaGit, "Git accounts", "Which GitHub accounts are signed in, commit names and emails, each repository's account. Never tokens.", true},
 	{AreaHosts, "Remote hosts", "Containers, configuration and recent log lines of remote hosts, only while their tunnel is open. Lines are masked, but host logs are raw.", false},
 	{AreaUI, "What's on your screen", "Which page, filters and error message devdeck is showing right now.", true},

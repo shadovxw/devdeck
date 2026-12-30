@@ -96,9 +96,9 @@ const GROUPS: GroupDef[] = [
         label: "Home",
         icon: House,
         empty: {
-          headline: "Your workspace is ready to connect",
-          text: "Start a stack to bring your services, logs, and resources into one view.",
-          cta: { label: "Configure workspace", icon: Settings, to: "/workspaces" },
+          headline: "Your first project is a minute away",
+          text: "Run a project to bring your services, logs, and resources into one view.",
+          cta: { label: "Set up a project", icon: Settings, to: "/workspaces" },
           secondary: { label: "View setup guide", href: GUIDE },
         },
       },
@@ -141,7 +141,7 @@ const GROUPS: GroupDef[] = [
         icon: FolderGit2,
         empty: {
           headline: "No repository connected yet",
-          text: "Connect a GitHub account, then pick the repositories this workspace uses.",
+          text: "Connect a GitHub account, then pick the repositories this project uses.",
           cta: { label: "Connect repository", to: "/connections/github" },
         },
       },
@@ -153,7 +153,7 @@ const GROUPS: GroupDef[] = [
         empty: {
           headline: "No features yet",
           text: "Plan a feature as small stacked PRs in your plans repository, and follow each PR from here.",
-          cta: { label: "Open workspaces", to: "/workspaces" },
+          cta: { label: "Open projects", to: "/workspaces" },
         },
       },
     ],
@@ -169,18 +169,18 @@ const GROUPS: GroupDef[] = [
         icon: Server,
         empty: {
           headline: "No remote host yet",
-          text: "Add a host to your workspace to see its compose stacks, services and live logs through an SSM tunnel.",
+          text: "Add a host to your project to see its compose stacks, services and live logs through an SSM tunnel.",
         },
       },
       {
         path: "/doctor",
         label: "Health",
-        hint: "Doctor and findings",
-        tab: "Doctor",
+        hint: "checks and findings",
+        tab: "Checks",
         icon: Stethoscope,
         empty: {
           headline: "Nothing checked yet",
-          text: "Check that your machine has everything a workspace needs. Tool status is already on the Plugins page.",
+          text: "Check that your machine has everything a project needs. Tool status is already on the Plugins page.",
           cta: { label: "See tool status", icon: Puzzle, to: "/plugins" },
         },
       },
@@ -193,7 +193,7 @@ const GROUPS: GroupDef[] = [
           headline: "All clear. Nothing to fix.",
           text: "Results from security and quality scanners are merged into one list.",
           kicker: "00 $ Findings · all clear",
-          cta: { label: "Run Doctor again", to: "/doctor" },
+          cta: { label: "Check again", to: "/doctor" },
           orb: "findings",
         },
       },
@@ -349,7 +349,7 @@ const GROUPS: GroupDef[] = [
         icon: Bot,
         empty: {
           headline: "Claude hasn’t asked yet",
-          text: "Connect Claude Code to let it read your stacks and logs. It can only read.",
+          text: "Connect Claude Code to let it read your projects and logs. It can only read.",
         },
       },
       {

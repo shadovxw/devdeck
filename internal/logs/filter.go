@@ -35,7 +35,7 @@ func (f Filter) Validate() error {
 		return badQuery("name is needed, up to %d characters", maxFilterName)
 	}
 	if f.Stack != "" && !validNames("w", f.Stack, "") {
-		return badQuery("stack %q isn't a valid stack name", f.Stack)
+		return badQuery("run mode %q isn't a valid run mode name", f.Stack)
 	}
 	for _, s := range f.Services {
 		if !validNames("w", "s", s) || s == "" {

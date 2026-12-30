@@ -30,7 +30,7 @@ export function ProjectLogs({ project, runs }: Readonly<{ project: WorkspaceDeta
   const selectors = (
     <>
       <label className="sr-only" htmlFor="project-logs-stack">
-        Stack
+        Run mode
       </label>
       <NativeSelect
         id="project-logs-stack"

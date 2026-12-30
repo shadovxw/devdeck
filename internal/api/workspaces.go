@@ -8,6 +8,7 @@ import (
 
 	"github.com/labstack/echo/v4"
 
+	"github.com/shadovxw/devdeck/internal/demo"
 	"github.com/shadovxw/devdeck/internal/detect"
 	"github.com/shadovxw/devdeck/internal/supervisor"
 	"github.com/shadovxw/devdeck/internal/workspace"
@@ -147,15 +148,28 @@ func registerWorkspaces(g *echo.Group, m *workspace.Manager, sup *supervisor.Sup
 		return c.JSON(http.StatusOK, scanResponse{ScanResult: res, Found: foundIn(filepath.FromSlash(res.Root), res.Repos)})
 	})
 
+	// POST /demo makes devdeck's own sample project, or answers with the one that is there. It doesn't start it.
+	ws.POST("/demo", func(c echo.Context) error {
+		sum, err := demo.Create(m)
+		if errors.Is(err, workspace.ErrNoDir) {
+			return echo.NewHTTPError(http.StatusServiceUnavailable, err.Error())
+		}
+		if err != nil {
+			c.Logger().Error(err)
+			return echo.NewHTTPError(http.StatusInternalServerError, "the demo couldn't be created")
+		}
+		return c.JSON(http.StatusOK, sum)
+	})
+
 	// GET /:id/found is how the repos of a saved project could run, for the Add stack form.
 	ws.GET("/:id/found", func(c echo.Context) error {
 		d, err := m.Get(c.Param("id"))
 		switch {
 		case errors.Is(err, workspace.ErrNotFound):
-			return echo.NewHTTPError(http.StatusNotFound, "no such workspace")
+			return echo.NewHTTPError(http.StatusNotFound, "no such project")
 		case err != nil:
 			c.Logger().Error(err)
-			return echo.NewHTTPError(http.StatusInternalServerError, "the workspace couldn't be read")
+			return echo.NewHTTPError(http.StatusInternalServerError, "the project couldn't be read")
 		}
 		// An example's folders are only illustrations, and a file with errors has no repos to look at.
 		if d.Workspace == nil || d.Source == workspace.SourceExample {
@@ -179,7 +193,7 @@ func registerWorkspaces(g *echo.Group, m *workspace.Manager, sup *supervisor.Sup
 			return echo.NewHTTPError(http.StatusServiceUnavailable, err.Error())
 		case err != nil:
 			c.Logger().Error(err)
-			return echo.NewHTTPError(http.StatusInternalServerError, "the workspace couldn't be saved")
+			return echo.NewHTTPError(http.StatusInternalServerError, "the project couldn't be saved")
 		}
 		return c.JSON(http.StatusCreated, sum)
 	})
@@ -189,7 +203,7 @@ func registerWorkspaces(g *echo.Group, m *workspace.Manager, sup *supervisor.Sup
 		data, kind, err := m.Poster(c.Param("id"))
 		switch {
 		case errors.Is(err, workspace.ErrNotFound):
-			return echo.NewHTTPError(http.StatusNotFound, "no such workspace")
+			return echo.NewHTTPError(http.StatusNotFound, "no such project")
 		case errors.Is(err, workspace.ErrNoPoster):
 			return echo.NewHTTPError(http.StatusNotFound, "no poster")
 		case err != nil:
@@ -216,10 +230,10 @@ func registerWorkspaces(g *echo.Group, m *workspace.Manager, sup *supervisor.Sup
 		file, err := m.File(c.Param("id"))
 		switch {
 		case errors.Is(err, workspace.ErrNotFound):
-			return echo.NewHTTPError(http.StatusNotFound, "no such workspace")
+			return echo.NewHTTPError(http.StatusNotFound, "no such project")
 		case err != nil:
 			c.Logger().Error(err)
-			return echo.NewHTTPError(http.StatusInternalServerError, "the workspace couldn't be read")
+			return echo.NewHTTPError(http.StatusInternalServerError, "the project couldn't be read")
 		}
 		return c.JSON(http.StatusOK, file)
 	})
@@ -244,7 +258,7 @@ func registerWorkspaces(g *echo.Group, m *workspace.Manager, sup *supervisor.Sup
 		err := m.GitInit(c.Request().Context(), c.Param("id"), c.Param("repo"))
 		switch {
 		case errors.Is(err, workspace.ErrNotFound), errors.Is(err, workspace.ErrNoRepo):
-			return echo.NewHTTPError(http.StatusNotFound, "no such workspace or repo")
+			return echo.NewHTTPError(http.StatusNotFound, "no such project or repo")
 		case errors.Is(err, workspace.ErrReadOnly):
 			return echo.NewHTTPError(http.StatusForbidden, err.Error())
 		case errors.Is(err, workspace.ErrNoFolder):
@@ -277,14 +291,14 @@ func registerWorkspaces(g *echo.Group, m *workspace.Manager, sup *supervisor.Sup
 		case errors.Is(err, workspace.ErrInvalid):
 			return c.JSON(http.StatusUnprocessableEntity, invalidResponse{Message: err.Error(), Issues: issues})
 		case errors.Is(err, workspace.ErrNotFound):
-			return echo.NewHTTPError(http.StatusNotFound, "no such workspace")
+			return echo.NewHTTPError(http.StatusNotFound, "no such project")
 		case errors.Is(err, workspace.ErrReadOnly):
 			return echo.NewHTTPError(http.StatusForbidden, err.Error())
 		case errors.Is(err, workspace.ErrRenameWorkspace):
 			return echo.NewHTTPError(http.StatusConflict, err.Error())
 		case err != nil:
 			c.Logger().Error(err)
-			return echo.NewHTTPError(http.StatusInternalServerError, "the workspace couldn't be saved")
+			return echo.NewHTTPError(http.StatusInternalServerError, "the project couldn't be saved")
 		}
 		return c.JSON(http.StatusOK, savedResponse{Summary: *sum, Hash: hash})
 	})
@@ -293,10 +307,10 @@ func registerWorkspaces(g *echo.Group, m *workspace.Manager, sup *supervisor.Sup
 		d, err := m.Get(c.Param("id"))
 		switch {
 		case errors.Is(err, workspace.ErrNotFound):
-			return echo.NewHTTPError(http.StatusNotFound, "no such workspace")
+			return echo.NewHTTPError(http.StatusNotFound, "no such project")
 		case err != nil:
 			c.Logger().Error(err)
-			return echo.NewHTTPError(http.StatusInternalServerError, "the workspace couldn't be read")
+			return echo.NewHTTPError(http.StatusInternalServerError, "the project couldn't be read")
 		}
 		return c.JSON(http.StatusOK, d)
 	})
@@ -309,19 +323,19 @@ func registerWorkspaces(g *echo.Group, m *workspace.Manager, sup *supervisor.Sup
 		if sup != nil {
 			for _, r := range sup.List() {
 				if r.Workspace == id {
-					return echo.NewHTTPError(http.StatusConflict, "stop its running stacks before deleting this workspace")
+					return echo.NewHTTPError(http.StatusConflict, "stop this project before deleting it")
 				}
 			}
 		}
 		err := m.Delete(id)
 		switch {
 		case errors.Is(err, workspace.ErrNotFound):
-			return echo.NewHTTPError(http.StatusNotFound, "no such workspace")
+			return echo.NewHTTPError(http.StatusNotFound, "no such project")
 		case errors.Is(err, workspace.ErrReadOnly):
 			return echo.NewHTTPError(http.StatusForbidden, err.Error())
 		case err != nil:
 			c.Logger().Error(err)
-			return echo.NewHTTPError(http.StatusInternalServerError, "the workspace couldn't be deleted")
+			return echo.NewHTTPError(http.StatusInternalServerError, "the project couldn't be deleted")
 		}
 		return c.NoContent(http.StatusNoContent)
 	})

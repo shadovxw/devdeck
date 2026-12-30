@@ -1,6 +1,8 @@
 # devdeck
 
-devdeck is a personal developer cockpit that sits on top of VS Code. One click starts any codebase's stack, and you get live logs, resources, databases and git (across multiple GitHub accounts) in one place. It also runs plugin-based security and build pipelines, and turns Claude-assisted work into reviewed PRs, all inside a 3D, animated desktop app.
+devdeck runs your projects on your own computer and shows what they do. One click starts every service of a project in the right order. Their logs, repositories, databases, Docker images and remote hosts are in one place, and the code stays in VS Code.
+
+It is local only: it listens on `127.0.0.1`, needs no account, and keeps passwords and tokens in your system's keychain.
 
 ## Install (Windows)
 
@@ -8,47 +10,63 @@ Download `devdeck-setup-<version>.exe` from the [Releases page](https://github.c
 
 The installer is not code-signed yet, so Windows SmartScreen may say "Windows protected your PC": choose **More info**, then **Run anyway**. Check the download against the SHA-256 in the release notes with `certutil -hashfile devdeck-setup-<version>.exe SHA256`.
 
-Then open **Docs** in the sidebar: **Claude Code quick start** has a block to paste into Claude Code that connects it to devdeck, and the other guides cover setup, Docker builds and remote hosts.
+## Try it
 
-## Status
+1. Open **Projects** and press **Try the demo**. A small shop with a page, an API and a worker starts. It is built into devdeck, so it needs no Docker and no other tool.
+2. Open http://127.0.0.1:8310, place an order, and follow it in **Logs**.
+3. Then press **New project** and pick your own folder: one repo, or a folder that holds several. devdeck looks at how each one runs and fills in the form.
 
-Phase 0 (foundations) in progress: a Go server with one health endpoint and a React shell, wired for live reload. Everything else is still planned.
+## What works today
 
-## Run it
+- **Projects:** finds Go, Node and Python services and Docker Compose files, their ports and start order, and saves them as plain YAML files that you can edit.
+- **Run:** starts, stops and restarts services, waits until each one is ready, and builds Go services.
+- **Logs:** live and stored, with search, filters and grouped errors. Known secret values are masked.
+- **Health:** checks the tools, repositories, ports and settings a project needs, and fixes some of them after asking.
+- **Repositories:** the state of each repo, with several GitHub accounts side by side.
+- **Docker:** builds and pushes images with several Docker Hub accounts.
+- **Remote hosts:** containers, logs and image tags of a host, through an AWS SSM tunnel.
+- **Databases:** finds the databases a project uses and says whether each one answers.
+- **Claude Code:** a read-only connector, so Claude can see what runs and what went wrong.
 
-Install the toolchain once (`winget install jdx.mise`), then:
+The installer and the desktop window are for Windows. The server is also tested on Linux.
 
-```bash
-mise install
-mise run dev
-```
+## Guides
 
-The Go server listens on `127.0.0.1:7070` and the web app on `http://127.0.0.1:5174`, which proxies `/api` and `/ws` to the server. Other tasks: `mise run build | test | lint | secrets`. `mise run check` runs the linters, the tests and the secret scan (gitleaks, as in CI) before you push.
+They are in the app too, under **Docs**.
 
 | What | Where |
 |---|---|
-| Implementation plan (phases 0–13, decisions, architecture) | [`dev-plans/00-implementation-plan.md`](dev-plans/00-implementation-plan.md) |
-| Bare HTML mockup of every page (start at the sitemap) | [`ui-mockup/sitemap.html`](ui-mockup/sitemap.html) |
-| Connect your Claude Code to devdeck in one paste | [`docs/claude-quickstart.md`](docs/claude-quickstart.md) |
-| Connect Claude Code so it can read what devdeck shows (read only) | [`docs/claude-connector.md`](docs/claude-connector.md) |
-| Edit workspace.yaml (form or YAML, with checks and a review before saving) | [`docs/workspace-editor.md`](docs/workspace-editor.md) |
-| Build and push Docker images with several Docker Hub accounts | [`docs/docker-builds.md`](docs/docker-builds.md) |
-| Change image tags on a remote host and redeploy, with roll back | [`docs/remote-versions.md`](docs/remote-versions.md) |
-| The whole path from a tag to a running container (build, push, deploy) | [`docs/release-flow.md`](docs/release-flow.md) |
-| Setting devdeck up on your own machine, and a prompt for your Claude | [`docs/teammate-setup.md`](docs/teammate-setup.md) |
+| Set devdeck up on your computer | [`docs/teammate-setup.md`](docs/teammate-setup.md) |
+| Edit a project's file | [`docs/workspace-editor.md`](docs/workspace-editor.md) |
+| Connect Claude Code in one paste, and what it can read | [`docs/claude-quickstart.md`](docs/claude-quickstart.md), [`docs/claude-connector.md`](docs/claude-connector.md) |
+| Build and push Docker images | [`docs/docker-builds.md`](docs/docker-builds.md) |
+| Change image tags on a remote host, with roll back | [`docs/remote-versions.md`](docs/remote-versions.md) |
+| From a tag to a running container | [`docs/release-flow.md`](docs/release-flow.md) |
+| Plans and pull requests as features | [`docs/features.md`](docs/features.md) |
+| Themes | [`docs/appearance.md`](docs/appearance.md) |
+| Updates | [`docs/updates.md`](docs/updates.md) |
 
-To view the mockup, serve the folder and open `http://localhost:7071/sitemap.html`:
+## Run it from source
 
-```bash
-python -m http.server 7071 --directory ui-mockup
+You need Go 1.26 and Node 22. Start the server:
+
+```powershell
+$env:DEVDECK_EXTRA_ORIGINS = "http://127.0.0.1:5174"
+go run ./cmd/devdeck serve
 ```
 
-## Planned stack
+and, in a second terminal, the web app:
 
-- **Backend:** Go, Echo, SQLite, its own process supervisor
-- **Frontend:** React + Vite + TypeScript, Tailwind, shadcn (re-skinned), Motion + GSAP, React Three Fiber, ECharts
-- **Desktop:** Wails
+```powershell
+cd web
+npm ci
+npm run dev
+```
 
-## Owner
+Then open http://127.0.0.1:5174. On Linux, set the variable with `export`. With [mise](https://mise.jdx.dev), `mise install` and `mise run dev` do both, and `mise run check` runs the linters, the tests and the secret scan.
 
-Vrishank Warrier 
+It is written in Go (Echo, SQLite) and React (Vite, TypeScript, Tailwind), with Wails for the desktop window. Pages that aren't built yet are marked in the app. What is planned, and why, is in [`dev-plans/`](dev-plans/).
+
+## License
+
+[MIT](LICENSE)

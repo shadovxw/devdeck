@@ -54,7 +54,7 @@ func localRepos(m *workspace.Manager) []repoRow {
 		root := workspace.ResolveRoot(d.Folder, d.Workspace.Root)
 		for _, r := range d.Workspace.Repos {
 			dir, ok := workspace.JoinInside(root, r.Path)
-			if !ok {
+			if !ok || r.LocalOnly { // local_only folders aren't git repositories
 				continue
 			}
 			rows = append(rows, repoRow{Workspace: sum.ID, WorkspaceName: d.Workspace.Name, Repo: r.ID, RepoStatus: gitx.RepoStatus{Path: dir}, remote: r.Remote})
@@ -331,7 +331,7 @@ func runRepoOp(ctx context.Context, svc *gitx.Service, cfg gitx.Config, row *rep
 	if name == opClone {
 		remote, ok := gitx.CloneAddress(row.remote)
 		if !ok {
-			return "", echo.NewHTTPError(http.StatusUnprocessableEntity, "the workspace gives no https github.com address for this repository")
+			return "", echo.NewHTTPError(http.StatusUnprocessableEntity, "the project gives no https github.com address for this repository")
 		}
 		out, err := cloneRepo(ctx, svc, cfg, remote, row.Path)
 		if err != nil {

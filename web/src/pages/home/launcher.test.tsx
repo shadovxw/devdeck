@@ -92,7 +92,7 @@ describe("Neon Home, the launcher", () => {
   it("looks the same with stacks running; the orb's line leads to Overview", async () => {
     mockServer({ runs: [running] });
     renderAt("/");
-    const line = await screen.findByRole("link", { name: "Idle · 1 stack running" });
+    const line = await screen.findByRole("link", { name: "Idle · 1 project running" });
     expect(line.getAttribute("href")).toBe("/overview");
     expect(screen.queryByText("web")).toBeNull(); // Home shows nothing about the stack itself
     expect(screen.getByRole("navigation", { name: "Launch" })).toBeTruthy();
@@ -113,7 +113,7 @@ describe("Neon Home, the launcher", () => {
     renderAt("/");
     const menu = within(await screen.findByRole("navigation", { name: "Launch" }));
     expect(menu.getByRole("link", { name: /^Remote hosts/ }).getAttribute("href")).toBe("/hosts");
-    expect(menu.queryByRole("link", { name: /^(Stacks|Logs|Images)/ })).toBeNull(); // tabs inside a project
+    expect(menu.queryByRole("link", { name: /^(Run modes|Logs|Images)/ })).toBeNull(); // tabs inside a project
     expect(menu.getByRole("link", { name: /Overview/ }).textContent).toContain("this computer at a glance");
     expect(menu.queryByRole("link", { name: /^Home/ })).toBeNull();
     expect(menu.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["// Workyour code", "// Runwhat's running", "// Systemsetup"]);

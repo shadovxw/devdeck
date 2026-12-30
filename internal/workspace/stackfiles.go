@@ -10,11 +10,11 @@ import (
 
 var (
 	// ErrStackNotFound means the workspace has no stack with that name.
-	ErrStackNotFound = errors.New("no such stack in this workspace")
+	ErrStackNotFound = errors.New("no such run mode in this project")
 	// ErrStackExists means a stack with that name is already in the workspace.
-	ErrStackExists = errors.New("a stack with that name already exists in this workspace")
+	ErrStackExists = errors.New("a run mode with that name already exists in this project")
 	// ErrRename means an update changed the stack's name.
-	ErrRename = errors.New("a stack can't be renamed here: delete it and add it again with the new name")
+	ErrRename = errors.New("a run mode can't be renamed here: delete it and add it again with the new name")
 )
 
 // stackRoom is a workspace folder found on disk with its files loaded.

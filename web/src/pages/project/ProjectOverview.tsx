@@ -39,7 +39,7 @@ export function NodeActions({ node, controls }: Readonly<{ node: GraphNode; cont
 
   const busy = controls.busy === node.id;
   const off = !controls.running || paused || busy;
-  const why = paused ? PAUSED_TITLE : controls.running ? undefined : "Start the stack first";
+  const why = paused ? PAUSED_TITLE : controls.running ? undefined : "Start the project first";
   // One toggle: Stop while anything runs, Start once nothing does. A failed one in a mixed repo is retried by Restart.
   const stopping = services.some((s) => is(stoppable, s.state));
   const canToggle = stopping || services.some((s) => is(startable, s.state));

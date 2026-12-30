@@ -18,7 +18,7 @@ export function ClearConfirm({ workspace, stack, target, onCancel, onCleared }: 
   return (
     <div role="alertdialog" aria-labelledby="clear-title" className="flex flex-wrap items-center gap-3 bg-inset px-3.5 py-3">
       <p id="clear-title" className="m-0 text-base text-ink">
-        Delete the stored logs of {target ? <span className="font-mono">{target}</span> : "every service of this stack"}? This removes the files, not only this view, and can’t be undone.
+        Delete the stored logs of {target ? <span className="font-mono">{target}</span> : "every service of this run mode"}? This removes the files, not only this view, and can’t be undone.
       </p>
       <span className="ms-auto flex gap-2">
         <Button
