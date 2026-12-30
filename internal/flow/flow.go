@@ -77,7 +77,7 @@ func Ready(f workspace.FlowFile) error {
 		default:
 			continue
 		}
-		return fmt.Errorf("step %q %s, which devdeck can't do yet", st.ID, what)
+		return refuse("step %q %s, which devdeck can't do yet", st.ID, what)
 	}
 	return nil
 }
@@ -107,7 +107,16 @@ type job struct {
 // lane is one pass through the flow: the only one, or one for each repo.
 type lane struct{ steps, onFailure []job }
 
-var errNoRepo = errors.New("this project has no repo for the flow to run in")
+// ErrRefused is in the chain of every error that says why a flow can't run.
+var ErrRefused = errors.New("the flow can't run")
+
+type refusal struct{ error }
+
+func (refusal) Is(target error) bool { return target == ErrRefused }
+
+func refuse(format string, args ...any) error { return refusal{fmt.Errorf(format, args...)} }
+
+var errNoRepo = refuse("this project has no repo for the flow to run in")
 
 // plan lays out every step in every repo it will run in.
 func plan(f workspace.FlowFile, repos []Repo) ([]lane, error) {
@@ -134,13 +143,13 @@ func plan(f workspace.FlowFile, repos []Repo) ([]lane, error) {
 				if repo == nil {
 					i := slices.IndexFunc(repos, func(r Repo) bool { return r.ID == st.Repo })
 					if i < 0 {
-						return nil, fmt.Errorf("step %q runs in the repo %q, which isn't in this project", st.ID, st.Repo)
+						return nil, refuse("step %q runs in the repo %q, which isn't in this project", st.ID, st.Repo)
 					}
 					repo = &repos[i]
 				}
 				args, err := proc.SplitCommand(st.Run)
 				if err != nil {
-					return nil, fmt.Errorf("step %q: %w", st.ID, err)
+					return nil, refuse("step %q: %w", st.ID, err)
 				}
 				timeout := defaultTimeout
 				if d, err := time.ParseDuration(st.Timeout); err == nil && d > 0 {

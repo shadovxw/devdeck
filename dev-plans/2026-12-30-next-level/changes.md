@@ -157,3 +157,18 @@ same history.
   next start, once the address is taken, so a second devdeck can't close the first one's runs. None is resumed.
 - **Not yet:** a flow with an action, an approval, a gate or retries is refused with the reason, instead of running
   without it. Those are PRs 9 and 11.
+
+## PR 7c: the API, the commands and the guide
+
+- **API** (`internal/api/flows.go`): the flows of a project, run one, the runs, a step's output (while it runs too),
+  cancel. Claude's connector can't reach any of it.
+- **`devdeck flow list | run | runs | show | cancel`**. `run` waits, prints the end of a failed step's output and
+  ends with code 1, so a script can use it. `--repo` limits a `for_each: repo` flow to some repos.
+- **One question before a flow that writes**, listing those steps and their commands. The yes is for the version that
+  was shown: when the file changed in between, devdeck asks to look again.
+- **Guide:** `docs/flows.md`, in the app under Docs. The README names flows.
+
+Tried with a real server on three throwaway repos (two Go, one Node): `pre-pr-check` passes on all three, and shows a
+broken test's output. Cancelling ended the real process. A run that was going when the server was killed came back
+as interrupted. gitleaks isn't installed on this computer, so its step was only seen failing with that reason; the
+passing run was without it.

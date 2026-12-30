@@ -142,6 +142,7 @@ func (s *Server) build(version string) error {
 		Logs:         s.logStore,
 		GitX:         gitx.NewService(cfg.DataDir, exePath()),
 		Docker:       dockerx.NewService(cfg.DataDir, os.Executable, s.db.DB),
+		Flows:        s.flows,
 		FolderPicker: dialog.PickFolder,
 		Workspaces:   workspaces,
 		Hosts:        &remote.Hosts{Workspaces: workspaces, Secrets: secrets.NewKeyring(), Tunnels: s.tunnels},

@@ -30,7 +30,7 @@ const (
 )
 
 // Commands are the words the program treats as the command line instead of the server.
-var Commands = []string{"up", "down", "status", "feature", "update", "run", "help"}
+var Commands = []string{"up", "down", "status", "feature", "update", "run", "flow", "help"}
 
 const usage = `Usage:
   devdeck                         run the server
@@ -38,6 +38,7 @@ const usage = `Usage:
   devdeck down <stack> [flags]    stop a stack
   devdeck status                  show the stacks that are running
   devdeck run <script> [flags]    run one of the project's scripts (-w <workspace>; --yes skips the question)
+  devdeck flow <command>          list, run and look at the project's flows (see devdeck flow help)
   devdeck update [--yes]          check for a newer devdeck and install it (asks first; --check only checks)
 
 Flags for up and down:
@@ -122,6 +123,8 @@ func Run(ctx context.Context, args []string, env Env) int {
 		return a.update(ctx, args[1:])
 	case "run":
 		return a.run(ctx, args[1:])
+	case "flow":
+		return a.flow(ctx, args[1:])
 	}
 	a.errorf("unknown command %q\n\n%s", args[0], usage)
 	return exitUsage
