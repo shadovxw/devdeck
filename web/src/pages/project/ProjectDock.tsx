@@ -17,7 +17,8 @@ const icon = { size: 18, "aria-hidden": true } as const;
 /**
  * The project's icons in the top bar. All are tabs except the play icon: it is not a page, it runs the
  * project's stack (the one running, else the file's default, else the first) and becomes a stop icon,
- * lit green, while it runs. A refused start says why, under the icons.
+ * lit green, while it runs. With no stack there is nothing to run yet, so it is a tab: the Run tab,
+ * where one is added. A refused start says why, in a toast.
  */
 export function ProjectDock({ project, runs, tab, onChange }: Readonly<{ project: WorkspaceDetail; runs: RunStatus[]; tab: DockTab; onChange: (tab: DockTab) => void }>) {
   const start = useStartStack();
@@ -54,7 +55,7 @@ export function ProjectDock({ project, runs, tab, onChange }: Readonly<{ project
             menu: modes.length > 1 && mode ? { title: "Run mode", options: modes, value: picked && modes.includes(picked) ? picked : mode, onPick: (m: string) => pick(project.id, m) } : undefined,
           },
         ]
-      : []),
+      : [{ value: "run" as const, label: "Set up how it runs", icon: <Play {...icon} /> }]),
     { value: "databases", label: "Databases", icon: <Database {...icon} /> },
     { value: "logs", label: "Logs", icon: <ScrollText {...icon} /> },
     { value: "images", label: "Images", icon: <Container {...icon} /> },

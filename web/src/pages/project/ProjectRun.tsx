@@ -20,17 +20,22 @@ export function ProjectRun({ project, runs }: Readonly<{ project: WorkspaceDetai
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <span className="text-sm text-ink-3">
-          {count} stack{count === 1 ? "" : "s"}
-        </span>
-        <Button variant="secondary" onClick={() => setAdding(true)} disabled={sample} title={sample ? SAMPLE_WHY : "Add a stack to this project"} className="ms-auto">
-          <Plus size={16} aria-hidden />
-          Add stack
-        </Button>
-      </div>
-
-      {count === 0 && <QuietEmpty line="No stacks yet · add one to run this project" />}
+      {count === 0 ? (
+        <QuietEmpty
+          line={sample ? "This example has no stacks" : "No stacks yet · add one to run this project"}
+          action={sample ? undefined : { label: "Add stack", onClick: () => setAdding(true) }}
+        />
+      ) : (
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-sm text-ink-3">
+            {count} stack{count === 1 ? "" : "s"}
+          </span>
+          <Button variant="secondary" onClick={() => setAdding(true)} disabled={sample} title={sample ? SAMPLE_WHY : "Add a stack to this project"} className="ms-auto">
+            <Plus size={16} aria-hidden />
+            Add stack
+          </Button>
+        </div>
+      )}
       {project.stacks.map((s, i) => (
         <StackCard key={s.name} workspace={project} stack={s} run={mine.find((r) => r.stack === s.name)} now={now} index={i} />
       ))}
