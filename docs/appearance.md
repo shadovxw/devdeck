@@ -8,7 +8,7 @@ How devdeck looks is set on **Settings → Appearance**. Changes show on the who
 
 Making your own themes, importing and exporting them are off for now (`CUSTOM_THEMES` in `web/src/theme/store.ts`); the rest of this page about them describes the code that is still there. A theme you made before is not shown.
 
-On a light page there is no wallpaper, the glass is white, and shadows are faint instead of black (`data-scheme="light"` in `design/pieces.css`).
+On a light page the glass is white, and shadows are faint instead of black (`data-scheme="light"` in `design/pieces.css`).
 
 The launch intro, the orb and the D logo follow the theme's colours.
 

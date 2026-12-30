@@ -4,8 +4,7 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  // components/threeui/shaders is ThreeUI's source, kept as published.
-  { ignores: ["dist", "coverage", "src/components/threeui/shaders"] },
+  { ignores: ["dist", "coverage"] },
   {
     files: ["**/*.{ts,tsx}"],
     extends: [js.configs.recommended, ...tseslint.configs.recommended, reactHooks.configs.flat.recommended],

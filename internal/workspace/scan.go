@@ -20,7 +20,8 @@ const maxScanned = 200
 
 // ScanResult is a draft workspace made from a folder of git repositories.
 type ScanResult struct {
-	// Root is the folder that was scanned, as an absolute path.
+	// Root is the folder that holds the repos, as an absolute path: the scanned folder, or its
+	// parent when the scanned folder is itself a repo.
 	Root string `json:"root"`
 	// Name is a suggested workspace name.
 	Name string `json:"name"`
@@ -77,8 +78,9 @@ func (s *Manager) checkScanRoot(root string) (string, error) {
 }
 
 // Scan looks at the folders directly inside root and treats each one that is a
-// git repository as a repo. It never runs git and never changes anything: it
-// reads folder names, a few marker files and .git/config.
+// git repository as a repo. When root is itself a repository, the draft holds just
+// that one. It never runs git and never changes anything: it reads folder names, a
+// few marker files and .git/config.
 func Scan(root string) (*ScanResult, error) {
 	abs, err := filepath.Abs(root)
 	if err != nil {
@@ -88,7 +90,7 @@ func Scan(root string) (*ScanResult, error) {
 		return nil, errors.New("that folder doesn't exist")
 	}
 	if isGit(abs) {
-		return nil, errors.New("that folder is itself a repository: pick the folder that contains your repositories")
+		return scanOne(abs)
 	}
 
 	entries, err := os.ReadDir(abs)
@@ -115,6 +117,27 @@ func Scan(root string) (*ScanResult, error) {
 	}
 	slices.SortFunc(res.Repos, func(a, b Repo) int { return strings.Compare(a.ID, b.ID) })
 
+	out, err := yamlFor(res)
+	if err != nil {
+		return nil, err
+	}
+	res.YAML = out
+	return res, nil
+}
+
+// scanOne is the draft for one repository. Its root is the folder around the repo, not the repo
+// itself: devdeck saves <project>.code-workspace in the root, and inside the repo that would
+// count as an uncommitted change (dev-plans/2026-12-30-next-level §3.3).
+func scanOne(dir string) (*ScanResult, error) {
+	parent, name := filepath.Dir(dir), filepath.Base(dir)
+	if parent == dir {
+		return nil, errors.New("that repository is a whole drive: move it into a folder first")
+	}
+	res := &ScanResult{
+		Root:  filepath.ToSlash(parent),
+		Name:  sanitizeID(name, "workspace"),
+		Repos: []Repo{{ID: sanitizeID(name, "repo"), Path: name, Type: detectType(dir), Remote: originRemote(dir)}},
+	}
 	out, err := yamlFor(res)
 	if err != nil {
 		return nil, err

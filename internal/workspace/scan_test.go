@@ -79,10 +79,36 @@ func TestScanRefusesBadFolders(t *testing.T) {
 	if _, err := Scan(filepath.Join(t.TempDir(), "nope")); err == nil || !strings.Contains(err.Error(), "doesn't exist") {
 		t.Errorf("missing folder: %v", err)
 	}
-	repo := filepath.Join(t.TempDir(), "solo")
-	gitRepo(t, repo, "")
-	if _, err := Scan(repo); err == nil || !strings.Contains(err.Error(), "itself a repository") {
-		t.Errorf("a repository as the root: %v", err)
+}
+
+func TestScanTakesASingleRepo(t *testing.T) {
+	parent := t.TempDir()
+	repo := filepath.Join(parent, "My Shop")
+	gitRepo(t, repo, "https://someone:ghp_supersecrettoken@github.com/acme/shop.git", "package.json")
+	gitRepo(t, filepath.Join(parent, "other"), "")  // a neighbour is not picked up
+	gitRepo(t, filepath.Join(repo, "vendored"), "") // nor is a repo inside it
+
+	res, err := Scan(repo)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := filepath.ToSlash(parent); res.Root != want {
+		t.Errorf("root = %q, want the folder around the repo, %q", res.Root, want)
+	}
+	if res.Name != "my-shop" {
+		t.Errorf("suggested name = %q, want my-shop", res.Name)
+	}
+	if len(res.Repos) != 1 {
+		t.Fatalf("repos = %+v, want just the one picked", res.Repos)
+	}
+	if r := res.Repos[0]; r.ID != "my-shop" || r.Path != "My Shop" || r.Type != "node" || r.Remote != "github.com/acme/shop" {
+		t.Errorf("repo = %+v", r)
+	}
+	if strings.Contains(res.YAML, "ghp_") || strings.Contains(res.YAML, "someone") {
+		t.Fatalf("credentials leaked into the YAML:\n%s", res.YAML)
+	}
+	if issues := Check(KindWorkspace, "workspace.yaml", []byte(res.YAML), nil, Options{}); len(issues) != 0 {
+		t.Fatalf("the generated YAML has issues:\n%s\n%s", dump(issues), res.YAML)
 	}
 }
 

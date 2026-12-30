@@ -32,6 +32,8 @@ const sent = (method: string, suffix: string) => calls.filter((c) => c.method ==
 
 type Server = {
   sample?: boolean;
+  /** A project that has no stack yet. */
+  noStacks?: boolean;
   runs?: RunStatus[];
   /** What PUT/POST answer instead of success. */
   saveError?: { status: number; body: unknown };
@@ -54,7 +56,7 @@ function mockServer(opts: Server = {}) {
           Response.json({
             ...summary(id, opts.sample ? "example" : "local"),
             workspace: { name: id, root: "~/code", repos: [{ id: "api", path: "api" }] },
-            stacks: [full],
+            stacks: opts.noStacks ? [] : [full],
             flows: [],
             issues: [],
           }),
@@ -80,8 +82,8 @@ function mockServer(opts: Server = {}) {
   );
 }
 
-function renderStacks(workspace?: string) {
-  const router = createMemoryRouter(routes, { initialEntries: [`/workspaces/${workspace ?? "demo"}?tab=run`] });
+function renderStacks(workspace?: string, search = "?tab=run") {
+  const router = createMemoryRouter(routes, { initialEntries: [`/workspaces/${workspace ?? "demo"}${search}`] });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
@@ -108,6 +110,33 @@ function fileOf(text: string, name = "extra.yaml") {
   f.text = () => Promise.resolve(text);
   return f;
 }
+
+describe("a project with no stack", () => {
+  it("still shows Run, which leads to adding one", async () => {
+    mockServer({ noStacks: true });
+    renderStacks("demo", "");
+    fireEvent.click(await screen.findByRole("tab", { name: "Set up how it runs" }));
+
+    expect(await screen.findByText(/No stacks yet/)).toBeTruthy();
+    expect(screen.getByRole("tab", { name: "Set up how it runs" }).getAttribute("aria-selected")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "Add stack" })); // the only one on the page
+    expect(within(await editor()).getByRole("heading", { name: "Add a stack" })).toBeTruthy();
+  });
+
+  it("offers nothing to add on an example", async () => {
+    mockServer({ noStacks: true, sample: true });
+    renderStacks("sample");
+    expect(await screen.findByText("This example has no stacks")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Add stack" })).toBeNull();
+  });
+
+  it("goes back to a plain Run button once there is a stack", async () => {
+    mockServer();
+    renderStacks();
+    expect(await screen.findByRole("button", { name: "Run" })).toBeTruthy();
+    expect(screen.queryByRole("tab", { name: "Set up how it runs" })).toBeNull();
+  });
+});
 
 describe("adding a stack", () => {
   it("starts from a template that names a repo of the workspace", async () => {

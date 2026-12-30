@@ -1,5 +1,9 @@
 # Matrix Junction backdrop: changes
 
+> **Removed 2026-12-30:** the owner wanted a plain page. `components/threeui`, its place in `Shell.tsx`, its styles and its
+> lint exception are gone; the light page is plain `#ffffff` and the dark one its own plain colour. The glass cards stay.
+> The rest of this file is the record of how it was.
+
 ThreeUI `LaserCollection` (variant `matrix-field`, default props) is the wallpaper on every page except Home.
 
 - `web/src/components/threeui/shaders/`: ThreeUI's registered files, from `threeui.com/source-code/matrix-field.json` (SHA-256 checked).
