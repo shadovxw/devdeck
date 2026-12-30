@@ -116,6 +116,11 @@ func FromComposeFile(f ComposeFile) ([]Database, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%s couldn't be read", f.Display)
 	}
+	return ParseCompose(raw, f)
+}
+
+// ParseCompose is FromComposeFile for a file that has been read already.
+func ParseCompose(raw []byte, f ComposeFile) ([]Database, error) {
 	var doc struct {
 		Services map[string]composeService `yaml:"services"`
 	}

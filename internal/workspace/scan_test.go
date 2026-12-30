@@ -151,8 +151,8 @@ func TestSanitizeID(t *testing.T) {
 		strings.Repeat("a", 60): strings.Repeat("a", 40),
 	}
 	for in, want := range tests {
-		if got := sanitizeID(in, "fallback"); got != want {
-			t.Errorf("sanitizeID(%q) = %q, want %q", in, got, want)
+		if got := SanitizeID(in, "fallback"); got != want {
+			t.Errorf("SanitizeID(%q) = %q, want %q", in, got, want)
 		}
 	}
 }
