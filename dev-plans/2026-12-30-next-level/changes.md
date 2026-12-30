@@ -143,3 +143,17 @@ same history.
 - The check covers these, unknown repos, and commands that would need a shell. The sample `pre-pr-check` uses
   commands now, since no plugin has actions.
 - Also: the reword of PR 6 had skipped a word before a full stop in the server's messages.
+
+## PR 7b: the flow engine and its history
+
+- **`internal/flow`** runs a flow's steps by `needs`, at the same time where they can. At most two steps run at a
+  time over all flows, as for review tools, since the project often runs on the same computer.
+- **A failed step holds back only the steps that need it**, so one run shows everything that is wrong.
+- Each step has a timeout (10 minutes unless the file says), and its output can be read while it runs. Cancelling
+  kills its processes.
+- **`flow_runs` and `flow_steps`** in SQLite. The last 50 runs of each flow are kept, and the last 64 KB of each
+  step's output. Secrets are masked before anything is stored, with the rules of the service logs.
+- **Interrupted runs:** closing devdeck stops its runs and marks them. Ones left open by a crash are marked at the
+  next start, once the address is taken, so a second devdeck can't close the first one's runs. None is resumed.
+- **Not yet:** a flow with an action, an approval, a gate or retries is refused with the reason, instead of running
+  without it. Those are PRs 9 and 11.

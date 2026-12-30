@@ -33,8 +33,8 @@ func TestOpenAppliesMigrationsOnce(t *testing.T) {
 		t.Fatalf("value = %q, err = %v", value, err)
 	}
 	var n int
-	if err := s.DB.QueryRowContext(ctx, `SELECT COUNT(*) FROM schema_migrations`).Scan(&n); err != nil || n != 4 {
-		t.Fatalf("applied migrations = %d, err = %v, want 4 (settings, claude_calls, image_builds, themes)", n, err)
+	if err := s.DB.QueryRowContext(ctx, `SELECT COUNT(*) FROM schema_migrations`).Scan(&n); err != nil || n != 5 {
+		t.Fatalf("applied migrations = %d, err = %v, want 5 (settings, claude_calls, image_builds, themes, flow_runs)", n, err)
 	}
 }
 
