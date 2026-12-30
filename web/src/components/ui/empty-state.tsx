@@ -1,4 +1,5 @@
 import { ArrowRight, BookOpen, Plus, type LucideIcon } from "lucide-react"
+import type { ReactNode } from "react"
 import { Link } from "react-router"
 
 import { Button } from "@/components/ui/button"
@@ -19,6 +20,8 @@ type Props = {
   phase?: string
   /** Makes a button without a link work: the page handles the click. */
   onCta?: () => void
+  /** Another button beside the first. */
+  extra?: ReactNode
 }
 
 /**
@@ -28,7 +31,7 @@ type Props = {
  * readers, so the screen stays short. Built on the shadcn `empty`; the orb itself is frozen
  * (design/EmptyOrb.tsx).
  */
-export function EmptyState({ icon, empty, variant, phase, onCta }: Readonly<Props>) {
+export function EmptyState({ icon, empty, variant, phase, onCta, extra }: Readonly<Props>) {
   const { cta, secondary } = empty
   const orb = variant ?? empty.orb ?? "plain"
   const CtaIcon = cta?.icon ?? Plus
@@ -64,7 +67,7 @@ export function EmptyState({ icon, empty, variant, phase, onCta }: Readonly<Prop
         <EmptyDescription className="sr-only">{empty.text}</EmptyDescription>
       </EmptyHeader>
 
-      {(cta || secondary || empty.command) && (
+      {(cta || extra || secondary || empty.command) && (
         <EmptyContent className="enter mt-6 max-w-none flex-row flex-wrap justify-center gap-3" style={stagger(3)}>
           {cta &&
             (cta.to ? (
@@ -78,6 +81,7 @@ export function EmptyState({ icon, empty, variant, phase, onCta }: Readonly<Prop
                 {label}
               </Button>
             ))}
+          {extra}
           {secondary && (
             <Button asChild variant="secondary">
               <a href={secondary.href} target="_blank" rel="noreferrer noopener">

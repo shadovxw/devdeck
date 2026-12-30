@@ -43,7 +43,7 @@ function AtCursor({ outline, line, git, stacks }: Readonly<{ outline: Outline; l
       <Fact name="Repo">{repo.id || "–"}</Fact>
       <Fact name="Folder">{row?.path ?? repo.path ?? "–"}</Fact>
       <GitFacts localOnly={repo.localOnly} row={row} />
-      <Fact name="Used by">{users.length > 0 ? users.join(", ") : "no stack"}</Fact>
+      <Fact name="Used by">{users.length > 0 ? users.join(", ") : "no run mode"}</Fact>
     </dl>
   );
 }

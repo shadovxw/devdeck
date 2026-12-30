@@ -71,7 +71,7 @@ func registerLogFilters(g *echo.Group, m *workspace.Manager) {
 		case errors.As(err, &qe):
 			return echo.NewHTTPError(http.StatusUnprocessableEntity, qe.Msg)
 		case errors.Is(err, workspace.ErrNotFound):
-			return echo.NewHTTPError(http.StatusNotFound, "no such workspace")
+			return echo.NewHTTPError(http.StatusNotFound, "no such project")
 		case errors.Is(err, workspace.ErrFilterNotFound):
 			return echo.NewHTTPError(http.StatusNotFound, err.Error())
 		case errors.Is(err, workspace.ErrReadOnly):

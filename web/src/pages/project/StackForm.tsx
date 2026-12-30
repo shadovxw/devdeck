@@ -33,7 +33,7 @@ export function StackForm({ found, rows, onRows, name, onName, taken }: Readonly
         </ul>
       )}
       {nothing ? (
-        <p className="m-0 text-base text-ink-3">devdeck found nothing to run here. You can write the stack in the YAML tab.</p>
+        <p className="m-0 text-base text-ink-3">devdeck found nothing to run here. You can write the run mode in the YAML tab.</p>
       ) : (
         <>
           <label className="flex flex-col gap-1.5 text-sm text-ink-3">
@@ -41,7 +41,7 @@ export function StackForm({ found, rows, onRows, name, onName, taken }: Readonly
             <Input value={name} onChange={(e) => onName(e.target.value)} spellCheck={false} autoComplete="off" aria-invalid={!nameOk || taken} className="font-mono" />
           </label>
           {!nameOk && <p className="m-0 text-sm text-warning">Lower case letters, digits and dashes, starting with a letter.</p>}
-          {taken && <p className="m-0 text-sm text-warning">This project already has a stack called {name}.</p>}
+          {taken && <p className="m-0 text-sm text-warning">This project already has a run mode called {name}.</p>}
           <p className="m-0 text-sm text-ink-3">{count > 0 ? `Starts ${count} ${count === 1 ? "service" : "services"}.` : "Tick at least one service."}</p>
         </>
       )}

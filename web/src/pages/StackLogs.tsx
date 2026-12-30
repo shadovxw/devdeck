@@ -78,7 +78,7 @@ function describe(c: CaptureInfo): string {
   return "Storing everything";
 }
 
-const sourceText: Record<CaptureInfo["source"], string> = { default: "", file: "from the stack file", override: "set here" };
+const sourceText: Record<CaptureInfo["source"], string> = { default: "", file: "from the run mode file", override: "set here" };
 
 function CaptureRow({ info, workspace, stack }: { info: CaptureInfo; workspace: string; stack: string }) {
   const set = useSetCapture(workspace, stack);
@@ -116,7 +116,7 @@ function CaptureRow({ info, workspace, stack }: { info: CaptureInfo; workspace: 
             Only matching…
           </Button>
           {info.source === "override" && (
-            <Button variant="secondary" size="sm" disabled={busy} onClick={() => reset.mutate(info.service)} title="Go back to the stack file’s rule">
+            <Button variant="secondary" size="sm" disabled={busy} onClick={() => reset.mutate(info.service)} title="Go back to the run mode file’s rule">
               <RotateCcw size={14} aria-hidden />
               Reset
             </Button>

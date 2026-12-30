@@ -29,7 +29,7 @@ Rules:
 | Ask | Tool behind it |
 |---|---|
 | "What is running in devdeck?" | `devdeck_status` |
-| "Show the errors from the last hour in my stack" | `query_logs`, `log_groups`, `log_histogram` |
+| "Show the errors from the last hour in my project" | `query_logs`, `log_groups`, `log_histogram` |
 | "Is my setup healthy?" | `doctor` |
 | "Which GitHub account does each repo use?" | `git_accounts`, `git_repos` |
 | "What am I looking at?" | `get_ui_state` |
@@ -44,7 +44,7 @@ Claude never gets secrets, and the connector can't write. Details: [`claude-conn
 | I want to | Do this |
 |---|---|
 | Set devdeck up on my PC | [`teammate-setup.md`](teammate-setup.md): install the tools, get the workspace file, put my tokens in devdeck |
-| Add or change a workspace | **Workspaces → Edit file** (YAML or Form, checked as I type, a review before saving). [`workspace-editor.md`](workspace-editor.md) |
+| Add or change a project | **Projects → Edit file** (YAML or Form, checked as I type, a review before saving). [`workspace-editor.md`](workspace-editor.md) |
 | Build and push an image | The project’s **Images** tab: type the tag, confirm. Several images can be ticked and built in a row. The `docker buildx` command is in each image's details, and **Copy log** copies the output. [`docker-builds.md`](docker-builds.md) |
 | See what is on Docker Hub | The latest tag shows on each image; its details list the last 10 tags |
 | Reach a remote host | **Remote hosts**. If it says the AWS sign-in expired, press **Sign in to AWS** (devdeck never keeps my password) |
@@ -53,4 +53,4 @@ Claude never gets secrets, and the connector can't write. Details: [`claude-conn
 | Let Claude read my host's logs | Open the tunnel, switch on **Remote hosts** under **Claude access**, ask in a new Claude Code session |
 | Update devdeck itself | Run the newest installer over the old one; my data in `%AppData%\devdeck` stays |
 
-If something doesn't work, open **Doctor**: it checks each tool and says what to do.
+If something doesn't work, open **Health**: it checks each tool and says what to do.

@@ -119,7 +119,7 @@ func checkWorkspace(p *parsed, w *WorkspaceFile) []Issue {
 		}
 		repoIDs[r.ID] = true
 		if !insideRoot(r.Path) {
-			out = append(out, p.issue(path+"/path", "The path must be inside the workspace root: relative, with no ..."))
+			out = append(out, p.issue(path+"/path", "The path must be inside the project root: relative, with no ..."))
 		}
 		if r.Connection != "" && !connIDs[r.Connection] {
 			missingConn(path+"/connection", r.Connection)
@@ -241,7 +241,7 @@ func checkStack(p *parsed, s *StackFile, repoIDs map[string]bool) []Issue {
 		}
 	}
 	if len(s.Compose) == 0 && len(s.Services) == 0 {
-		out = append(out, p.issue("", "A stack needs services, compose files, or both."))
+		out = append(out, p.issue("", "A run mode needs services, compose files, or both."))
 	}
 
 	svcIDs := map[string]bool{}

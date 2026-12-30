@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"os"
 	"slices"
 	"strconv"
 	"time"
@@ -98,8 +99,8 @@ type StackSpec struct {
 
 // Errors from planning a stack.
 var (
-	ErrNoSuchStack = errors.New("that stack doesn't exist in this workspace")
-	ErrBadStack    = errors.New("the stack can't be started")
+	ErrNoSuchStack = errors.New("that run mode doesn't exist in this project")
+	ErrBadStack    = errors.New("the run mode can't be started")
 )
 
 func bad(format string, a ...any) error {
@@ -120,7 +121,7 @@ func Plan(workspaceID, root string, w *workspace.WorkspaceFile, stacks []workspa
 	for _, r := range w.Repos {
 		dir, ok := workspace.JoinInside(root, r.Path)
 		if !ok {
-			return StackSpec{}, bad("the path of repo %q leaves the workspace folder", r.ID)
+			return StackSpec{}, bad("the path of repo %q leaves the project folder", r.ID)
 		}
 		repoDir[r.ID] = dir
 	}
@@ -132,7 +133,7 @@ func Plan(workspaceID, root string, w *workspace.WorkspaceFile, stacks []workspa
 	for i, c := range st.Compose {
 		dir, ok := repoDir[c.Repo]
 		if !ok {
-			return StackSpec{}, bad("the compose file uses repo %q, which isn't in the workspace", c.Repo)
+			return StackSpec{}, bad("the compose file uses repo %q, which isn't in the project", c.Repo)
 		}
 		file, ok := workspace.JoinInside(dir, c.File)
 		if !ok {
@@ -181,7 +182,7 @@ func Plan(workspaceID, root string, w *workspace.WorkspaceFile, stacks []workspa
 func planService(sv workspace.Service, repoDir map[string]string, ids map[string]bool) (ServiceSpec, error) {
 	base, ok := repoDir[sv.Repo]
 	if !ok {
-		return ServiceSpec{}, bad("service %q uses repo %q, which isn't in the workspace", sv.ID, sv.Repo)
+		return ServiceSpec{}, bad("service %q uses repo %q, which isn't in the project", sv.ID, sv.Repo)
 	}
 	dir := base
 	if sv.Dir != "" {
@@ -191,7 +192,7 @@ func planService(sv workspace.Service, repoDir map[string]string, ids map[string
 	}
 	for _, a := range sv.After {
 		if !ids[a] {
-			return ServiceSpec{}, bad("service %q waits for %q, which isn't in the stack", sv.ID, a)
+			return ServiceSpec{}, bad("service %q waits for %q, which isn't in the run mode", sv.ID, a)
 		}
 	}
 
@@ -241,6 +242,12 @@ func planCommand(svc *ServiceSpec, sv workspace.Service) error {
 		argv, err := SplitCommand(cmd)
 		if err != nil {
 			return bad("the cmd of service %q: %v", sv.ID, err)
+		}
+		// "devdeck" is the program that is running now, which may not be on the PATH (the demo's services).
+		if argv[0] == "devdeck" {
+			if exe, err := os.Executable(); err == nil {
+				argv[0] = exe
+			}
 		}
 		svc.Argv = argv
 		return nil
@@ -329,7 +336,7 @@ func levelsOf(steps []step) ([][]string, error) {
 			ok := true
 			for _, d := range deps[s.id] {
 				if _, known := deps[d]; !known {
-					return nil, fmt.Errorf("%q waits for %q, which isn't in the stack", s.id, d)
+					return nil, fmt.Errorf("%q waits for %q, which isn't in the run mode", s.id, d)
 				}
 				if !placed[d] {
 					ok = false

@@ -117,7 +117,7 @@ afterEach(() => {
 });
 
 const editor = () => screen.findByRole("dialog");
-const textbox = (dialog: HTMLElement) => within(dialog).getByRole("textbox", { name: "Stack file" }) as HTMLTextAreaElement;
+const textbox = (dialog: HTMLElement) => within(dialog).getByRole("textbox", { name: "Run mode file" }) as HTMLTextAreaElement;
 /** Tabs open on mouse down, as in a browser. */
 const openTab = (dialog: HTMLElement, name: "Form" | "YAML") => fireEvent.mouseDown(within(dialog).getByRole("tab", { name }), { button: 0 });
 const saveButton = (dialog: HTMLElement, name: RegExp) => within(dialog).getByRole("button", { name }) as HTMLButtonElement;
@@ -135,17 +135,17 @@ describe("a project with no stack", () => {
     renderStacks("demo", "");
     fireEvent.click(await screen.findByRole("tab", { name: "Set up how it runs" }));
 
-    expect(await screen.findByText(/No stacks yet/)).toBeTruthy();
+    expect(await screen.findByText(/No run modes yet/)).toBeTruthy();
     expect(screen.getByRole("tab", { name: "Set up how it runs" }).getAttribute("aria-selected")).toBe("true");
-    fireEvent.click(screen.getByRole("button", { name: "Add stack" })); // the only one on the page
-    expect(within(await editor()).getByRole("heading", { name: "Add a stack" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Add run mode" })); // the only one on the page
+    expect(within(await editor()).getByRole("heading", { name: "Add a run mode" })).toBeTruthy();
   });
 
   it("offers nothing to add on an example", async () => {
     mockServer({ noStacks: true, sample: true });
     renderStacks("sample");
-    expect(await screen.findByText("This example has no stacks")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Add stack" })).toBeNull();
+    expect(await screen.findByText("This example has no run modes")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Add run mode" })).toBeNull();
   });
 
   it("goes back to a plain Run button once there is a stack", async () => {
@@ -160,7 +160,7 @@ describe("adding a stack with the form", () => {
   const open = async (opts: Server = {}) => {
     mockServer({ found, ...opts });
     renderStacks();
-    fireEvent.click(await screen.findByRole("button", { name: /Add stack/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Add run mode/ }));
     const dialog = await editor();
     await within(dialog).findByRole("list", { name: "What api runs" });
     return dialog;
@@ -179,8 +179,8 @@ describe("adding a stack with the form", () => {
     fireEvent.change(name, { target: { value: "small" } });
     expect(form.getByText("Starts 1 service.")).toBeTruthy();
 
-    await waitFor(() => expect(saveButton(dialog, /Add stack/).disabled).toBe(false));
-    fireEvent.click(saveButton(dialog, /Add stack/));
+    await waitFor(() => expect(saveButton(dialog, /Add run mode/).disabled).toBe(false));
+    fireEvent.click(saveButton(dialog, /Add run mode/));
     await waitFor(() => expect(sent("POST", "/workspaces/demo/stacks")).toHaveLength(1));
     const yaml = sent("POST", "/workspaces/demo/stacks")[0].body?.yaml ?? "";
     expect(yaml).toContain("name: small\n");
@@ -192,17 +192,17 @@ describe("adding a stack with the form", () => {
   it("won't save a taken name, or nothing at all, and says why", async () => {
     const dialog = await open();
     const form = within(dialog);
-    await waitFor(() => expect(saveButton(dialog, /Add stack/).disabled).toBe(false));
+    await waitFor(() => expect(saveButton(dialog, /Add run mode/).disabled).toBe(false));
 
     fireEvent.change(form.getByRole("textbox", { name: "Name" }), { target: { value: "full" } });
-    expect(form.getByText("This project already has a stack called full.")).toBeTruthy();
-    expect(saveButton(dialog, /Add stack/).disabled).toBe(true);
+    expect(form.getByText("This project already has a run mode called full.")).toBeTruthy();
+    expect(saveButton(dialog, /Add run mode/).disabled).toBe(true);
 
     fireEvent.change(form.getByRole("textbox", { name: "Name" }), { target: { value: "dev" } });
     fireEvent.click(form.getByRole("checkbox", { name: "Run api" }));
     fireEvent.click(form.getByRole("checkbox", { name: "Run db from compose.yaml" }));
     expect(form.getByText("Tick at least one service.")).toBeTruthy();
-    expect(saveButton(dialog, /Add stack/).disabled).toBe(true);
+    expect(saveButton(dialog, /Add run mode/).disabled).toBe(true);
   });
 
   it("shows the form's YAML in the second tab, and saves that text once it is changed by hand", async () => {
@@ -233,11 +233,11 @@ describe("adding a stack with the form", () => {
   it("still lets the YAML be written when the repos can't be looked at", async () => {
     mockServer({ foundFails: true });
     renderStacks();
-    fireEvent.click(await screen.findByRole("button", { name: /Add stack/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Add run mode/ }));
     const dialog = await editor();
     expect(await within(dialog).findByText(/couldn’t be looked at/)).toBeTruthy();
     openTab(dialog, "YAML");
-    expect(textbox(dialog).value).toContain("name: my-stack");
+    expect(textbox(dialog).value).toContain("name: my-run-mode");
   });
 });
 
@@ -245,32 +245,32 @@ describe("adding a stack", () => {
   it("has a template that names a repo of the workspace when nothing was found", async () => {
     mockServer();
     renderStacks();
-    fireEvent.click(await screen.findByRole("button", { name: /Add stack/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Add run mode/ }));
 
     const dialog = await editor();
-    expect(within(dialog).getByRole("heading", { name: "Add a stack" })).toBeTruthy();
+    expect(within(dialog).getByRole("heading", { name: "Add a run mode" })).toBeTruthy();
     expect(await within(dialog).findByText(/found nothing to run here/)).toBeTruthy();
-    expect(saveButton(dialog, /Add stack/).disabled).toBe(true); // the form has nothing to save
+    expect(saveButton(dialog, /Add run mode/).disabled).toBe(true); // the form has nothing to save
     openTab(dialog, "YAML");
     expect(textbox(dialog).value).toContain("repo: api");
-    expect(textbox(dialog).value).toContain("name: my-stack");
+    expect(textbox(dialog).value).toContain("name: my-run-mode");
   });
 
   it("fills the editor from an uploaded file, checks it, and saves it as it is", async () => {
     mockServer();
     renderStacks();
-    fireEvent.click(await screen.findByRole("button", { name: /Add stack/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Add run mode/ }));
     const dialog = await editor();
     openTab(dialog, "YAML");
 
-    fireEvent.change(within(dialog).getByLabelText("Stack file", { selector: "input" }), { target: { files: [fileOf(newYAML)] } });
+    fireEvent.change(within(dialog).getByLabelText("Run mode file", { selector: "input" }), { target: { files: [fileOf(newYAML)] } });
     await waitFor(() => expect(textbox(dialog).value).toBe(newYAML));
 
     // it is checked against this workspace's repos, once typing has stopped
     await waitFor(() => expect(sent("POST", "/workspaces/validate").some((c) => c.body?.yaml === newYAML && c.body?.kind === "stack" && c.body?.workspace_id === "demo")).toBe(true));
-    await waitFor(() => expect(saveButton(dialog, /Add stack/).disabled).toBe(false));
+    await waitFor(() => expect(saveButton(dialog, /Add run mode/).disabled).toBe(false));
 
-    fireEvent.click(saveButton(dialog, /Add stack/));
+    fireEvent.click(saveButton(dialog, /Add run mode/));
     await waitFor(() => expect(sent("POST", "/workspaces/demo/stacks")).toHaveLength(1));
     expect(sent("POST", "/workspaces/demo/stacks")[0].body).toEqual({ yaml: newYAML });
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
@@ -279,57 +279,57 @@ describe("adding a stack", () => {
   it("won't save a file with errors, and shows them with their line", async () => {
     mockServer();
     renderStacks();
-    fireEvent.click(await screen.findByRole("button", { name: /Add stack/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Add run mode/ }));
     const dialog = await editor();
     openTab(dialog, "YAML");
 
     fireEvent.change(textbox(dialog), { target: { value: newYAML.replace("repo: api", "repo: ghost") } });
     expect(await within(dialog).findByText(/no repo with id "ghost"/)).toBeTruthy();
     expect(within(dialog).getByText("line 5")).toBeTruthy();
-    expect(saveButton(dialog, /Add stack/).disabled).toBe(true);
+    expect(saveButton(dialog, /Add run mode/).disabled).toBe(true);
     expect(sent("POST", "/workspaces/demo/stacks")).toHaveLength(0);
   });
 
   it("refuses a file that is too large before sending it", async () => {
     mockServer();
     renderStacks();
-    fireEvent.click(await screen.findByRole("button", { name: /Add stack/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Add run mode/ }));
     const dialog = await editor();
     openTab(dialog, "YAML");
     const before = textbox(dialog).value;
 
     const big = new File([new Uint8Array(512 * 1024 + 1)], "big.yaml");
-    fireEvent.change(within(dialog).getByLabelText("Stack file", { selector: "input" }), { target: { files: [big] } });
+    fireEvent.change(within(dialog).getByLabelText("Run mode file", { selector: "input" }), { target: { files: [big] } });
 
     expect((await within(dialog).findByRole("alert")).textContent).toContain("too large");
     expect(textbox(dialog).value).toBe(before);
   });
 
   it("shows the server's reasons when it still refuses, and stays open", async () => {
-    mockServer({ saveError: { status: 422, body: { message: "the stack has errors, so it wasn't saved", issues: [refusedIssue] } } });
+    mockServer({ saveError: { status: 422, body: { message: "the run mode has errors, so it wasn't saved", issues: [refusedIssue] } } });
     renderStacks();
-    fireEvent.click(await screen.findByRole("button", { name: /Add stack/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Add run mode/ }));
     const dialog = await editor();
     openTab(dialog, "YAML");
 
     fireEvent.change(textbox(dialog), { target: { value: newYAML } });
-    await waitFor(() => expect(saveButton(dialog, /Add stack/).disabled).toBe(false));
-    fireEvent.click(saveButton(dialog, /Add stack/));
+    await waitFor(() => expect(saveButton(dialog, /Add run mode/).disabled).toBe(false));
+    fireEvent.click(saveButton(dialog, /Add run mode/));
 
     expect(await within(dialog).findByText(/no repo with id "ghost"/)).toBeTruthy();
     expect(screen.getByRole("dialog")).toBeTruthy();
   });
 
   it("says when the name is already taken", async () => {
-    mockServer({ saveError: { status: 409, body: { message: "a stack with that name already exists in this workspace" } } });
+    mockServer({ saveError: { status: 409, body: { message: "a run mode with that name already exists in this project" } } });
     renderStacks();
-    fireEvent.click(await screen.findByRole("button", { name: /Add stack/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Add run mode/ }));
     const dialog = await editor();
     openTab(dialog, "YAML");
 
     fireEvent.change(textbox(dialog), { target: { value: newYAML } });
-    await waitFor(() => expect(saveButton(dialog, /Add stack/).disabled).toBe(false));
-    fireEvent.click(saveButton(dialog, /Add stack/));
+    await waitFor(() => expect(saveButton(dialog, /Add run mode/).disabled).toBe(false));
+    fireEvent.click(saveButton(dialog, /Add run mode/));
 
     expect((await within(dialog).findByRole("alert")).textContent).toContain("already exists");
   });
@@ -337,10 +337,10 @@ describe("adding a stack", () => {
   it("is not offered for a sample workspace", async () => {
     mockServer({ sample: true });
     renderStacks("sample");
-    const add = (await screen.findByRole("button", { name: /Add stack/ })) as HTMLButtonElement;
+    const add = (await screen.findByRole("button", { name: /Add run mode/ })) as HTMLButtonElement;
     expect(add.disabled).toBe(true);
     expect(add.title).toMatch(/Example projects/);
-    const card = within(await screen.findByRole("region", { name: "Stack full" }));
+    const card = within(await screen.findByRole("region", { name: "Run mode full" }));
     expect(card.queryByRole("button", { name: /Edit full/ })).toBeNull();
     expect(card.queryByRole("button", { name: /Delete full/ })).toBeNull();
   });
@@ -367,7 +367,7 @@ describe("editing a stack", () => {
   });
 
   it("explains that a rename isn't allowed", async () => {
-    mockServer({ saveError: { status: 422, body: { message: "a stack can't be renamed here: delete it and add it again with the new name" } } });
+    mockServer({ saveError: { status: 422, body: { message: "a run mode can't be renamed here: delete it and add it again with the new name" } } });
     renderStacks();
     fireEvent.click(await screen.findByRole("button", { name: "Edit full" }));
     const dialog = await editor();
@@ -390,7 +390,7 @@ describe("editing a stack", () => {
     };
     mockServer({ runs: [running] });
     renderStacks();
-    const card = within(await screen.findByRole("region", { name: "Stack full" }));
+    const card = within(await screen.findByRole("region", { name: "Run mode full" }));
     await waitFor(() => expect((card.getByRole("button", { name: "Edit full" }) as HTMLButtonElement).disabled).toBe(true));
     expect((card.getByRole("button", { name: "Delete full" }) as HTMLButtonElement).disabled).toBe(true);
   });

@@ -236,7 +236,7 @@ export function Launcher() {
             <span aria-hidden>.</span>
           </h1>
           <p data-ui="launcher-about" className="m-0">
-            Link your repos, run their stacks, watch logs and health.
+            Link your repos, run them, watch logs and health.
           </p>
         </div>
         <LaunchMenu onPick={launch} />

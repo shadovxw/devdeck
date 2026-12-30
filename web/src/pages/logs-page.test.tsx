@@ -732,7 +732,7 @@ describe("a project's Logs tab", () => {
     renderLogs();
     await waitFor(async () => expect(options(await list())).toHaveLength(3));
     fireEvent.click(screen.getByRole("button", { name: "Clear" }));
-    expect(screen.getByRole("alertdialog").textContent).toContain("every service of this stack");
+    expect(screen.getByRole("alertdialog").textContent).toContain("every service of this run mode");
     fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Delete" }));
     await waitFor(() => expect(calls.some((c) => c.method === "DELETE" && c.url.endsWith("/logs"))).toBe(true));
   });
@@ -755,7 +755,7 @@ describe("a project's Logs tab", () => {
     mockServer({ entries: [] });
     renderLogs();
     const box = await list();
-    await waitFor(() => expect(box.textContent).toContain("Stack stopped · start it to stream logs"));
+    await waitFor(() => expect(box.textContent).toContain("Not running · start it to stream logs"));
     expect(await screen.findByText("No errors so far.", {}, { timeout: 100 }).catch(() => null)).toBeNull(); // the sample group still shows
   });
 });

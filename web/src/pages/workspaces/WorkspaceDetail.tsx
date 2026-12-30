@@ -80,8 +80,8 @@ export function Settings({ id, d, mine, onDeleted }: Readonly<{ id: string; d: D
 
       {mine && (
         <section aria-label="Danger zone" className="flex flex-col gap-2.5 bg-surface-2 p-4">
-          <h3 className="m-0 text-base font-semibold text-ink">Delete this workspace</h3>
-          <p className="m-0 text-sm leading-5 text-ink-3">Its files move to a trash folder inside your workspaces folder. Your repositories aren’t touched.</p>
+          <h3 className="m-0 text-base font-semibold text-ink">Delete this project</h3>
+          <p className="m-0 text-sm leading-5 text-ink-3">Its files move to a trash folder inside your projects folder. Your repositories aren’t touched.</p>
           {!confirming ? (
             <div>
               <Button variant="secondary" onClick={() => setConfirming(true)}>

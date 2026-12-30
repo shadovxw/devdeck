@@ -25,9 +25,9 @@ const (
 
 var (
 	// ErrFilterNotFound means the workspace has no saved filter with that id.
-	ErrFilterNotFound = errors.New("no such saved filter in this workspace")
+	ErrFilterNotFound = errors.New("no such saved filter in this project")
 	// ErrTooManyFilters means the workspace already has as many saved filters as it may.
-	ErrTooManyFilters = errors.New("this workspace has the most saved filters it can have")
+	ErrTooManyFilters = errors.New("this project has the most saved filters it can have")
 )
 
 type logFilters struct {

@@ -48,7 +48,7 @@ const built: Record<string, ReactElement> = {
 function NotFound() {
   return (
     <>
-      <PageHeader title="Not found" group="Workspace" />
+      <PageHeader title="Not found" group="devdeck" />
       <EmptyState
         icon={Compass}
         empty={{

@@ -1,6 +1,6 @@
 # Connecting Claude Code to devdeck
 
-devdeck has a connector for [Claude Code](https://claude.com/claude-code). Once connected, Claude can read what devdeck shows (what is running, logs, Doctor results, git accounts, remote hosts and which page you have open) instead of you copying text into a chat. It can only **read**: it can't start, stop, restart, deploy or change anything.
+devdeck has a connector for [Claude Code](https://claude.com/claude-code). Once connected, Claude can read what devdeck shows (what is running, logs, Health results, git accounts, remote hosts and which page you have open) instead of you copying text into a chat. It can only **read**: it can't start, stop, restart, deploy or change anything.
 
 ## Connect it
 
@@ -15,12 +15,12 @@ devdeck mcp install
 That runs `claude mcp add --scope user devdeck -- <path to devdeck> mcp` for you. The installer can do the same: tick **Connect devdeck to Claude Code**. Start a new Claude Code session and ask, for example:
 
 - "what is running in devdeck?"
-- "show the errors from the last hour in my `full` stack"
+- "show the errors from the last hour in my `full` run mode"
 - "what am I looking at?"
 
 To do it by hand, or to share the setup in a project, `devdeck mcp config` prints the JSON for a `.mcp.json` (`--full` writes the full path instead of relying on the PATH). To remove it: `devdeck mcp uninstall` (or `claude mcp remove devdeck`).
 
-The Doctor page has a **Claude Code** check that says whether it is connected.
+The Health page has a **Claude Code** check that says whether it is connected.
 
 devdeck must be running for Claude to read anything: the connector asks the running app. If it isn't, Claude is told to ask you to open it.
 

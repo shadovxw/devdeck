@@ -106,11 +106,11 @@ func registerLogWhere(g *echo.Group, m *workspace.Manager) {
 	g.GET("/workspaces/:id/stacks/:stack/logs/where", func(c echo.Context) error {
 		d, err := m.Get(c.Param("id"))
 		if errors.Is(err, workspace.ErrNotFound) {
-			return echo.NewHTTPError(http.StatusNotFound, "no such workspace")
+			return echo.NewHTTPError(http.StatusNotFound, "no such project")
 		}
 		if err != nil {
 			c.Logger().Error(oneLine(err))
-			return echo.NewHTTPError(http.StatusInternalServerError, "the workspace couldn't be read")
+			return echo.NewHTTPError(http.StatusInternalServerError, "the project couldn't be read")
 		}
 		// Only the user's own workspaces point at real folders.
 		if d.Source != workspace.SourceLocal || d.Workspace == nil {

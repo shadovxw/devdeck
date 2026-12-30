@@ -12,9 +12,9 @@ To stop the daily check, set **Settings → About → Check for updates** to **N
 
 1. Open **Settings → About** and press **Check now**.
 2. If a newer version is out, press **Download update**. devdeck downloads the installer and checks it against the release's `SHA256SUMS`. A file that doesn't match is deleted and never run.
-3. Press **Install and restart**. devdeck asks first, and says if it will stop running stacks. Then it closes, the installer updates it, and devdeck opens again.
+3. Press **Install and restart**. devdeck asks first, and says if it will stop running projects. Then it closes, the installer updates it, and devdeck opens again.
 
-Your settings, themes, workspaces and logs stay where they are (`%AppData%\devdeck`). Start-at-sign-in and the desktop icon stay as you chose them.
+Your settings, themes, projects and logs stay where they are (`%AppData%\devdeck`). Start-at-sign-in and the desktop icon stay as you chose them.
 
 **Claude Code can stay open.** Each Claude Code session runs its own `devdeck mcp`. The installer doesn't stop it: it moves the old program aside (`devdeck.old-<time>.exe`, next to the new one), so open sessions carry on with the old version and new ones get the new version. devdeck deletes the old file once nothing uses it. A `devdeck serve` you started in a terminal also stays on the old version until you restart it.
 

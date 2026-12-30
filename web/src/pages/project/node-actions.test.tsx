@@ -44,7 +44,7 @@ describe("a canvas node's buttons", () => {
     const n = node("demo-api", [{ id: "api", compose: false, state: "stopped" }]);
     const { rerender } = render(<NodeActions node={n} controls={controls({ running: false })} />);
     expect(btn("Start demo-api").disabled).toBe(true);
-    expect(btn("Restart demo-api").title).toBe("Start the stack first");
+    expect(btn("Restart demo-api").title).toBe("Start the project first");
 
     rerender(<NodeActions node={n} controls={controls({ busy: n.id })} />);
     expect(btn("Start demo-api").disabled).toBe(true);

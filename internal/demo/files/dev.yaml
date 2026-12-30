@@ -1,0 +1,30 @@
+# A command that starts with "devdeck" runs the devdeck you have open.
+version: 1
+name: dev
+description: The shop's page, its API and a worker that packs the orders.
+services:
+  - id: api
+    repo: api
+    kind: command
+    cmd: devdeck demo-service api --port 8311
+    port: 8311
+    log_parser: zerolog
+    ready:
+      http: http://127.0.0.1:8311/health
+  - id: web
+    repo: web
+    kind: command
+    cmd: devdeck demo-service web --port 8310 --api 8311
+    port: 8310
+    log_parser: zerolog
+    after: [api]
+    ready:
+      http: http://127.0.0.1:8310/health
+  - id: worker
+    repo: worker
+    kind: command
+    cmd: devdeck demo-service worker --api 8311
+    log_parser: zerolog
+    after: [api]
+    ready:
+      log: waiting for orders

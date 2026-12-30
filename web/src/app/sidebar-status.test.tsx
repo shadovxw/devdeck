@@ -71,7 +71,7 @@ describe("the sidebar's live status", () => {
 
     await waitFor(() => expect(dock.getByRole("link", { name: "Health" }).getAttribute("aria-describedby")).toBeTruthy());
     const health = dock.getByRole("link", { name: "Health" });
-    expect(document.getElementById(health.getAttribute("aria-describedby")!)!.textContent).toBe("Doctor found 2 problems");
+    expect(document.getElementById(health.getAttribute("aria-describedby")!)!.textContent).toBe("Health found 2 problems");
     expect(doctorAsked).toEqual(["/doctor?workspace=acme"]); // the default workspace, once
   });
 

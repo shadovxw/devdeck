@@ -242,7 +242,7 @@ describe("what is stored for each service", () => {
     await open();
     expect(await screen.findByText("Storing everything")).toBeTruthy();
     expect(screen.getByText("Storing lines that match WARN")).toBeTruthy();
-    expect(screen.getByText("from the stack file")).toBeTruthy();
+    expect(screen.getByText("from the run mode file")).toBeTruthy();
   });
 
   it("stops and restarts storing a service without editing a file", async () => {

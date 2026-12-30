@@ -541,7 +541,7 @@ export function HostsPage() {
           variant="hosts"
           empty={{
             headline: "No hosts connected",
-            text: "Add the machine to your workspace’s workspace.yaml, run devdeck agent on it, then come back here.",
+            text: "Add the machine to your project’s workspace.yaml, run devdeck agent on it, then come back here.",
             kicker: "00 $ Hosts · none connected",
             cta: { label: "Add host", to: "/workspaces" },
             command: "devdeck agent",

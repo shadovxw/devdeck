@@ -37,7 +37,7 @@ func registerStackFiles(g *echo.Group, m *workspace.Manager, sup *supervisor.Sup
 			return nil
 		}
 		if _, running := sup.Status(c.Param("id"), c.Param("stack")); running {
-			return echo.NewHTTPError(http.StatusConflict, "stop the stack before changing it")
+			return echo.NewHTTPError(http.StatusConflict, "stop the run mode before changing it")
 		}
 		return nil
 	}
@@ -45,7 +45,7 @@ func registerStackFiles(g *echo.Group, m *workspace.Manager, sup *supervisor.Sup
 	saved := func(c echo.Context, code int, st *workspace.StackFile, issues []workspace.Issue, err error) error {
 		switch {
 		case errors.Is(err, workspace.ErrInvalid):
-			return c.JSON(http.StatusUnprocessableEntity, invalidResponse{Message: "the stack has errors, so it wasn't saved", Issues: issues})
+			return c.JSON(http.StatusUnprocessableEntity, invalidResponse{Message: "the run mode has errors, so it wasn't saved", Issues: issues})
 		case err != nil:
 			return stackFileError(c, err)
 		}
@@ -103,7 +103,7 @@ func registerStackFiles(g *echo.Group, m *workspace.Manager, sup *supervisor.Sup
 func stackFileError(c echo.Context, err error) error {
 	switch {
 	case errors.Is(err, workspace.ErrNotFound):
-		return echo.NewHTTPError(http.StatusNotFound, "no such workspace")
+		return echo.NewHTTPError(http.StatusNotFound, "no such project")
 	case errors.Is(err, workspace.ErrStackNotFound):
 		return echo.NewHTTPError(http.StatusNotFound, err.Error())
 	case errors.Is(err, workspace.ErrReadOnly):
@@ -116,5 +116,5 @@ func stackFileError(c echo.Context, err error) error {
 		return echo.NewHTTPError(http.StatusUnprocessableEntity, err.Error())
 	}
 	c.Logger().Error(err)
-	return echo.NewHTTPError(http.StatusInternalServerError, "the stack couldn't be saved")
+	return echo.NewHTTPError(http.StatusInternalServerError, "the run mode couldn't be saved")
 }

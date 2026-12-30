@@ -157,7 +157,7 @@ type Input struct {
 }
 
 // ErrNoSuchStack is returned when Input.Stack names a stack the workspace lacks.
-var ErrNoSuchStack = errors.New("that stack doesn't exist in this workspace")
+var ErrNoSuchStack = errors.New("that run mode doesn't exist in this project")
 
 // Run performs every check that applies and returns the report. Checks run in
 // parallel; the report keeps a stable order.
@@ -198,7 +198,7 @@ func newBuilder(in Input) (*builder, error) {
 		in.Workspace, in.Stacks, in.Stack = &workspace.WorkspaceFile{}, nil, ""
 	}
 	if in.Workspace == nil {
-		return nil, fmt.Errorf("the workspace has errors, so there is nothing to check")
+		return nil, fmt.Errorf("the project has errors, so there is nothing to check")
 	}
 	p := withDefaults(in.Probes)
 	stacks := in.Stacks

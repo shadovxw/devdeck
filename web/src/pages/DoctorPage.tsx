@@ -20,7 +20,7 @@ import { FixButton } from "./doctor/FixButton";
 const GROUPS: Array<{ id: DoctorCheck["group"]; label: string }> = [
   { id: "tools", label: "Tools" },
   { id: "repos", label: "Repos" },
-  { id: "stacks", label: "Stacks" },
+  { id: "stacks", label: "Run modes" },
   { id: "git", label: "Git" },
   { id: "hosts", label: "Remote hosts" },
   { id: "claude", label: "Claude Code" },
@@ -102,7 +102,7 @@ export function DoctorPage() {
 
   return (
     <>
-      <PageHeader title={item.label} group={item.group} description="Checks your machine for the tools, repositories and stacks of a workspace, and helps you fix what is missing." />
+      <PageHeader title={item.label} group={item.group} description="Checks this computer for what a project needs to run, and helps you fix what is missing." />
 
       <Card aria-label="Checks" className="enter mt-4" style={stagger(1)}><CardHeader><CardTitle>Checks</CardTitle></CardHeader>
         <div className="flex flex-wrap items-center gap-3 pb-3">
@@ -117,7 +117,7 @@ export function DoctorPage() {
           ) : (
             <>
               <label className="sr-only" htmlFor="doctor-workspace">
-                Workspace
+                Project
               </label>
               <NativeSelect
                 id="doctor-workspace"
@@ -133,7 +133,7 @@ export function DoctorPage() {
               </NativeSelect>
 
               <label className="sr-only" htmlFor="doctor-stack">
-                Stack
+                Run mode
               </label>
               <NativeSelect
                 id="doctor-stack"
@@ -141,9 +141,9 @@ export function DoctorPage() {
                 value={stack ?? ""}
                 onChange={(e) => choose({ stack: e.target.value || undefined })}
                 disabled={!detail.data}
-                title="Check one stack, or the whole workspace"
+                title="Check one run mode, or the whole project"
               >
-                <NativeSelectOption value="">Whole workspace</NativeSelectOption>
+                <NativeSelectOption value="">Whole project</NativeSelectOption>
                 {detail.data?.stacks.map((s) => (
                   <NativeSelectOption key={s.name} value={s.name}>
                     {s.name}

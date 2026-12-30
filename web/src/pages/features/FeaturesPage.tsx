@@ -100,8 +100,8 @@ export function FeaturesPage() {
             none.length > 0 && problems.length === 0
               ? {
                   headline: "Add a plans repository",
-                  text: "Features live in a private git repository, one branch per plan. Add plans_repo to a workspace’s workspace.yaml to point devdeck at it. The Features guide in Docs says how.",
-                  cta: { label: "Open workspaces", to: "/workspaces" },
+                  text: "Features live in a private git repository, one branch per plan. Add plans_repo to a project’s workspace.yaml to point devdeck at it. The Features guide in Docs says how.",
+                  cta: { label: "Open projects", to: "/workspaces" },
                 }
               : {
                   headline: "No features yet",

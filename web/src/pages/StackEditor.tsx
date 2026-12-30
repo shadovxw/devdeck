@@ -19,8 +19,8 @@ const maxBytes = 512 * 1024;
 /** A starting point for a new stack: one Go service with a health check. */
 export function stackTemplate(repoId = "my-repo"): string {
   return `version: 1
-name: my-stack
-description: What this stack runs.
+name: my-run-mode
+description: What it runs.
 
 services:
   - id: api
@@ -104,7 +104,7 @@ export function StackEditor({ workspace, stack, template, taken = [], onClose }:
   const yamlPane = (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
-        <input ref={picker} type="file" accept=".yaml,.yml,text/yaml" onChange={upload} className="sr-only" aria-label="Stack file" tabIndex={-1} />
+        <input ref={picker} type="file" accept=".yaml,.yml,text/yaml" onChange={upload} className="sr-only" aria-label="Run mode file" tabIndex={-1} />
         <Button variant="secondary" onClick={() => picker.current?.click()}>
           <Upload size={17} aria-hidden />
           {editing ? "Replace from a file…" : "Upload a .yaml file…"}
@@ -118,12 +118,12 @@ export function StackEditor({ workspace, stack, template, taken = [], onClose }:
 
       {editing && file.isError && (
         <p role="alert" className="m-0 text-base text-critical">
-          Could not load this stack’s file.
+          Could not load this run mode’s file.
         </p>
       )}
 
       <label className="flex flex-col gap-1.5 text-sm text-ink-3">
-        Stack file
+        Run mode file
         <Textarea
           value={text}
           onChange={(e) => {
@@ -159,7 +159,7 @@ export function StackEditor({ workspace, stack, template, taken = [], onClose }:
     </p>
   ) : found.isError ? (
     <p role="alert" className="m-0 text-base text-critical">
-      The repos couldn’t be looked at. You can still write the stack in the YAML tab.
+      The repos couldn’t be looked at. You can still write the run mode in the YAML tab.
     </p>
   ) : (
     <StackForm
@@ -183,11 +183,11 @@ export function StackEditor({ workspace, stack, template, taken = [], onClose }:
     <Sheet open onOpenChange={(open) => !open && onClose()}>
       <SheetContent side="right" className="w-full gap-0 overflow-y-auto border-0 bg-surface-2 sm:max-w-2xl">
         <SheetHeader className="pe-12 pt-5">
-          <SheetTitle className="text-lg text-ink">{editing ? `Edit ${stack}` : "Add a stack"}</SheetTitle>
+          <SheetTitle className="text-lg text-ink">{editing ? `Edit ${stack}` : "Add a run mode"}</SheetTitle>
           <SheetDescription className="text-base leading-5 text-ink-3">
             {editing
-              ? "Change the file below. It is checked as you type and saved as you see it. The name can’t change here: to rename a stack, delete it and add it again."
-              : "Tick what this stack runs, or write its file in the YAML tab. Nothing is saved while it has errors."}
+              ? "Change the file below. It is checked as you type and saved as you see it. The name can’t change here: to rename a run mode, delete it and add it again."
+              : "Tick what this run mode runs, or write its file in the YAML tab. Nothing is saved while it has errors."}
           </SheetDescription>
         </SheetHeader>
 
@@ -196,7 +196,7 @@ export function StackEditor({ workspace, stack, template, taken = [], onClose }:
             yamlPane
           ) : (
             <Tabs value={tab} onValueChange={setTab} className="flex flex-col gap-4">
-              <TabsList aria-label="How to write the stack">
+              <TabsList aria-label="How to write the run mode">
                 <TabsTrigger value="form">Form</TabsTrigger>
                 <TabsTrigger value="yaml">YAML</TabsTrigger>
               </TabsList>
@@ -218,7 +218,7 @@ export function StackEditor({ workspace, stack, template, taken = [], onClose }:
               disabled={blocked}
             >
               {editing ? <Save size={18} aria-hidden /> : <Plus size={18} aria-hidden />}
-              {save.isPending ? "Saving…" : editing ? "Save changes" : "Add stack"}
+              {save.isPending ? "Saving…" : editing ? "Save changes" : "Add run mode"}
             </Button>
             <Button variant="secondary" onClick={onClose}>
               Cancel

@@ -39,18 +39,18 @@ func registerStacks(g *echo.Group, m *workspace.Manager, sup *supervisor.Supervi
 		id, stack := c.Param("id"), c.Param("stack")
 		d, err := m.Get(id)
 		if errors.Is(err, workspace.ErrNotFound) {
-			return echo.NewHTTPError(http.StatusNotFound, "no such workspace")
+			return echo.NewHTTPError(http.StatusNotFound, "no such project")
 		}
 		if err != nil {
 			c.Logger().Error(err)
-			return echo.NewHTTPError(http.StatusInternalServerError, "the workspace couldn't be read")
+			return echo.NewHTTPError(http.StatusInternalServerError, "the project couldn't be read")
 		}
 		// A stack's cmd is a program devdeck runs, so only the user's own workspaces may start.
 		if d.Source != workspace.SourceLocal {
-			return echo.NewHTTPError(http.StatusForbidden, "sample workspaces can't be started: copy it into your own workspace first")
+			return echo.NewHTTPError(http.StatusForbidden, "example projects can't be started: add your own project first")
 		}
 		if d.Workspace == nil || d.Errors > 0 {
-			return echo.NewHTTPError(http.StatusUnprocessableEntity, "this workspace has errors: fix them before starting a stack")
+			return echo.NewHTTPError(http.StatusUnprocessableEntity, "this project has errors: fix them before starting a run mode")
 		}
 
 		spec, err := supervisor.Plan(d.ID, workspace.ResolveRoot(d.Folder, d.Workspace.Root), d.Workspace, d.Stacks, stack)
@@ -70,7 +70,7 @@ func registerStacks(g *echo.Group, m *workspace.Manager, sup *supervisor.Supervi
 			return echo.NewHTTPError(http.StatusConflict, err.Error())
 		case err != nil:
 			c.Logger().Error(err)
-			return echo.NewHTTPError(http.StatusInternalServerError, "the stack couldn't be started")
+			return echo.NewHTTPError(http.StatusInternalServerError, "the run mode couldn't be started")
 		}
 		return c.JSON(http.StatusAccepted, run)
 	})
@@ -86,7 +86,7 @@ func registerStacks(g *echo.Group, m *workspace.Manager, sup *supervisor.Supervi
 		}
 		if err != nil {
 			c.Logger().Error(err)
-			return echo.NewHTTPError(http.StatusInternalServerError, "the stack couldn't be stopped")
+			return echo.NewHTTPError(http.StatusInternalServerError, "the run mode couldn't be stopped")
 		}
 		return c.NoContent(http.StatusNoContent)
 	})
