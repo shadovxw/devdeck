@@ -132,6 +132,7 @@ Today every step must be `uses: plugin.action`. Since no plugin has actions, add
 - **`run:`** a command in a repo, without a shell, as scripts do now. A step has either `uses` or `run`.
 - **`writes:`** whether the step changes something. Commands count as writing unless marked otherwise.
 - **`on_failure:`** steps to run when the flow fails.
+- **`if_exists:`** a file of the repo, such as `go.mod`; without it the step is skipped. Added in PR 7a, so one flow fits repos of different kinds.
 - **Triggers:** `file` (paths, debounced) and `event` (service crashed, build finished), beside `manual` and `schedule`.
 
 ```yaml

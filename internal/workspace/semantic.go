@@ -9,6 +9,9 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
+
+	"github.com/shadovxw/devdeck/sdk/proc"
 )
 
 // Options tune a check.
@@ -368,38 +371,76 @@ func checkReady(p *parsed, path string, r *Ready) []Issue {
 	return out
 }
 
-func checkFlow(p *parsed, f *FlowFile, knownPlugins []string) []Issue {
+func checkFlow(p *parsed, f *FlowFile, repoIDs map[string]bool, knownPlugins []string) []Issue {
 	var out []Issue
-	stepIDs := map[string]bool{}
-	deps := map[string][]string{}
-	var order []string
-	for i, st := range f.Steps {
-		path := fmt.Sprintf("/steps/%d", i)
-		if stepIDs[st.ID] {
-			out = append(out, p.issue(path+"/id", fmt.Sprintf("Step id %q is used more than once.", st.ID)))
+	used := map[string]bool{} // an id is unique in the whole flow, on_failure included
+	check := func(at string, steps []Step) {
+		ids := map[string]bool{}
+		deps := map[string][]string{}
+		var order []string
+		for i, st := range steps {
+			path := fmt.Sprintf("%s/%d", at, i)
+			if used[st.ID] {
+				out = append(out, p.issue(path+"/id", fmt.Sprintf("Step id %q is used more than once.", st.ID)))
+			}
+			used[st.ID], ids[st.ID] = true, true
+			order = append(order, st.ID)
+			deps[st.ID] = st.Needs
+			out = append(out, checkStep(p, path, st, f.ForEach == "repo", repoIDs, knownPlugins)...)
 		}
-		stepIDs[st.ID] = true
-		order = append(order, st.ID)
-		deps[st.ID] = st.Needs
-		if knownPlugins != nil {
-			if plugin, _, ok := strings.Cut(st.Uses, "."); ok && !slices.Contains(knownPlugins, plugin) {
-				out = append(out, p.warn(path+"/uses", fmt.Sprintf("There is no plugin %q installed. Installed: %s.", plugin, list(knownPlugins))))
+		for i, st := range steps {
+			for j, need := range st.Needs {
+				path := fmt.Sprintf("%s/%d/needs/%d", at, i, j)
+				switch {
+				case need == st.ID:
+					out = append(out, p.issue(path, "A step can't wait for itself."))
+				case !ids[need]:
+					out = append(out, p.issue(path, fmt.Sprintf("There is no step %q in this flow. Defined: %s.", need, list(order))))
+				}
 			}
 		}
-	}
-	for i, st := range f.Steps {
-		for j, need := range st.Needs {
-			path := fmt.Sprintf("/steps/%d/needs/%d", i, j)
-			switch {
-			case need == st.ID:
-				out = append(out, p.issue(path, "A step can't wait for itself."))
-			case !stepIDs[need]:
-				out = append(out, p.issue(path, fmt.Sprintf("There is no step %q in this flow. Defined: %s.", need, list(order))))
-			}
+		if cycle := findCycle(order, deps); cycle != nil {
+			out = append(out, p.issue(at, "These steps wait for each other in a loop, so none could run: "+strings.Join(cycle, " → ")+"."))
 		}
 	}
-	if cycle := findCycle(order, deps); cycle != nil {
-		out = append(out, p.issue("/steps", "These steps wait for each other in a loop, so none could run: "+strings.Join(cycle, " → ")+"."))
+	check("/steps", f.Steps)
+	check("/on_failure", f.OnFailure)
+	return out
+}
+
+func checkStep(p *parsed, path string, st Step, eachRepo bool, repoIDs map[string]bool, knownPlugins []string) []Issue {
+	var out []Issue
+	switch {
+	case st.Run == "" && st.Uses == "":
+		return append(out, p.issue(path, "A step needs run (a command) or uses (a plugin action)."))
+	case st.Run != "" && st.Uses != "":
+		out = append(out, p.issue(path+"/uses", "A step has either run or uses, not both."))
+	case st.Uses != "":
+		if plugin, _, ok := strings.Cut(st.Uses, "."); ok && knownPlugins != nil && !slices.Contains(knownPlugins, plugin) {
+			out = append(out, p.warn(path+"/uses", fmt.Sprintf("There is no plugin %q installed. Installed: %s.", plugin, list(knownPlugins))))
+		}
+	default:
+		if _, err := proc.SplitCommand(st.Run); err != nil {
+			out = append(out, p.issue(path+"/run", "This command can't run: "+err.Error()+"."))
+		}
+		if len(st.Inputs) > 0 {
+			out = append(out, p.issue(path+"/inputs", "Inputs are for a plugin action (uses). Write what a command needs in run."))
+		}
+		if st.Repo == "" && !eachRepo {
+			out = append(out, p.issue(path, "Say which repo the command runs in with repo, or run the flow in every repo with for_each: repo."))
+		}
+	}
+	switch {
+	case st.Repo != "" && eachRepo:
+		out = append(out, p.issue(path+"/repo", "This flow runs in every repo (for_each: repo), so a step can't name one."))
+	case st.Repo != "" && repoIDs != nil && !repoIDs[st.Repo]:
+		out = append(out, p.issue(path+"/repo", fmt.Sprintf("There is no repo with id %q in this project. Defined: %s.", st.Repo, list(keys(repoIDs)))))
+	}
+	if st.IfExists != "" && !insideRoot(st.IfExists) {
+		out = append(out, p.issue(path+"/if_exists", "The path must be inside the repo: relative, with no ..."))
+	}
+	if d, err := time.ParseDuration(st.Timeout); st.Timeout != "" && (err != nil || d <= 0) {
+		out = append(out, p.issue(path+"/timeout", "The timeout must be longer than nothing, such as 90s or 10m."))
 	}
 	return out
 }

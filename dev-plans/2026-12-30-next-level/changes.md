@@ -128,3 +128,18 @@ Tried in the browser with no projects: all three services were ready about half 
 through them, and a wanted error showed up in Logs.
 
 Still to do: the recording for the README.
+
+## PR 7a: `run` steps in a flow file
+
+Step 7 of the plan is split into four PRs: the format, the engine, the API with the commands, and script runs in the
+same history.
+
+- **A step has `run` (a command in a repo, without a shell) or `uses`.** It names its `repo`, unless the flow runs in
+  every repo (`for_each: repo`).
+- **`writes: false`** says a step only looks. Every other step counts as one that may change something.
+- **`on_failure:`** steps to run when a step failed. With `for_each: repo` they run in the repo where it failed.
+- **`if_exists: go.mod`** (not in the plan) skips a step in a repo without that file. Without it, one flow couldn't
+  check a Go repo and a Node repo, which is what `pre-pr-check` is for.
+- The check covers these, unknown repos, and commands that would need a shell. The sample `pre-pr-check` uses
+  commands now, since no plugin has actions.
+- Also: the reword of PR 6 had skipped a word before a full stop in the server's messages.

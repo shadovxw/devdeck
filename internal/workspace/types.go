@@ -245,9 +245,12 @@ type FlowFile struct {
 	Name        string   `yaml:"name" json:"name"`
 	Description string   `yaml:"description,omitempty" json:"description,omitempty"`
 	Trigger     *Trigger `yaml:"trigger,omitempty" json:"trigger,omitempty"`
-	ForEach     string   `yaml:"for_each,omitempty" json:"for_each,omitempty"`
-	Steps       []Step   `yaml:"steps" json:"steps"`
-	File        string   `yaml:"-" json:"file"`
+	// ForEach is "repo" to run the whole flow once for every repo of the project.
+	ForEach string `yaml:"for_each,omitempty" json:"for_each,omitempty"`
+	Steps   []Step `yaml:"steps" json:"steps"`
+	// OnFailure are the steps to run when one of Steps failed.
+	OnFailure []Step `yaml:"on_failure,omitempty" json:"on_failure,omitempty"`
+	File      string `yaml:"-" json:"file"`
 }
 
 // Trigger says when a flow runs.
@@ -257,14 +260,25 @@ type Trigger struct {
 	WorkItemStage string `yaml:"work_item_stage,omitempty" json:"work_item_stage,omitempty"`
 }
 
-// Step is one plugin action in a flow.
+// Step is one thing a flow does: a command (Run) or a plugin action (Uses).
 type Step struct {
-	ID       string         `yaml:"id" json:"id"`
-	Uses     string         `yaml:"uses" json:"uses"`
-	Inputs   map[string]any `yaml:"inputs,omitempty" json:"inputs,omitempty"`
-	Needs    []string       `yaml:"needs,omitempty" json:"needs,omitempty"`
-	Gate     string         `yaml:"gate,omitempty" json:"gate,omitempty"`
-	Approval bool           `yaml:"approval,omitempty" json:"approval,omitempty"`
-	Timeout  string         `yaml:"timeout,omitempty" json:"timeout,omitempty"`
-	Retries  int            `yaml:"retries,omitempty" json:"retries,omitempty"`
+	ID   string `yaml:"id" json:"id"`
+	Uses string `yaml:"uses,omitempty" json:"uses,omitempty"`
+	// Run is a command run in a repo's folder, without a shell.
+	Run string `yaml:"run,omitempty" json:"run,omitempty"`
+	// Repo is where Run runs. A flow with for_each: repo leaves it out.
+	Repo string `yaml:"repo,omitempty" json:"repo,omitempty"`
+	// IfExists is a file or folder of the repo; without it there, the step is skipped.
+	IfExists string `yaml:"if_exists,omitempty" json:"if_exists,omitempty"`
+	// WritesSet is writes: as written; Writes says what it means when it is left out.
+	WritesSet *bool          `yaml:"writes,omitempty" json:"writes,omitempty"`
+	Inputs    map[string]any `yaml:"inputs,omitempty" json:"inputs,omitempty"`
+	Needs     []string       `yaml:"needs,omitempty" json:"needs,omitempty"`
+	Gate      string         `yaml:"gate,omitempty" json:"gate,omitempty"`
+	Approval  bool           `yaml:"approval,omitempty" json:"approval,omitempty"`
+	Timeout   string         `yaml:"timeout,omitempty" json:"timeout,omitempty"`
+	Retries   int            `yaml:"retries,omitempty" json:"retries,omitempty"`
 }
+
+// Writes says whether the step may change something. It does unless the file says writes: false.
+func (s Step) Writes() bool { return s.WritesSet == nil || *s.WritesSet }

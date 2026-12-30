@@ -520,3 +520,53 @@ scripts:
 	has(t, issues, 12, SeverityError, `Script id "sync" is used more than once`)
 	has(t, issues, 13, SeverityError, `There is no repo with id "ghost"`)
 }
+
+func TestFlowRunSteps(t *testing.T) {
+	head := "version: 1\nname: demo\n"
+	each := head + "for_each: repo\nsteps:\n  - id: a\n"
+	one := head + "steps:\n  - id: a\n    run: go test ./...\n"
+	tests := []struct {
+		name, yaml string
+		line       int
+		want       string // empty: the file is fine
+	}{
+		{"in every repo", each + "    run: go test ./...\n    if_exists: go.mod\n    writes: false\n    timeout: 90s\n", 0, ""},
+		{"in one repo", one + "    repo: api\n", 0, ""},
+		{"with steps for a failure", one + "    repo: api\non_failure:\n  - id: tell\n    run: git status\n    repo: api\n", 0, ""},
+		{"neither run nor uses", each, 5, "needs run (a command) or uses"},
+		{"both run and uses", each + "    run: git status\n    uses: git.status\n", 7, "not both"},
+		{"needs a shell", each + "    run: go test ./... | tee out\n", 6, "needs a shell"},
+		{"inputs for a command", each + "    run: git status\n    inputs: { a: 1 }\n", 7, "Inputs are for a plugin action"},
+		{"no repo", one, 4, "Say which repo"},
+		{"an unknown repo", one + "    repo: nope\n", 6, `no repo with id "nope" in this project. Defined: api`},
+		{"a repo in a flow for every repo", each + "    run: git status\n    repo: api\n", 7, "can't name one"},
+		{"a file outside the repo", each + "    run: git status\n    if_exists: ../go.mod\n", 7, "inside the repo"},
+		{"no time at all", each + "    run: git status\n    timeout: 0s\n", 7, "longer than nothing"},
+		{"an id used in both lists", one + "    repo: api\non_failure:\n  - id: a\n    run: git status\n    repo: api\n", 8, `"a" is used more than once`},
+		{"on_failure waits for a normal step", one + "    repo: api\non_failure:\n  - id: b\n    run: git status\n    repo: api\n    needs: [a]\n", 11, `no step "a"`},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			issues := Check(KindFlow, "flows/demo.yaml", []byte(tt.yaml), map[string]bool{"api": true}, Options{})
+			if tt.want == "" {
+				if len(issues) != 0 {
+					t.Fatalf("issues = %s", dump(issues))
+				}
+				return
+			}
+			has(t, issues, tt.line, SeverityError, tt.want)
+		})
+	}
+}
+
+func TestAStepWritesUnlessItSaysNot(t *testing.T) {
+	no, yes := false, true
+	for _, tt := range []struct {
+		set  *bool
+		want bool
+	}{{nil, true}, {&yes, true}, {&no, false}} {
+		if got := (Step{WritesSet: tt.set}).Writes(); got != tt.want {
+			t.Errorf("Writes() = %v, want %v", got, tt.want)
+		}
+	}
+}

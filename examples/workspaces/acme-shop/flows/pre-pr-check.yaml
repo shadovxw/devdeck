@@ -1,21 +1,39 @@
 # yaml-language-server: $schema=../../../../internal/workspace/schemas/flow.schema.json
 version: 1
 name: pre-pr-check
-description: Look for secrets and known vulnerabilities before opening a pull request.
+description: Look for secrets, lint and run the tests before opening a pull request.
 
 trigger:
   manual: true
 
-# Run the whole flow once for every repo in the workspace.
+# Run the whole flow once for every repo in the project.
 for_each: repo
 
-# "uses" names a devdeck plugin action here. It is not a GitHub Actions step, so the
-# GitHub Actions pinning rule does not apply (hence the nosemgrep comments).
+# Steps run at the same time unless one needs another. if_exists skips a step in a repo of
+# another kind. writes: false says a step only looks, so devdeck doesn't ask before it.
 steps:
   - id: secrets
-    uses: gitleaks.scan # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
+    run: gitleaks dir . --no-banner --redact
+    writes: false
 
-  - id: vulnerabilities
-    uses: trivy.scan # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
-    needs: [secrets]
-    gate: steps.vulnerabilities.outputs.findings_count == 0
+  - id: go-vet
+    run: go vet ./...
+    if_exists: go.mod
+    writes: false
+
+  - id: go-test
+    run: go test ./...
+    if_exists: go.mod
+    needs: [go-vet]
+    writes: false
+
+  - id: web-lint
+    run: npm run lint --if-present
+    if_exists: package.json
+    writes: false
+
+  - id: web-test
+    run: npm run test --if-present
+    if_exists: package.json
+    needs: [web-lint]
+    writes: false

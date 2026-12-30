@@ -126,7 +126,7 @@ func checkStackText(file string, data []byte, repoIDs map[string]bool) (*StackFi
 	return s, issues
 }
 
-func checkFlowText(file string, data []byte, opts Options) (*FlowFile, []Issue) {
+func checkFlowText(file string, data []byte, repoIDs map[string]bool, opts Options) (*FlowFile, []Issue) {
 	p, issues := parse(file, data)
 	if p == nil {
 		return nil, issues
@@ -139,7 +139,7 @@ func checkFlowText(file string, data []byte, opts Options) (*FlowFile, []Issue) 
 	if !ok {
 		return nil, append(issues, p.issue("", "The file couldn't be read into a flow."))
 	}
-	issues = append(issues, checkFlow(p, f, opts.KnownPlugins)...)
+	issues = append(issues, checkFlow(p, f, repoIDs, opts.KnownPlugins)...)
 	if stem := stemOf(file); stem != f.Name {
 		issues = append(issues, p.warn("/name", fmt.Sprintf("The name %q doesn't match the file name %q.", f.Name, stem)))
 	}
@@ -163,7 +163,7 @@ func Check(k Kind, file string, data []byte, repoIDs map[string]bool, opts Optio
 	case KindStack:
 		_, issues = checkStackText(file, data, repoIDs)
 	case KindFlow:
-		_, issues = checkFlowText(file, data, opts)
+		_, issues = checkFlowText(file, data, repoIDs, opts)
 	case KindFeature:
 		_, issues = checkFeatureText(file, data, opts.Repos)
 	default:
@@ -252,7 +252,7 @@ func LoadDir(dir string, opts Options) (*Loaded, error) {
 			l.Issues = append(l.Issues, Issue{File: rel, Severity: SeverityError, Message: "The file can't be read: " + err.Error()})
 			continue
 		}
-		f, issues := checkFlowText(rel, raw, opts)
+		f, issues := checkFlowText(rel, raw, repoIDs, opts)
 		l.Issues = append(l.Issues, issues...)
 		if f == nil {
 			continue
