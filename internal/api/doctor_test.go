@@ -43,7 +43,6 @@ func TestDoctorEndpoint(t *testing.T) {
 	}
 
 	for url, want := range map[string]int{
-		"/api/v1/doctor":                                   http.StatusBadRequest,
 		"/api/v1/doctor?workspace=nope":                    http.StatusNotFound,
 		"/api/v1/doctor?workspace=acme-shop&stack=missing": http.StatusNotFound,
 		"/api/v1/doctor?workspace=..":                      http.StatusNotFound,

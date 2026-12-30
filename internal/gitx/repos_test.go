@@ -178,3 +178,18 @@ func TestCountSince(t *testing.T) {
 		}
 	}
 }
+
+func TestSetIdentityWritesTheComputersOwnConfig(t *testing.T) {
+	env, file := gitEnv(t)
+	g := Git{Env: env}
+	if err := g.SetIdentity(t.Context(), "--unset", ""); err != nil { // a value is never read as an option
+		t.Fatal(err)
+	}
+	if err := g.SetIdentity(t.Context(), "", "dev@example.com"); err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(file)
+	if err != nil || !strings.Contains(string(b), "name = --unset") || !strings.Contains(string(b), "email = dev@example.com") {
+		t.Errorf("config = %q, %v", b, err)
+	}
+}

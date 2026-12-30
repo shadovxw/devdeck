@@ -388,3 +388,37 @@ func TestServeEndToEnd(t *testing.T) {
 		t.Errorf("non-loopback address: exit code %d, want 2", code)
 	}
 }
+
+// Connect is `mcp install` for the running app: the same command, and an error instead of text.
+func TestConnect(t *testing.T) {
+	tests := []struct {
+		name    string
+		rec     recorder
+		again   bool
+		wantErr string
+		wantRan string
+	}{
+		{"adds the connector", recorder{exe: "/opt/devdeck", claude: "claude"}, false, "", "claude mcp add --scope user devdeck -- /opt/devdeck mcp"},
+		{"replaces an old one", recorder{exe: "/opt/devdeck", claude: "claude"}, true, "", "claude mcp remove --scope user devdeck; claude mcp add --scope user devdeck -- /opt/devdeck mcp"},
+		{"claude is not installed", recorder{exe: "/opt/devdeck", claudeErr: errors.New("not found")}, true, "isn't on the PATH", ""},
+		{"a program go run made", recorder{exe: "/tmp/go-build123/b001/exe/devdeck", claude: "claude"}, false, "build it first", ""},
+		{"claude refuses", recorder{exe: "/opt/devdeck", claude: "claude", runErr: errors.New("exit status 1")}, false, "couldn't add", "claude mcp add --scope user devdeck -- /opt/devdeck mcp"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			var ran []string
+			env := tc.rec.env(nil, nil)
+			env.Run = func(_ context.Context, name string, args []string, _, _ io.Writer) error {
+				ran = append(ran, name+" "+strings.Join(args, " "))
+				return tc.rec.runErr
+			}
+			err := connect(t.Context(), env, tc.again)
+			if (err == nil) != (tc.wantErr == "") || err != nil && !strings.Contains(err.Error(), tc.wantErr) {
+				t.Errorf("err = %v, want %q", err, tc.wantErr)
+			}
+			if got := strings.Join(ran, "; "); got != tc.wantRan {
+				t.Errorf("ran %q, want %q", got, tc.wantRan)
+			}
+		})
+	}
+}

@@ -23,6 +23,8 @@ func knownPlaces(binary string) []string {
 				out = append(out, filepath.Join(base, "Amazon", "SessionManagerPlugin", "bin", "session-manager-plugin.exe"))
 			case "aws":
 				out = append(out, filepath.Join(base, "Amazon", "AWSCLIV2", "aws.exe"))
+			case "gh":
+				out = append(out, filepath.Join(base, "GitHub CLI", "gh.exe"), filepath.Join(base, "Programs", "GitHub CLI", "gh.exe"))
 			}
 		}
 		return out

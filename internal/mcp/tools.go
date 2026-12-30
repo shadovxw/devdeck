@@ -255,6 +255,9 @@ func (c *client) doctor(ctx context.Context, args json.RawMessage) (string, erro
 	if err := json.Unmarshal(body, &rep); err != nil {
 		return "", errors.New("devdeck sent an answer that can't be read")
 	}
+	for i := range rep.Checks {
+		rep.Checks[i].Action = nil // a button for the user; Claude only reads
+	}
 	return withJSON(fmt.Sprintf("%d failed, %d warnings, %d passed.", rep.Failures, rep.Warnings, rep.Passed), rep)
 }
 

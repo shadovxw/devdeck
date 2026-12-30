@@ -315,6 +315,17 @@ func registerGit(g *echo.Group, svc *gitx.Service, m *workspace.Manager) {
 
 const opClone = "clone"
 
+// cloneRepo clones an address into dir, with the name and email of the account its rules choose.
+func cloneRepo(ctx context.Context, svc *gitx.Service, cfg gitx.Config, remote, dir string) (string, error) {
+	var cn *gitx.Connection
+	if rm, ok := gitx.ParseRemote(remote); ok {
+		if found, ok := cfg.ConnectionFor(rm); ok {
+			cn = &found
+		}
+	}
+	return svc.Git.Clone(ctx, remote, dir, cn)
+}
+
 // runRepoOp runs one operation and turns a refusal or a git failure into an HTTP error.
 func runRepoOp(ctx context.Context, svc *gitx.Service, cfg gitx.Config, row *repoRow, name string) (string, error) {
 	if name == opClone {
@@ -322,13 +333,7 @@ func runRepoOp(ctx context.Context, svc *gitx.Service, cfg gitx.Config, row *rep
 		if !ok {
 			return "", echo.NewHTTPError(http.StatusUnprocessableEntity, "the workspace gives no https github.com address for this repository")
 		}
-		var cn *gitx.Connection
-		if rm, ok := gitx.ParseRemote(remote); ok {
-			if found, ok := cfg.ConnectionFor(rm); ok {
-				cn = &found
-			}
-		}
-		out, err := svc.Git.Clone(ctx, remote, row.Path, cn)
+		out, err := cloneRepo(ctx, svc, cfg, remote, row.Path)
 		if err != nil {
 			return "", echo.NewHTTPError(http.StatusBadGateway, err.Error())
 		}

@@ -142,18 +142,31 @@ export function useCreateWorkspace() {
 
 /**
  * Checks the machine for a workspace, or for one of its stacks. Slow, so on demand; `every` (ms)
- * re-checks in the background, for the sidebar's Health dot (app/nav-status.ts).
+ * re-checks in the background, for the sidebar's Health dot (app/nav-status.ts). An empty workspace
+ * checks what every project needs, for when there is none yet.
  */
 export function useDoctor(workspace: string | undefined, stack: string | undefined, every?: number) {
-  const query = new URLSearchParams({ workspace: workspace ?? "" });
+  const query = new URLSearchParams();
+  if (workspace) query.set("workspace", workspace);
   if (stack) query.set("stack", stack);
   return useQuery({
     queryKey: ["doctor", workspace ?? "", stack ?? ""],
-    queryFn: ({ signal }) => api.get<DoctorReport>(`/doctor?${query}`, signal),
-    enabled: Boolean(workspace),
+    queryFn: ({ signal }) => api.get<DoctorReport>(workspace ? `/doctor?${query}` : "/doctor", signal),
+    enabled: workspace !== undefined,
     refetchOnWindowFocus: false,
     refetchInterval: every,
     retry: false,
+  });
+}
+
+/** Makes the fix a check offers, then checks again. The values may be secrets: they are only sent. */
+export function useFix(workspace: string, stack: string | undefined) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { check: string; values: Record<string, string> }) => api.post<void>("/doctor/fix", { workspace, stack, confirm: true, ...v }),
+    // after a failure too: something may have changed, or the check may be fine by now
+    onSettled: () => qc.invalidateQueries({ queryKey: ["doctor"] }),
+    gcTime: 0,
   });
 }
 

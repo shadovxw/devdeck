@@ -35,6 +35,7 @@ const report: DoctorReport = {
       status: "fail",
       detail: "go not found on PATH",
       fix: ["winget install --id GoLang.Go -e", "https://go.dev/dl/"],
+      action: { label: "Install Go", does: "This downloads and installs Go.", command: "winget install --id GoLang.Go -e --source winget" },
     },
     { id: "docker:engine", group: "tools", title: "Docker is running", status: "fail", fix: ["Start Docker Desktop, then check again."] },
     { id: "repo:api", group: "repos", title: "Repo api", status: "ok", detail: "/code/api" },
@@ -45,17 +46,28 @@ const report: DoctorReport = {
       title: "api: .env",
       status: "warn",
       detail: ".env is missing.",
+      action: {
+        label: "Create .env",
+        does: "This copies .env.example to .env in /code/api.",
+        warning: "Git doesn't ignore .env in this repo.",
+        fields: [{ name: "API_KEY", label: "API_KEY", secret: true }],
+      },
     },
   ],
 };
 
 const urls: string[] = [];
+const fixes: unknown[] = [];
 
-function mockServer(opts: { list?: WorkspaceSummary[]; doctorError?: { status: number; message: string } } = {}) {
+function mockServer(opts: { list?: WorkspaceSummary[]; doctorError?: { status: number; message: string }; fix?: () => Response | Promise<Response> } = {}) {
   vi.stubGlobal(
     "fetch",
-    vi.fn((url: string) => {
+    vi.fn((url: string, init?: RequestInit) => {
       urls.push(url);
+      if (url === "/api/v1/doctor/fix") {
+        fixes.push(JSON.parse(String(init?.body)));
+        return Promise.resolve(opts.fix?.() ?? new Response(null, { status: 204 }));
+      }
       if (url === "/api/v1/health") return Promise.resolve(Response.json({ status: "ok", version: "test" }));
       if (url === "/api/v1/workspaces") return Promise.resolve(Response.json(opts.list ?? [demo]));
       if (url === "/api/v1/workspaces/demo") {
@@ -89,15 +101,66 @@ afterEach(() => {
   useUi.setState({ sidebarOpen: false, closedGroups: [] });
   vi.unstubAllGlobals();
   urls.length = 0;
+  fixes.length = 0;
 });
 
 describe("doctor page", () => {
-  it("asks for a workspace first when there is none", async () => {
+  it("checks what every project needs when there is no project", async () => {
     mockServer({ list: [] });
     renderAt("/doctor");
-    expect(await screen.findByRole("heading", { name: "Add a workspace first" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: /Add workspace/ }).getAttribute("href")).toBe("/workspaces");
-    expect(urls.some((u) => u.startsWith("/api/v1/doctor"))).toBe(false);
+    expect(await screen.findByRole("region", { name: "Tools" })).toBeTruthy();
+    expect(urls).toContain("/api/v1/doctor");
+    expect(screen.getByRole("link", { name: "Add a project" }).getAttribute("href")).toBe("/workspaces");
+    expect(screen.queryByLabelText("Stack")).toBeNull();
+  });
+
+  it("asks before a fix, sends the check and the values, then checks again", async () => {
+    mockServer();
+    renderAt("/doctor");
+    fireEvent.click(await screen.findByRole("button", { name: "Create .env" }));
+
+    const pop = within(screen.getByRole("alertdialog"));
+    expect(pop.getByText(/copies .env.example to .env/)).toBeTruthy();
+    expect(pop.getByText(/doesn't ignore/)).toBeTruthy();
+    expect(fixes).toEqual([]);
+    const field = pop.getByLabelText<HTMLInputElement>("API_KEY");
+    expect(field.type).toBe("password");
+    fireEvent.change(field, { target: { value: "typed" } });
+    const checksBefore = urls.filter((u) => u.startsWith("/api/v1/doctor?")).length;
+    fireEvent.click(pop.getByRole("button", { name: "Create .env" }));
+
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    // the id and the values only: the page never sends a command
+    expect(fixes).toEqual([{ workspace: "demo", confirm: true, check: "stack:full:api:env", values: { API_KEY: "typed" } }]);
+    expect(urls.filter((u) => u.startsWith("/api/v1/doctor?")).length).toBeGreaterThan(checksBefore);
+  });
+
+  it("keeps what was typed when a fix is refused", async () => {
+    mockServer({ fix: () => Response.json({ message: ".env is already there" }, { status: 422 }) });
+    renderAt("/doctor");
+    fireEvent.click(await screen.findByRole("button", { name: "Create .env" }));
+    const pop = within(screen.getByRole("alertdialog"));
+    fireEvent.change(pop.getByLabelText("API_KEY"), { target: { value: "typed" } });
+    fireEvent.click(pop.getByRole("button", { name: "Create .env" }));
+    expect((await pop.findByRole("alert")).textContent).toBe(".env is already there");
+    expect(pop.getByLabelText<HTMLInputElement>("API_KEY").value).toBe("typed");
+  });
+
+  it("shows the exact command, closes the pop-up while it runs, and says why it failed", async () => {
+    let answer: (r: Response) => void = () => undefined;
+    mockServer({ fix: () => new Promise<Response>((r) => (answer = r)) });
+    renderAt("/doctor");
+    fireEvent.click(await screen.findByRole("button", { name: "Install Go" }));
+    const pop = within(screen.getByRole("alertdialog"));
+    expect(pop.getByText("winget install --id GoLang.Go -e --source winget")).toBeTruthy();
+    fireEvent.click(pop.getByRole("button", { name: "Install Go" }));
+
+    const working = await screen.findByRole<HTMLButtonElement>("button", { name: "Working…" });
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    expect(working.disabled).toBe(true);
+    answer(Response.json({ message: "winget couldn't install GoLang.Go" }, { status: 422 }));
+    expect((await screen.findByRole("alert")).textContent).toBe("winget couldn't install GoLang.Go");
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Install Go" }).disabled).toBe(false);
   });
 
   it("checks the first workspace and groups what it found", async () => {

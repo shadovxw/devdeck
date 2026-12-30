@@ -3,8 +3,9 @@
 // folders and env files are there, the ports are free and git knows who you are.
 //
 // Every check only reads: it runs "--version", "docker info" and "git config",
-// looks at files and tries to open a port. Nothing is installed or changed; a
-// failed check says what to do and the user does it.
+// looks at files and tries to open a port. A failed check says what to do. For some
+// of them devdeck can do it (Action); that only happens through Fix, for one check,
+// after the user has agreed to it.
 package doctor
 
 import (
@@ -54,6 +55,8 @@ type Check struct {
 	Detail string `json:"detail,omitempty"`
 	// Fix is what to do about it: commands to run or a link to open.
 	Fix []string `json:"fix,omitempty"`
+	// Action is the fix devdeck can make itself, when there is one.
+	Action *Action `json:"action,omitempty"`
 	// Stack names the stack the check belongs to, when it belongs to one.
 	Stack string `json:"stack,omitempty"`
 }
@@ -87,6 +90,8 @@ type Probes struct {
 	// AWSIdentity returns nil when the AWS CLI is signed in with the profile ("" is the
 	// default one), and otherwise what the CLI said.
 	AWSIdentity func(ctx context.Context, profile, region string) error
+	// GitIgnores says whether git ignores a file of the repo in dir. known is false when git can't tell.
+	GitIgnores func(ctx context.Context, dir, file string) (ignored, known bool)
 	// ClaudeConnector says whether Claude Code has devdeck's connector. Nil leaves the check
 	// out (a run before starting a stack has no use for it); the Doctor page sets
 	// DetectClaudeConnector.
@@ -121,6 +126,10 @@ func DefaultProbes() Probes {
 			}
 			return strings.TrimSpace(res.Stdout)
 		},
+		GitIgnores: func(ctx context.Context, dir, file string) (bool, bool) {
+			res, err := proc.Run(ctx, proc.Cmd{Name: "git", Args: []string{"-C", dir, "check-ignore", "-q", "--", file}, Timeout: 5 * time.Second})
+			return err == nil && res.ExitCode == 0, err == nil && res.ExitCode <= 1
+		},
 		Dial:        dial,
 		AWSIdentity: awsIdentity,
 	}
@@ -140,7 +149,11 @@ type Input struct {
 	Plugins *sdk.Registry
 	// OwnPorts are ports held by services devdeck itself is running, so they don't count as taken.
 	OwnPorts map[int]bool
-	Probes   Probes
+	// Basics checks only what any project needs, for a computer that has none yet: Workspace is not used.
+	Basics bool
+	Probes Probes
+	// Fixers make the fixes that are offered. Nil offers none.
+	Fixers *Fixers
 }
 
 // ErrNoSuchStack is returned when Input.Stack names a stack the workspace lacks.
@@ -149,26 +162,9 @@ var ErrNoSuchStack = errors.New("that stack doesn't exist in this workspace")
 // Run performs every check that applies and returns the report. Checks run in
 // parallel; the report keeps a stable order.
 func Run(ctx context.Context, in Input) (Report, error) {
-	if in.Workspace == nil {
-		return Report{}, fmt.Errorf("the workspace has errors, so there is nothing to check")
-	}
-	p := withDefaults(in.Probes)
-	stacks := in.Stacks
-	if in.Stack != "" {
-		stacks = nil
-		for _, s := range in.Stacks {
-			if s.Name == in.Stack {
-				stacks = append(stacks, s)
-			}
-		}
-		if len(stacks) == 0 {
-			return Report{}, ErrNoSuchStack
-		}
-	}
-
-	b := &builder{in: in, p: p, stacks: stacks, repos: map[string]workspace.Repo{}}
-	for _, r := range in.Workspace.Repos {
-		b.repos[r.ID] = r
+	b, err := newBuilder(in)
+	if err != nil {
+		return Report{}, err
 	}
 	jobs := b.jobs()
 
@@ -197,6 +193,34 @@ func Run(ctx context.Context, in Input) (Report, error) {
 	return rep, nil
 }
 
+func newBuilder(in Input) (*builder, error) {
+	if in.Basics {
+		in.Workspace, in.Stacks, in.Stack = &workspace.WorkspaceFile{}, nil, ""
+	}
+	if in.Workspace == nil {
+		return nil, fmt.Errorf("the workspace has errors, so there is nothing to check")
+	}
+	p := withDefaults(in.Probes)
+	stacks := in.Stacks
+	if in.Stack != "" {
+		stacks = nil
+		for _, s := range in.Stacks {
+			if s.Name == in.Stack {
+				stacks = append(stacks, s)
+			}
+		}
+		if len(stacks) == 0 {
+			return nil, ErrNoSuchStack
+		}
+	}
+
+	b := &builder{in: in, p: p, stacks: stacks, repos: map[string]workspace.Repo{}}
+	for _, r := range in.Workspace.Repos {
+		b.repos[r.ID] = r
+	}
+	return b, nil
+}
+
 func withDefaults(p Probes) Probes {
 	d := DefaultProbes()
 	if p.Tool == nil {
@@ -213,6 +237,9 @@ func withDefaults(p Probes) Probes {
 	}
 	if p.GitConfig == nil {
 		p.GitConfig = d.GitConfig
+	}
+	if p.GitIgnores == nil {
+		p.GitIgnores = d.GitIgnores
 	}
 	if p.AWSIdentity == nil {
 		p.AWSIdentity = d.AWSIdentity

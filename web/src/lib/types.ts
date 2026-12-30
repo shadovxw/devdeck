@@ -117,6 +117,17 @@ export type Validation = { valid: boolean; issues: Issue[] };
 
 export type CheckStatus = "ok" | "warn" | "fail";
 
+/** A fix devdeck can make itself for a check. The page sends the check's id and the fields, never a command. */
+export type DoctorAction = {
+  label: string;
+  /** What will happen, in a sentence or two. */
+  does: string;
+  /** The exact command, when the fix is one. Only shown. */
+  command?: string;
+  warning?: string;
+  fields?: { name: string; label: string; required?: boolean; secret?: boolean }[];
+};
+
 export type DoctorCheck = {
   id: string;
   group: "tools" | "repos" | "stacks" | "git" | "hosts" | "claude";
@@ -125,6 +136,7 @@ export type DoctorCheck = {
   detail?: string;
   /** What to do about it: commands to run, a link, or a sentence. */
   fix?: string[];
+  action?: DoctorAction;
   stack?: string;
 };
 
