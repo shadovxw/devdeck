@@ -158,7 +158,7 @@ func vitePort(src string) int {
 func blank(src string) string {
 	out := []byte(src)
 	for i := 0; i < len(out); {
-		end := i
+		var end int
 		switch rest := src[i:]; {
 		case strings.HasPrefix(rest, "//"):
 			if end = strings.IndexByte(rest, '\n'); end < 0 {
