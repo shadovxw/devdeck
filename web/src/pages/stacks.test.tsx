@@ -213,6 +213,23 @@ describe("a project's Run tab", () => {
     expect((within(screen.getByRole("region", { name: "Stack full" })).getByRole("button", { name: /Start/ }) as HTMLButtonElement).disabled).toBe(false);
   });
 
+  it("says in the Run button's toast what stopped the start, and opens Health for it", async () => {
+    const more = ["one", "two"].map((id) => ({ id, group: "stacks" as const, title: `Problem ${id}`, status: "fail" as const }));
+    mockServer({ startAnswer: () => Response.json({ ...refusal, report: { ...refusal.report, failures: 3, checks: [...refusal.report.checks, ...more] } }, { status: 422 }) });
+    renderAt("/workspaces/demo");
+    fireEvent.click(within(await screen.findByRole("tablist", { name: "Project sections" })).getByRole("button", { name: "Run" }));
+
+    expect(await screen.findByText("Can’t start full")).toBeTruthy();
+    expect(screen.getByText(/go not found on PATH winget install/)).toBeTruthy();
+    expect(screen.getByText("Problem one")).toBeTruthy();
+    expect(screen.queryByText("Problem two")).toBeNull(); // two are named, the rest are counted
+    expect(screen.getByText("And 1 more.")).toBeTruthy();
+    expect(screen.queryByText(/Git 2.30/)).toBeNull(); // that check passed
+
+    fireEvent.click(screen.getByRole("button", { name: "Open Health" }));
+    await waitFor(() => expect(calls.some((c) => c.url.includes("/doctor?workspace=demo&stack=full"))).toBe(true));
+  });
+
   it("shows a plain message for any other refusal", async () => {
     mockServer({ startAnswer: () => Response.json({ message: "that stack is already running" }, { status: 409 }) });
     renderAt(RUN);

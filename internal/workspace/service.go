@@ -219,12 +219,23 @@ func (s *Manager) Validate(k Kind, yamlText, workspaceID string) []Issue {
 		}
 	}
 	file := string(k) + ".yaml"
+	if k == KindStack {
+		// A stack is saved under its own name, so its name can't disagree with the file's.
+		if st, _ := checkStackText(file, []byte(yamlText), repoIDs); st != nil {
+			file = "stacks/" + st.Name + ".yaml"
+		}
+	}
 	return Check(k, file, []byte(yamlText), repoIDs, Options{KnownPlugins: s.plugins()})
 }
 
 // Create saves a new workspace. It never overwrites one. When the YAML has
 // errors nothing is written, and the issues come back with ErrInvalid.
 func (s *Manager) Create(yamlText string) (*Summary, []Issue, error) {
+	return s.CreateWithStack(yamlText, "")
+}
+
+// CreateWithStack is Create with the workspace's first stack ("" for none). Both are saved or neither is.
+func (s *Manager) CreateWithStack(yamlText, stackText string) (*Summary, []Issue, error) {
 	if s.Dir == "" {
 		return nil, nil, ErrNoDir
 	}
@@ -232,16 +243,38 @@ func (s *Manager) Create(yamlText string) (*Summary, []Issue, error) {
 	if w == nil || HasErrors(issues) {
 		return nil, tidy(issues), ErrInvalid
 	}
+	if stackText != "" {
+		repoIDs := map[string]bool{}
+		for _, r := range w.Repos {
+			repoIDs[r.ID] = true
+		}
+		if _, issues, err := checkNewStack(stackText, repoIDs); err != nil {
+			return nil, issues, err
+		}
+	}
 	// The name was checked against the id pattern by the schema, so it is a safe folder name.
 	dir := filepath.Join(s.Dir, w.Name)
 	if _, taken := s.folders()[w.Name]; taken {
 		return nil, nil, ErrExists
 	}
-	if err := os.MkdirAll(dir, 0o755); err != nil {
+	if err := os.MkdirAll(s.Dir, 0o755); err != nil {
+		return nil, nil, err
+	}
+	// Mkdir, not MkdirAll: the folder is new, so taking it away again when a file can't be saved loses nothing.
+	if err := os.Mkdir(dir, 0o755); errors.Is(err, os.ErrExist) {
+		return nil, nil, ErrExists
+	} else if err != nil {
 		return nil, nil, err
 	}
 	if err := os.WriteFile(filepath.Join(dir, workspaceYAML), []byte(yamlText), 0o644); err != nil {
+		_ = os.RemoveAll(dir)
 		return nil, nil, fmt.Errorf("save workspace: %w", err)
+	}
+	if stackText != "" {
+		if _, issues, err := s.CreateStack(w.Name, stackText); err != nil {
+			_ = os.RemoveAll(dir)
+			return nil, issues, err
+		}
 	}
 	d, err := s.Get(w.Name)
 	if err != nil {

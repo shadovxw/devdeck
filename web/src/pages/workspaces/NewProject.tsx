@@ -3,13 +3,15 @@ import { useState, type FormEvent } from "react";
 
 import { IssueList } from "@/components/ui/issue-list";
 import { ApiError } from "../../lib/api";
+import { countOn, RUN_MODE, rowsOf, rowsOk, stackYaml, type Rows } from "../../lib/found";
 import { NAME_PATTERN, nameFrom, projectYaml, rootOf } from "../../lib/new-project";
-import { useCreateWorkspace, usePickFolder, useScanFolder, useValidateWorkspace } from "../../lib/queries";
+import { useCreateWorkspace, usePickFolder, useScanFolder, useValidateStack, useValidateWorkspace } from "../../lib/queries";
 import type { ScanResult } from "../../lib/types";
 import { useDebounced } from "../../lib/use-debounced";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
+import { FoundServices } from "./FoundServices";
 
 /** A numbered step of the form, framed like the design's board. */
 function Step({ n, title, children }: Readonly<{ n: string; title: string; children: React.ReactNode }>) {
@@ -25,13 +27,15 @@ function Step({ n, title, children }: Readonly<{ n: string; title: string; child
 
 /**
  * New project (dev-plans/2026-11-22-projects §4.2, PJ5), in the drawer: pick a folder, tick what
- * devdeck found in it, name it, create. The file is the result, not the first thing shown: "Show
- * the file" reveals it, and Edit file on the project's page changes it afterwards.
+ * devdeck found in it, name it, create. Under each repo is how it could run (dev-plans/2026-12-30-next-level
+ * §3.3): what stays ticked becomes the project's first run mode, so Run works at once. The files are
+ * the result, not the first thing shown: "Show the files" reveals them.
  */
 export function NewProject({ onCreated }: Readonly<{ onCreated: (id: string) => void }>) {
   const [root, setRoot] = useState("");
   const [found, setFound] = useState<ScanResult>();
   const [off, setOff] = useState<Set<string>>(new Set());
+  const [rows, setRows] = useState<Rows>({ services: [], compose: [] });
   const [name, setName] = useState("");
   const [showFile, setShowFile] = useState(false);
   const scan = useScanFolder();
@@ -40,15 +44,23 @@ export function NewProject({ onCreated }: Readonly<{ onCreated: (id: string) => 
 
   const repos = found?.repos.filter((r) => !off.has(r.id)) ?? [];
   const yaml = found ? projectYaml({ name, root: rootOf(found), repos }) : "";
+  const repoIds = new Set(repos.map((r) => r.id));
+  const stack = stackYaml(rows, repoIds);
+  const shownStack = useDebounced(stack, 400);
   const checked = useValidateWorkspace(useDebounced(yaml, 400));
-  const issues = checked.data?.issues ?? [];
+  const checkedStack = useValidateStack("", shownStack);
+  const issues = [...(checked.data?.issues ?? []), ...(stack ? (checkedStack.data?.issues ?? []) : [])];
   const nameOk = NAME_PATTERN.test(name);
-  const blocked = !found || !nameOk || create.isPending || checked.isPending || checked.data?.valid === false;
+  // The stack is only ready once what is on screen is what was checked.
+  const stackBlocked = stack !== "" && (stack !== shownStack || checkedStack.isFetching || checkedStack.data?.valid !== true);
+  const blocked = !found || !nameOk || create.isPending || checked.isPending || checked.data?.valid === false || stackBlocked || !rowsOk(rows, repoIds);
+  const running = countOn(rows, repoIds);
 
   const scanned = (res: ScanResult) => {
     // A folder with no git repositories comes back with repos: null (an empty list in Go).
     setFound({ ...res, repos: res.repos ?? [] });
     setOff(new Set());
+    setRows(rowsOf(res.found ?? []));
     setName(nameFrom(res.name));
   };
 
@@ -133,6 +145,7 @@ export function NewProject({ onCreated }: Readonly<{ onCreated: (id: string) => 
                       {r.type && <span data-ui="new-repo-type">{r.type}</span>}
                       <span className="hidden max-w-[45%] truncate font-mono text-sm text-ink-3 sm:block">{r.remote ?? "no remote"}</span>
                     </label>
+                    {!off.has(r.id) && found.found?.filter((f) => f.repo === r.id).map((f) => <FoundServices key={f.repo} found={f} rows={rows} onChange={setRows} />)}
                   </li>
                 ))}
               </ul>
@@ -145,6 +158,9 @@ export function NewProject({ onCreated }: Readonly<{ onCreated: (id: string) => 
               <Input value={name} onChange={(e) => setName(e.target.value)} spellCheck={false} autoComplete="off" aria-invalid={!nameOk} className="font-mono" />
             </label>
             {!nameOk && <p className="m-0 text-sm text-warning">Lower case letters, digits and dashes, starting with a letter.</p>}
+            <p className="m-0 text-sm text-ink-3">
+              {running > 0 ? `Run starts ${running} ${running === 1 ? "service" : "services"}, as the run mode ${RUN_MODE}.` : "Nothing is ticked to run. You can set that up later."}
+            </p>
             <div aria-live="polite">{issues.length > 0 && <IssueList issues={issues} />}</div>
             {create.error && !(create.error instanceof ApiError && create.error.issues.length > 0) && (
               <p role="alert" className="m-0 text-base text-critical">
@@ -152,18 +168,23 @@ export function NewProject({ onCreated }: Readonly<{ onCreated: (id: string) => 
               </p>
             )}
             <div className="flex flex-wrap items-center gap-2">
-              <Button onClick={() => create.mutate(yaml, { onSuccess: (sum) => onCreated(sum.id) })} disabled={blocked}>
+              <Button onClick={() => create.mutate({ yaml, stack }, { onSuccess: (sum) => onCreated(sum.id) })} disabled={blocked}>
                 <Plus size={18} aria-hidden />
                 Create project
               </Button>
               <Button variant="secondary" onClick={() => setShowFile((v) => !v)} aria-expanded={showFile}>
                 <FileCode size={15} aria-hidden />
-                {showFile ? "Hide the file" : "Show the file"}
+                {showFile ? "Hide" : "Show"} the {stack ? "files" : "file"}
               </Button>
             </div>
             {showFile && (
               <pre data-ui="new-file" aria-label="workspace.yaml" className="m-0 overflow-x-auto p-3 font-mono text-sm leading-5 text-ink-2">
                 {yaml}
+              </pre>
+            )}
+            {showFile && stack && (
+              <pre data-ui="new-file" aria-label={`stacks/${RUN_MODE}.yaml`} className="m-0 overflow-x-auto p-3 font-mono text-sm leading-5 text-ink-2">
+                {stack}
               </pre>
             )}
           </Step>

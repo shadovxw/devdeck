@@ -5,7 +5,7 @@ import { RouterProvider } from "react-router/dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { routes } from "../app/routes";
-import type { Issue, RunStatus, WorkspaceDetail, WorkspaceSummary } from "../lib/types";
+import type { FoundRepo, Issue, RunStatus, WorkspaceDetail, WorkspaceSummary } from "../lib/types";
 import { useCurrentProject } from "../lib/current-project";
 import { useUi } from "../store/ui";
 
@@ -114,7 +114,7 @@ const chosen = "/home/me/code";
 let closeDialog: (() => void) | undefined;
 
 function mockServer(
-  opts: { list?: WorkspaceSummary[]; runs?: RunStatus[]; scanError?: string; scanEmpty?: boolean; noDatabases?: boolean; pick?: "ok" | "cancel" | "error" | "wait"; deleteError?: { status: number; message: string } } = {},
+  opts: { list?: WorkspaceSummary[]; runs?: RunStatus[]; scanError?: string; scanEmpty?: boolean; found?: FoundRepo[]; noDatabases?: boolean; pick?: "ok" | "cancel" | "error" | "wait"; deleteError?: { status: number; message: string } } = {},
 ) {
   let list = opts.list ?? [];
   vi.stubGlobal(
@@ -150,7 +150,7 @@ function mockServer(
       if (url === "/api/v1/workspaces/scan") {
         if (opts.scanError) return Promise.resolve(Response.json({ message: opts.scanError }, { status: 422 }));
         if (opts.scanEmpty) return Promise.resolve(Response.json({ root: "/home/me/notes", name: "notes", repos: null, yaml: "" }));
-        return Promise.resolve(Response.json({ root: "/home/me/code", name: "code", repos: [{ id: "api", path: "api" }, { id: "web", path: "web", type: "node", remote: "github.com/acme/web" }], yaml: draft }));
+        return Promise.resolve(Response.json({ root: "/home/me/code", name: "code", repos: [{ id: "api", path: "api" }, { id: "web", path: "web", type: "node", remote: "github.com/acme/web" }], yaml: draft, found: opts.found }));
       }
       if (url === "/api/v1/workspaces/validate") {
         return Promise.resolve(Response.json({ valid: true, issues: [] }));
@@ -495,6 +495,50 @@ describe("workspaces page", () => {
     // the form closes and the new workspace is in the list
     expect(await screen.findByRole("button", { name: "Project code" })).toBeTruthy();
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull()); // the drawer closes once it is saved
+  });
+
+  it("shows how each repo could run, asks for a port nobody named, and creates the project with its run mode", async () => {
+    mockServer({
+      found: [
+        { repo: "api", services: [{ id: "api", repo: "api", kind: "go", cmd: "./cmd/api", port: 8080, from: { cmd: "cmd/api/main.go", port: ".env.example" } }], compose: [{ repo: "api", file: "compose.yaml", services: ["db"], left_out: ["mail"] }], setup: [{ from: ".env.example", to: ".env" }], notes: [] },
+        { repo: "web", services: [{ id: "web", repo: "web", kind: "node", cmd: "npm run dev", from: { cmd: "package.json" }, usual_port: 5173 }], compose: [], setup: [], notes: ["Nothing else here."] },
+      ],
+    });
+    renderAt("/workspaces");
+    fireEvent.click(await screen.findByRole("button", { name: /New project/ }));
+    fireEvent.change(await screen.findByLabelText(/One repo, or the folder/), { target: { value: "~/code" } });
+    fireEvent.click(screen.getByRole("button", { name: /Scan folder/ }));
+
+    const api = within(await screen.findByRole("list", { name: "What api runs" }));
+    expect(api.getByText("from cmd/api/main.go")).toBeTruthy();
+    expect(api.getByText("from .env.example")).toBeTruthy();
+    expect(api.getByRole("checkbox", { name: "Run db from compose.yaml" }).getAttribute("aria-checked")).toBe("true");
+    expect(api.getByRole("checkbox", { name: "Run mail from compose.yaml" }).getAttribute("aria-checked")).toBe("false");
+    expect(screen.getByText(/Before the first start, copy/).textContent).toContain(".env.example to .env");
+    expect(screen.getByText("Run starts 3 services, as the run mode dev.")).toBeTruthy();
+
+    // the port nobody named: a wrong one blocks, and the usual one is a click away
+    const create = screen.getByRole("button", { name: /Create project/ }) as HTMLButtonElement;
+    const port = screen.getByRole("textbox", { name: "Port of web" }) as HTMLInputElement;
+    expect(port.value).toBe("");
+    fireEvent.change(port, { target: { value: "99999" } });
+    expect(create.disabled).toBe(true);
+    fireEvent.change(port, { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: "Use 5173" }));
+    expect(port.value).toBe("5173");
+
+    // an unticked service hides its fields and leaves the file
+    fireEvent.click(api.getByRole("checkbox", { name: "Run api" }));
+    expect(screen.queryByRole("textbox", { name: "Package of api" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Show the files/ }));
+    const stack = screen.getByLabelText("stacks/dev.yaml").textContent ?? "";
+    expect(stack).toContain("port: 5173");
+    expect(stack).toContain("- db");
+    expect(stack).not.toContain("kind: go");
+
+    await waitFor(() => expect(create.disabled).toBe(false));
+    fireEvent.click(create);
+    await waitFor(() => expect(posted.find((p) => p.url === "/api/v1/workspaces")?.body).toMatchObject({ stack }));
   });
 
   it("won't create a project with a name the file can't take", async () => {

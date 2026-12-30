@@ -8,6 +8,7 @@ import (
 
 	"github.com/labstack/echo/v4"
 
+	"github.com/shadovxw/devdeck/internal/detect"
 	"github.com/shadovxw/devdeck/internal/supervisor"
 	"github.com/shadovxw/devdeck/internal/workspace"
 )
@@ -42,8 +43,39 @@ type scanRequest struct {
 	Root string `json:"root"`
 }
 
+// scanResponse is the draft workspace, with how each repo in it could run.
+type scanResponse struct {
+	*workspace.ScanResult
+	Found []foundRepo `json:"found"`
+}
+
+type foundRepo struct {
+	Repo string `json:"repo"`
+	detect.Result
+}
+
+// foundIn looks at how each repo under root could run. It only reads (package detect).
+func foundIn(root string, repos []workspace.Repo) []foundRepo {
+	out := []foundRepo{}
+	for _, r := range repos {
+		var found detect.Result
+		dir, ok := workspace.JoinInside(root, r.Path)
+		err := errors.New("outside the project")
+		if ok {
+			found, err = detect.Repo(r.ID, dir)
+		}
+		if err != nil { // such as a repo that isn't cloned yet
+			found = detect.Result{Services: []detect.Service{}, Compose: []detect.Compose{}, Setup: []detect.Setup{}, Notes: []string{"Its folder can't be read on this computer."}}
+		}
+		out = append(out, foundRepo{Repo: r.ID, Result: found})
+	}
+	return out
+}
+
 type createRequest struct {
 	YAML string `json:"yaml"`
+	// Stack is the new project's first run mode, as a stack file ("" for none). Only for creating.
+	Stack string `json:"stack,omitempty"`
 	// BaseHash is the hash of the file the editor started from (from GET .../file). When it is set and the
 	// file has changed since, an update is refused with a 409 and the file as it is now.
 	BaseHash string `json:"base_hash,omitempty"`
@@ -112,7 +144,24 @@ func registerWorkspaces(g *echo.Group, m *workspace.Manager, sup *supervisor.Sup
 		if err != nil {
 			return echo.NewHTTPError(http.StatusUnprocessableEntity, err.Error())
 		}
-		return c.JSON(http.StatusOK, res)
+		return c.JSON(http.StatusOK, scanResponse{ScanResult: res, Found: foundIn(filepath.FromSlash(res.Root), res.Repos)})
+	})
+
+	// GET /:id/found is how the repos of a saved project could run, for the Add stack form.
+	ws.GET("/:id/found", func(c echo.Context) error {
+		d, err := m.Get(c.Param("id"))
+		switch {
+		case errors.Is(err, workspace.ErrNotFound):
+			return echo.NewHTTPError(http.StatusNotFound, "no such workspace")
+		case err != nil:
+			c.Logger().Error(err)
+			return echo.NewHTTPError(http.StatusInternalServerError, "the workspace couldn't be read")
+		}
+		// An example's folders are only illustrations, and a file with errors has no repos to look at.
+		if d.Workspace == nil || d.Source == workspace.SourceExample {
+			return c.JSON(http.StatusOK, []foundRepo{})
+		}
+		return c.JSON(http.StatusOK, foundIn(workspace.ResolveRoot(d.Folder, d.Workspace.Root), d.Workspace.Repos))
 	})
 
 	ws.POST("", func(c echo.Context) error {
@@ -120,7 +169,7 @@ func registerWorkspaces(g *echo.Group, m *workspace.Manager, sup *supervisor.Sup
 		if err := c.Bind(&req); err != nil {
 			return bindError(err)
 		}
-		sum, issues, err := m.Create(req.YAML)
+		sum, issues, err := m.CreateWithStack(req.YAML, req.Stack)
 		switch {
 		case errors.Is(err, workspace.ErrInvalid):
 			return c.JSON(http.StatusUnprocessableEntity, invalidResponse{Message: err.Error(), Issues: issues})

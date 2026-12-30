@@ -51,6 +51,9 @@ func (f *finder) node(dir string) {
 	}
 	port, portFrom := f.nodePort(dir, name, pkg.Scripts[script])
 	f.add(dir, partOf(dir), "node", manager+" run "+script, from, port, portFrom)
+	if port == 0 && runsVite.MatchString(pkg.Scripts[script]) && !strings.Contains(pkg.Scripts[script], "vite preview") {
+		f.drafts[len(f.drafts)-1].UsualPort = 5173
+	}
 }
 
 // manager is npm unless a lockfile, in the folder or at the top, says otherwise; and that lockfile.

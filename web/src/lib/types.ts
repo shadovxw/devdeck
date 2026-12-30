@@ -84,7 +84,32 @@ export type WorkspaceDetail = Omit<WorkspaceSummary, "stacks" | "flows"> & {
   default_mode?: string;
 };
 
-export type ScanResult = { root: string; name: string; repos: Repo[]; yaml: string; truncated?: boolean };
+export type ScanResult = { root: string; name: string; repos: Repo[]; yaml: string; truncated?: boolean; found?: FoundRepo[] };
+
+/** How one repo could run (internal/detect). Each value names the file it came from. */
+export type FoundRepo = {
+  repo: string;
+  services: FoundService[];
+  /** left_out: its other services, such as the repo's own code, which runs from source instead. */
+  compose: Array<{ repo: string; file: string; services?: string[]; left_out: string[] }>;
+  /** Files to make before the first start: `to`, copied from `from`. */
+  setup: Array<{ from: string; to: string }>;
+  notes: string[];
+};
+
+export type FoundService = {
+  id: string;
+  repo: string;
+  kind: "go" | "node" | "python";
+  cmd: string;
+  dir?: string;
+  /** Missing when it isn't known. */
+  port?: number;
+  env_file?: string;
+  from: { cmd: string; port?: string };
+  /** What to offer when the port isn't known. */
+  usual_port?: number;
+};
 
 export type Validation = { valid: boolean; issues: Issue[] };
 
