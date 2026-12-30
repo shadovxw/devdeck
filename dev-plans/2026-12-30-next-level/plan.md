@@ -1,6 +1,6 @@
 # Next level: easy setup, working Flows, clearer UI
 
-> Status: **proposal (2026-12-30). PR 1 is built** ([changes](changes.md)); the rest is not.
+> Status: **proposal (2026-12-30). PRs 1 and 2 are built** ([changes](changes.md)); the rest is not.
 > Builds on: main plan [Phase 7](../00-implementation-plan.md) (flows and runs) and 12.5 (first-run wizard), [projects](../2026-11-22-projects/plan.md), [machine setup](../2026-11-29-machine-setup/plan.md), [switchboard](../2026-11-21-switchboard/plan.md).
 > Based on reading the code, the plans and two screenshots in `site/img`. The app was not run, so check anything marked *check* first.
 > Updated the same day after a second read of the code: the Run tab (§3.1, §5.1), a single repo's root (§3.3), and the file new projects use (§3.3, §10).
@@ -45,19 +45,20 @@ A new package, `internal/detect`, reads a repo and returns suggested services. I
 
 | Finds | From | Suggests |
 |---|---|---|
-| Node app | `package.json` scripts: `dev`, then `start` | `kind: node` and the command, using npm, pnpm or yarn by lockfile |
+| Node app | `package.json` scripts: `dev`, then `start` | `kind: node` and the command, using npm, pnpm, yarn or bun by lockfile |
 | Go app | `cmd/*` folders with `package main`, or `main.go` at the root | `kind: go`, one service per program |
 | Python app | `pyproject.toml`, `manage.py`, common FastAPI or Flask entry files | `kind: python` |
 | Databases, queues | compose files | `compose:` with those services |
-| Port | compose, `vite.config`, `.env.example` | `port` and a TCP ready check |
+| Port | the script itself (`--port`), `vite.config`, `.env.example`, compose when it builds the code | `port` and a TCP ready check |
 | Env file | `.env.example` present, `.env` missing | a setup step, not a guess |
 
 Rules:
 
 - **Show where each value came from** ("from package.json"), so the user can judge it.
 - **Never guess silently.** An unknown port stays empty with a question beside it.
-- **Look one level down** for monorepos (`apps/*`, `services/*`).
-- **Reuse** `scripts.Found` (it reads `package.json` and Makefiles, but always suggests npm) and `databases.FromComposeFile`.
+- **Look one level down** for monorepos (`apps/*`, `services/*`), and in the usual folders of a split app (`web`, `frontend`, `backend`, `server`, `api` and the like).
+- **When two files disagree** about a port, leave it empty.
+- **Reuse** the database reader (`databases.ParseCompose`). `scripts.Found` turned out not to fit: it always suggests npm and drops the script's text, which is where a port may be.
 - Reading the port from `.env.example` is fine. Values from a real `.env` are never shown.
 
 ### 3.3 The new flow

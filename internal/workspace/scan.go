@@ -97,7 +97,7 @@ func Scan(root string) (*ScanResult, error) {
 	if err != nil {
 		return nil, err
 	}
-	res := &ScanResult{Root: filepath.ToSlash(abs), Name: sanitizeID(filepath.Base(abs), "workspace")}
+	res := &ScanResult{Root: filepath.ToSlash(abs), Name: SanitizeID(filepath.Base(abs), "workspace")}
 	used := map[string]bool{}
 	for _, e := range entries {
 		name := e.Name()
@@ -112,7 +112,7 @@ func Scan(root string) (*ScanResult, error) {
 			res.Truncated = true
 			break
 		}
-		id := uniqueID(sanitizeID(name, "repo"), used)
+		id := UniqueID(SanitizeID(name, "repo"), used)
 		res.Repos = append(res.Repos, Repo{ID: id, Path: name, Type: detectType(dir), Remote: originRemote(dir)})
 	}
 	slices.SortFunc(res.Repos, func(a, b Repo) int { return strings.Compare(a.ID, b.ID) })
@@ -135,8 +135,8 @@ func scanOne(dir string) (*ScanResult, error) {
 	}
 	res := &ScanResult{
 		Root:  filepath.ToSlash(parent),
-		Name:  sanitizeID(name, "workspace"),
-		Repos: []Repo{{ID: sanitizeID(name, "repo"), Path: name, Type: detectType(dir), Remote: originRemote(dir)}},
+		Name:  SanitizeID(name, "workspace"),
+		Repos: []Repo{{ID: SanitizeID(name, "repo"), Path: name, Type: detectType(dir), Remote: originRemote(dir)}},
 	}
 	out, err := yamlFor(res)
 	if err != nil {
@@ -175,8 +175,8 @@ func detectType(dir string) string {
 	return "other"
 }
 
-// sanitizeID turns a folder name into a valid id (lowercase letters, digits, dashes).
-func sanitizeID(name, fallback string) string {
+// SanitizeID turns a folder name into a valid id (lowercase letters, digits, dashes).
+func SanitizeID(name, fallback string) string {
 	id := strings.Trim(nonID.ReplaceAllString(strings.ToLower(name), "-"), "-")
 	if id == "" {
 		return fallback
@@ -190,7 +190,8 @@ func sanitizeID(name, fallback string) string {
 	return id
 }
 
-func uniqueID(id string, used map[string]bool) string {
+// UniqueID returns id, or id-2, id-3 and so on when it is taken, and marks the result as used.
+func UniqueID(id string, used map[string]bool) string {
 	candidate := id
 	for n := 2; used[candidate]; n++ {
 		suffix := fmt.Sprintf("-%d", n)
