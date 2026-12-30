@@ -24,6 +24,7 @@ import (
 	"github.com/shadovxw/devdeck/internal/dockerx"
 	"github.com/shadovxw/devdeck/internal/doctor"
 	"github.com/shadovxw/devdeck/internal/events"
+	"github.com/shadovxw/devdeck/internal/flow"
 	"github.com/shadovxw/devdeck/internal/gitx"
 	"github.com/shadovxw/devdeck/internal/logs"
 	"github.com/shadovxw/devdeck/internal/mcp"
@@ -49,6 +50,7 @@ type Server struct {
 	logSink  *logs.Sink
 	sup      *supervisor.Supervisor
 	tunnels  *remote.Tunnels
+	flows    *flow.Runner
 	done     chan error
 	uiHead   string
 	quit     func()
@@ -122,6 +124,7 @@ func (s *Server) build(version string) error {
 		ScanRoots:   cfg.ScanRoots,
 		Plugins:     func() []string { return pluginIDs(registry) },
 	}
+	s.flows = flow.New(s.db.DB)
 	// Remote hosts: their tokens in the OS keychain, their SSM tunnels opened when needed.
 	s.tunnels = &remote.Tunnels{}
 
@@ -174,6 +177,10 @@ func (s *Server) Start(version string) error {
 		}
 		return err
 	}
+	// Only now is it certain that no other devdeck uses this database, so runs it left open are really over.
+	if err := s.flows.Interrupt(); err != nil {
+		log.Warn().Err(err).Msg("flow runs from last time couldn't be closed")
+	}
 	s.echo.Listener = ln
 	s.done = make(chan error, 1)
 	log.Info().Str("addr", ln.Addr().String()).Str("data", s.Config.DataDir).Str("version", version).Msg("devdeck listening")
@@ -214,6 +221,7 @@ func (s *Server) Close() error {
 	}
 	stopCtx, stopCancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer stopCancel()
+	s.flows.Close()
 	s.sup.StopAll(stopCtx)
 	s.tunnels.Close()
 	// Everything the services printed is stored and on disk before devdeck exits.
