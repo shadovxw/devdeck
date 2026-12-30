@@ -160,6 +160,30 @@ func TestScanEndpoint(t *testing.T) {
 	}
 }
 
+func TestFoundEndpoint(t *testing.T) {
+	e := workspaceServer(t)
+	root := t.TempDir()
+	must(t, os.MkdirAll(filepath.Join(root, "web"), 0o755))
+	must(t, os.WriteFile(filepath.Join(root, "web", "package.json"), []byte(`{"scripts":{"dev":"node --port 4100"}}`), 0o600))
+	yaml := "version: 1\nname: pair\nroot: '" + filepath.ToSlash(root) + "'\nrepos:\n  - id: web\n    path: web\n  - id: gone\n    path: gone\n"
+	if rec := postJSON(e, http.MethodPost, "/api/v1/workspaces", createRequest{YAML: yaml}); rec.Code != http.StatusCreated {
+		t.Fatalf("create: %d %s", rec.Code, rec.Body)
+	}
+
+	rec := do(e, http.MethodGet, "/api/v1/workspaces/pair/found")
+	got := decode[[]foundRepo](t, rec.Body.Bytes())
+	if len(got) != 2 || got[0].Repo != "web" || len(got[0].Services) != 1 || got[0].Services[0].Port != 4100 {
+		t.Fatalf("found = %d %s", rec.Code, rec.Body)
+	}
+	// a repo that isn't on this computer is listed and says so, with lists the page can read
+	if g := got[1]; g.Repo != "gone" || len(g.Notes) != 1 || g.Services == nil || g.Compose == nil || g.Setup == nil {
+		t.Errorf("gone = %+v", g)
+	}
+	if rec := do(e, http.MethodGet, "/api/v1/workspaces/nope/found"); rec.Code != http.StatusNotFound {
+		t.Errorf("unknown project = %d, want 404", rec.Code)
+	}
+}
+
 func TestCreateWithAStack(t *testing.T) {
 	e := workspaceServer(t)
 	yaml := "version: 1\nname: pair\nroot: ~/code\nrepos:\n  - id: api\n    path: api\n"

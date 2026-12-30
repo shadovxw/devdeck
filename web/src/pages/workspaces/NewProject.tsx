@@ -3,7 +3,7 @@ import { useState, type FormEvent } from "react";
 
 import { IssueList } from "@/components/ui/issue-list";
 import { ApiError } from "../../lib/api";
-import { RUN_MODE, rowsOf, rowsOk, stackYaml, type Rows } from "../../lib/found";
+import { countOn, RUN_MODE, rowsOf, rowsOk, stackYaml, type Rows } from "../../lib/found";
 import { NAME_PATTERN, nameFrom, projectYaml, rootOf } from "../../lib/new-project";
 import { useCreateWorkspace, usePickFolder, useScanFolder, useValidateStack, useValidateWorkspace } from "../../lib/queries";
 import type { ScanResult } from "../../lib/types";
@@ -54,7 +54,7 @@ export function NewProject({ onCreated }: Readonly<{ onCreated: (id: string) => 
   // The stack is only ready once what is on screen is what was checked.
   const stackBlocked = stack !== "" && (stack !== shownStack || checkedStack.isFetching || checkedStack.data?.valid !== true);
   const blocked = !found || !nameOk || create.isPending || checked.isPending || checked.data?.valid === false || stackBlocked || !rowsOk(rows, repoIds);
-  const running = rows.services.filter((s) => s.on && repoIds.has(s.repo)).length + rows.compose.filter((c) => c.on && repoIds.has(c.repo)).length;
+  const running = countOn(rows, repoIds);
 
   const scanned = (res: ScanResult) => {
     // A folder with no git repositories comes back with repos: null (an empty list in Go).

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { portOk, rowsOf, rowsOk, stackYaml, withPort } from "./found";
+import { countOn, freeName, portOk, rowsOf, rowsOk, stackYaml, withPort } from "./found";
 import type { FoundRepo, FoundService } from "./types";
 
 const service = (id: string, repo: string, over: Partial<FoundService> = {}): FoundService => ({ id, repo, kind: "node", cmd: "npm run dev", from: { cmd: "package.json" }, ...over });
@@ -94,6 +94,13 @@ services:
     dir: apps/site
     cmd: npm run dev
 `);
+  });
+
+  it("counts what it starts, and takes another name", () => {
+    expect(countOn(rows, new Set(["api", "web"]))).toBe(3);
+    expect(countOn(rows, new Set(["web"]))).toBe(1);
+    expect(stackYaml(rows, new Set(["web"]), "small")).toContain("name: small\n");
+    expect([freeName([]), freeName(["dev", "dev-2", "full"])]).toEqual(["dev", "dev-3"]);
   });
 
   it("leaves out a repo that isn't in the project, and is empty when nothing is left", () => {

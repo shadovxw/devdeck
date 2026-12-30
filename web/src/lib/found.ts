@@ -22,6 +22,13 @@ export type Rows = { services: ServiceRow[]; compose: ComposeRow[] };
 
 const FIRST_OWN = "the command"; // detect's word for a port that its own command sets
 
+/** A run mode's name that isn't taken: dev, then dev-2. */
+export function freeName(taken: string[]): string {
+  let name = RUN_MODE;
+  for (let n = 2; taken.includes(name); n++) name = `${RUN_MODE}-${n}`;
+  return name;
+}
+
 /** Whether a typed port is one: empty, or 1 to 65535. */
 export function portOk(port: string): boolean {
   return port === "" || (/^\d{1,5}$/.test(port) && Number(port) >= 1 && Number(port) <= 65535);
@@ -68,11 +75,16 @@ export function rowsOf(found: FoundRepo[]): Rows {
   return { services, compose };
 }
 
+/** How many services the ticked rows of these repos start, containers included. */
+export function countOn(rows: Rows, repos: ReadonlySet<string>): number {
+  return [...rows.services, ...rows.compose].filter((r) => r.on && repos.has(r.repo)).length;
+}
+
 /**
- * The run mode's file (stacks/dev.yaml) from the ticked rows of the ticked repos; "" when there are
+ * The run mode's file (stacks/<name>.yaml) from the ticked rows of the ticked repos; "" when there are
  * none. The ready check is on localhost, not 127.0.0.1: some dev servers listen on ::1 alone.
  */
-export function stackYaml(rows: Rows, repos: ReadonlySet<string>): string {
+export function stackYaml(rows: Rows, repos: ReadonlySet<string>, name = RUN_MODE): string {
   const services = rows.services.filter((s) => s.on && repos.has(s.repo));
   const files = new Map<string, ComposeRow[]>();
   for (const c of rows.compose.filter((c) => c.on && repos.has(c.repo))) {
@@ -81,7 +93,7 @@ export function stackYaml(rows: Rows, repos: ReadonlySet<string>): string {
   }
   if (services.length === 0 && files.size === 0) return "";
 
-  const lines = ["# Made by devdeck from what it found in the repos. Edit freely.", "version: 1", `name: ${RUN_MODE}`];
+  const lines = ["# Made by devdeck from what it found in the repos. Edit freely.", "version: 1", `name: ${yamlValue(name)}`];
   if (files.size > 0) {
     lines.push("compose:");
     for (const list of files.values()) {

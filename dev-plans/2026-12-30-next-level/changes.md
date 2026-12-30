@@ -63,3 +63,20 @@ Tried in the browser with throwaway repos, through to Run: Go with a `.env`, a N
 containers were not started.
 
 Not in this PR: the same form for Add stack (PR 4), and fix buttons (PR 5).
+
+## PR 4: the same form for Add stack
+
+- **Add stack** (`StackEditor.tsx`, `project/StackForm.tsx`) opens on the form from PR 3, for the project's own
+  repos, with a name (`dev`, or `dev-2` when that is taken). **YAML** is the second tab, with the upload button.
+  - The YAML tab shows what the form makes, until the text is changed by hand or uploaded. From then on that
+    text is what is saved. The Form tab says so, and offers to discard it and use the form.
+  - When nothing was found, the form points to the YAML tab, which starts from the old template.
+  - Editing a stack is still YAML only.
+- **`GET /workspaces/:id/found`** (new, only reads): what `detect.Repo` says about each repo of a saved project.
+  A repo whose folder isn't there is listed and says so, in the scan's answer too.
+- **Order of stacks:** sorted by name without `.yaml`, so `dev` comes before `dev-2`. Run starts the first
+  stack unless one was picked, so adding `dev-2` would have changed what Run starts.
+
+The false warning about "my-stack" and the file name, planned for this PR, was fixed in PR 3.
+
+Tried in the browser: a second stack made with the form, saved and run.

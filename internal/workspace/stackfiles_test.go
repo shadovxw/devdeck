@@ -4,6 +4,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -215,5 +216,18 @@ func TestStackYAMLReadsSamplesToo(t *testing.T) {
 	}
 	if _, err := m.StackYAML("../x", "web"); !errors.Is(err, ErrNotFound) {
 		t.Errorf("odd workspace id: %v", err)
+	}
+}
+
+// Run starts the first stack unless told otherwise, so a second one must not take the first's place.
+func TestStacksAreInNameOrder(t *testing.T) {
+	dir := t.TempDir()
+	for _, n := range []string{"dev-2.yaml", "dev.yaml", "all.yml", "notes.txt"} {
+		if err := os.WriteFile(filepath.Join(dir, n), nil, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got, want := yamlFiles(dir), []string{"all.yml", "dev.yaml", "dev-2.yaml"}; !slices.Equal(got, want) {
+		t.Errorf("order = %v, want %v", got, want)
 	}
 }

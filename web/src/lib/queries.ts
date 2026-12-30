@@ -5,7 +5,7 @@ import { api } from "./api";
 import { mergeRun } from "./runs";
 import { backoffMs, useServerLink } from "./server-link";
 import { useSocketStatus, useTopicHandler } from "./socket";
-import type { DoctorReport, Health, Plugin, RunStatus, ScanResult, StackSaved, Validation, WorkspaceDetail, WorkspaceSummary } from "./types";
+import type { DoctorReport, FoundRepo, Health, Plugin, RunStatus, ScanResult, StackSaved, Validation, WorkspaceDetail, WorkspaceSummary } from "./types";
 
 export const keys = {
   health: ["health"] as const,
@@ -227,6 +227,17 @@ export function useValidateStack(workspace: string, yaml: string) {
     queryFn: ({ signal }) => api.post<Validation>("/workspaces/validate", { kind: "stack", yaml, workspace_id: workspace }, signal),
     enabled: yaml.trim() !== "",
     placeholderData: (previous) => previous,
+  });
+}
+
+/** How the project's repos could run, for the Add stack form. Looked at afresh each time it opens, and not while it is open. */
+export function useFoundIn(workspace: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ["found", workspace],
+    queryFn: ({ signal }) => api.get<FoundRepo[]>(`/workspaces/${encodeURIComponent(workspace)}/found`, signal),
+    enabled,
+    staleTime: Infinity,
+    gcTime: 0,
   });
 }
 
