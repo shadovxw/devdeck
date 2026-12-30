@@ -77,7 +77,7 @@ html:root:not([data-effects="full"]) {
 /* --- Top bar: on the page, level with the sidebar’s logo row, quiet controls --------------------------------- */
 :root [data-ui="topbar"] {
   height: 56px;
-  /* Transparent and blurred, so the page wallpaper (components/threeui) runs behind it and what scrolls under it stays soft. */
+  /* Transparent and blurred, so what scrolls under it stays soft. */
   background: transparent;
   backdrop-filter: blur(16px);
 }
@@ -311,12 +311,6 @@ html:root:not([data-effects="full"]) {
 /* The desktop sidebar is the page's colour too: painted, it would show as an edge beside the
    vignetted page. Nothing scrolls under it. */
 :root[data-effects="full"] [data-slot="sidebar-inner"] {
-  background: transparent;
-}
-
-/* The wallpaper (components/threeui) sits behind the page on every page but Home, in any Effects
-   setting, so <html> paints the colour and the body lets it through. */
-:root:not([data-home-bare]) body {
   background: transparent;
 }
 
