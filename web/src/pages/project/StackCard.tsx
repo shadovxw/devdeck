@@ -5,13 +5,13 @@ import { Link } from "react-router";
 import { BootSequence } from "../../design/BootSequence";
 import { CheckRow } from "@/components/ui/check-row";
 import { ServiceStateMark } from "@/components/ui/service-state-mark";
-import { ApiError } from "../../lib/api";
+import { failedChecks } from "../../lib/refusal";
 import { stagger } from "../../lib/motion";
 import { useDeleteStack, useRestartService, useStartService, useStartStack, useStopService, useStopStack } from "../../lib/queries";
 import { formatUptime, isComposeId, serviceLabel } from "../../lib/runs";
 import { PAUSED_TITLE } from "../../lib/server-link";
 import { startable, stoppable } from "../../lib/service-state";
-import type { DoctorReport, RunState, RunStatus, ServiceState, StackDef, WorkspaceDetail } from "../../lib/types";
+import type { RunState, RunStatus, ServiceState, StackDef, WorkspaceDetail } from "../../lib/types";
 import { useWritesPaused } from "../../lib/use-server-link";
 import { StackEditor } from "../StackEditor";
 import { StackLogs } from "../StackLogs";
@@ -28,15 +28,8 @@ const runLook: Record<RunState | "none", { state: ServiceState; text: string }> 
   stopped: { state: "stopped", text: "Stopped" },
 };
 
-/** A refused start carries the Doctor report: pick it out of the error. */
-function refusalReport(error: unknown): DoctorReport | undefined {
-  if (!(error instanceof ApiError)) return undefined;
-  const report = (error.data as { report?: DoctorReport } | undefined)?.report;
-  return Array.isArray(report?.checks) ? report : undefined;
-}
-
 function StartProblem({ error, workspace, stack }: { error: Error; workspace: string; stack: string }) {
-  const failed = refusalReport(error)?.checks.filter((c) => c.status === "fail") ?? [];
+  const failed = failedChecks(error);
   return (
     <div role="alert" className="mx-4 mb-3 rounded-ctl bg-inset py-3">
       <p className="m-0 px-4 text-base text-critical">{error.message}</p>

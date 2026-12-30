@@ -1,14 +1,17 @@
 import { useEffect } from "react";
+import { useNavigate } from "react-router";
 import { toast } from "sonner";
 import { Code2, Container, Database, LayoutDashboard, Play, ScrollText, Settings as SettingsIcon, Square, SquareTerminal, TriangleAlert } from "lucide-react";
 
 import { FloatingDock, type DockItem } from "@/components/ui/floating-dock";
 import { useStartStack, useStopStack } from "../../lib/queries";
+import { failedChecks } from "../../lib/refusal";
 import { PAUSED_TITLE } from "../../lib/server-link";
 import type { RunStatus, WorkspaceDetail } from "../../lib/types";
 import { useRunMode } from "../../lib/run-mode";
 import { useWritesPaused } from "../../lib/use-server-link";
 import { defaultMode } from "./ProjectHeader";
+import { StartRefused } from "./StartRefused";
 
 export type DockTab = "overview" | "code" | "run" | "databases" | "logs" | "images" | "scripts" | "problems" | "settings";
 
@@ -33,11 +36,24 @@ export function ProjectDock({ project, runs, tab, onChange }: Readonly<{ project
   const ref = mode ? { workspace: project.id, stack: mode } : undefined;
   const stopping = run?.state === "stopping" || stop.isPending;
   const blockedWhy = project.source === "example" ? "Example projects can't be started. Add your own project to run it." : undefined;
-  const error = (start.error ?? stop.error)?.message;
+  const error = start.error ?? stop.error;
+  const tried = start.variables?.stack;
+  const navigate = useNavigate();
   // A refused start or stop is said once, as a toast, so it does not sit under the icons.
   useEffect(() => {
-    if (error) toast.error(error, { id: "run-error", duration: 10_000 });
-  }, [error]);
+    if (!error) return;
+    const id = "run-error";
+    const checks = failedChecks(error);
+    if (checks.length === 0 || !tried) {
+      toast.error(error.message, { id, description: null, duration: 10_000 });
+      return;
+    }
+    const openHealth = () => {
+      toast.dismiss(id);
+      void navigate(`/doctor?workspace=${encodeURIComponent(project.id)}&stack=${encodeURIComponent(tried)}`, { viewTransition: true });
+    };
+    toast.error(`Can’t start ${tried}`, { id, description: <StartRefused checks={checks} onOpenHealth={openHealth} />, duration: 20_000 });
+  }, [error, tried, project.id, navigate]);
 
   const items: DockItem<DockTab>[] = [
     { value: "overview", label: "Overview", icon: <LayoutDashboard {...icon} /> },

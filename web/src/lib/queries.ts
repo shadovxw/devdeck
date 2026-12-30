@@ -134,7 +134,8 @@ export function useDeleteWorkspace() {
 export function useCreateWorkspace() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (yaml: string) => api.post<WorkspaceSummary>("/workspaces", { yaml }),
+    /** stack is the project's first run mode, saved with it; "" for none. */
+    mutationFn: ({ yaml, stack }: { yaml: string; stack: string }) => api.post<WorkspaceSummary>("/workspaces", stack ? { yaml, stack } : { yaml }),
     onSuccess: () => qc.invalidateQueries({ queryKey: keys.workspaces }),
   });
 }
