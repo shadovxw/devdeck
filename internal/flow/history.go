@@ -51,16 +51,24 @@ func (h History) finish(run Run) error {
 	if _, err := tx.Exec(`UPDATE flow_runs SET state = ?, finished_at = ? WHERE id = ?`, run.State, stamp(run.FinishedAt), run.ID); err != nil {
 		return err
 	}
-	old := `SELECT id FROM flow_runs WHERE workspace = ? AND flow = ? AND state <> ? ORDER BY rowid DESC LIMIT -1 OFFSET ?`
-	for _, q := range []string{`DELETE FROM flow_steps WHERE run_id IN (` + old + `)`, `DELETE FROM flow_runs WHERE id IN (` + old + `)`} {
-		if _, err := tx.Exec(q, run.Workspace, run.Flow, StateRunning, keepRuns); err != nil {
-			return err
-		}
+	if err := prune(tx, kindFlow, run.Workspace, run.Flow); err != nil {
+		return err
 	}
 	return tx.Commit()
 }
 
-// Interrupt marks the runs that were still going when devdeck last stopped without closing them. Call it
+// prune drops the oldest finished runs of one flow or script beyond keepRuns.
+func prune(tx *sql.Tx, kind, workspace, name string) error {
+	old := `SELECT id FROM flow_runs WHERE kind = ? AND workspace = ? AND flow = ? AND state <> ? ORDER BY rowid DESC LIMIT -1 OFFSET ?`
+	for _, q := range []string{`DELETE FROM flow_steps WHERE run_id IN (` + old + `)`, `DELETE FROM flow_runs WHERE id IN (` + old + `)`} {
+		if _, err := tx.Exec(q, kind, workspace, name, StateRunning, keepRuns); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// Interrupt marks the runs, of flows and of scripts, that were still going when devdeck last stopped without closing them. Call it
 // once at the start, before any run. They are never picked up again.
 func (h History) Interrupt() error {
 	now := time.Now()
@@ -84,7 +92,7 @@ func (h History) Interrupt() error {
 
 // Get is one run with its steps, without their output.
 func (h History) Get(ctx context.Context, id string) (Run, error) {
-	runs, err := h.query(ctx, `WHERE id = ?`, id)
+	runs, err := h.query(ctx, `WHERE kind = ? AND id = ?`, kindFlow, id)
 	if err != nil {
 		return Run{}, err
 	}
@@ -96,12 +104,12 @@ func (h History) Get(ctx context.Context, id string) (Run, error) {
 
 // List is the newest runs first. An empty workspace or flow means any.
 func (h History) List(ctx context.Context, workspace, flow string, limit int) ([]Run, error) {
-	return h.query(ctx, `WHERE (? = '' OR workspace = ?) AND (? = '' OR flow = ?) ORDER BY rowid DESC LIMIT ?`, workspace, workspace, flow, flow, limit)
+	return h.query(ctx, `WHERE kind = ? AND (? = '' OR workspace = ?) AND (? = '' OR flow = ?) ORDER BY rowid DESC LIMIT ?`, kindFlow, workspace, workspace, flow, flow, limit)
 }
 
 // Latest is the newest run of each flow of a workspace, by the flow's name.
 func (h History) Latest(ctx context.Context, workspace string) (map[string]Run, error) {
-	runs, err := h.query(ctx, `WHERE rowid IN (SELECT MAX(rowid) FROM flow_runs WHERE workspace = ? GROUP BY flow)`, workspace)
+	runs, err := h.query(ctx, `WHERE rowid IN (SELECT MAX(rowid) FROM flow_runs WHERE kind = ? AND workspace = ? GROUP BY flow)`, kindFlow, workspace)
 	out := make(map[string]Run, len(runs))
 	for _, r := range runs {
 		out[r.Flow] = r

@@ -2,7 +2,6 @@ package cli
 
 import (
 	"context"
-	"errors"
 	"flag"
 	"net/http"
 	"net/url"
@@ -77,11 +76,6 @@ func (a *app) followScript(ctx context.Context, id string) int {
 	for {
 		var r scripts.Run
 		if err := a.api.do(ctx, http.MethodGet, "/api/v1/script-runs/"+url.PathEscape(id), http.StatusOK, &r); err != nil {
-			var ae *apiError
-			if errors.As(err, &ae) && ae.Status == http.StatusNotFound {
-				a.errorf("devdeck: the run is gone (the server may have restarted)\n")
-				return exitFail
-			}
 			return a.fail(err)
 		}
 		for _, repo := range r.Repos {
@@ -103,8 +97,8 @@ func (a *app) followScript(ctx context.Context, id string) int {
 			}
 		}
 		if r.Finished != nil {
-			if r.State == scripts.StateFailed {
-				a.errorf("devdeck: %s failed\n", r.Title)
+			if r.State != scripts.StateOK {
+				a.errorf("devdeck: %s %s\n", r.Title, r.State)
 				return exitFail
 			}
 			a.printf("%s: %s\n", r.Title, r.State)

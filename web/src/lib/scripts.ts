@@ -8,7 +8,7 @@ export type ScriptStep = { git?: "fetch" | "pull" | "checkout" | "status"; branc
 export type ScriptSource = "built-in" | "file" | "package.json" | "Makefile";
 
 /** A step's, a repo's or a run's state. */
-export type RunState = "waiting" | "running" | "ok" | "skipped" | "failed";
+export type RunState = "waiting" | "running" | "ok" | "skipped" | "failed" | "interrupted";
 
 export type ScriptRun = {
   id: string;
@@ -62,7 +62,7 @@ export function runSummary(run: Pick<ScriptRun, "repos">): string {
   const n = run.repos.length;
   const count = (st: RunState) => run.repos.filter((r) => r.state === st).length;
   const parts = [`${n} ${n === 1 ? "repo" : "repos"}`];
-  for (const st of ["ok", "skipped", "failed"] as const) if (count(st) > 0) parts.push(`${count(st)} ${st}`);
+  for (const st of ["ok", "skipped", "failed", "interrupted"] as const) if (count(st) > 0) parts.push(`${count(st)} ${st}`);
   return parts.join(" · ");
 }
 

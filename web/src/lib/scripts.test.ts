@@ -31,5 +31,6 @@ describe("scripts in words", () => {
     const repo = (state: ScriptRun["repos"][number]["state"]) => ({ repo: "x", state, steps: [] });
     expect(runSummary({ repos: [repo("ok"), repo("ok"), repo("skipped"), repo("failed")] })).toBe("4 repos · 2 ok · 1 skipped · 1 failed");
     expect(runSummary({ repos: [repo("ok")] })).toBe("1 repo · 1 ok");
+    expect(runSummary({ repos: [repo("ok"), repo("interrupted")] })).toBe("2 repos · 1 ok · 1 interrupted");
   });
 });

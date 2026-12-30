@@ -6,11 +6,15 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"os"
 	"strings"
 	"sync"
 	"time"
 
+	"github.com/rs/zerolog/log"
+
 	"github.com/shadovxw/devdeck/internal/gitx"
+	"github.com/shadovxw/devdeck/internal/logs"
 	"github.com/shadovxw/devdeck/sdk/proc"
 )
 
@@ -21,7 +25,22 @@ const (
 	StateOK      = "ok"
 	StateSkipped = "skipped"
 	StateFailed  = "failed"
+	// StateInterrupted is a run, a repo or a step that devdeck's end cut short.
+	StateInterrupted = "interrupted"
 )
+
+// ErrNoRun means there is no such run, or it was too old to be kept.
+var ErrNoRun = errors.New("no such run: it may be too old to be kept")
+
+// Store keeps runs over a restart.
+type Store interface {
+	// Save writes a run as it stands, new or known.
+	Save(run Run) error
+	// Get returns ErrNoRun for a run it doesn't have.
+	Get(ctx context.Context, id string) (Run, error)
+	// Latest is the last run of each script of a workspace, by script id.
+	Latest(ctx context.Context, workspace string) (map[string]Run, error)
+}
 
 // Repo is a repo a script runs in.
 type Repo struct {
@@ -72,7 +91,7 @@ func (r Run) Summary() string {
 		n[rr.State]++
 	}
 	parts := []string{plural(len(r.Repos), "repo", "repos")}
-	for _, s := range []string{StateOK, StateSkipped, StateFailed} {
+	for _, s := range []string{StateOK, StateSkipped, StateFailed, StateInterrupted} {
 		if n[s] > 0 {
 			parts = append(parts, fmt.Sprintf("%d %s", n[s], s))
 		}
@@ -123,7 +142,9 @@ var errDirty = errors.New("it has uncommitted changes, so it was left as it is")
 type Runner struct {
 	Git  Git
 	Exec Exec
-	// Keep is how many finished runs are remembered (20 when zero).
+	// Store is optional: without it, only the runs since devdeck started are known.
+	Store Store
+	// Keep is how many finished runs are held in memory (20 when zero).
 	Keep int
 
 	mu    sync.Mutex
@@ -148,6 +169,7 @@ func (rn *Runner) Start(workspace string, s Script, repos []Repo) Run {
 	rn.runs[run.ID] = run
 	rn.order = append(rn.order, run.ID)
 	rn.trim()
+	rn.save(run)
 	snapshot := copyRun(run)
 	rn.mu.Unlock()
 
@@ -156,8 +178,19 @@ func (rn *Runner) Start(workspace string, s Script, repos []Repo) Run {
 	return snapshot
 }
 
-// Get returns a run as it stands.
-func (rn *Runner) Get(id string) (Run, bool) {
+// Get returns a run as it stands, or ErrNoRun.
+func (rn *Runner) Get(ctx context.Context, id string) (Run, error) {
+	if r, ok := rn.held(id); ok {
+		return r, nil
+	}
+	if rn.Store == nil {
+		return Run{}, ErrNoRun
+	}
+	return rn.Store.Get(ctx, id)
+}
+
+// held returns a run that is in memory.
+func (rn *Runner) held(id string) (Run, bool) {
 	rn.mu.Lock()
 	defer rn.mu.Unlock()
 	r, ok := rn.runs[id]
@@ -168,16 +201,22 @@ func (rn *Runner) Get(id string) (Run, bool) {
 }
 
 // Latest is the last run of each script of a workspace, by script id.
-func (rn *Runner) Latest(workspace string) map[string]Run {
+func (rn *Runner) Latest(ctx context.Context, workspace string) (map[string]Run, error) {
+	out := map[string]Run{}
+	if rn.Store != nil {
+		var err error
+		if out, err = rn.Store.Latest(ctx, workspace); err != nil {
+			return nil, err
+		}
+	}
 	rn.mu.Lock()
 	defer rn.mu.Unlock()
-	out := map[string]Run{}
 	for _, id := range rn.order {
 		if r := rn.runs[id]; r != nil && r.Workspace == workspace {
 			out[r.Script] = copyRun(r)
 		}
 	}
-	return out
+	return out, nil
 }
 
 func (rn *Runner) trim() {
@@ -232,11 +271,11 @@ func (rn *Runner) repo(ctx context.Context, run *Run, i int, s Script, repo Repo
 			return StateSkipped, err.Error()
 		}
 		rn.set(run, func() {
-			run.Repos[i].Steps[j].Output = out
+			run.Repos[i].Steps[j].Output = mask(out)
 			run.Repos[i].Steps[j].State = StateOK
 			if err != nil {
 				run.Repos[i].Steps[j].State = StateFailed
-				run.Repos[i].Steps[j].Output = err.Error()
+				run.Repos[i].Steps[j].Output = mask(err.Error())
 			}
 		})
 		if err != nil {
@@ -310,10 +349,33 @@ func describe(w gitx.Work) string {
 	return strings.Join(parts, " · ")
 }
 
+// set changes a run and saves it before anyone can see the change.
 func (rn *Runner) set(run *Run, f func()) {
 	rn.mu.Lock()
 	defer rn.mu.Unlock()
 	f()
+	rn.save(run)
+}
+
+// save keeps a run in the store. A store that fails doesn't stop the script: the run stays in memory.
+func (rn *Runner) save(run *Run) {
+	if rn.Store == nil {
+		return
+	}
+	if err := rn.Store.Save(*run); err != nil {
+		log.Error().Err(err).Str("script", run.Script).Msg("a script run couldn't be saved")
+	}
+}
+
+// mask hides the secrets devdeck recognises, and those in its own environment, which a command inherits.
+func mask(s string) string {
+	var red logs.Redactor
+	red.SetEnv(os.Environ())
+	lines := strings.Split(s, "\n")
+	for i, l := range lines {
+		lines[i] = red.Redact(logs.Clean(l))
+	}
+	return strings.Join(lines, "\n")
 }
 
 func (rn *Runner) exec() Exec {
@@ -329,7 +391,7 @@ func runCommand(ctx context.Context, dir string, args []string) (string, error) 
 	if err != nil {
 		return "", err
 	}
-	out := tail(res.Stdout + "\n" + res.Stderr)
+	out := tail(mask(res.Stdout + "\n" + res.Stderr)) // masked first: a cut could split a secret
 	if !res.OK() {
 		return "", fmt.Errorf("exit code %d: %s", res.ExitCode, out)
 	}

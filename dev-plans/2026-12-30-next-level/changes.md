@@ -172,3 +172,16 @@ Tried with a real server on three throwaway repos (two Go, one Node): `pre-pr-ch
 broken test's output. Cancelling ended the real process. A run that was going when the server was killed came back
 as interrupted. gitleaks isn't installed on this computer, so its step was only seen failing with that reason; the
 passing run was without it.
+
+## PR 7d: script runs in the same history
+
+- **Script runs survive a restart.** They were kept in memory only. They are now in `flow_runs` and `flow_steps`
+  (`internal/flow/scripts.go`), with a `kind` column so they never show up among the flows (migration `0006`). The
+  last 50 of each script are kept. `internal/scripts` still runs them; it only got a place to save to.
+- **A script cut short by devdeck closing** says "interrupted" in the Scripts tab and in `devdeck run`, with the step
+  it was at.
+- **Script output is masked now**, like a flow's, on screen and in the database. It wasn't masked before.
+- If saving fails, the script still runs and stays visible until devdeck closes; the log says why.
+
+Tried with a real server: one script finished, one was going when the server was killed. After the restart the first was
+there with its output and the second was interrupted at its second step.

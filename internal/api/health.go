@@ -48,7 +48,8 @@ type Deps struct {
 	// Reviews is optional: it runs the review tools of the Features page. Without it a runner is made that
 	// runs the real tools, in a folder of the data directory.
 	Reviews *review.Runner
-	// Flows is optional: it adds the routes that run a project's flows. It needs Workspaces.
+	// Flows is optional: it adds the routes that run a project's flows, and keeps the runs of scripts over a
+	// restart. It needs Workspaces.
 	Flows *flow.Runner
 	// FolderPicker is optional: it adds the route that opens the system's folder dialog.
 	FolderPicker FolderPicker
@@ -110,7 +111,11 @@ func Register(e *echo.Echo, d Deps) {
 		if d.GitX != nil {
 			registerGit(v1, d.GitX, d.Workspaces)
 			registerFeatures(v1, d.Workspaces, d.GitX, d.Reviews)
-			registerScripts(v1, d.Workspaces, &scripts.Runner{Git: d.GitX.Git})
+			runner := &scripts.Runner{Git: d.GitX.Git}
+			if d.Flows != nil {
+				runner.Store = flow.ScriptHistory{DB: d.Flows.DB}
+			}
+			registerScripts(v1, d.Workspaces, runner)
 		}
 		if d.Flows != nil {
 			registerFlows(v1, d.Workspaces, d.Flows)

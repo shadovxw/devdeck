@@ -1838,7 +1838,7 @@
 
 :is([data-ui="run-state"], [data-ui="run-dot"])[data-state="running"] { --tone: var(--link); }
 :is([data-ui="run-state"], [data-ui="run-dot"])[data-state="ok"] { --tone: var(--good); }
-:is([data-ui="run-state"], [data-ui="run-dot"])[data-state="skipped"] { --tone: var(--warning); }
+:is([data-ui="run-state"], [data-ui="run-dot"]):is([data-state="skipped"], [data-state="interrupted"]) { --tone: var(--warning); }
 :is([data-ui="run-state"], [data-ui="run-dot"])[data-state="failed"] { --tone: var(--critical); }
 
 [data-ui="run-state"] {
