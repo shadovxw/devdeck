@@ -155,7 +155,7 @@ func checkFeature(p *parsed, f *FeatureFile, repos []Repo) []Issue {
 		inFeature[id] = true
 		if repos != nil {
 			if _, ok := known[id]; !ok {
-				out = append(out, p.issue(fmt.Sprintf("/repos/%d", i), fmt.Sprintf("There is no repo with id %q in the workspace. Defined: %s.", id, list(names))))
+				out = append(out, p.issue(fmt.Sprintf("/repos/%d", i), fmt.Sprintf("There is no repo with id %q in the project. Defined: %s.", id, list(names))))
 			}
 		}
 	}

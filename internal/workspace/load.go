@@ -72,7 +72,7 @@ func checkWorkspaceText(file, dir string, data []byte, opts Options) (*Workspace
 	}
 	w, ok := decode[WorkspaceFile](p)
 	if !ok {
-		return nil, append(issues, p.issue("", "The file couldn't be read into a workspace."))
+		return nil, append(issues, p.issue("", "The file couldn't be read into a project."))
 	}
 	issues = append(issues, checkWorkspace(p, w)...)
 	if opts.CheckPaths {
@@ -117,7 +117,7 @@ func checkStackText(file string, data []byte, repoIDs map[string]bool) (*StackFi
 	}
 	s, ok := decode[StackFile](p)
 	if !ok {
-		return nil, append(issues, p.issue("", "The file couldn't be read into a stack."))
+		return nil, append(issues, p.issue("", "The file couldn't be read into a run mode."))
 	}
 	issues = append(issues, checkStack(p, s, repoIDs)...)
 	if stem := stemOf(file); stem != s.Name {

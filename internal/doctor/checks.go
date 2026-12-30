@@ -338,7 +338,7 @@ func (b *builder) serviceJobs(s workspace.StackFile, svc workspace.Service) []jo
 				c.Status = OK
 			default:
 				c.Status, c.Detail = Fail, fmt.Sprintf("Something else is using port %d.", svc.Port)
-				c.Fix = []string{fmt.Sprintf("Stop whatever uses port %d, or change the port in the stack.", svc.Port)}
+				c.Fix = []string{fmt.Sprintf("Stop whatever uses port %d, or change the port in the run mode.", svc.Port)}
 			}
 			return c
 		})

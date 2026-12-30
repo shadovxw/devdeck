@@ -285,7 +285,7 @@ func TestLoadDirProblems(t *testing.T) {
 		has(t, l.Issues, 10, SeverityWarning, "isn't there")
 		// the second stack reuses the first one's name, and names a repo that doesn't exist
 		has(t, l.Issues, 1, SeverityError, "already used by stacks/one.yaml")
-		has(t, l.Issues, 5, SeverityError, `no repo with id "unknown" in this workspace. Defined: api, gone, web`)
+		has(t, l.Issues, 5, SeverityError, `no repo with id "unknown" in this project. Defined: api, gone, web`)
 		// a stack whose name differs from its file name is only a warning
 		has(t, l.Issues, 2, SeverityWarning, `doesn't match the file name "one"`)
 		if len(l.Stacks) != 2 {

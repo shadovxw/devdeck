@@ -198,7 +198,7 @@ func checkStack(p *parsed, s *StackFile, repoIDs map[string]bool) []Issue {
 	var out []Issue
 	known := func(path, repo string) {
 		if repoIDs != nil && !repoIDs[repo] {
-			out = append(out, p.issue(path, fmt.Sprintf("There is no repo with id %q in this workspace. Defined: %s.", repo, list(keys(repoIDs)))))
+			out = append(out, p.issue(path, fmt.Sprintf("There is no repo with id %q in this project. Defined: %s.", repo, list(keys(repoIDs)))))
 		}
 	}
 
@@ -271,7 +271,7 @@ func checkStack(p *parsed, s *StackFile, repoIDs map[string]bool) []Issue {
 		}
 		svcIDs[sv.ID] = true
 		if sv.ID == "compose" || strings.HasPrefix(sv.ID, "compose-") {
-			out = append(out, p.issue(path+"/id", `Ids starting with "compose" are what devdeck calls the compose files of a stack. Pick another id.`))
+			out = append(out, p.issue(path+"/id", `Ids starting with "compose" are what devdeck calls the compose files of a run mode. Pick another id.`))
 		}
 		order = append(order, sv.ID)
 		deps[sv.ID] = sv.After
@@ -311,7 +311,7 @@ func checkStack(p *parsed, s *StackFile, repoIDs map[string]bool) []Issue {
 			case dep == sv.ID:
 				out = append(out, p.issue(path, "A service can't wait for itself."))
 			case !svcIDs[dep]:
-				out = append(out, p.issue(path, fmt.Sprintf("There is no service %q in this stack. Defined: %s.", dep, list(order))))
+				out = append(out, p.issue(path, fmt.Sprintf("There is no service %q in this run mode. Defined: %s.", dep, list(order))))
 			}
 		}
 	}
@@ -328,7 +328,7 @@ func checkStack(p *parsed, s *StackFile, repoIDs map[string]bool) []Issue {
 			case dep == c.ID:
 				out = append(out, p.issue(fmt.Sprintf("%s/after/%d", path, j), "A compose file can't wait for itself."))
 			case !svcIDs[dep]:
-				out = append(out, p.issue(fmt.Sprintf("%s/after/%d", path, j), fmt.Sprintf("There is no service or compose file %q in this stack. Defined: %s.", dep, list(order))))
+				out = append(out, p.issue(fmt.Sprintf("%s/after/%d", path, j), fmt.Sprintf("There is no service or compose file %q in this run mode. Defined: %s.", dep, list(order))))
 			}
 		}
 	}
