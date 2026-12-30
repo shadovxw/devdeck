@@ -40,12 +40,14 @@ func (b *builder) claudeJobs() []job {
 			c.Status = Warn
 			c.Detail = "Claude Code starts " + st.Command + ", and nothing is there: devdeck was moved or reinstalled."
 			c.Fix = []string{"claude mcp remove devdeck", "devdeck mcp install"}
+			c.Action = b.claudeAction(true)
 		case st.Installed:
 			c.Status, c.Detail = OK, "Claude Code can read what devdeck shows. What it may read is on the Claude access page."
 		default:
 			c.Status = Warn
 			c.Detail = "Claude Code can't see devdeck yet."
 			c.Fix = []string{"devdeck mcp install"}
+			c.Action = b.claudeAction(false)
 		}
 		return c
 	}}

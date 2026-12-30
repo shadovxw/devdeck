@@ -74,10 +74,13 @@ func (b *builder) signin(ctx context.Context, u *profileUse) Check {
 	case errors.Is(err, errNoAWS):
 		c.Detail = "The AWS CLI isn't installed."
 		c.Fix = []string{"winget install --id Amazon.AWSCLI -e"}
-	case u.profile != "":
-		c.Fix = []string{"aws sso login --profile " + u.profile}
 	default:
-		c.Fix = []string{"aws sso login"}
+		cmd := "aws sso login"
+		if u.profile != "" {
+			cmd += " --profile " + u.profile
+		}
+		c.Fix = []string{cmd}
+		c.Action = b.signInAction(u.hosts[0], cmd)
 	}
 	return c
 }

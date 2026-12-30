@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/shadovxw/devdeck/internal/workspace"
@@ -16,7 +17,7 @@ import (
 // toolNames are the names people use for the binaries.
 var toolNames = map[string]string{
 	"git": "Git", "docker": "Docker", "go": "Go", "node": "Node.js", "npm": "npm", "python": "Python",
-	toolAWS: "AWS CLI", toolSSMPlugin: "AWS Session Manager plugin",
+	"gh": "GitHub CLI", toolAWS: "AWS CLI", toolSSMPlugin: "AWS Session Manager plugin",
 }
 
 // builtinNeeds covers toolchains that have no plugin yet. Phase 7's plugin
@@ -44,6 +45,10 @@ var builtinNeeds = map[string]sdk.Need{
 	"docker": {Binary: "docker", MinVersion: "20.10", Install: []sdk.InstallMethod{
 		{Method: "winget", Command: "winget install --id Docker.DockerDesktop -e"},
 		{Method: "manual", Command: "https://docs.docker.com/get-docker/"},
+	}},
+	"gh": {Binary: "gh", MinVersion: "2.0", Install: []sdk.InstallMethod{
+		{Method: "winget", Command: "winget install --id GitHub.cli -e"},
+		{Method: "manual", Command: "https://cli.github.com/"},
 	}},
 	// Remote hosts are reached through an SSM session, which needs both.
 	toolAWS: {Binary: toolAWS, MinVersion: "2.0", Install: []sdk.InstallMethod{
@@ -76,8 +81,11 @@ func (b *builder) needs() []sdk.Need {
 			}
 		}
 	}
-	if hasCompose {
+	if hasCompose || b.in.Basics {
 		want = append(want, "docker")
+	}
+	if b.in.Basics {
+		want = append(want, "gh")
 	}
 	if b.checksHosts() {
 		want = append(want, toolAWS, toolSSMPlugin)
@@ -110,7 +118,14 @@ func (b *builder) need(name string) sdk.Need {
 
 func (b *builder) toolJobs() []job {
 	var jobs []job
-	hasCompose := false
+	// With no project yet, only git is needed for sure.
+	broken := func(tool string) Status {
+		if b.in.Basics && tool != "git" {
+			return Warn
+		}
+		return Fail
+	}
+	hasCompose := b.in.Basics
 	for _, s := range b.stacks {
 		hasCompose = hasCompose || len(s.Compose) > 0
 	}
@@ -133,9 +148,13 @@ func (b *builder) toolJobs() []job {
 				}
 				return c
 			}
-			c.Status, c.Detail = Fail, st.Detail
+			c.Status, c.Detail = broken(n.Binary), st.Detail
 			for _, m := range n.Install {
 				c.Fix = append(c.Fix, m.Command)
+			}
+			// One that is there but gives no sensible answer isn't helped by installing it again.
+			if st.State == sdk.StateMissing || st.State == sdk.StateOutdated {
+				c.Action = b.installAction(name, n)
 			}
 			return c
 		})
@@ -144,7 +163,7 @@ func (b *builder) toolJobs() []job {
 		jobs = append(jobs, func(ctx context.Context) Check {
 			c := Check{ID: "docker:engine", Group: GroupTools, Title: "Docker is running"}
 			if err := b.p.DockerUp(ctx); err != nil {
-				c.Status, c.Detail = Fail, "The Docker engine didn't answer."
+				c.Status, c.Detail = broken("docker"), "The Docker engine didn't answer."
 				c.Fix = []string{"Start Docker Desktop, then check again."}
 				return c
 			}
@@ -194,8 +213,9 @@ func (b *builder) repoJobs() []job {
 				c.Status, c.Detail = Fail, "The path "+r.Path+" leaves the workspace folder."
 			case !isDir(dir):
 				c.Status, c.Detail = Fail, "The folder "+dir+" doesn't exist."
+				c.Action = b.cloneAction(r.Remote, dir)
 				if r.Remote != "" {
-					c.Fix = []string{fmt.Sprintf("git clone https://%s.git %s", r.Remote, quote(dir))}
+					c.Fix = []string{fmt.Sprintf("git clone https://%s.git %s", strings.TrimPrefix(r.Remote, "https://"), quote(dir))}
 				} else {
 					c.Fix = []string{"Clone or create the repo in " + dir}
 				}
@@ -284,7 +304,7 @@ func (b *builder) serviceJobs(s workspace.StackFile, svc workspace.Service) []jo
 		})
 	}
 	if svc.EnvFile != "" {
-		jobs = append(jobs, func(context.Context) Check {
+		jobs = append(jobs, func(ctx context.Context) Check {
 			c := Check{ID: id("env"), Group: GroupStacks, Stack: s.Name, Title: svc.ID + ": " + svc.EnvFile}
 			dir, ok := where()
 			if !ok {
@@ -299,6 +319,7 @@ func (b *builder) serviceJobs(s workspace.StackFile, svc workspace.Service) []jo
 			for _, ex := range envExamples {
 				if isFile(filepath.Join(dir, ex)) {
 					c.Fix = []string{fmt.Sprintf("Copy %s to %s in %s, then fill in the values.", ex, svc.EnvFile, dir)}
+					c.Action = b.envAction(ctx, dir, ex, svc.EnvFile)
 					break
 				}
 			}
@@ -338,6 +359,7 @@ func (b *builder) gitJobs() []job {
 			if email == "" {
 				c.Fix = append(c.Fix, `git config --global user.email "you@example.com"`)
 			}
+			c.Action = b.identityAction(name, email)
 		}
 		return c
 	}}
@@ -370,6 +392,7 @@ func (b *builder) gitJobs() []job {
 				fmt.Sprintf("git -C %s config user.email %s", quote(dir), quote(conn.Email)),
 				fmt.Sprintf("git -C %s config user.name %s", quote(dir), quote(conn.Name)),
 			}
+			c.Action = b.repoIdentityAction(dir, conn.Name, conn.Email)
 			return c
 		})
 	}

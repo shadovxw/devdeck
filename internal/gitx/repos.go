@@ -104,6 +104,21 @@ func (g Git) Inspect(ctx context.Context, dir string, cfg Config) RepoStatus {
 	return st
 }
 
+// SetIdentity writes the name and email of commits into this computer's git config. An empty one isn't
+// touched.
+func (g Git) SetIdentity(ctx context.Context, name, email string) error {
+	for _, kv := range [][2]string{{"user.name", name}, {"user.email", email}} {
+		if kv[1] == "" {
+			continue
+		}
+		// "--" keeps a value that starts with a dash from being read as an option
+		if _, code, err := g.run(ctx, "", "config", "--global", "--", kv[0], kv[1]); err != nil || code != 0 {
+			return fmt.Errorf("git couldn't set %s", kv[0])
+		}
+	}
+	return nil
+}
+
 // ApplyIdentity writes a connection's name and email into the repository's own git
 // config, leaving the global one alone. What the connection doesn't set isn't touched.
 func (g Git) ApplyIdentity(ctx context.Context, dir string, cn Connection) error {

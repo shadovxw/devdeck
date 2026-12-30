@@ -2,6 +2,7 @@
 package api
 
 import (
+	"context"
 	"net/http"
 
 	"github.com/labstack/echo/v4"
@@ -66,6 +67,11 @@ type Deps struct {
 	// Quit is optional: it closes devdeck the way its Quit does (stacks stopped first). Installing an update
 	// calls it once the installer has started; without it the installer closes devdeck itself.
 	Quit func()
+	// InstallTool is optional: it lets the Health page install a missing tool, by its winget id.
+	InstallTool func(ctx context.Context, id string) error
+	// ConnectClaude is optional: it lets the Health page add devdeck's connector to Claude Code; again
+	// replaces one that is there.
+	ConnectClaude func(ctx context.Context, again bool) error
 	// UI is optional: the built web app, served for every path the API doesn't use. A
 	// build without it (tests, the remote agent) answers 404 there, as before.
 	UI http.Handler
@@ -93,7 +99,7 @@ func Register(e *echo.Echo, d Deps) {
 	registerStandalone(v1, d)
 	if d.Workspaces != nil {
 		registerWorkspaces(v1, d.Workspaces, d.Supervisor)
-		registerDoctor(v1, d.Workspaces, d.Plugins, d.Supervisor)
+		registerDoctor(v1, d)
 		registerStackFiles(v1, d.Workspaces, d.Supervisor)
 		registerDatabases(v1, d.Workspaces)
 		registerVSCode(v1, d.Workspaces)
