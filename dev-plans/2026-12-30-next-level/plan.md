@@ -1,6 +1,6 @@
 # Next level: easy setup, working Flows, clearer UI
 
-> Status: **proposal (2026-12-30). PRs 1 and 2 are built** ([changes](changes.md)); the rest is not.
+> Status: **proposal (2026-12-30). PRs 1 to 3 are built** ([changes](changes.md)); the rest is not.
 > Builds on: main plan [Phase 7](../00-implementation-plan.md) (flows and runs) and 12.5 (first-run wizard), [projects](../2026-11-22-projects/plan.md), [machine setup](../2026-11-29-machine-setup/plan.md), [switchboard](../2026-11-21-switchboard/plan.md).
 > Based on reading the code, the plans and two screenshots in `site/img`. The app was not run, so check anything marked *check* first.
 > Updated the same day after a second read of the code: the Run tab (§3.1, §5.1), a single repo's root (§3.3), and the file new projects use (§3.3, §10).
@@ -67,6 +67,8 @@ Rules:
 2. **Check what was found**: one row per service, with command, port and on/off. Editable fields, no YAML.
 3. **Fix what's missing**: only the checks these services need, each with a button.
 4. **Start**: services turn green one by one, then "Open app".
+
+PR 3 built steps 1 and 2. Step 3 is a line of text for now (the buttons are §3.4, PR 5), and creating opens the project, where Run starts it.
 
 "Show the file" stays for people who want it. The same form replaces the YAML box in "Add stack", with YAML as a second tab.
 

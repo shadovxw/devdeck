@@ -137,11 +137,45 @@ func TestScanEndpoint(t *testing.T) {
 		t.Fatalf("scan one repo: %d %s", rec.Code, rec.Body)
 	}
 
+	// each repo comes with how it could run, and a repo with nothing to run says so
+	must(t, os.WriteFile(filepath.Join(root, "api", "package.json"), []byte(`{"scripts":{"dev":"node --port 4100"}}`), 0o600))
+	must(t, os.MkdirAll(filepath.Join(root, "notes", ".git"), 0o755))
+	rec = postJSON(e, http.MethodPost, "/api/v1/workspaces/scan", scanRequest{Root: root})
+	var both scanResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &both); err != nil || len(both.Found) != 2 {
+		t.Fatalf("found: %d %s", rec.Code, rec.Body)
+	}
+	if s := both.Found[0].Services; both.Found[0].Repo != "api" || len(s) != 1 || s[0].ID != "api" || s[0].Cmd != "npm run dev" || s[0].Port != 4100 || s[0].From.Port != "package.json" {
+		t.Errorf("api = %+v", both.Found[0])
+	}
+	if n := both.Found[1]; n.Repo != "notes" || len(n.Services) != 0 || len(n.Notes) != 1 {
+		t.Errorf("notes = %+v", n)
+	}
+
 	outside := filepath.VolumeName(root) + string(filepath.Separator) // the top of the disk is not an allowed scan root
 	for body, want := range map[string]int{"": 400, "   ": 400, "relative/dir": 400, filepath.Join(root, "missing"): 422, outside: 422} {
 		if rec := postJSON(e, http.MethodPost, "/api/v1/workspaces/scan", scanRequest{Root: body}); rec.Code != want {
 			t.Errorf("scan %q = %d, want %d (%s)", body, rec.Code, want, rec.Body)
 		}
+	}
+}
+
+func TestCreateWithAStack(t *testing.T) {
+	e := workspaceServer(t)
+	yaml := "version: 1\nname: pair\nroot: ~/code\nrepos:\n  - id: api\n    path: api\n"
+	stack := func(repo string) string {
+		return "version: 1\nname: dev\nservices:\n  - id: api\n    repo: " + repo + "\n    kind: node\n    cmd: npm run dev\n"
+	}
+
+	// a stack with an error saves neither file, so the name is still free
+	rec := postJSON(e, http.MethodPost, "/api/v1/workspaces", createRequest{YAML: yaml, Stack: stack("ghost")})
+	if rec.Code != http.StatusUnprocessableEntity || !strings.Contains(rec.Body.String(), "ghost") {
+		t.Fatalf("bad stack: %d %s", rec.Code, rec.Body)
+	}
+	rec = postJSON(e, http.MethodPost, "/api/v1/workspaces", createRequest{YAML: yaml, Stack: stack("api")})
+	var sum workspace.Summary
+	if err := json.Unmarshal(rec.Body.Bytes(), &sum); err != nil || rec.Code != http.StatusCreated || sum.Stacks != 1 || sum.Errors != 0 {
+		t.Fatalf("create: %d %s", rec.Code, rec.Body)
 	}
 }
 

@@ -84,6 +84,8 @@ func TestServices(t *testing.T) {
 			[]string{"demo|python||python manage.py runserver 8000|8000|manage.py|the command"}},
 		{"fastapi, with uv", map[string]string{"app/main.py": fastAPI, "uv.lock": ""},
 			[]string{"demo|python||uv run python -m uvicorn app.main:app --port 8000|8000|app/main.py|the command"}},
+		{"packages in a virtual environment", map[string]string{"main.py": fastAPI, ".venv/Scripts/python.exe": ""},
+			[]string{"demo|python||.venv/Scripts/python.exe -m uvicorn main:app --port 8000|8000|main.py|the command"}},
 		{"fastapi with a type and another name", map[string]string{"main.py": "import fastapi\napi: fastapi.FastAPI = fastapi.FastAPI()\n", "poetry.lock": ""},
 			[]string{"demo|python||poetry run python -m uvicorn main:api --port 8000|8000|main.py|the command"}},
 		{"flask, on the repo's own port", map[string]string{"app.py": "from flask import Flask\napp = Flask(__name__)\n", ".env.example": "PORT=5055\n"},
@@ -189,6 +191,36 @@ func TestCompose(t *testing.T) {
 	res = find("demo", files(map[string]string{"compose.yml": "services: { app: { build: . } }\n"}))
 	if len(res.Compose) != 0 || len(res.Notes) != 1 || !strings.Contains(res.Notes[0], "app") {
 		t.Errorf("only the app: %+v", res)
+	}
+}
+
+func TestEnvFile(t *testing.T) {
+	res := find("demo", files(map[string]string{
+		"go.mod": goMod, "main.go": mainGo, ".env.example": "A=1\n", // still to be made: Health says how
+		"web/package.json": viteDev, "web/.env": "B=1\n",
+		"services/a/main.py": fastAPI, "services/a/.env": "C=1\n",
+		"services/b/main.py": fastAPI,
+	}))
+	got := map[string]string{}
+	for _, s := range res.Services {
+		got[s.ID] = s.EnvFile
+	}
+	want := map[string]string{"demo": ".env", "demo-web": "", "demo-a": ".env", "demo-b": ""}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("env files = %v, want %v", got, want)
+	}
+}
+
+func TestUsualPort(t *testing.T) {
+	for text, want := range map[string]int{
+		viteDev:                                  5173,
+		`{"scripts":{"dev":"vite --port 4100"}}`: 0, // known, so nothing to offer
+		`{"scripts":{"start":"vite preview"}}`:   0,
+		`{"scripts":{"dev":"node ."}}`:           0,
+	} {
+		if s := find("demo", files(map[string]string{"package.json": text})).Services; len(s) != 1 || s[0].UsualPort != want {
+			t.Errorf("%s: %+v, want %d", text, s, want)
+		}
 	}
 }
 

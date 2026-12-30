@@ -108,6 +108,22 @@ func (r *stackRoom) check(rel, text string) (*StackFile, []Issue, error) {
 	return st, tidy(issues), nil
 }
 
+// checkNewStack checks the text of a stack that has no file yet. The first pass only finds the
+// name, which decides the file name, so its warnings (such as "name doesn't match the file") are dropped.
+func checkNewStack(text string, repoIDs map[string]bool) (*StackFile, []Issue, error) {
+	st, issues := checkStackText("stack.yaml", []byte(text), repoIDs)
+	if st == nil || HasErrors(issues) {
+		return nil, errorsOnly(tidy(issues)), ErrInvalid
+	}
+	rel := "stacks/" + st.Name + ".yaml"
+	st, issues = checkStackText(rel, []byte(text), repoIDs)
+	if st == nil || HasErrors(issues) {
+		return nil, tidy(issues), ErrInvalid
+	}
+	st.File = rel
+	return st, tidy(issues), nil
+}
+
 // CreateStack saves a new stack as stacks/<name>.yaml in one of the user's own
 // workspaces. It never overwrites a file. When the YAML has errors nothing is
 // written, and the issues come back with ErrInvalid. Warnings come back with the
@@ -117,14 +133,7 @@ func (s *Manager) CreateStack(workspaceID, yamlText string) (*StackFile, []Issue
 	if err != nil {
 		return nil, nil, err
 	}
-	// The first pass only finds the name, which decides the file name. The file has
-	// no name yet, so its warnings (such as "name doesn't match the file") are dropped.
-	st, issues, err := r.check("stack.yaml", yamlText)
-	if err != nil {
-		return nil, errorsOnly(issues), err
-	}
-	rel := "stacks/" + st.Name + ".yaml"
-	st, issues, err = r.check(rel, yamlText)
+	st, issues, err := checkNewStack(yamlText, r.repoIDs())
 	if err != nil {
 		return nil, issues, err
 	}
@@ -152,7 +161,6 @@ func (s *Manager) CreateStack(workspaceID, yamlText string) (*StackFile, []Issue
 	if err := f.Close(); err != nil {
 		return nil, nil, fmt.Errorf("save stack: %w", err)
 	}
-	st.File = rel
 	return st, issues, nil
 }
 

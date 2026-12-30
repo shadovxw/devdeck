@@ -8,6 +8,7 @@ import (
 
 	"github.com/labstack/echo/v4"
 
+	"github.com/shadovxw/devdeck/internal/detect"
 	"github.com/shadovxw/devdeck/internal/supervisor"
 	"github.com/shadovxw/devdeck/internal/workspace"
 )
@@ -42,8 +43,36 @@ type scanRequest struct {
 	Root string `json:"root"`
 }
 
+// scanResponse is the draft workspace, with how each repo in it could run.
+type scanResponse struct {
+	*workspace.ScanResult
+	Found []foundRepo `json:"found"`
+}
+
+type foundRepo struct {
+	Repo string `json:"repo"`
+	detect.Result
+}
+
+// foundIn looks at every repo of a scan. It only reads (package detect).
+func foundIn(res *workspace.ScanResult) []foundRepo {
+	out := []foundRepo{}
+	for _, r := range res.Repos {
+		dir, ok := workspace.JoinInside(filepath.FromSlash(res.Root), r.Path)
+		if !ok {
+			continue
+		}
+		if found, err := detect.Repo(r.ID, dir); err == nil {
+			out = append(out, foundRepo{Repo: r.ID, Result: found})
+		}
+	}
+	return out
+}
+
 type createRequest struct {
 	YAML string `json:"yaml"`
+	// Stack is the new project's first run mode, as a stack file ("" for none). Only for creating.
+	Stack string `json:"stack,omitempty"`
 	// BaseHash is the hash of the file the editor started from (from GET .../file). When it is set and the
 	// file has changed since, an update is refused with a 409 and the file as it is now.
 	BaseHash string `json:"base_hash,omitempty"`
@@ -112,7 +141,7 @@ func registerWorkspaces(g *echo.Group, m *workspace.Manager, sup *supervisor.Sup
 		if err != nil {
 			return echo.NewHTTPError(http.StatusUnprocessableEntity, err.Error())
 		}
-		return c.JSON(http.StatusOK, res)
+		return c.JSON(http.StatusOK, scanResponse{ScanResult: res, Found: foundIn(res)})
 	})
 
 	ws.POST("", func(c echo.Context) error {
@@ -120,7 +149,7 @@ func registerWorkspaces(g *echo.Group, m *workspace.Manager, sup *supervisor.Sup
 		if err := c.Bind(&req); err != nil {
 			return bindError(err)
 		}
-		sum, issues, err := m.Create(req.YAML)
+		sum, issues, err := m.CreateWithStack(req.YAML, req.Stack)
 		switch {
 		case errors.Is(err, workspace.ErrInvalid):
 			return c.JSON(http.StatusUnprocessableEntity, invalidResponse{Message: err.Error(), Issues: issues})

@@ -42,6 +42,8 @@ type Result struct {
 type Service struct {
 	workspace.Service
 	From Sources `json:"from"`
+	// UsualPort is offered when the port isn't known: the one its tool uses unless told otherwise.
+	UsualPort int `json:"usual_port,omitempty"`
 }
 
 // Sources name the files the values came from.
@@ -171,6 +173,11 @@ func (f *finder) add(dir, part, kind, cmd, cmdFrom string, port int, portFrom st
 		d.Port, d.From.Port = port, portFrom
 		// localhost, not 127.0.0.1: some dev servers (Vite) may listen on ::1 alone.
 		d.Ready = &workspace.Ready{TCP: "localhost:" + strconv.Itoa(port)}
+	}
+	// Node tools read .env themselves, and in an order of their own (.env.local wins), so for them it
+	// isn't named. One that is still to be made is: Health then says so, with what to copy.
+	if kind != "node" && (f.exists(path.Join(dir, ".env")) || f.exists(path.Join(dir, ".env.example"))) {
+		d.EnvFile = ".env"
 	}
 	f.drafts = append(f.drafts, d)
 }
@@ -306,6 +313,8 @@ func (f *finder) isMain(dir string) bool {
 var (
 	fastAPIApp = regexp.MustCompile(`(?m)^(\w+)\s*(?::\s*[\w.]+\s*)?=\s*(?:\w+\.)?FastAPI\(`)
 	flaskApp   = regexp.MustCompile(`(?m)^[^#\n]*=\s*(?:\w+\.)?Flask\(`)
+	// venvPythons are where a virtual environment keeps its Python, on Windows and elsewhere.
+	venvPythons = []string{".venv/Scripts/python.exe", "venv/Scripts/python.exe", ".venv/bin/python", "venv/bin/python"}
 	// pythonEntries are where a FastAPI or Flask app usually is.
 	pythonEntries = []string{"main.py", "app.py", "server.py", "asgi.py", "wsgi.py", "app/main.py", "app/__init__.py"}
 )
@@ -319,6 +328,13 @@ func (f *finder) python(dir string) {
 		run = "uv run python "
 	case "poetry.lock":
 		run = "poetry run python "
+	default: // the packages may be in a virtual environment, which plain python doesn't look in
+		for _, exe := range venvPythons {
+			if f.exists(path.Join(dir, exe)) {
+				run = exe + " "
+				break
+			}
+		}
 	}
 	add := func(cmd, from string, usual int) {
 		port, portFrom := f.port(dir)
