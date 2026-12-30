@@ -1453,7 +1453,7 @@
   position: relative;
   height: 100%;
   box-sizing: border-box;
-  /* No fill: the page wallpaper shows through the card. */
+  /* No fill: the page shows through the card. */
   background: transparent;
   border-radius: inherit;
 }
@@ -2215,7 +2215,7 @@
   --xy-controls-box-shadow-default: none;
 }
 
-/* A project's page is one glass card over the wallpaper, the same glass as the Overview cards and the
+/* A project's page is one glass card, the same glass as the Overview cards and the
    Projects cards it opens from (design/motion.css grows the card into it and back). */
 :root [data-ui="project-page"] {
   padding: var(--sp-5);
@@ -2519,7 +2519,7 @@
   background: var(--primary);
 }
 
-/* Overview: the cards are glass over the page wallpaper (components/threeui), after Vitra's glass cards:
+/* Overview: the cards are glass, after Vitra's glass cards:
    a black-tinted gradient, a blur that saturates what is behind, and no edge or border. A very faint sheen sits over the top left. */
 :root [data-ui="overview"] [data-ui="panel"] {
   border-radius: 12px;
@@ -2562,7 +2562,7 @@
 }
 
 /* Motion as a signal: the Needs attention card glows once when something needs you, and only with
-   Effects on and no reduced-motion setting. The wallpaper behind it is still. */
+   Effects on and no reduced-motion setting. */
 @keyframes alert-glow {
   from {
     box-shadow: 0 0 0 0 color-mix(in srgb, var(--alert-tone) 60%, transparent);
@@ -2582,7 +2582,7 @@
 }
 
 /* The sidebar's current-page highlight is the same glass as the Overview cards (see above): a black-tinted
-   gradient, blur and saturate over the wallpaper, no edge; the black shadow only with Effects on. */
+   gradient, blur and saturate, no edge; the black shadow only with Effects on. */
 :root [data-slot="sidebar"] [data-ui="nav-pill"] {
   background:
     linear-gradient(150deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.5) 60%, rgba(0, 0, 0, 0.4)),
@@ -2596,15 +2596,8 @@
 }
 
 /* --- Light scheme (theme/store.ts sets data-scheme on the page) ------------------------------------
-   The dark look is black glass over a dark wallpaper. On a light page the wallpaper is flipped to a soft
-   shadow, the glass is white, and shadows are soft and faint, not black. */
-/* The beam is the same picture, flipped: the dark one is light added on dark (it sits at 40% opacity),
-   the light one is a soft shadow on paper (inverted, multiplied into the page). */
-:root[data-scheme="light"] [data-ui="wallpaper"] {
-  mix-blend-mode: multiply;
-  filter: invert(1) hue-rotate(180deg) sepia(0.3) blur(8px);
-  opacity: 0.3;
-}
+   The dark look is black glass on a dark page. On a light page the glass is white, and shadows are soft
+   and faint, not black. */
 
 :root[data-scheme="light"] :is([data-ui="overview"] [data-ui="panel"], [data-ui="project-page"]) {
   background: rgba(255, 255, 255, 0.7);
