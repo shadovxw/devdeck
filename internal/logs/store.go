@@ -34,7 +34,7 @@ var (
 	serviceName = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,79}(?:/[A-Za-z0-9][A-Za-z0-9._-]{0,79})?$`)
 
 	// ErrBadName means a workspace, stack or service name that is not safe to use as a folder name.
-	ErrBadName = errors.New("that isn't a valid workspace, stack or service name")
+	ErrBadName = errors.New("that isn't a valid project, run mode or service name")
 )
 
 // Options configure a Store.

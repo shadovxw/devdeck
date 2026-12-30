@@ -54,7 +54,7 @@ export function BuildSecrets({ secrets, loaded }: Readonly<{ secrets: BuildSecre
   return (
     <Section
       title="Build secrets"
-      hint="Values an image's Dockerfile asks for while it builds (RUN --mount=type=secret), such as a package token. A workspace file names a secret; the value stays here, in your keychain. A GitHub token needs no entry: devdeck uses the GitHub account that owns the repository."
+      hint="Values an image's Dockerfile asks for while it builds (RUN --mount=type=secret), such as a package token. A project file names a secret; the value stays here, in your keychain. A GitHub token needs no entry: devdeck uses the GitHub account that owns the repository."
       aside={
         <Button ref={addButton} variant="secondary" disabled={!loaded} onClick={() => show()}>
           Add secret
@@ -117,7 +117,7 @@ export function BuildSecrets({ secrets, loaded }: Readonly<{ secrets: BuildSecre
         <Field>
           <FieldLabel htmlFor="secret-name">Name</FieldLabel>
           <Input id="secret-name" value={form.name} readOnly={form.editing} onChange={(e) => set({ name: e.target.value })} placeholder="npm-token" spellCheck={false} autoComplete="off" className="font-mono" aria-invalid={form.name !== "" && wrong.name !== ""} />
-          {form.name !== "" && wrong.name ? <FieldError>{wrong.name}</FieldError> : <FieldDescription>A workspace file uses it as: {"secrets: [{id: …, from: keyring, name: this name}]"}.</FieldDescription>}
+          {form.name !== "" && wrong.name ? <FieldError>{wrong.name}</FieldError> : <FieldDescription>A project file uses it as: {"secrets: [{id: …, from: keyring, name: this name}]"}.</FieldDescription>}
         </Field>
         <Field>
           <FieldLabel htmlFor="secret-value">{form.editing ? "New value" : "Value"}</FieldLabel>

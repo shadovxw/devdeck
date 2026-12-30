@@ -23,8 +23,8 @@ export function stacksStatus(runs: RunStatus[] | undefined): NavStatus | undefin
 /** Health: red when Doctor found failures, yellow for warnings, nothing when all is well or not checked. */
 export function healthStatus(report: DoctorReport | undefined): NavStatus | undefined {
   if (!report) return undefined;
-  if (report.failures > 0) return { tone: "critical", text: `Doctor found ${plural(report.failures, "problem")}` };
-  if (report.warnings > 0) return { tone: "warning", text: `Doctor found ${plural(report.warnings, "warning")}` };
+  if (report.failures > 0) return { tone: "critical", text: `Health found ${plural(report.failures, "problem")}` };
+  if (report.warnings > 0) return { tone: "warning", text: `Health found ${plural(report.warnings, "warning")}` };
   return undefined;
 }
 

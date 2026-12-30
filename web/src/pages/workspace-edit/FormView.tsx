@@ -24,14 +24,14 @@ export function FormView({ text, onChange, readOnly }: Readonly<{ text: string; 
   const form = formValues(text);
   if (!form.ok) {
     return (
-      <output className="m-0 block p-6 text-base text-ink-3">The text can’t be read as a workspace yet. Fix it in the YAML view, then come back.</output>
+      <output className="m-0 block p-6 text-base text-ink-3">The text can’t be read as a project yet. Fix it in the YAML view, then come back.</output>
     );
   }
 
   return (
     <div className="flex flex-col gap-6 overflow-auto p-6">
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field name="Name" hint="The name is the folder the workspace lives in, so it can't change.">
+        <Field name="Name" hint="The name is the folder the project lives in, so it can't change.">
           <Input value={form.name} disabled aria-label="Name" className="font-mono" />
         </Field>
         <Field name="Root" hint="The folder that holds the repos. Repo paths are relative to it.">

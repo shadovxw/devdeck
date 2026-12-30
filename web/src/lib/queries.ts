@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 
-import { api } from "./api";
+import { api, ApiError } from "./api";
 import { mergeRun } from "./runs";
 import { backoffMs, useServerLink } from "./server-link";
 import { useSocketStatus, useTopicHandler } from "./socket";
@@ -137,6 +137,28 @@ export function useCreateWorkspace() {
     /** stack is the project's first run mode, saved with it; "" for none. */
     mutationFn: ({ yaml, stack }: { yaml: string; stack: string }) => api.post<WorkspaceSummary>("/workspaces", stack ? { yaml, stack } : { yaml }),
     onSuccess: () => qc.invalidateQueries({ queryKey: keys.workspaces }),
+  });
+}
+
+/**
+ * Makes devdeck's sample project (internal/demo) and starts it. When it can't start, the project is
+ * still there to open, so why it can't comes back as `refused` instead of failing the whole thing.
+ */
+export function useDemo() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (): Promise<{ id: string; refused?: ApiError }> => {
+      const { id } = await api.post<WorkspaceSummary>("/workspaces/demo");
+      try {
+        const run = await api.post<RunStatus>(`${stackUrl({ workspace: id, stack: "dev" })}/start`);
+        qc.setQueryData<RunStatus[]>(keys.runs, (list) => mergeRun(list, run));
+      } catch (e) {
+        if (!(e instanceof ApiError)) throw e;
+        if (e.status !== 409) return { id, refused: e }; // 409: it is running already
+      }
+      return { id };
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: keys.workspaces }),
   });
 }
 

@@ -97,6 +97,8 @@ PR 5 built all six, and Health without a project.
 
 Ship one small demo that starts with one click and needs neither Docker nor an account. It is the quickest way to show what devdeck does, and it gives the website something real to record.
 
+Built in PR 6. Its services are part of devdeck itself, so it needs no other tool at all.
+
 ### 3.6 Words
 
 | Use | Instead of |
@@ -222,8 +224,8 @@ Before copying any component:
 
 ## 6. Housekeeping
 
-- **Add a LICENSE.** The repo is public but none was found at the top level. Without one, others have no clear right to use or contribute to it.
-- **Update the README:** what works today, one recording, then install.
+- **Add a LICENSE.** Done in PR 6: MIT.
+- **Update the README:** what works today, one recording, then install. Done in PR 6, except the recording.
 - **Sign the installer** when possible. The Windows warning is a new user's first impression.
 - **Turn `teammate-setup.md` into the app's flow.** Each manual step in it is a feature request.
 
@@ -273,4 +275,4 @@ Machine setup (clone every repo, env files) is a separate plan. Its first PR fit
 2. **Should unattended flows ever write without asking?** Suggested: no in the first version.
 3. **Should new projects be written as `project.yaml`** straight away? Suggested: **not yet**; keep `workspace.yaml` and `stacks/` for PR 3 and switch in a PR of its own. Checked: creating a project only checks and writes `workspace.yaml`, the check endpoint the form uses doesn't accept `project.yaml`, and a run mode written inside `project.yaml` can't be edited from the app. Run modes kept in `stacks/` load the same under either file, so nothing PR 3 writes there is wasted.
 4. **Is Windows the only target for now?** The fix actions above assume winget.
-5. **Which license?** MIT is the simple choice if you want people to use and contribute to it.
+5. **Which license?** Answered: MIT.

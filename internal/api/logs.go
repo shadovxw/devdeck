@@ -43,7 +43,7 @@ func registerLogs(g *echo.Group, store *logs.Store, m *workspace.Manager) {
 		}
 		res, err := store.Query(c.Param("id"), c.Param("stack"), q)
 		if errors.Is(err, logs.ErrBadName) {
-			return echo.NewHTTPError(http.StatusNotFound, "no such stack or service")
+			return echo.NewHTTPError(http.StatusNotFound, "no such run mode or service")
 		}
 		if refusal := queryRefusal(err); refusal != err {
 			return refusal
@@ -64,7 +64,7 @@ func registerLogs(g *echo.Group, store *logs.Store, m *workspace.Manager) {
 		}
 		h, err := store.Histogram(c.Param("id"), c.Param("stack"), q, time.Now())
 		if errors.Is(err, logs.ErrBadName) {
-			return echo.NewHTTPError(http.StatusNotFound, "no such stack or service")
+			return echo.NewHTTPError(http.StatusNotFound, "no such run mode or service")
 		}
 		if refusal := queryRefusal(err); refusal != err {
 			return refusal
@@ -86,7 +86,7 @@ func registerLogs(g *echo.Group, store *logs.Store, m *workspace.Manager) {
 		}
 		tr, err := store.Trends(c.Param("id"), c.Param("stack"), q, time.Now())
 		if errors.Is(err, logs.ErrBadName) {
-			return echo.NewHTTPError(http.StatusNotFound, "no such stack or service")
+			return echo.NewHTTPError(http.StatusNotFound, "no such run mode or service")
 		}
 		if refusal := queryRefusal(err); refusal != err {
 			return refusal
@@ -107,7 +107,7 @@ func registerLogs(g *echo.Group, store *logs.Store, m *workspace.Manager) {
 		}
 		removed, err := store.Clear(c.Param("id"), c.Param("stack"), c.QueryParam("service"))
 		if errors.Is(err, logs.ErrBadName) {
-			return echo.NewHTTPError(http.StatusNotFound, "no such stack or service")
+			return echo.NewHTTPError(http.StatusNotFound, "no such run mode or service")
 		}
 		if err != nil {
 			c.Logger().Error(oneLine(err))
@@ -149,7 +149,7 @@ func registerLogs(g *echo.Group, store *logs.Store, m *workspace.Manager) {
 		service := c.QueryParam("service")
 		if err := store.SetOverride(c.Param("id"), c.Param("stack"), service, rule); err != nil {
 			if errors.Is(err, logs.ErrBadName) {
-				return echo.NewHTTPError(http.StatusNotFound, "no such stack or service")
+				return echo.NewHTTPError(http.StatusNotFound, "no such run mode or service")
 			}
 			if verr := rule.Validate(); verr != nil {
 				return echo.NewHTTPError(http.StatusUnprocessableEntity, verr.Error())
@@ -168,7 +168,7 @@ func registerLogs(g *echo.Group, store *logs.Store, m *workspace.Manager) {
 		service := c.QueryParam("service")
 		if err := store.ClearOverride(c.Param("id"), c.Param("stack"), service); err != nil {
 			if errors.Is(err, logs.ErrBadName) {
-				return echo.NewHTTPError(http.StatusNotFound, "no such stack or service")
+				return echo.NewHTTPError(http.StatusNotFound, "no such run mode or service")
 			}
 			c.Logger().Error(oneLine(err))
 			return echo.NewHTTPError(http.StatusInternalServerError, "the rule couldn't be reset")
@@ -199,10 +199,10 @@ func uintParam(c echo.Context, name string) (uint64, error) {
 func workspaceExists(c echo.Context, m *workspace.Manager) error {
 	if _, err := m.Get(c.Param("id")); err != nil {
 		if errors.Is(err, workspace.ErrNotFound) {
-			return echo.NewHTTPError(http.StatusNotFound, "no such workspace")
+			return echo.NewHTTPError(http.StatusNotFound, "no such project")
 		}
 		c.Logger().Error(oneLine(err))
-		return echo.NewHTTPError(http.StatusInternalServerError, "the workspace couldn't be read")
+		return echo.NewHTTPError(http.StatusInternalServerError, "the project couldn't be read")
 	}
 	return nil
 }

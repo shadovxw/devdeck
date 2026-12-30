@@ -35,8 +35,8 @@ describe("healthStatus", () => {
   it.each([
     ["not checked", undefined, undefined],
     ["all passed", report(0, 0), undefined],
-    ["warnings", report(0, 2), { tone: "warning", text: "Doctor found 2 warnings" }],
-    ["one failure", report(1, 3), { tone: "critical", text: "Doctor found 1 problem" }],
+    ["warnings", report(0, 2), { tone: "warning", text: "Health found 2 warnings" }],
+    ["one failure", report(1, 3), { tone: "critical", text: "Health found 1 problem" }],
   ] as const)("%s", (_, r, want) => {
     expect(healthStatus(r)).toEqual(want);
   });

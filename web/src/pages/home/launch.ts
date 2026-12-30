@@ -43,7 +43,7 @@ export function orbStatus(runs: RunStatus[] | undefined): { state: OrbState; tex
   if (runs.length === 0) return { state: "idle", text: "Idle · Ready" };
   const problems = runs.reduce((n, r) => n + r.services.filter(isProblem).length, 0);
   if (problems > 0) return { state: "idle", text: `Idle · ${plural(problems, "service needs", "services need")} a look` };
-  return { state: "idle", text: `Idle · ${plural(runs.length, "stack", "stacks")} running` };
+  return { state: "idle", text: `Idle · ${plural(runs.length, "project", "projects")} running` };
 }
 
 /** The colour family of a group on Home's menu: Work the link colour, Run the accent, System the gradient's middle. */

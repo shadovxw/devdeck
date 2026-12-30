@@ -196,7 +196,7 @@ func (s *Service) readRepo(ctx context.Context, env Env, repoID, featureBranch s
 			problem("%s: GitHub: %v", repoID, err)
 		}
 	} else {
-		problem("%s: the workspace gives it no github.com remote, so its pull requests can't be read", repoID)
+		problem("%s: the project gives it no github.com remote, so its pull requests can't be read", repoID)
 	}
 
 	byID := map[string]*PR{}

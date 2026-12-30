@@ -42,7 +42,7 @@ function StartProblem({ error, workspace, stack }: { error: Error; workspace: st
       )}
       <p className="m-0 mt-2 px-4 text-base">
         <Link viewTransition to={`/doctor?workspace=${encodeURIComponent(workspace)}&stack=${encodeURIComponent(stack)}`} className="text-accent hover:underline">
-          Open Doctor for this stack
+          Open Health for this run mode
         </Link>
       </p>
     </div>
@@ -169,9 +169,9 @@ export function StackCard({ workspace, stack, run, now, index }: { workspace: Wo
   const sample = workspace.source === "example";
   const broken = workspace.errors > 0;
   const blockedWhy = sample
-    ? "Sample workspaces can’t be started. Add your own workspace to run stacks."
+    ? "Example projects can’t be started. Add your own project to run it."
     : broken
-      ? "This workspace has errors. Fix them first."
+      ? "This project has errors. Fix them first."
       : undefined;
   const look = runLook[run?.state ?? "none"];
   const ref = { workspace: workspace.id, stack: stack.name };
@@ -180,7 +180,7 @@ export function StackCard({ workspace, stack, run, now, index }: { workspace: Wo
   const paused = useWritesPaused();
 
   return (
-    <section aria-label={`Stack ${stack.name}`} className="enter rounded-sheet bg-surface-2 pb-2" style={stagger(index + 1)}>
+    <section aria-label={`Run mode ${stack.name}`} className="enter rounded-sheet bg-surface-2 pb-2" style={stagger(index + 1)}>
       <div className="flex flex-wrap items-center gap-3 px-4 py-3">
         <div className="min-w-0 flex-1">
           <h2 className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-base font-semibold text-ink">
@@ -196,7 +196,7 @@ export function StackCard({ workspace, stack, run, now, index }: { workspace: Wo
         <Link
           viewTransition
           to={`/doctor?workspace=${encodeURIComponent(workspace.id)}&stack=${encodeURIComponent(stack.name)}`}
-          title="Check this machine for the stack"
+          title="Check this machine for the run mode"
           aria-label={`Check the machine for ${stack.name}`}
           className={buttonVariants({ variant: "secondary", size: "icon" })}
         >
@@ -228,7 +228,7 @@ export function StackCard({ workspace, stack, run, now, index }: { workspace: Wo
               variant="secondary" size="icon"
               onClick={() => setEditing(true)}
               disabled={Boolean(run)}
-              title={run ? "Stop the stack before editing it" : "Edit this stack"}
+              title={run ? "Stop the run mode before editing it" : "Edit this run mode"}
               aria-label={`Edit ${stack.name}`}
             >
               <Pencil size={16} aria-hidden />
@@ -237,7 +237,7 @@ export function StackCard({ workspace, stack, run, now, index }: { workspace: Wo
               variant="secondary" size="icon"
               onClick={() => setConfirming(true)}
               disabled={Boolean(run)}
-              title={run ? "Stop the stack before deleting it" : "Delete this stack"}
+              title={run ? "Stop the run mode before deleting it" : "Delete this run mode"}
               aria-label={`Delete ${stack.name}`}
             >
               <Trash2 size={16} aria-hidden />
@@ -260,7 +260,7 @@ export function StackCard({ workspace, stack, run, now, index }: { workspace: Wo
       {confirming && (
         <div role="group" aria-label={`Confirm deleting ${stack.name}`} className="mx-4 mb-3 flex flex-col gap-2.5 rounded-ctl bg-inset p-3">
           <p className="m-0 text-base leading-5 text-ink-2">
-            Delete “{stack.name}”? Its file moves to a trash folder inside the workspace. Your repositories aren’t touched.
+            Delete “{stack.name}”? Its file moves to a trash folder inside the project. Your repositories aren’t touched.
           </p>
           {del.error && (
             <p role="alert" className="m-0 text-base text-critical">

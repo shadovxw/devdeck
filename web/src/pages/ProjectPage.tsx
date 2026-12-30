@@ -105,7 +105,7 @@ export function ProjectPage() {
 
           {tab === "logs" &&
             (d.stacks.length === 0 ? (
-              <QuietEmpty line="Nothing to stream · this project has no stacks yet" action={{ label: "Add a stack", to: `/workspaces/${encodeURIComponent(id)}?tab=run` }} />
+              <QuietEmpty line="Nothing to stream · this project has no run modes yet" action={{ label: "Add a run mode", to: `/workspaces/${encodeURIComponent(id)}?tab=run` }} />
             ) : (
               <ProjectLogs project={d} runs={runs.data ?? []} />
             ))}

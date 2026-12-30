@@ -50,8 +50,8 @@ describe("orbStatus", () => {
   it.each([
     ["not loaded yet", undefined, "idle", "Idle"],
     ["nothing running", [], "idle", "Idle · Ready"],
-    ["one running", [run("web", "running")], "idle", "Idle · 1 stack running"],
-    ["two running", [run("web", "running"), run("jobs", "running")], "idle", "Idle · 2 stacks running"],
+    ["one running", [run("web", "running")], "idle", "Idle · 1 project running"],
+    ["two running", [run("web", "running"), run("jobs", "running")], "idle", "Idle · 2 projects running"],
     ["a stack starting: it thinks", [run("web", "running"), run("jobs", "starting")], "thinking", "Thinking · starting jobs"],
     ["a stack stopping", [run("web", "stopping")], "thinking", "Thinking · stopping web"],
     ["a failed service", [run("web", "degraded", [svc("api", "failed"), svc("db", "ready")])], "idle", "Idle · 1 service needs a look"],

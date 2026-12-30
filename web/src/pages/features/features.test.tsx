@@ -145,7 +145,7 @@ describe("the Features list", () => {
     mockServer({ list: { features: [], problems: [], no_plans_repo: ["demo"] } });
     renderAt("/features");
     expect(await screen.findByRole("heading", { name: "Add a plans repository" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: /Open workspaces/ }).getAttribute("href")).toBe("/workspaces");
+    expect(screen.getByRole("link", { name: /Open projects/ }).getAttribute("href")).toBe("/workspaces");
   });
 
   it("says there are no features yet when the repository is there but empty", async () => {

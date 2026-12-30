@@ -11,6 +11,7 @@ import { useRuns, useWorkspaces } from "../lib/queries";
 import { PAUSED_TITLE } from "../lib/server-link";
 import { useWritesPaused } from "../lib/use-server-link";
 import { NewProject } from "./workspaces/NewProject";
+import { TryDemo } from "./workspaces/TryDemo";
 import { WorkspaceCards } from "./workspaces/WorkspaceCards";
 import { EmptyState } from "@/components/ui/empty-state";
 import { carryCard } from "../lib/carry-card";
@@ -49,16 +50,16 @@ export function WorkspacesPage() {
         }
       />
 
-      {showEmpty && item.empty && <EmptyState icon={Boxes} empty={{ ...item.empty, secondary: navByPath("/").empty?.secondary }} variant="workspaces" onCta={() => setAdding(true)} />}
+      {showEmpty && item.empty && <EmptyState icon={Boxes} empty={{ ...item.empty, secondary: navByPath("/").empty?.secondary }} variant="workspaces" onCta={() => setAdding(true)} extra={<TryDemo onReady={open} />} />}
 
       {isPending && (
-        <output aria-label="Loading workspaces…" className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <output aria-label="Loading projects…" className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
           {[0, 1].map((i) => (
             <div key={i} className="skeleton h-40 w-full" />
           ))}
         </output>
       )}
-      {isError && <p className="mt-4 text-ink-3">Could not load workspaces.</p>}
+      {isError && <p className="mt-4 text-ink-3">Could not load projects.</p>}
 
       {data && data.length > 0 && (
         <div className="enter mt-4" style={stagger(2)}>
@@ -74,6 +75,15 @@ export function WorkspacesPage() {
               Pick one repo, or the folder that holds several. devdeck lists what it finds; tick what belongs, name it, and create.
             </SheetDescription>
           </SheetHeader>
+          <div className="flex flex-wrap items-center gap-3 px-4 pt-2 text-sm text-ink-3">
+            Nothing to add yet?
+            <TryDemo
+              onReady={(id) => {
+                setAdding(false);
+                open(id);
+              }}
+            />
+          </div>
           <NewProject
             onCreated={(id) => {
               setAdding(false);

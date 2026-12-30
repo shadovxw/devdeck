@@ -33,9 +33,9 @@ const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
 function RunningStrip({ runs }: Readonly<{ runs: RunStatus[] }>) {
   const problems = runs.flatMap((r) => r.services.filter(isProblem)).length;
   return (
-    <section aria-label="Running stacks" data-ui="running-strip" className="enter flex flex-wrap items-center gap-x-4 gap-y-2" style={stagger(1)}>
+    <section aria-label="Running now" data-ui="running-strip" className="enter flex flex-wrap items-center gap-x-4 gap-y-2" style={stagger(1)}>
       <p data-ui="quiet-line" className="m-0">
-        {plural(runs.length, "stack")} running
+        {plural(runs.length, "project")} running
         {problems > 0 && <span data-tone="bad"> · {plural(problems, "problem")}</span>}
       </p>
       <span className="flex-1" />
@@ -222,9 +222,9 @@ function Stack({ running }: Readonly<{ running: number }>) {
     </li>
   );
   return (
-    <Card aria-label="Stack" className="flex-1"><CardHeader><CardTitle>Stack</CardTitle></CardHeader>
+    <Card aria-label="Running" className="flex-1"><CardHeader><CardTitle>Running</CardTitle></CardHeader>
       <ul className="m-0 flex list-none flex-col gap-2 p-0">
-        {row("Stacks running", String(running))}
+        {row("Projects running", String(running))}
         {row("Containers up", containers === undefined ? undefined : String(containers))}
         {row("Tunnels open", tunnels === undefined ? undefined : String(tunnels))}
       </ul>

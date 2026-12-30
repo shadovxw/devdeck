@@ -89,14 +89,14 @@ func (d Deps) doctorInput(c echo.Context, id, stack string) (doctor.Input, error
 	}
 	w, err := d.Workspaces.Get(id)
 	if errors.Is(err, workspace.ErrNotFound) {
-		return doctor.Input{}, echo.NewHTTPError(http.StatusNotFound, "no such workspace")
+		return doctor.Input{}, echo.NewHTTPError(http.StatusNotFound, "no such project")
 	}
 	if err != nil {
 		c.Logger().Error(err)
-		return doctor.Input{}, echo.NewHTTPError(http.StatusInternalServerError, "the workspace couldn't be read")
+		return doctor.Input{}, echo.NewHTTPError(http.StatusInternalServerError, "the project couldn't be read")
 	}
 	if w.Workspace == nil {
-		return doctor.Input{}, echo.NewHTTPError(http.StatusUnprocessableEntity, "this workspace has errors: fix them first, then check the machine")
+		return doctor.Input{}, echo.NewHTTPError(http.StatusUnprocessableEntity, "this project has errors: fix them first, then check the machine")
 	}
 	in := doctor.Input{
 		Name:      id,

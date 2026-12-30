@@ -336,7 +336,7 @@ describe("workspaces page", () => {
 
     // Logs: the stream of a stack right here.
     fireEvent.click(screen.getByRole("tab", { name: /Logs/ }));
-    expect((details.getByLabelText("Stack") as HTMLSelectElement).value).toBe("full");
+    expect((details.getByLabelText("Run mode") as HTMLSelectElement).value).toBe("full");
     expect(router.state.location.search).toBe("?tab=logs");
     expect(details.queryByRole("heading", { level: 1 })).toBeNull(); // no second page title
   });
@@ -447,14 +447,14 @@ describe("workspaces page", () => {
   });
 
   it("says why a workspace could not be deleted and keeps it", async () => {
-    mockServer({ list: [demo], deleteError: { status: 409, message: "stop its running stacks before deleting this workspace" } });
+    mockServer({ list: [demo], deleteError: { status: 409, message: "stop this project before deleting it" } });
     renderAt("/workspaces/demo");
     const settings = await openSettings();
 
     fireEvent.click(settings.getByRole("button", { name: /Delete demo/ }));
     fireEvent.click(within(await screen.findByRole("group", { name: "Confirm deleting demo" })).getByRole("button", { name: "Delete" }));
 
-    expect((await screen.findByRole("alert")).textContent).toBe("stop its running stacks before deleting this workspace");
+    expect((await screen.findByRole("alert")).textContent).toBe("stop this project before deleting it");
     expect(screen.getByRole("region", { name: "Details of demo" })).toBeTruthy(); // still here, on its page
   });
 

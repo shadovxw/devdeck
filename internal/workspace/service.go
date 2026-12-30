@@ -25,17 +25,17 @@ const (
 
 var (
 	// ErrNotFound means there is no workspace with that id.
-	ErrNotFound = errors.New("workspace not found")
+	ErrNotFound = errors.New("project not found")
 	// ErrExists means a workspace with that name already exists.
-	ErrExists = errors.New("a workspace with that name already exists")
+	ErrExists = errors.New("a project with that name already exists")
 	// ErrInvalid means the YAML has errors; the issues say which.
-	ErrInvalid = errors.New("the workspace has errors")
+	ErrInvalid = errors.New("the project has errors")
 	// ErrNoDir means no folder is configured for the user's own workspaces.
-	ErrNoDir = errors.New("no folder is set up for workspaces")
+	ErrNoDir = errors.New("no folder is set up for projects")
 	// ErrReadOnly means the workspace ships with devdeck and can't be changed or deleted.
-	ErrReadOnly = errors.New("sample workspaces can't be changed")
+	ErrReadOnly = errors.New("example projects can't be changed")
 	// ErrRenameWorkspace means an update changed the workspace's name, which is its folder.
-	ErrRenameWorkspace = errors.New("a workspace can't be renamed here: its name is its folder. Create a new one with the new name")
+	ErrRenameWorkspace = errors.New("a project can't be renamed here: its name is its folder. Create a new one with the new name")
 
 	idPattern = regexp.MustCompile(`^[a-z][a-z0-9-]{0,39}$`)
 )

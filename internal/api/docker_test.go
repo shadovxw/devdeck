@@ -469,10 +469,10 @@ func TestBuildRefusals(t *testing.T) {
 		{"a tag with a colon", "demo", "web", "web", `{"tag":"1.0:x"}`, http.StatusBadRequest, "the tag can have"},
 		{"no tag", "demo", "web", "web", `{}`, http.StatusBadRequest, "the tag can have"},
 		{"not JSON", "demo", "web", "web", `{`, http.StatusBadRequest, ""},
-		{"an unknown workspace", "ghost", "web", "web", `{"tag":"1"}`, http.StatusNotFound, "no such workspace"},
+		{"an unknown workspace", "ghost", "web", "web", `{"tag":"1"}`, http.StatusNotFound, "no such project"},
 		{"an unknown repository", "demo", "nope", "web", `{"tag":"1"}`, http.StatusNotFound, "no such repository"},
 		{"an unknown image", "demo", "web", "nope", `{"tag":"1"}`, http.StatusNotFound, "no such image"},
-		{"a sample workspace", "acme-shop", "api", "api", `{"tag":"1"}`, http.StatusForbidden, "sample workspace"},
+		{"a sample workspace", "acme-shop", "api", "api", `{"tag":"1"}`, http.StatusForbidden, "example project"},
 		{"no account owns it", "demo", "api", "worker", `{"tag":"1"}`, http.StatusConflict, "add one on the Docker Hub page"},
 		{"a keyring secret nobody saved", "demo", "api", "api", `{"tag":"1"}`, http.StatusConflict, "no value saved"},
 	}

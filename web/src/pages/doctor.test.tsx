@@ -111,7 +111,7 @@ describe("doctor page", () => {
     expect(await screen.findByRole("region", { name: "Tools" })).toBeTruthy();
     expect(urls).toContain("/api/v1/doctor");
     expect(screen.getByRole("link", { name: "Add a project" }).getAttribute("href")).toBe("/workspaces");
-    expect(screen.queryByLabelText("Stack")).toBeNull();
+    expect(screen.queryByLabelText("Run mode")).toBeNull();
   });
 
   it("asks before a fix, sends the check and the values, then checks again", async () => {
@@ -171,7 +171,7 @@ describe("doctor page", () => {
     expect(tools.getByText("Go 1.22 or newer")).toBeTruthy();
     expect(tools.getByText("go not found on PATH")).toBeTruthy();
     expect(within(screen.getByRole("region", { name: "Repos" })).getByText("Repo api")).toBeTruthy();
-    expect(within(screen.getByRole("region", { name: "Stacks" })).getByText("api: .env")).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "Run modes" })).getByText("api: .env")).toBeTruthy();
     expect(screen.queryByRole("region", { name: "Git" })).toBeNull(); // no checks in that group
 
     // each count is announced with its own title
@@ -202,7 +202,7 @@ describe("doctor page", () => {
     renderAt("/doctor");
     await screen.findByRole("region", { name: "Tools" });
 
-    fireEvent.change(screen.getByLabelText("Stack"), { target: { value: "api-only" } });
+    fireEvent.change(screen.getByLabelText("Run mode"), { target: { value: "api-only" } });
     await waitFor(() => expect(urls).toContain("/api/v1/doctor?workspace=demo&stack=api-only"));
     await waitFor(() => expect(screen.queryByRole("region", { name: "Repos" })).toBeNull());
   });
@@ -218,9 +218,9 @@ describe("doctor page", () => {
   });
 
   it("says why it could not check", async () => {
-    mockServer({ doctorError: { status: 422, message: "this workspace has errors: fix them first" } });
+    mockServer({ doctorError: { status: 422, message: "this project has errors: fix them first" } });
     renderAt("/doctor");
-    expect((await screen.findByRole("alert")).textContent).toBe("this workspace has errors: fix them first");
+    expect((await screen.findByRole("alert")).textContent).toBe("this project has errors: fix them first");
     expect(screen.queryByRole("region", { name: "Tools" })).toBeNull();
   });
 });

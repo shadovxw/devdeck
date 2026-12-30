@@ -210,7 +210,7 @@ func (b *builder) repoJobs() []job {
 			dir, ok := b.repoDir(r)
 			switch {
 			case !ok:
-				c.Status, c.Detail = Fail, "The path "+r.Path+" leaves the workspace folder."
+				c.Status, c.Detail = Fail, "The path "+r.Path+" leaves the project folder."
 			case !isDir(dir):
 				c.Status, c.Detail = Fail, "The folder "+dir+" doesn't exist."
 				c.Action = b.cloneAction(r.Remote, dir)
@@ -219,6 +219,8 @@ func (b *builder) repoJobs() []job {
 				} else {
 					c.Fix = []string{"Clone or create the repo in " + dir}
 				}
+			case r.LocalOnly: // marked as not meant to be a git repository
+				c.Status, c.Detail = OK, dir
 			case !isDir(filepath.Join(dir, ".git")) && !isFile(filepath.Join(dir, ".git")):
 				c.Status, c.Detail = Warn, "The folder isn't a git repository."
 			default:

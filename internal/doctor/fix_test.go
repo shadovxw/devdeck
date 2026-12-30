@@ -9,6 +9,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/shadovxw/devdeck/internal/demo"
+	"github.com/shadovxw/devdeck/internal/workspace"
 	"github.com/shadovxw/devdeck/sdk"
 )
 
@@ -260,5 +262,19 @@ func TestCloneOnlyFromGitHub(t *testing.T) {
 		if got, ok := cloneURL(remote); got != want || ok != (want != "") {
 			t.Errorf("cloneURL(%q) = %q, %v; want %q", remote, got, ok, want)
 		}
+	}
+}
+
+func TestTheDemoNeedsNoRepository(t *testing.T) {
+	m := &workspace.Manager{Dir: t.TempDir()}
+	_, err := demo.Create(m)
+	must(t, err)
+	d, err := m.Get(demo.Name)
+	must(t, err)
+	f := newFake()
+	rep, err := Run(t.Context(), Input{Name: demo.Name, Workspace: d.Workspace, Stacks: d.Stacks, Root: workspace.ResolveRoot(d.Folder, d.Workspace.Root), Probes: f.probes()})
+	must(t, err)
+	if rep.Failures+rep.Warnings != 0 {
+		t.Errorf("checks = %+v", rep.Checks)
 	}
 }

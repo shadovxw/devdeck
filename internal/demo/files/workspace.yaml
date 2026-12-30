@@ -1,0 +1,15 @@
+# devdeck's demo. Its services are part of devdeck, so nothing else has to be installed. Edit or delete it freely.
+version: 1
+name: devdeck-demo
+description: A small shop to try devdeck with. It needs no Docker and no account.
+root: .
+repos:
+  - id: web
+    path: web
+    local_only: true
+  - id: api
+    path: api
+    local_only: true
+  - id: worker
+    path: worker
+    local_only: true

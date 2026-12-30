@@ -240,7 +240,7 @@ func LoadDir(dir string, opts Options) (*Loaded, error) {
 		s.File = rel
 		if other, dup := names["stack:"+s.Name]; dup {
 			l.Issues = append(l.Issues, Issue{File: rel, Path: "/name", Severity: SeverityError, Line: 1,
-				Message: fmt.Sprintf("The stack name %q is already used by %s.", s.Name, other)})
+				Message: fmt.Sprintf("The run mode name %q is already used by %s.", s.Name, other)})
 		}
 		names["stack:"+s.Name] = rel
 		l.Stacks = append(l.Stacks, *s)
