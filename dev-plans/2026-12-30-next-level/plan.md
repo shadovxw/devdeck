@@ -127,7 +127,7 @@ Write the engine rather than embedding n8n. n8n is source-available, not open so
 
 ### 4.2 Changes to the format
 
-Today every step must be `uses: plugin.action`. Since no plugin has actions, add:
+Every step had to be `uses: plugin.action`, and no plugin has actions. So the format got `run`, `writes`, `on_failure` and `if_exists` (PR 7). The new triggers come in PR 10:
 
 - **`run:`** a command in a repo, without a shell, as scripts do now. A step has either `uses` or `run`.
 - **`writes:`** whether the step changes something. Commands count as writing unless marked otherwise.
@@ -159,10 +159,12 @@ This is a sketch: none of these actions or the `event` trigger exist yet.
 
 ### 4.3 The engine
 
+Built in PR 7 (`internal/flow`): order, a limit of two steps at once, timeout, cancel, live output, history, interrupted runs and masking. Still to come: retries and re-run (PR 9), and giving a step a secret by name (PR 11). A flow that uses `uses`, `approval`, `gate` or `retries` is refused with the reason, never run in part.
+
 - **Order:** run steps by `needs`, in parallel where possible, with a limit. The supervisor already works out start levels; use the same idea.
 - **Each step:** timeout, retries, cancel, live output.
 - **Re-run from the failed step**, keeping earlier outputs.
-- **History in SQLite:** `flow_runs` and `flow_steps`, so runs survive a restart. Move script runs there too.
+- **History in SQLite:** `flow_runs` and `flow_steps`, so runs survive a restart. Script runs are in the same tables, marked as scripts, and keep their own tab and commands.
 - **Interrupted runs** are marked as such on the next start, never resumed silently.
 - **Secrets** are given by name and masked in output and history.
 
@@ -172,7 +174,7 @@ One trap: the event bus drops the oldest event when a listener falls behind, and
 
 | Situation | Rule |
 |---|---|
-| You press Run | One confirmation that lists the writing steps |
+| You press Run | One confirmation that lists the writing steps (built for the command line in PR 7). It counts only for the version of the flow that was shown |
 | Runs by itself (schedule, file, event) | Reading steps run. Writing steps **wait for approval** |
 | A flow file changed since you last approved it | Ask again. This matters once project files are shared through git |
 | Claude in a flow | It answers only. It gets no tools and can't approve a step |

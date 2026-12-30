@@ -61,7 +61,10 @@ func registerScripts(g *echo.Group, m *workspace.Manager, runner *scripts.Runner
 			return workspaceError(err)
 		}
 		list, _ := projectScripts(d)
-		last := runner.Latest(d.ID)
+		last, err := runner.Latest(c.Request().Context(), d.ID)
+		if err != nil {
+			return scriptRunError(c, err)
+		}
 		rows := make([]scriptRow, 0, len(list))
 		for _, s := range list {
 			row := scriptRow{Script: s, Writes: s.Writes()}
@@ -105,12 +108,20 @@ func registerScripts(g *echo.Group, m *workspace.Manager, runner *scripts.Runner
 	})
 
 	g.GET("/script-runs/:run", func(c echo.Context) error {
-		r, ok := runner.Get(c.Param("run"))
-		if !ok {
-			return echo.NewHTTPError(http.StatusNotFound, "no such run: it may be too old to be kept")
+		r, err := runner.Get(c.Request().Context(), c.Param("run"))
+		if err != nil {
+			return scriptRunError(c, err)
 		}
 		return c.JSON(http.StatusOK, r)
 	})
+}
+
+func scriptRunError(c echo.Context, err error) error {
+	if errors.Is(err, scripts.ErrNoRun) {
+		return echo.NewHTTPError(http.StatusNotFound, err.Error())
+	}
+	c.Logger().Error(err)
+	return echo.NewHTTPError(http.StatusInternalServerError, "devdeck's record of script runs couldn't be read")
 }
 
 // workspaceError turns a workspace lookup failure into the right HTTP error.

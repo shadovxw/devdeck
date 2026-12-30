@@ -162,7 +162,7 @@ func (g *fakeGit) Run(_ context.Context, dir string, op gitx.Operation) (string,
 func wait(t *testing.T, rn *Runner, id string) Run {
 	t.Helper()
 	for i := 0; i < 200; i++ {
-		if r, _ := rn.Get(id); r.State != StateRunning {
+		if r, _ := rn.Get(t.Context(), id); r.State != StateRunning {
 			return r
 		}
 		time.Sleep(5 * time.Millisecond)
@@ -212,7 +212,7 @@ func TestRunSkipsDirtyReposAndStopsAtAFailure(t *testing.T) {
 	if got := run.Summary(); got != "3 repos · 1 ok · 1 skipped · 1 failed" {
 		t.Errorf("Summary = %q", got)
 	}
-	if latest := rn.Latest("acme"); latest["sync-dev"].ID != run.ID {
+	if latest, _ := rn.Latest(t.Context(), "acme"); latest["sync-dev"].ID != run.ID {
 		t.Errorf("Latest = %+v", latest)
 	}
 }
@@ -247,10 +247,27 @@ func TestRunnerKeepsTheLatestRuns(t *testing.T) {
 	for i := 0; i < 4; i++ {
 		ids = append(ids, wait(t, rn, rn.Start("acme", BuiltIns()[2], nil).ID).ID)
 	}
-	if _, ok := rn.Get(ids[0]); ok {
+	if _, err := rn.Get(t.Context(), ids[0]); !errors.Is(err, ErrNoRun) {
 		t.Error("the oldest run is still kept")
 	}
-	if _, ok := rn.Get(ids[3]); !ok {
+	if _, err := rn.Get(t.Context(), ids[3]); err != nil {
 		t.Error("the newest run is gone")
+	}
+}
+
+func TestOutputIsMasked(t *testing.T) {
+	t.Setenv("DEMO_API_TOKEN", "not-a-real-value")
+	out := "ok\nusing not-a-real-value\n"
+	for _, fail := range []bool{false, true} {
+		rn := &Runner{Git: &fakeGit{}, Exec: func(context.Context, string, []string) (string, error) {
+			if fail {
+				return "", errors.New(out)
+			}
+			return out, nil
+		}}
+		run := wait(t, rn, rn.Start("acme", Script{ID: "x", Steps: []Step{{Run: "make"}}}, []Repo{{"api", "/api"}}).ID)
+		if got := run.Repos[0].Steps[0].Output; !strings.HasPrefix(got, "ok\nusing ") || strings.Contains(got, "not-a-real-value") {
+			t.Errorf("fail %v: output = %q", fail, got)
+		}
 	}
 }
