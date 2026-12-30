@@ -54,17 +54,20 @@ type foundRepo struct {
 	detect.Result
 }
 
-// foundIn looks at every repo of a scan. It only reads (package detect).
-func foundIn(res *workspace.ScanResult) []foundRepo {
+// foundIn looks at how each repo under root could run. It only reads (package detect).
+func foundIn(root string, repos []workspace.Repo) []foundRepo {
 	out := []foundRepo{}
-	for _, r := range res.Repos {
-		dir, ok := workspace.JoinInside(filepath.FromSlash(res.Root), r.Path)
-		if !ok {
-			continue
+	for _, r := range repos {
+		var found detect.Result
+		dir, ok := workspace.JoinInside(root, r.Path)
+		err := errors.New("outside the project")
+		if ok {
+			found, err = detect.Repo(r.ID, dir)
 		}
-		if found, err := detect.Repo(r.ID, dir); err == nil {
-			out = append(out, foundRepo{Repo: r.ID, Result: found})
+		if err != nil { // such as a repo that isn't cloned yet
+			found = detect.Result{Services: []detect.Service{}, Compose: []detect.Compose{}, Setup: []detect.Setup{}, Notes: []string{"Its folder can't be read on this computer."}}
 		}
+		out = append(out, foundRepo{Repo: r.ID, Result: found})
 	}
 	return out
 }
@@ -141,7 +144,24 @@ func registerWorkspaces(g *echo.Group, m *workspace.Manager, sup *supervisor.Sup
 		if err != nil {
 			return echo.NewHTTPError(http.StatusUnprocessableEntity, err.Error())
 		}
-		return c.JSON(http.StatusOK, scanResponse{ScanResult: res, Found: foundIn(res)})
+		return c.JSON(http.StatusOK, scanResponse{ScanResult: res, Found: foundIn(filepath.FromSlash(res.Root), res.Repos)})
+	})
+
+	// GET /:id/found is how the repos of a saved project could run, for the Add stack form.
+	ws.GET("/:id/found", func(c echo.Context) error {
+		d, err := m.Get(c.Param("id"))
+		switch {
+		case errors.Is(err, workspace.ErrNotFound):
+			return echo.NewHTTPError(http.StatusNotFound, "no such workspace")
+		case err != nil:
+			c.Logger().Error(err)
+			return echo.NewHTTPError(http.StatusInternalServerError, "the workspace couldn't be read")
+		}
+		// An example's folders are only illustrations, and a file with errors has no repos to look at.
+		if d.Workspace == nil || d.Source == workspace.SourceExample {
+			return c.JSON(http.StatusOK, []foundRepo{})
+		}
+		return c.JSON(http.StatusOK, foundIn(workspace.ResolveRoot(d.Folder, d.Workspace.Root), d.Workspace.Repos))
 	})
 
 	ws.POST("", func(c echo.Context) error {

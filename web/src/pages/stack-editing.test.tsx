@@ -5,7 +5,7 @@ import { RouterProvider } from "react-router/dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { routes } from "../app/routes";
-import type { RunStatus, StackDef, WorkspaceSummary } from "../lib/types";
+import type { FoundRepo, RunStatus, StackDef, WorkspaceSummary } from "../lib/types";
 import { useUi } from "../store/ui";
 
 const summary = (id: string, source: "local" | "example"): WorkspaceSummary => ({
@@ -30,8 +30,23 @@ type Call = { method: string; url: string; body?: { yaml?: string; kind?: string
 const calls: Call[] = [];
 const sent = (method: string, suffix: string) => calls.filter((c) => c.method === method && c.url.endsWith(suffix));
 
+const found: FoundRepo[] = [
+  {
+    repo: "api",
+    services: [{ id: "api", repo: "api", kind: "go", cmd: "./cmd/api", port: 8080, from: { cmd: "package main in cmd/api", port: ".env.example" } }],
+    compose: [{ repo: "api", file: "compose.yaml", services: ["db"], left_out: [] }],
+    setup: [],
+    notes: [],
+  },
+];
+
 type Server = {
   sample?: boolean;
+  /** What devdeck finds in the project's repos; nothing unless given. */
+  found?: FoundRepo[];
+  foundFails?: boolean;
+  /** The name of the project's one stack. */
+  stackName?: string;
   /** A project that has no stack yet. */
   noStacks?: boolean;
   runs?: RunStatus[];
@@ -56,12 +71,13 @@ function mockServer(opts: Server = {}) {
           Response.json({
             ...summary(id, opts.sample ? "example" : "local"),
             workspace: { name: id, root: "~/code", repos: [{ id: "api", path: "api" }] },
-            stacks: opts.noStacks ? [] : [full],
+            stacks: opts.noStacks ? [] : [{ ...full, name: opts.stackName ?? "full" }],
             flows: [],
             issues: [],
           }),
         );
       }
+      if (path === `/workspaces/${id}/found`) return Promise.resolve(opts.foundFails ? Response.json({ message: "no" }, { status: 500 }) : Response.json(opts.found ?? []));
       if (path === "/runs") return Promise.resolve(Response.json(opts.runs ?? []));
       if (path === "/workspaces/validate") {
         const bad = String(body?.yaml).includes("ghost");
@@ -102,6 +118,8 @@ afterEach(() => {
 
 const editor = () => screen.findByRole("dialog");
 const textbox = (dialog: HTMLElement) => within(dialog).getByRole("textbox", { name: "Stack file" }) as HTMLTextAreaElement;
+/** Tabs open on mouse down, as in a browser. */
+const openTab = (dialog: HTMLElement, name: "Form" | "YAML") => fireEvent.mouseDown(within(dialog).getByRole("tab", { name }), { button: 0 });
 const saveButton = (dialog: HTMLElement, name: RegExp) => within(dialog).getByRole("button", { name }) as HTMLButtonElement;
 
 /** A File whose text() works in jsdom. */
@@ -138,14 +156,102 @@ describe("a project with no stack", () => {
   });
 });
 
+describe("adding a stack with the form", () => {
+  const open = async (opts: Server = {}) => {
+    mockServer({ found, ...opts });
+    renderStacks();
+    fireEvent.click(await screen.findByRole("button", { name: /Add stack/ }));
+    const dialog = await editor();
+    await within(dialog).findByRole("list", { name: "What api runs" });
+    return dialog;
+  };
+
+  it("saves what is ticked, under a name that is free", async () => {
+    const dialog = await open({ stackName: "dev" });
+    const form = within(dialog);
+    expect(form.getByRole("tab", { name: "Form" }).getAttribute("aria-selected")).toBe("true");
+    const name = form.getByRole("textbox", { name: "Name" }) as HTMLInputElement;
+    expect(name.value).toBe("dev-2");
+    expect(form.getByText("Starts 2 services.")).toBeTruthy();
+
+    fireEvent.click(form.getByRole("checkbox", { name: "Run db from compose.yaml" }));
+    fireEvent.change(form.getByRole("textbox", { name: "Port of api" }), { target: { value: "9090" } });
+    fireEvent.change(name, { target: { value: "small" } });
+    expect(form.getByText("Starts 1 service.")).toBeTruthy();
+
+    await waitFor(() => expect(saveButton(dialog, /Add stack/).disabled).toBe(false));
+    fireEvent.click(saveButton(dialog, /Add stack/));
+    await waitFor(() => expect(sent("POST", "/workspaces/demo/stacks")).toHaveLength(1));
+    const yaml = sent("POST", "/workspaces/demo/stacks")[0].body?.yaml ?? "";
+    expect(yaml).toContain("name: small\n");
+    expect(yaml).toContain("port: 9090");
+    expect(yaml).not.toContain("compose");
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("won't save a taken name, or nothing at all, and says why", async () => {
+    const dialog = await open();
+    const form = within(dialog);
+    await waitFor(() => expect(saveButton(dialog, /Add stack/).disabled).toBe(false));
+
+    fireEvent.change(form.getByRole("textbox", { name: "Name" }), { target: { value: "full" } });
+    expect(form.getByText("This project already has a stack called full.")).toBeTruthy();
+    expect(saveButton(dialog, /Add stack/).disabled).toBe(true);
+
+    fireEvent.change(form.getByRole("textbox", { name: "Name" }), { target: { value: "dev" } });
+    fireEvent.click(form.getByRole("checkbox", { name: "Run api" }));
+    fireEvent.click(form.getByRole("checkbox", { name: "Run db from compose.yaml" }));
+    expect(form.getByText("Tick at least one service.")).toBeTruthy();
+    expect(saveButton(dialog, /Add stack/).disabled).toBe(true);
+  });
+
+  it("shows the form's YAML in the second tab, and saves that text once it is changed by hand", async () => {
+    const dialog = await open();
+    const form = within(dialog);
+    fireEvent.change(form.getByRole("textbox", { name: "Port of api" }), { target: { value: "9090" } });
+    openTab(dialog, "YAML");
+    const made = textbox(dialog).value;
+    expect(made).toContain("port: 9090");
+
+    // changing it and changing it back leaves the form in charge
+    fireEvent.change(textbox(dialog), { target: { value: made + "#" } });
+    fireEvent.change(textbox(dialog), { target: { value: made } });
+    openTab(dialog, "Form");
+    expect(form.getByRole("textbox", { name: "Port of api" })).toBeTruthy();
+
+    openTab(dialog, "YAML");
+    fireEvent.change(textbox(dialog), { target: { value: newYAML } });
+    openTab(dialog, "Form");
+    expect(form.getByText(/changed by hand, so that is what will be saved/)).toBeTruthy();
+    expect(form.queryByRole("textbox", { name: "Port of api" })).toBeNull();
+
+    // back to the form: its own values are still there
+    fireEvent.click(form.getByRole("button", { name: "Discard it and use the form" }));
+    expect((form.getByRole("textbox", { name: "Port of api" }) as HTMLInputElement).value).toBe("9090");
+  });
+
+  it("still lets the YAML be written when the repos can't be looked at", async () => {
+    mockServer({ foundFails: true });
+    renderStacks();
+    fireEvent.click(await screen.findByRole("button", { name: /Add stack/ }));
+    const dialog = await editor();
+    expect(await within(dialog).findByText(/couldn’t be looked at/)).toBeTruthy();
+    openTab(dialog, "YAML");
+    expect(textbox(dialog).value).toContain("name: my-stack");
+  });
+});
+
 describe("adding a stack", () => {
-  it("starts from a template that names a repo of the workspace", async () => {
+  it("has a template that names a repo of the workspace when nothing was found", async () => {
     mockServer();
     renderStacks();
     fireEvent.click(await screen.findByRole("button", { name: /Add stack/ }));
 
     const dialog = await editor();
     expect(within(dialog).getByRole("heading", { name: "Add a stack" })).toBeTruthy();
+    expect(await within(dialog).findByText(/found nothing to run here/)).toBeTruthy();
+    expect(saveButton(dialog, /Add stack/).disabled).toBe(true); // the form has nothing to save
+    openTab(dialog, "YAML");
     expect(textbox(dialog).value).toContain("repo: api");
     expect(textbox(dialog).value).toContain("name: my-stack");
   });
@@ -155,6 +261,7 @@ describe("adding a stack", () => {
     renderStacks();
     fireEvent.click(await screen.findByRole("button", { name: /Add stack/ }));
     const dialog = await editor();
+    openTab(dialog, "YAML");
 
     fireEvent.change(within(dialog).getByLabelText("Stack file", { selector: "input" }), { target: { files: [fileOf(newYAML)] } });
     await waitFor(() => expect(textbox(dialog).value).toBe(newYAML));
@@ -174,6 +281,7 @@ describe("adding a stack", () => {
     renderStacks();
     fireEvent.click(await screen.findByRole("button", { name: /Add stack/ }));
     const dialog = await editor();
+    openTab(dialog, "YAML");
 
     fireEvent.change(textbox(dialog), { target: { value: newYAML.replace("repo: api", "repo: ghost") } });
     expect(await within(dialog).findByText(/no repo with id "ghost"/)).toBeTruthy();
@@ -187,6 +295,7 @@ describe("adding a stack", () => {
     renderStacks();
     fireEvent.click(await screen.findByRole("button", { name: /Add stack/ }));
     const dialog = await editor();
+    openTab(dialog, "YAML");
     const before = textbox(dialog).value;
 
     const big = new File([new Uint8Array(512 * 1024 + 1)], "big.yaml");
@@ -201,6 +310,7 @@ describe("adding a stack", () => {
     renderStacks();
     fireEvent.click(await screen.findByRole("button", { name: /Add stack/ }));
     const dialog = await editor();
+    openTab(dialog, "YAML");
 
     fireEvent.change(textbox(dialog), { target: { value: newYAML } });
     await waitFor(() => expect(saveButton(dialog, /Add stack/).disabled).toBe(false));
@@ -215,6 +325,7 @@ describe("adding a stack", () => {
     renderStacks();
     fireEvent.click(await screen.findByRole("button", { name: /Add stack/ }));
     const dialog = await editor();
+    openTab(dialog, "YAML");
 
     fireEvent.change(textbox(dialog), { target: { value: newYAML } });
     await waitFor(() => expect(saveButton(dialog, /Add stack/).disabled).toBe(false));

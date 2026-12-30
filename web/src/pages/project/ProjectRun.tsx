@@ -40,7 +40,7 @@ export function ProjectRun({ project, runs }: Readonly<{ project: WorkspaceDetai
         <StackCard key={s.name} workspace={project} stack={s} run={mine.find((r) => r.stack === s.name)} now={now} index={i} />
       ))}
 
-      {adding && <StackEditor workspace={project.id} template={stackTemplate(project.workspace?.repos?.[0]?.id)} onClose={() => setAdding(false)} />}
+      {adding && <StackEditor workspace={project.id} taken={project.stacks.map((s) => s.name)} template={stackTemplate(project.workspace?.repos?.[0]?.id)} onClose={() => setAdding(false)} />}
     </div>
   );
 }

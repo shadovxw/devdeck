@@ -1,6 +1,7 @@
 package workspace
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -269,7 +270,9 @@ func LoadDir(dir string, opts Options) (*Loaded, error) {
 	return l, nil
 }
 
-// yamlFiles lists *.yaml and *.yml in a folder, sorted. A missing folder is empty.
+// yamlFiles lists *.yaml and *.yml in a folder, sorted by name without the extension: "dev" comes
+// before "dev-2", though "dev-2.yaml" sorts before "dev.yaml". Run starts a project's first stack
+// unless told otherwise, so adding dev-2 must not put it first. A missing folder is empty.
 func yamlFiles(dir string) []string {
 	entries, err := os.ReadDir(dir)
 	if err != nil {
@@ -282,6 +285,7 @@ func yamlFiles(dir string) []string {
 			out = append(out, n)
 		}
 	}
-	slices.Sort(out)
+	stem := func(n string) string { return strings.TrimSuffix(n, filepath.Ext(n)) }
+	slices.SortFunc(out, func(a, b string) int { return cmp.Or(strings.Compare(stem(a), stem(b)), strings.Compare(a, b)) })
 	return out
 }
