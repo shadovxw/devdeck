@@ -21,6 +21,7 @@ The installer is not code-signed yet, so Windows SmartScreen may say "Windows pr
 - **Projects:** finds Go, Node and Python services and Docker Compose files, their ports and start order, and saves them as plain YAML files that you can edit.
 - **Run:** starts, stops and restarts services, waits until each one is ready, and builds Go services.
 - **Logs:** live and stored, with search, filters and grouped errors. Known secret values are masked.
+- **Flows:** the same checks in every repo with one command, such as lint and tests before a pull request.
 - **Health:** checks the tools, repositories, ports and settings a project needs, and fixes some of them after asking.
 - **Repositories:** the state of each repo, with several GitHub accounts side by side.
 - **Docker:** builds and pushes images with several Docker Hub accounts.
@@ -38,6 +39,7 @@ They are in the app too, under **Docs**.
 |---|---|
 | Set devdeck up on your computer | [`docs/teammate-setup.md`](docs/teammate-setup.md) |
 | Edit a project's file | [`docs/workspace-editor.md`](docs/workspace-editor.md) |
+| Run the same checks in every repo | [`docs/flows.md`](docs/flows.md) |
 | Connect Claude Code in one paste, and what it can read | [`docs/claude-quickstart.md`](docs/claude-quickstart.md), [`docs/claude-connector.md`](docs/claude-connector.md) |
 | Build and push Docker images | [`docs/docker-builds.md`](docs/docker-builds.md) |
 | Change image tags on a remote host, with roll back | [`docs/remote-versions.md`](docs/remote-versions.md) |

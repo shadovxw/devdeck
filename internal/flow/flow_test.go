@@ -243,7 +243,7 @@ func TestStartRefuses(t *testing.T) {
 		"an unknown repo":   {workspace.Step{ID: "a", Run: "ok", Repo: "nope"}, `"nope", which isn't in this project`},
 		"a pipe in the run": {workspace.Step{ID: "a", Run: "ok | ok", Repo: "api"}, "needs a shell"},
 	} {
-		if _, err := r.Start("demo", workspace.FlowFile{Name: "check", Steps: []workspace.Step{tt.step}}, repos(t, "api")); err == nil || !strings.Contains(err.Error(), tt.want) {
+		if _, err := r.Start("demo", workspace.FlowFile{Name: "check", Steps: []workspace.Step{tt.step}}, repos(t, "api")); !errors.Is(err, ErrRefused) || !strings.Contains(err.Error(), tt.want) {
 			t.Errorf("%s: %v", name, err)
 		}
 	}

@@ -9,6 +9,7 @@ import (
 
 	"github.com/shadovxw/devdeck/internal/dockerx"
 	"github.com/shadovxw/devdeck/internal/events"
+	"github.com/shadovxw/devdeck/internal/flow"
 	"github.com/shadovxw/devdeck/internal/gitx"
 	"github.com/shadovxw/devdeck/internal/logs"
 	"github.com/shadovxw/devdeck/internal/remote"
@@ -47,6 +48,8 @@ type Deps struct {
 	// Reviews is optional: it runs the review tools of the Features page. Without it a runner is made that
 	// runs the real tools, in a folder of the data directory.
 	Reviews *review.Runner
+	// Flows is optional: it adds the routes that run a project's flows. It needs Workspaces.
+	Flows *flow.Runner
 	// FolderPicker is optional: it adds the route that opens the system's folder dialog.
 	FolderPicker FolderPicker
 	// Hosts is optional: it adds the routes for remote hosts (machines that run devdeck's
@@ -108,6 +111,9 @@ func Register(e *echo.Echo, d Deps) {
 			registerGit(v1, d.GitX, d.Workspaces)
 			registerFeatures(v1, d.Workspaces, d.GitX, d.Reviews)
 			registerScripts(v1, d.Workspaces, &scripts.Runner{Git: d.GitX.Git})
+		}
+		if d.Flows != nil {
+			registerFlows(v1, d.Workspaces, d.Flows)
 		}
 		registerLogFilters(v1, d.Workspaces)
 		if d.Docker != nil {
