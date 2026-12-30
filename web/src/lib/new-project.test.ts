@@ -21,6 +21,14 @@ describe("rootOf", () => {
     expect(rootOf({ root: "/home/me/code", yaml: "version: 1\nname: code\nroot: ~/code\n" })).toBe("~/code");
     expect(rootOf({ root: "/home/me/code", yaml: "" })).toBe("/home/me/code");
   });
+
+  it.each([
+    ['"~"', "~"],
+    ["'C:/My #1/x: y'", "C:/My #1/x: y"],
+    ["'C:/it''s: here'", "C:/it's: here"],
+  ])("reads a quoted root: %s", (written, want) => {
+    expect(rootOf({ root: "/abs", yaml: `version: 1\nroot: ${written}\n` })).toBe(want);
+  });
 });
 
 describe("yamlValue", () => {
@@ -28,6 +36,7 @@ describe("yamlValue", () => {
     ["api", "api"],
     ["SECRET SANTA", "SECRET SANTA"],
     ["~/code/acme-shop", "~/code/acme-shop"],
+    ["~", '"~"'],
     ["github.com/acme/api", "github.com/acme/api"],
     ["a: b", '"a: b"'],
     ["#tag", '"#tag"'],

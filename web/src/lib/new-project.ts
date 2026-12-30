@@ -18,12 +18,17 @@ export function nameFrom(raw: string): string {
 
 /** The folder as the scan wrote it in its draft (~/code), else the absolute path. */
 export function rootOf(scan: Pick<ScanResult, "root" | "yaml">): string {
-  return /^root:\s*(.+)$/m.exec(scan.yaml)?.[1].trim() ?? scan.root;
+  const raw = /^root:\s*(.+)$/m.exec(scan.yaml)?.[1].trim();
+  if (!raw) return scan.root;
+  // The draft quotes a root YAML would misread, such as "~" (the home folder).
+  if (raw.startsWith('"')) return JSON.parse(raw) as string;
+  if (raw.startsWith("'")) return raw.slice(1, -1).replaceAll("''", "'");
+  return raw;
 }
 
-/** A YAML value: plain when that is safe, else double-quoted (JSON's quoting is valid YAML). */
+/** A YAML value: plain when that is safe, else double-quoted (JSON's quoting is valid YAML). A bare ~ means null. */
 export function yamlValue(v: string): string {
-  return /^[A-Za-z0-9_~./@][A-Za-z0-9_ ~./@+-]*$/.test(v) && !v.endsWith(" ") ? v : JSON.stringify(v);
+  return v !== "~" && /^[A-Za-z0-9_~./@][A-Za-z0-9_ ~./@+-]*$/.test(v) && !v.endsWith(" ") ? v : JSON.stringify(v);
 }
 
 /**

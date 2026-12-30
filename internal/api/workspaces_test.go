@@ -130,6 +130,13 @@ func TestScanEndpoint(t *testing.T) {
 		t.Fatalf("scan: %d %s", rec.Code, rec.Body)
 	}
 
+	// one repo on its own works too, with the folder around it as the root
+	rec = postJSON(e, http.MethodPost, "/api/v1/workspaces/scan", scanRequest{Root: filepath.Join(root, "api")})
+	var one workspace.ScanResult
+	if err := json.Unmarshal(rec.Body.Bytes(), &one); err != nil || rec.Code != 200 || len(one.Repos) != 1 || one.Repos[0].Path != "api" || one.Root != res.Root {
+		t.Fatalf("scan one repo: %d %s", rec.Code, rec.Body)
+	}
+
 	outside := filepath.VolumeName(root) + string(filepath.Separator) // the top of the disk is not an allowed scan root
 	for body, want := range map[string]int{"": 400, "   ": 400, "relative/dir": 400, filepath.Join(root, "missing"): 422, outside: 422} {
 		if rec := postJSON(e, http.MethodPost, "/api/v1/workspaces/scan", scanRequest{Root: body}); rec.Code != want {
